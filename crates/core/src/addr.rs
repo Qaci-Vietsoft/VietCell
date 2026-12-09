@@ -15,6 +15,7 @@
 
 pub mod a1;
 pub mod r1c1;
+pub mod range;
 
 /// The last row of a worksheet. Rows are numbered from 1.
 pub const MAX_ROW: u32 = 1_048_576;
@@ -88,6 +89,13 @@ pub enum AddrError {
     /// A row number written with a leading zero. Rejected because `A01` and `A1` are the same
     /// cell but only one of them is the text that formatting produces.
     LeadingZero { at: usize },
+    /// The two ends of a range are different kinds, as in `A1:B`. Each field names a kind --
+    /// `cell`, `column` or `row` -- so a report can say what was mixed without guessing which
+    /// end to believe.
+    MismatchedRangeEnds {
+        first: &'static str,
+        second: &'static str,
+    },
     /// A sheet name with no characters.
     SheetNameEmpty,
     /// A sheet name longer than the limit. Counted in characters.
@@ -142,6 +150,10 @@ impl core::fmt::Display for AddrError {
             Self::LeadingZero { at } => write!(
                 f,
                 "the row number at position {at} starts with a zero; write it without one",
+            ),
+            Self::MismatchedRangeEnds { first, second } => write!(
+                f,
+                "a range cannot run from a {first} to a {second}; both ends must be the same kind",
             ),
             Self::SheetNameEmpty => f.write_str("a sheet name cannot be empty"),
             Self::SheetNameTooLong { characters, limit } => write!(
@@ -246,6 +258,20 @@ impl CellAddr {
         })
     }
 
+    /// Build an address from components already known to be inside the grid.
+    ///
+    /// Private, and every caller derives its values from addresses that were already validated
+    /// -- normalizing a range, for instance, only ever reorders numbers that came from two valid
+    /// corners. Nothing outside this module can reach it, so the public invariant holds.
+    const fn from_parts(row: u32, column: u32, row_anchor: Anchor, column_anchor: Anchor) -> Self {
+        Self {
+            row,
+            column,
+            row_anchor,
+            column_anchor,
+        }
+    }
+
     /// The row, 1-based.
     pub const fn row(self) -> u32 {
         self.row
@@ -321,26 +347,60 @@ fn shift(base: u32, by: i64, component: Component) -> Result<u32, AddrError> {
         })
 }
 
-/// Two cells naming a rectangle.
+/// What a range was written as, which decides what it means as the sheet changes.
 ///
-/// **Corner normalization is not implemented here yet.** This constructor validates both corners
-/// and keeps them as given; making `C9:A1` equal `A1:C9`, and supporting whole-row and
-/// whole-column ranges, is the next task's work in `addr/range.rs`. Until then, do not rely on
-/// two ranges covering the same rectangle comparing equal.
+/// A rectangle of cells is fixed. A whole-column range covers every row there is, so it keeps
+/// covering them as rows are filled; the same for a whole-row range. Keeping the distinction is
+/// also what lets `B:D` format back as `B:D` instead of as `B1:D1048576`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Span {
+    /// A fixed rectangle: `A1:C9`.
+    #[default]
+    Cells,
+    /// Every row of a span of columns: `B:D`.
+    WholeColumns,
+    /// Every column of a span of rows: `3:7`.
+    WholeRows,
+}
+
+/// Two cells naming a rectangle, normalized so the first corner is the top-left.
+///
+/// The rectangle is always available, whatever the range was written as, so a consumer that
+/// wants bounds never has to ask which spelling it came from. **A whole-column range is
+/// deliberately full height** — all 1,048,576 rows — so a caller that iterates a range must
+/// bound itself by the sheet's used range rather than by the range's own extent.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct RangeAddr {
     first: CellAddr,
     second: CellAddr,
+    span: Span,
 }
 
 impl RangeAddr {
-    /// A range between two corners.
+    /// A rectangle between two corners, normalized.
     ///
     /// Infallible: both corners are already validated addresses, so there is nothing left to
-    /// reject. The whole-row and whole-column forms arrive in the next task with their own
-    /// constructors rather than by making this one fallible.
+    /// reject. `C9:A1` and `A1:C9` produce the same range.
     pub const fn new(first: CellAddr, second: CellAddr) -> Self {
-        Self { first, second }
+        let (first, second) = normalize(first, second);
+        Self {
+            first,
+            second,
+            span: Span::Cells,
+        }
+    }
+
+    /// A range whose span is stated, with its corners already in order.
+    ///
+    /// Private: the span carries an invariant -- a whole-column range runs from row 1 to the
+    /// last row, a whole-row range from column 1 to the last column -- and the constructors in
+    /// `addr/range.rs` are the only places that establish it.
+    const fn with_span(first: CellAddr, second: CellAddr, span: Span) -> Self {
+        Self {
+            first,
+            second,
+            span,
+        }
     }
 
     /// A range covering exactly one cell.
@@ -348,17 +408,23 @@ impl RangeAddr {
         Self {
             first: cell,
             second: cell,
+            span: Span::Cells,
         }
     }
 
-    /// The first corner, as given.
+    /// The top-left corner.
     pub const fn first(self) -> CellAddr {
         self.first
     }
 
-    /// The second corner, as given.
+    /// The bottom-right corner.
     pub const fn second(self) -> CellAddr {
         self.second
+    }
+
+    /// What this range was written as.
+    pub const fn span(self) -> Span {
+        self.span
     }
 
     /// How many cells the rectangle covers.
@@ -370,6 +436,35 @@ impl RangeAddr {
         let columns = u64::from(self.first.column.abs_diff(self.second.column)) + 1;
         rows * columns
     }
+}
+
+/// Put two corners in top-left, bottom-right order.
+///
+/// Reordering is **component-wise**: the top row keeps the marker written with whichever corner
+/// supplied it, and so does the left column, independently.
+///
+/// Corner-wise reordering is not merely a different taste here, it is impossible. Normalizing
+/// `A9:C1` has to produce the corners `A1` and `C9`, and row 1 was written with `C1` while
+/// column A was written with `A9` — so no assignment of the two written corners to top-left and
+/// bottom-right preserves corner identity when exactly one axis inverts. Component-wise is the
+/// only reading under which "keeping each corner's absolute and relative markers" is satisfiable
+/// at all.
+const fn normalize(a: CellAddr, b: CellAddr) -> (CellAddr, CellAddr) {
+    let (top, top_anchor, bottom, bottom_anchor) = if a.row <= b.row {
+        (a.row, a.row_anchor, b.row, b.row_anchor)
+    } else {
+        (b.row, b.row_anchor, a.row, a.row_anchor)
+    };
+    let (left, left_anchor, right, right_anchor) = if a.column <= b.column {
+        (a.column, a.column_anchor, b.column, b.column_anchor)
+    } else {
+        (b.column, b.column_anchor, a.column, a.column_anchor)
+    };
+
+    (
+        CellAddr::from_parts(top, left, top_anchor, left_anchor),
+        CellAddr::from_parts(bottom, right, bottom_anchor, right_anchor),
+    )
 }
 
 /// A sheet name the interchange formats accept.
@@ -656,9 +751,8 @@ mod tests {
 
         assert_eq!(forwards.cell_count(), 27, "nine rows by three columns");
         assert_eq!(
-            backwards.cell_count(),
-            forwards.cell_count(),
-            "the count does not depend on corner order, even before normalization",
+            backwards, forwards,
+            "normalization makes C9:A1 the same range as A1:C9",
         );
     }
 

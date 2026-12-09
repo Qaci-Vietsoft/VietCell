@@ -57,7 +57,7 @@
   `crates/core/src/addr/r1c1.rs`; verify `R[-1]C[2]` from base `C3` resolves to row 2 column 5
   as relative, `R2C5` ignores the base as absolute, A1↔R1C1 conversion preserves anchoring, and
   `R[-5]C1` from base `A2` fails out of bounds.
-- [ ] 2.4 Implement range normalization and whole-row/whole-column ranges in
+- [x] 2.4 Implement range normalization and whole-row/whole-column ranges in
   `crates/core/src/addr/range.rs`; verify `C9:A1` equals `A1:C9`, `B:D` covers columns 2–4 over
   every row, and `3:7` covers rows 3–7 over every column.
 - [ ] 2.5 Implement sheet-qualified reference parsing and printing in

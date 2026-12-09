@@ -60,7 +60,7 @@
 - [x] 2.4 Implement range normalization and whole-row/whole-column ranges in
   `crates/core/src/addr/range.rs`; verify `C9:A1` equals `A1:C9`, `B:D` covers columns 2–4 over
   every row, and `3:7` covers rows 3–7 over every column.
-- [ ] 2.5 Implement sheet-qualified reference parsing and printing in
+- [x] 2.5 Implement sheet-qualified reference parsing and printing in
   `crates/core/src/addr/sheet_ref.rs`, quoting names that need it and doubling embedded
   apostrophes, including sheet ranges; verify a Vietnamese sheet name with diacritics
   round-trips byte-identically, a name containing an apostrophe prints doubled and reparses, and

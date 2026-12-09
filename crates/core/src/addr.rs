@@ -16,6 +16,7 @@
 pub mod a1;
 pub mod r1c1;
 pub mod range;
+pub mod sheet_ref;
 
 /// The last row of a worksheet. Rows are numbered from 1.
 pub const MAX_ROW: u32 = 1_048_576;
@@ -96,12 +97,20 @@ pub enum AddrError {
         first: &'static str,
         second: &'static str,
     },
+    /// A quoted sheet name with no closing apostrophe. Reported rather than read to the end of
+    /// the text, because a missing quote usually means the name itself is wrong.
+    UnterminatedQuote,
+    /// A quoted sheet name with no `!` after it, so nothing says what range it qualifies.
+    MissingSheetSeparator,
     /// A sheet name with no characters.
     SheetNameEmpty,
     /// A sheet name longer than the limit. Counted in characters.
     SheetNameTooLong { characters: usize, limit: usize },
     /// A sheet name containing a character the interchange formats reserve.
     SheetNameReservedChar { found: char },
+    /// A sheet name containing a control character. XML, which every interchange format here is
+    /// built on, cannot carry one at all, so such a name could never survive a save and reopen.
+    SheetNameControlChar { found: char },
     /// A sheet name starting or ending with an apostrophe, which quoting cannot express
     /// unambiguously.
     SheetNameEdgeApostrophe,
@@ -155,6 +164,12 @@ impl core::fmt::Display for AddrError {
                 f,
                 "a range cannot run from a {first} to a {second}; both ends must be the same kind",
             ),
+            Self::UnterminatedQuote => {
+                f.write_str("the quoted sheet name has no closing apostrophe")
+            }
+            Self::MissingSheetSeparator => {
+                f.write_str("a sheet name must be followed by `!` and the range it qualifies")
+            }
             Self::SheetNameEmpty => f.write_str("a sheet name cannot be empty"),
             Self::SheetNameTooLong { characters, limit } => write!(
                 f,
@@ -163,6 +178,12 @@ impl core::fmt::Display for AddrError {
             Self::SheetNameReservedChar { found } => write!(
                 f,
                 "a sheet name cannot contain `{found}`, which the file formats reserve",
+            ),
+            Self::SheetNameControlChar { found } => write!(
+                f,
+                "a sheet name cannot contain the control character U+{:04X}; \
+                 the file formats cannot store one",
+                u32::from(*found),
             ),
             Self::SheetNameEdgeApostrophe => {
                 f.write_str("a sheet name cannot start or end with an apostrophe")
@@ -498,6 +519,9 @@ impl SheetName {
         if let Some(found) = name.chars().find(|c| RESERVED_SHEET_CHARS.contains(c)) {
             return Err(AddrError::SheetNameReservedChar { found });
         }
+        if let Some(found) = name.chars().find(|c| c.is_control()) {
+            return Err(AddrError::SheetNameControlChar { found });
+        }
         if name.starts_with('\'') || name.ends_with('\'') {
             return Err(AddrError::SheetNameEdgeApostrophe);
         }
@@ -827,6 +851,24 @@ mod tests {
                 "{error} must quote {reserved:?}",
             );
         }
+    }
+
+    #[test]
+    fn a_control_character_in_a_name_is_rejected_and_identified() {
+        for bad in ['\u{0}', '\u{1}', '\t', '\n', '\r', '\u{7f}'] {
+            let error = SheetName::new(format!("Q1{bad}24"))
+                .expect_err("the file formats cannot store a control character");
+            assert_eq!(
+                error,
+                AddrError::SheetNameControlChar { found: bad },
+                "U+{:04X}",
+                u32::from(bad),
+            );
+        }
+        assert!(
+            SheetName::new("Báo cáo").is_ok(),
+            "an ordinary space is not a control character",
+        );
     }
 
     #[test]

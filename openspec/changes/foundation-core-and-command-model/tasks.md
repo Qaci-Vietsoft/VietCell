@@ -84,7 +84,7 @@
   comma-decimal Vietnamese text coerces to the right number, non-numeric Vietnamese text yields
   the wrong-value-type error, and a number coerces to its general form rather than any cell
   format.
-- [ ] 3.4 Implement cross-kind comparison and ordering in `crates/core/src/ord.rs`, with
+- [x] 3.4 Implement cross-kind comparison and ordering in `crates/core/src/ord.rs`, with
   case-insensitive equality and pluggable locale collation; verify numbers sort before text,
   Vietnamese names differing only in case compare equal, and vi-VN collation orders `D` before
   `Đ` using the Da Nang / Can Tho / Dak Lak case from the spec.

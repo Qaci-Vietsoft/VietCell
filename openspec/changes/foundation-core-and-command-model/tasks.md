@@ -22,9 +22,15 @@
   `assets/` and every dependency licence is recorded in `ATTRIBUTION.md` against a permitted
   licence list in `licences.toml`; verify an unrecorded fixture asset and a
   not-permitted-licence fixture each fail with the file or crate named.
-- [ ] 1.5 Implement `xtask ci` in `xtask/src/ci.rs` running fmt, clippy, test, `layers` and
-  `assets`, reporting each as passed, failed or skipped and never skipped-as-passed; verify the
-  command fails when a sub-check fails and that its output distinguishes a skipped check.
+- [x] 1.5 Implement `xtask ci` in `xtask/src/ci.rs` running fmt, clippy, test, `layers`,
+  `assets` and `lints`, reporting each as passed, failed or skipped and never
+  skipped-as-passed, with `--no-skips` to make a skip a failure so a sign-off can demand that
+  nothing was passed over; verify the command fails when a sub-check fails and that its output
+  distinguishes a skipped check. `lints` is `xtask/src/lints.rs`, added to this task's scope
+  because the `Non-test code does not panic` requirement has a scenario — a change that
+  silences a panic lint instead of fixing the code "fails and names the suppression" — that no
+  task implemented; it fails on an `allow` or `expect` attribute naming a guarded lint, and on
+  an edit that weakens or drops one from the workspace lint table.
 - [ ] 1.6 Add `.github/workflows/ci.yml` running `cargo xtask ci` on push and pull request;
   verify the workflow file is valid with `actionlint` and that a deliberately failing branch
   reports red.

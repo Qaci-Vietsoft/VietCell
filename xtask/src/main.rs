@@ -4,7 +4,9 @@
 //! skipped, never as passed.
 
 mod assets;
+mod ci;
 mod layers;
+mod lints;
 
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -15,6 +17,8 @@ usage: cargo xtask <subcommand>
 subcommands:
   layers    check the workspace against layers.toml
   assets    check asset and dependency provenance against ATTRIBUTION.md
+  lints     check that no guarded lint is silenced instead of fixed
+  ci        run every check; add --no-skips to fail on a check that did not run
 
 Run `cargo xtask` with no argument to see this message.
 ";
@@ -32,6 +36,11 @@ fn main() -> ExitCode {
         }
         "layers" => report("layers", layers::run(&repo_root().join("layers.toml"))),
         "assets" => report("assets", assets::run(&repo_root())),
+        "lints" => report("lints", lints::run(&repo_root())),
+        "ci" => {
+            let no_skips = std::env::args().any(|a| a == "--no-skips");
+            report("ci", ci::run(&repo_root(), no_skips))
+        }
         other => {
             eprintln!("xtask: unknown subcommand `{other}`");
             eprint!("{USAGE}");

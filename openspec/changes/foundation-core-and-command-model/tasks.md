@@ -75,7 +75,7 @@
   members and one interchange-text function; verify text round-trips for every member, that the
   text is identical regardless of locale, and that an unknown error text maps to the
   wrong-value-type error with a warning rather than a new variant.
-- [ ] 3.2 Implement error propagation helpers in `crates/core/src/value/propagate.rs`; verify a
+- [x] 3.2 Implement error propagation helpers in `crates/core/src/value/propagate.rs`; verify a
   broken-reference operand yields that error from arithmetic, that the first error in evaluation
   order wins when two operands are errors, and that an error-inspecting operation does not
   propagate.

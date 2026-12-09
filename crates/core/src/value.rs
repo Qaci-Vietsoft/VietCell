@@ -26,6 +26,8 @@
 //! [`CellError::ALL`] is the only other place a member is named — guarded by a test on its
 //! length, so adding a member without adding it there does not pass.
 
+pub mod propagate;
+
 /// Something a cell's value cannot be, as a value in its own right.
 ///
 /// Exactly ten members. The set is closed: a file declaring an error outside it does not get a

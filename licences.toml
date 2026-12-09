@@ -1,0 +1,47 @@
+# Licences a VietCell dependency may carry, and the assets policy `cargo xtask assets` enforces.
+#
+# VietCell ships under `MIT OR Apache-2.0`. A dependency may be added only if its licence
+# expression can be satisfied entirely from `permitted` below. Expressions are evaluated as
+# SPDX defines them: `OR` lets us choose one side, `AND` requires both, and `AND` binds tighter
+# than `OR`. So `Unlicense OR MIT` passes on MIT alone, while
+# `(MIT OR Apache-2.0) AND Unicode-3.0` passes only because Unicode-3.0 is permitted too.
+#
+# To add a licence here: say why in the same change, and check it imposes no obligation the
+# project cannot meet (attribution is fine; source disclosure and per-file copyleft are not).
+
+permitted = [
+  # The two the project itself uses.
+  "MIT",
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+
+  # Permissive, attribution-only.
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "Zlib",
+  "BSL-1.0",
+  "0BSD",
+
+  # Public domain or equivalent.
+  "Unlicense",
+  "CC0-1.0",
+
+  # Unicode data tables, which the collation and text work will need.
+  "Unicode-3.0",
+  "Unicode-DFS-2016",
+]
+
+# Recorded so a reviewer sees the exclusion is deliberate rather than an oversight. The check
+# only consults `permitted`; anything absent from it fails, whether or not it is named here.
+#
+#   GPL-2.0, GPL-3.0, LGPL-*, AGPL-* -- source-disclosure obligations the project cannot meet.
+#   MPL-2.0, EPL-2.0, CDDL-1.0       -- per-file copyleft; a weaker obligation, still one.
+#   SSPL-1.0, BUSL-1.1, Elastic-2.0  -- not open-source licences.
+#   CC-BY-NC-*, CC-BY-SA-*           -- non-commercial or share-alike asset terms.
+
+# Where assets live. Every file under this directory must be recorded in the attribution file.
+assets-dir = "assets"
+
+# The file that records provenance for assets and dependencies.
+attribution-file = "ATTRIBUTION.md"

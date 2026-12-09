@@ -18,7 +18,7 @@
   workspace manifests, failing on same-layer, upward, unassigned-crate and transitive
   forbidden-dependency edges; verify with fixture manifests that each of those four violations
   fails with the offending edge named, and that the real workspace passes.
-- [ ] 1.4 Implement `xtask assets` in `xtask/src/assets.rs` checking that every file under
+- [x] 1.4 Implement `xtask assets` in `xtask/src/assets.rs` checking that every file under
   `assets/` and every dependency licence is recorded in `ATTRIBUTION.md` against a permitted
   licence list in `licences.toml`; verify an unrecorded fixture asset and a
   not-permitted-licence fixture each fail with the file or crate named.

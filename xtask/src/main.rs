@@ -3,6 +3,7 @@
 //! `ci` is the single command that runs every check; until a check exists it is reported as
 //! skipped, never as passed.
 
+mod assets;
 mod layers;
 
 use std::path::PathBuf;
@@ -13,6 +14,7 @@ usage: cargo xtask <subcommand>
 
 subcommands:
   layers    check the workspace against layers.toml
+  assets    check asset and dependency provenance against ATTRIBUTION.md
 
 Run `cargo xtask` with no argument to see this message.
 ";
@@ -28,17 +30,24 @@ fn main() -> ExitCode {
             print!("{USAGE}");
             ExitCode::SUCCESS
         }
-        "layers" => match layers::run(&repo_root().join("layers.toml")) {
-            Ok(0) => ExitCode::SUCCESS,
-            Ok(_) => ExitCode::FAILURE,
-            Err(error) => {
-                eprintln!("xtask layers: {error}");
-                ExitCode::FAILURE
-            }
-        },
+        "layers" => report("layers", layers::run(&repo_root().join("layers.toml"))),
+        "assets" => report("assets", assets::run(&repo_root())),
         other => {
             eprintln!("xtask: unknown subcommand `{other}`");
             eprint!("{USAGE}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+/// Turn a check's outcome into an exit code. A check that could not run is a failure, never a
+/// silent pass.
+fn report<E: std::fmt::Display>(name: &str, outcome: Result<usize, E>) -> ExitCode {
+    match outcome {
+        Ok(0) => ExitCode::SUCCESS,
+        Ok(_) => ExitCode::FAILURE,
+        Err(error) => {
+            eprintln!("xtask {name}: {error}");
             ExitCode::FAILURE
         }
     }

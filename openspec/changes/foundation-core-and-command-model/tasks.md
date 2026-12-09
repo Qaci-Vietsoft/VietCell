@@ -33,7 +33,12 @@
   an edit that weakens or drops one from the workspace lint table.
 - [ ] 1.6 Add `.github/workflows/ci.yml` running `cargo xtask ci` on push and pull request;
   verify the workflow file is valid with `actionlint` and that a deliberately failing branch
-  reports red.
+  reports red. **Deliberately still open.** The file is written and committed, running
+  `cargo xtask ci --no-skips` on an ubuntu and a windows runner, and its YAML parses. Neither
+  half of the verification has been done: `actionlint` is not installed on the development
+  machine, and no run can be shown red or green because this work sits on a branch of a fork
+  and GitHub Actions is not enabled for it. Tick this task when the workflow has run on the
+  upstream repository and a deliberately failing branch has been shown to report red.
 - [ ] 1.7 Write `docs/architecture.md` recording the layer table, the forbidden-dependency
   rule, the no-`unsafe` and no-panic rules, and the clean-room provenance rules; verify every
   crate named in the doc exists in `layers.toml` with a test in `xtask` that compares the two.

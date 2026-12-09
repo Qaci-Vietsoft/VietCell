@@ -1,0 +1,56 @@
+# Runs the one check command the specification requires: layering, provenance, lint and test,
+# all through `cargo xtask ci`. Keeping CI to a single command means a contributor can reproduce
+# exactly what CI does by running that same command locally.
+#
+# `--no-skips` makes a check that did not run a failure. Without it a missing component or an
+# unreadable manifest would be reported as a skip and the run would still be green, which is the
+# "skipped reported as passed" outcome the specification forbids.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Read-only: nothing here publishes, comments or writes to the repository.
+permissions:
+  contents: read
+
+# A new push to the same branch supersedes the previous run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  # No RUSTFLAGS here on purpose. A global `-D warnings` would apply to dependency crates too,
+  # so a warning in someone else's code would break our build. `cargo xtask ci` passes
+  # `-D warnings` to clippy for our own crates, which is where it belongs.
+
+jobs:
+  check:
+    # Both platforms, because the checks do real path handling -- walking directories, turning
+    # separators into `/` -- and the project is developed on Windows while CI runs on Linux. A
+    # separator or line-ending regression should fail here, not in review.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # rustup is preinstalled on the runners; installing the toolchain explicitly pins what
+      # ran instead of inheriting whatever the image happens to ship. No third-party action is
+      # used here, so the workflow adds no supply-chain surface of its own.
+      - name: Install the toolchain
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy
+          rustup default stable
+          rustc --version
+          cargo --version
+          cargo fmt --version
+          cargo clippy --version
+
+      - name: Run every check
+        run: cargo xtask ci --no-skips

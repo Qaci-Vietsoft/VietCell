@@ -1,0 +1,195 @@
+# Architecture
+
+How VietCell is put together, and which of those decisions are enforced by a check rather than
+by review. Everything here is checked by `cargo xtask ci`; where a rule is only partly
+checkable, this document says which part is not.
+
+The authority for the layer assignment is [`layers.toml`](../layers.toml), not this page. A test
+in `xtask` compares the two in both directions, so a crate named here that is not assigned a
+layer fails, and so does a crate assigned a layer that this page never mentions.
+
+## Layers
+
+Every crate has exactly one layer, and **a crate may depend only on crates in strictly lower
+layers**. There is no exception and no mechanism for one. The numbering is sparse on purpose:
+the gap at 4 leaves room to split layer 3 or 5 later without renumbering everything above it.
+
+| Layer | What lives there | Crates |
+|---|---|---|
+| **L0** | Vocabulary and self-contained formats. Depends on nothing else in VietCell. | `vietcell-core`, `vietcell-i18n`, `vietcell-numfmt`, `vietcell-pdf` |
+| **L1** | Language and text processing over the layer-0 vocabulary. | `vietcell-formula`, `vietcell-functions`, `vietcell-spell`, `vietcell-python` |
+| **L2** | The document: what is stored, how it recalculates, how it is read and written. | `vietcell-model`, `vietcell-calc`, `vietcell-io` |
+| **L3** | Toolkit-free drawing: geometry and primitives, no surface and no window. | `vietcell-chart` |
+| **L5** | The session: documents, the command registry, history, and assistance over them. | `vietcell-engine`, `vietcell-assist` |
+| **L6** | Interfaces a person or an agent drives. **The first layer allowed a GUI toolkit.** | `vietcell-ui`, `vietcell-agent` |
+| **L7** | Binaries. Each wires one interface to the engine and owns its platform concerns. | `vietcell`, `vietcell-cli`, `vietcell-web` |
+| **L8** | Repository tooling. Not shipped, not depended on by any product crate. | `xtask` |
+
+`xtask` is assigned a layer rather than exempted, because the rule is that *every* crate has
+exactly one. Putting it above the applications says the truthful thing: it may use anything
+below it, and nothing in the product may use it.
+
+A crate named in `layers.toml` need not exist yet. The specification plans sixteen changes and
+each creates its crates when its turn comes, so the manifest is the whole intended architecture
+and the check tolerates an entry with no crate behind it. The reverse is the error the check
+exists to catch: a crate in the workspace with no entry in the manifest.
+
+### Why the engine comes first
+
+The layering exists to keep one property true: **every feature works without the GUI**. The
+interface is a client of the engine, never the place behaviour lives. Three consequences follow,
+and each is checked:
+
+- The engine and everything below it must build and run with no interface crate present.
+- Every state change goes through a registered command, so whatever a panel can do, the command
+  line and the agent interface can do too.
+- The interface can be replaced — a different toolkit, a browser build, no interface at all —
+  without touching anything below L6.
+
+## The forbidden-dependency rule
+
+**No crate below L6 may depend, directly or transitively, on a GUI toolkit, windowing,
+graphics-surface or native file-dialog crate.** The specification states these as categories so
+the toolkit stays a later decision; the concrete crate names are listed in `layers.toml` under
+`[forbidden]`, grouped by category. Add a name there when a new one appears; never add an
+exception below L6.
+
+`cargo xtask layers` reports the shortest path from the offending crate to the forbidden one,
+because the useful question about a transitive edge is which dependency pulled it in — for
+example `vietcell-calc -> some-helper -> winit`, not merely "calc reaches winit".
+
+### Which dependency kinds count
+
+This differs by rule, deliberately.
+
+- **Layer edges count every kind, dev-dependencies included.** A test in a layer-0 crate that
+  reaches for the interface crate is exactly the mistake layering prevents, whether or not it
+  ships.
+- **The forbidden closure counts normal and build dependencies only.** The requirement is about
+  what the engine resolves when it is built, and dev-dependencies are not resolved for a normal
+  build.
+
+### A limitation worth knowing
+
+`cargo xtask layers` reads `cargo metadata --all-features`. That resolve graph **unions
+platform-conditional dependencies** rather than resolving them per target, so once
+`vietcell-ui` carries a toolkit and `vietcell-web` carries browser-only dependencies, it may
+show an edge that does not exist for a given target. It is the fast approximation, run on every
+change.
+
+The authoritative per-target confirmation is building the engine and everything below it alone
+and inspecting the resolved graph with `cargo tree`, which is what the integration check in this
+change does. Treat a disagreement between the two as the `cargo tree` result being right.
+
+## Unsafe code is forbidden
+
+`[workspace.lints.rust] unsafe_code = "forbid"` in the workspace manifest. **VietCell declares
+no module exempt from this rule**, and there is no path to one:
+
+- An `unsafe` block or an `unsafe` function body fails to compile.
+- `forbid` rather than `deny` is the point: adding `#[allow(unsafe_code)]` is itself a compile
+  error (`E0453: allow(unsafe_code) incompatible with previous forbid`), so a local exemption
+  cannot be written at all.
+- Lowering `forbid` to `deny` in the manifest would compile and would make every local exemption
+  work again, so `cargo xtask lints` fails on that edit.
+
+## Non-test code does not panic
+
+Non-test code must not panic on any input — malformed files, hostile formulas, values at the
+grid bounds. A fallible operation returns an error the caller can report instead of aborting.
+
+Four clippy lints are **denied**, not warned, in `[workspace.lints.clippy]`: `unwrap_used`,
+`expect_used`, `panic`, `indexing_slicing`.
+
+Tests are exempt, through `clippy.toml` rather than through attributes:
+
+```toml
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-indexing-slicing-in-tests = true
+```
+
+The distinction matters. These keys *scope* the lints to non-test code, which is what the
+requirement asks for. An `allow` or `expect` attribute, by contrast, silences the lint where it
+fired — so **every such attribute naming a guarded lint is a violation**, and `cargo xtask
+lints` fails on it, naming the file, the line and the attribute. A lint is a thing to fix, not a
+thing to turn off.
+
+`panic = "unwind"` is kept on the release profile. The never-crash guard wraps command execution
+in `catch_unwind` and restores the document, selection and history from a pre-run snapshot;
+aborting on panic would turn a recoverable command failure into a lost document.
+
+### Nothing partial is reported as success
+
+A command's outcome is one of `Done`, `DoneWithWarnings`, `Partial`, `Unsupported` or `Failed`.
+`Partial` and `Unsupported` are distinct variants precisely so neither can be rendered as
+success — in the interface, on the command line, or in an agent result. The same discipline
+applies to the checks themselves: `cargo xtask ci` reports a check as passed, failed or
+**skipped**, never collapsing a skip into a pass, and `--no-skips` turns a skip into a failure
+where a sign-off demands that nothing was passed over.
+
+## Clean room and provenance
+
+VietCell targets Microsoft Excel's observable behaviour. The boundary is strict:
+
+**Permitted sources.** Public documentation, published interchange specifications
+(ECMA-376 / ISO-IEC 29500), and observation of the product as a user. A requirement describing
+another product's behaviour records which public document or observation it came from.
+
+**Not permitted.** Decompilation; reading another product's installation; copying code, assets
+or interface wording. An agent that writes VietCell code does not operate the target product or
+read its install; an agent that observes the product writes a behaviour specification only.
+
+**Naming.** A user-visible feature is never named with another company's trademarked product or
+feature name. Features are described in VietCell's own words.
+
+**GridCraft** is readable under MIT-OR-Apache with attribution, and is used as a reference for
+engineering approach. Code is not copied from it.
+
+### What the provenance check enforces
+
+`cargo xtask assets` is the mechanical half, and it cannot see intent — it checks what is
+recordable:
+
+- Every file under `assets/` has a row in [`ATTRIBUTION.md`](../ATTRIBUTION.md) naming where it
+  came from. A row with a blank origin records nothing and fails.
+- Every third-party dependency has a row with its licence. A direct dependency must also say
+  why it is here; a transitive one arrives as a consequence and only needs listing.
+- A row for a file or crate that no longer exists fails, so the record cannot drift into
+  fiction.
+- A recorded licence that no longer matches what the crate declares fails, so a relicence cannot
+  pass unnoticed.
+- Every licence must be satisfiable from the `permitted` list in
+  [`licences.toml`](../licences.toml).
+
+Licence expressions are **evaluated as SPDX defines them**, not compared as strings. `OR` lets
+the project choose one side, `AND` requires both, `AND` binds tighter than `OR`, and
+`WITH <exception>` is part of the identifier because a different exception is a different
+licence. The dependency tree already contains a case string matching gets wrong: `unicode-ident`
+declares `(MIT OR Apache-2.0) AND Unicode-3.0`, which passes only because `Unicode-3.0` is
+permitted as well, while `memchr`'s `Unlicense OR MIT` passes on MIT alone.
+
+The clean-room rules about copying and naming are **not mechanically checked**. They are a
+review obligation, recorded per change.
+
+## Running the checks
+
+One command runs everything, locally and in CI:
+
+```
+cargo xtask ci              # fmt, clippy, test, layers, assets, lints
+cargo xtask ci --no-skips   # as above, but a check that did not run is a failure
+```
+
+The individual checks, when you want one:
+
+| Command | What it enforces |
+|---|---|
+| `cargo xtask layers` | the layer graph and the forbidden-dependency rule |
+| `cargo xtask assets` | asset and dependency provenance, and permitted licences |
+| `cargo xtask lints` | that no guarded lint is silenced instead of fixed |
+
+CI runs `cargo xtask ci --no-skips` on an Ubuntu and a Windows runner. Two platforms because the
+checks walk directories and normalise path separators, while the project is developed on Windows
+and CI would otherwise only ever run on Linux.

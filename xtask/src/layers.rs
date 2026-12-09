@@ -854,3 +854,121 @@ windowing = ["some-window"]
         );
     }
 }
+
+/// Tests that keep `docs/architecture.md` honest about the layer manifest.
+///
+/// The task behind this module asks that every crate named in the document exists in
+/// `layers.toml`. The reverse is checked too, because the way a layer table goes stale is by
+/// omission: a change adds a crate to the manifest and forgets the prose.
+#[cfg(test)]
+mod architecture_doc {
+    use super::*;
+
+    const DOC: &str = include_str!("../../docs/architecture.md");
+    const MANIFEST: &str = include_str!("../../layers.toml");
+
+    /// Every crate name the document mentions in backticks.
+    ///
+    /// Only a span whose whole content is a crate name counts, so prose like
+    /// `vietcell-calc -> some-helper -> winit` and commands like `cargo xtask ci` are not
+    /// mistaken for one.
+    fn crates_named_in_doc() -> BTreeSet<String> {
+        let mut found = BTreeSet::new();
+        let mut inside = false;
+        let mut current = String::new();
+        for ch in DOC.chars() {
+            if ch == '`' {
+                if inside && is_crate_name(current.trim()) {
+                    found.insert(current.trim().to_owned());
+                }
+                current.clear();
+                inside = !inside;
+            } else if inside {
+                current.push(ch);
+            }
+        }
+        found
+    }
+
+    /// Whether a token is one of VietCell's crate names or the tooling crate.
+    fn is_crate_name(token: &str) -> bool {
+        if token == "xtask" {
+            return true;
+        }
+        let Some(rest) = token.strip_prefix("vietcell") else {
+            return false;
+        };
+        rest.is_empty()
+            || (rest.starts_with('-')
+                && rest.split('-').skip(1).all(|part| {
+                    !part.is_empty()
+                        && part
+                            .chars()
+                            // Digits are part of a crate name: `vietcell-i18n`.
+                            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
+                }))
+    }
+
+    fn declared() -> BTreeSet<String> {
+        match Plan::from_toml(MANIFEST) {
+            Ok(plan) => plan.level_of.keys().cloned().collect(),
+            Err(e) => unreachable!("the committed layers.toml must parse: {e}"),
+        }
+    }
+
+    #[test]
+    fn every_crate_named_in_the_document_is_assigned_a_layer() {
+        let undeclared: Vec<String> = crates_named_in_doc()
+            .difference(&declared())
+            .cloned()
+            .collect();
+        assert!(
+            undeclared.is_empty(),
+            "docs/architecture.md names crates that layers.toml does not assign a layer: {undeclared:?}",
+        );
+    }
+
+    #[test]
+    fn every_crate_assigned_a_layer_is_named_in_the_document() {
+        let unmentioned: Vec<String> = declared()
+            .difference(&crates_named_in_doc())
+            .cloned()
+            .collect();
+        assert!(
+            unmentioned.is_empty(),
+            "layers.toml assigns these crates a layer but docs/architecture.md never mentions \
+             them, so the document is already out of date: {unmentioned:?}",
+        );
+    }
+
+    #[test]
+    fn the_document_states_the_interface_layer_the_manifest_declares() {
+        let plan = match Plan::from_toml(MANIFEST) {
+            Ok(plan) => plan,
+            Err(e) => unreachable!("the committed layers.toml must parse: {e}"),
+        };
+        let stated = format!("**L{}**", plan.ui_layer);
+        assert!(
+            DOC.contains(&stated),
+            "the document must name L{} as a layer; the forbidden-dependency rule is written \
+             against it",
+            plan.ui_layer,
+        );
+    }
+
+    #[test]
+    fn the_extractor_ignores_prose_and_commands() {
+        assert!(is_crate_name("vietcell"));
+        assert!(is_crate_name("vietcell-core"));
+        assert!(is_crate_name("xtask"));
+        assert!(!is_crate_name("cargo xtask ci"));
+        assert!(!is_crate_name("vietcell-calc -> some-helper -> winit"));
+        assert!(!is_crate_name("winit"));
+        assert!(!is_crate_name("vietcell-"));
+        assert!(!is_crate_name("unicode-ident"));
+        assert!(
+            is_crate_name("vietcell-i18n"),
+            "a digit is part of a crate name"
+        );
+    }
+}

@@ -71,7 +71,7 @@
 
 ## 3. Core vocabulary: values, errors and serials
 
-- [ ] 3.1 Implement `Value` and `CellError` in `crates/core/src/value.rs` with the ten error
+- [x] 3.1 Implement `Value` and `CellError` in `crates/core/src/value.rs` with the ten error
   members and one interchange-text function; verify text round-trips for every member, that the
   text is identical regardless of locale, and that an unknown error text maps to the
   wrong-value-type error with a warning rather than a new variant.

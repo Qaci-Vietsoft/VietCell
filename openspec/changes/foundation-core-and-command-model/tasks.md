@@ -45,7 +45,7 @@
 
 ## 2. Core vocabulary: addresses
 
-- [ ] 2.1 Create `crates/core` (`vietcell-core`) with `addr.rs` defining `CellAddr`,
+- [x] 2.1 Create `crates/core` (`vietcell-core`) with `addr.rs` defining `CellAddr`,
   `RangeAddr` and `SheetRef` with bounds-checked constructors (1,048,576 × 16,384); verify unit
   tests reject row 0, column `XFE` and row 1,048,577 with an out-of-bounds error naming the
   component.

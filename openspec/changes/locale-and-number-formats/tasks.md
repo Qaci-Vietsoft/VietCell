@@ -1,0 +1,132 @@
+# Tasks
+
+## 1. Locale data and loading
+
+- [ ] 1.1 Define the `Locale` structure and its required conventions in
+  `crates/i18n/src/locale.rs`, with a loader that rejects an incomplete definition; verify a
+  fixture locale missing the grouping separator fails to load naming that convention.
+- [ ] 1.2 Add the locale files `crates/i18n/locales/en-US.toml` and
+  `crates/i18n/locales/vi-VN.toml` with every required convention, and a build-time validation
+  step in `crates/i18n/build.rs`; verify the build fails when a required key is removed from
+  either file.
+- [ ] 1.3 Assert the vi-VN values in `crates/i18n/tests/it/main.rs` — comma decimal, dot
+  grouping, three-digit groups, semicolon list separator, đồng symbol trailing with a
+  non-breaking space, day-month-year order, 24-hour time, Monday first; verify each as its own
+  assertion so a regression names the convention.
+- [ ] 1.4 Implement locale selection in `crates/engine/src/locale.rs` — explicit user setting,
+  otherwise the operating system's regional setting, otherwise the documented default — with the
+  substitution reported in the result; verify an unknown system locale activates the default and
+  the report names both the requested and the used locale.
+- [ ] 1.5 Implement the `data.setLocale` command in `crates/engine/src/cmd/data_locale.rs`,
+  changing display without rewriting stored values and adding no undo step; verify cell values
+  are byte-identical after a locale switch and that history length is unchanged.
+- [ ] 1.6 Store and report the workbook's authoring locale in `crates/model/src/workbook.rs`
+  (lands with `workbook-model-and-editing`, which creates that crate; until then the locale is
+  session state only);
+  verify opening a workbook authored under another locale reports it, and that saving from vi-VN
+  updates the stored locale while rewriting no cell.
+- [ ] 1.7 Document the locale model, the vi-VN values and their sources in
+  `docs/localization.md`; verify a test compares the vi-VN table in the doc against the loaded
+  locale.
+
+## 2. Format-code parsing
+
+- [ ] 2.1 Create `crates/numfmt` (`vietcell-numfmt`, layer 0) with `parse.rs` splitting a code
+  into at most four sections and applying the documented fallbacks for one, two and three
+  sections; verify a two-section code formats a negative with its second section, a four-section
+  code uses its fourth for text, and a five-section code fails naming the count.
+- [ ] 2.2 Implement digit, optional-digit and aligning-space placeholders in
+  `crates/numfmt/src/parse/digits.rs`; verify the integer part is never truncated, a fractional
+  third decimal of 5 rounds the second up, and an optional fractional placeholder omits a
+  trailing zero and its separator.
+- [ ] 2.3 Implement grouping, thousands scaling and percent in
+  `crates/numfmt/src/parse/scale.rs`; verify a trailing grouping separator scales by a thousand
+  with the stored value unchanged, and that 0.075 under a one-decimal percent code displays as
+  7.5 with the locale decimal separator.
+- [ ] 2.4 Implement date and time patterns with minute-versus-month resolved during parsing in
+  `crates/numfmt/src/parse/datetime.rs`; verify the same letter resolves to minutes after an hour
+  pattern and to a month after a day pattern, and that a text value under a date code is not
+  converted.
+- [ ] 2.5 Implement bracketed elapsed-time patterns in `crates/numfmt/src/parse/elapsed.rs`;
+  verify a 30-hour serial shows 30 under an elapsed pattern and 6 under an ordinary one.
+- [ ] 2.6 Implement fraction and scientific forms in `crates/numfmt/src/parse/forms.rs`; verify a
+  two-digit denominator limit picks the nearest fraction under 100 and that a scientific code
+  requiring a sign shows the exponent sign and digit count it specifies.
+- [ ] 2.7 Implement literals, quoting, escaping, repeat-and-fill and width padding in
+  `crates/numfmt/src/parse/literal.rs`; verify repeat fills a widened column with its character
+  and that padding reserves width without drawing the character.
+- [ ] 2.8 Implement section colours and comparison conditions in
+  `crates/numfmt/src/parse/select.rs`; verify a red negative section colours only the displayed
+  text, a condition selects a later section when it does not match, and an undocumented colour
+  name fails leaving the previous format in place.
+- [ ] 2.9 Add the hostile-input sweep for format codes in `crates/numfmt/tests/it/main.rs`
+  (empty code, unbalanced brackets and quotes, 100,000-character codes, nested conditions,
+  embedded NUL); verify each returns an error and none panics.
+
+## 3. Formatting values
+
+- [ ] 3.1 Implement `format(value, &Format, &Locale, width)` in
+  `crates/numfmt/src/format.rs` as a pure function taking the locale explicitly, with a
+  documented unconstrained-width variant; verify the same value and code produce different
+  grouping under en-US and vi-VN from one call site.
+- [ ] 3.2 Implement the General format, including the fixed-to-scientific switch and the
+  width-overflow marker, in `crates/numfmt/src/general.rs`; verify a very large number in a
+  narrow column shows scientific, a date too wide shows the overflow marker and recovers on
+  widening, and a fractional number under vi-VN uses a comma.
+- [ ] 3.3 Implement format-code interning and the parse cache in
+  `crates/numfmt/src/cache.rs`; verify a benchmark in `crates/numfmt/benches` shows formatting
+  ten thousand cells sharing one code parses that code once.
+- [ ] 3.4 Add the built-in format catalogue with the vi-VN đồng currency, accounting, short and
+  long date and 24-hour time entries in `crates/numfmt/src/builtin.rs`, names supplied through
+  the translation system; verify the đồng entry places the symbol after the amount with dot
+  grouping and no decimals, the short date is day-month-year, and the catalogue listing is
+  Vietnamese when the interface language is.
+- [ ] 3.5 Add a corpus test in `crates/numfmt/tests/corpus.rs` of format codes taken from the
+  published format specification with their expected output per locale, each case citing its
+  source; verify every case passes and that an unsourced case fails the corpus lint.
+- [ ] 3.6 Document the format-code language, the General format and the built-in catalogue in
+  `docs/number-formats.md`; verify every directive the doc lists is accepted by the parser, with
+  a test driving the doc's table.
+
+## 4. Text services
+
+- [ ] 4.1 Implement NFC normalization at the entry boundary in
+  `crates/core/src/text/normalize.rs`, applied by typed entry, paste and import; verify a
+  precomposed and a decomposed spelling of the same Vietnamese word store identically, compare
+  equal and give the same character count, and that text in an unaffected script is byte-unchanged.
+- [ ] 4.2 Implement Vietnamese-aware case folding in `crates/core/src/text/case.rs`; verify
+  uppercasing preserves tone marks in place, and that D with stroke folds to its own pair and is
+  not equal to plain D.
+- [ ] 4.3 Implement `sort_key(&str, &Locale)` with the vi-VN tailoring table in
+  `crates/core/src/text/collate.rs`, as a multi-level key over base letter, diacritic, tone and
+  case; verify A, A-with-breve and A-with-circumflex order in that sequence, every D word
+  precedes every D-with-stroke word, and words differing only by tone order in the conventional
+  sequence.
+- [ ] 4.4 Add a Vietnamese ordering fixture in `crates/core/tests/collation_vi.rs` — a list of
+  personal and place names in the order a Vietnamese reader expects, with the list's source
+  recorded; verify sorting the shuffled list reproduces the fixture order exactly.
+- [ ] 4.5 Report the collation locale in sort results in `crates/engine/src/cmd/sort.rs`; verify
+  a sort result names the locale used, and that the same column sorted under two locales gives
+  two stable, reproducible orders.
+- [ ] 4.6 Implement `match_text` with explicit `ignore_case` and `ignore_diacritics` options in
+  `crates/core/src/text/match.rs`, with no global mode; verify default matching distinguishes a
+  diacritic-bearing word from its bare spelling, the opt-in finds both, and a lookup function
+  stays diacritic-sensitive while the find interface has the option enabled.
+- [ ] 4.7 Extend the hostile-input sweep in `crates/core/tests/it/main.rs` with text services
+  (a base character plus thousands of combining marks, one-megabyte strings, unpaired surrogates
+  in imported bytes); verify each completes or errors, none panics, and invalid import bytes
+  produce a located warning and a replacement character.
+- [ ] 4.8 Document normalization, folding, the collation tailoring and the opt-in
+  diacritic-insensitive matching in `docs/text-services.md`, including the stated consequence
+  that decomposed input is re-encoded; verify the doc's examples run as a doc test.
+
+## 5. Integration checks
+
+- [ ] 5.1 Add an integration test in `crates/engine/tests/it/main.rs` entering Vietnamese dates,
+  đồng amounts and names under vi-VN, sorting them, switching the data locale to en-US and back;
+  verify every stored value is byte-identical throughout and only the display text changes.
+- [ ] 5.2 Verify the locale-aware list separator end to end once `formula-engine` lands: a
+  semicolon-separated formula typed under vi-VN parses, saves with interchange commas, and an
+  ambiguous comma fails with the expected-separator message in Vietnamese.
+- [ ] 5.3 Run `cargo xtask ci` and record what passed, what was skipped and why; verify the
+  translation coverage check reports vi-VN complete for the keys this change adds.

@@ -1,0 +1,54 @@
+schema: spec-driven
+
+context: |
+  VietCell is a greenfield, self-reliant ("tu chu") spreadsheet application written in
+  pure Rust. There is no code in this repository yet: every change is a greenfield
+  design, so artifacts must not claim to describe existing behaviour.
+
+  Target and clean-room limits. The behavioural target is Microsoft Excel (Microsoft 365).
+  Requirements about Excel MUST be derived only from Microsoft's public documentation,
+  published file-format specifications (ECMA-376 / ISO-IEC 29500), and black-box
+  observation of Excel as a user. It is forbidden to decompile Excel, read files inside
+  an Office installation, or copy Microsoft's code, assets or UI wording. Feature names
+  MUST be described in our own words and MUST NOT reuse another company's trademarked
+  product or feature names. Excel's worksheet function names and number-format codes are
+  a documented interchange contract and may be implemented by name.
+
+  GridCraft (github.com/storytold/gridcraft, MIT OR Apache-2.0) is an allowed reference
+  that may be read and learned from, and whose code may be reused only with attribution
+  recorded in ATTRIBUTION.md in the same change. VietCell keeps its own architecture and
+  its own code; "learned from GridCraft" is not a licence to vendor its crates silently.
+
+  Architecture invariants every change must respect:
+  - Engine-first layering, enforced by a layer check. No crate below the UI layer may
+    depend on a GUI toolkit, windowing or native dialog crate, so the UI is replaceable.
+  - Every state change goes through one registered command executed as
+    `Session::execute(id, params)`. Panels and menus MUST NOT mutate engine state directly.
+  - Every feature MUST be reachable without a GUI, through the CLI and the agent
+    (MCP) interface. A GUI-only feature is incomplete.
+  - Non-test code MUST NOT panic, and `unsafe` is forbidden workspace-wide.
+  - Partial, stubbed or unsupported behaviour MUST be reported as such to the user, in
+    the GUI and in CLI and automation results; it MUST NOT be presented as success.
+
+  Localization. Vietnamese (vi-VN) is a first-class locale, not an afterthought: it is a
+  shipping requirement of every user-facing change, alongside English. English strings are
+  the translation keys. Vietnamese collation, currency, date order and the locale argument
+  separator are product requirements, not polish.
+
+  Accessibility. Every UI requirement must be operable by keyboard with no focus trap,
+  expose role, name and state, and meet WCAG 2 contrast (4.5:1 text, 3:1 glyphs).
+
+  Artifact language: write artifacts in English. Vietnamese appears as product behaviour
+  (locale requirements, translated user-facing strings), not as the language of the
+  specification text.
+
+rules:
+  proposal:
+    - State explicitly what is out of scope and which other VietCell changes own it.
+    - Name the dependency on other changes rather than restating their requirements.
+  specs:
+    - Requirements must be behavioural and verifiable, and must not name Microsoft
+      trademarked feature names as VietCell's own feature names.
+    - Every user-facing requirement must state its Vietnamese-locale obligation.
+  tasks:
+    - Each task must name the crate or file it lands in and how it is verified.

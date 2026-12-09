@@ -7,11 +7,13 @@
   `panic`, `indexing_slicing`) in `[workspace.lints.clippy]`, and `panic = "unwind"` on the
   release profile; verify `cargo clippy --workspace --all-targets -- -D warnings` passes on the
   empty workspace and that a scratch `unsafe {}` block fails to compile.
-- [ ] 1.2 Add `layers.toml` at the repository root assigning every planned crate its layer
-  (L0 `vietcell-core`, `vietcell-i18n`; L1 `vietcell-formula`, `vietcell-functions`; L2
-  `vietcell-model`, `vietcell-calc`, `vietcell-io`; L3 `vietcell-render`; L5 `vietcell-engine`;
-  L6 `vietcell-ui`, `vietcell-agent`; L7 `apps/*`) with the forbidden-crate list for sub-UI
-  layers; verify the file parses in the check added next.
+- [x] 1.2 Add `layers.toml` at the repository root assigning every planned crate its layer
+  (L0 `vietcell-core`, `vietcell-i18n`, `vietcell-numfmt`, `vietcell-pdf`; L1
+  `vietcell-formula`, `vietcell-functions`, `vietcell-spell`, `vietcell-python`; L2
+  `vietcell-model`, `vietcell-calc`, `vietcell-io`; L3 `vietcell-chart`; L5 `vietcell-engine`,
+  `vietcell-assist`; L6 `vietcell-ui`, `vietcell-agent`; L7 `apps/*`; L8 `xtask`, which is
+  tooling and is assigned a layer because every workspace crate must have exactly one) with the
+  forbidden-crate list for sub-UI layers; verify the file parses in the check added next.
 - [ ] 1.3 Implement `xtask layers` in `xtask/src/layers.rs` reading `layers.toml` and the
   workspace manifests, failing on same-layer, upward, unassigned-crate and transitive
   forbidden-dependency edges; verify with fixture manifests that each of those four violations

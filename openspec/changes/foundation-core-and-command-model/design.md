@@ -43,11 +43,16 @@ every manifest and fails on a same-layer or upward edge, an unassigned crate, or
 path from a sub-UI crate to a crate on the forbidden list (GUI toolkit, windowing,
 graphics-surface, native dialogs).
 
-Planned assignment: L0 `vietcell-core` (addresses, values, errors, serials), L0 `vietcell-i18n`
-(translation lookup); L1 `vietcell-formula`, `vietcell-functions`; L2 `vietcell-model`,
-`vietcell-calc`, `vietcell-io`; L3 `vietcell-render`; L5 `vietcell-engine`; L6 `vietcell-ui`,
-`vietcell-agent`; L7 `apps/*`. Gaps in the numbering are deliberate so a layer can be inserted
-without renumbering.
+Planned assignment: L0 `vietcell-core` (addresses, values, errors, serials), `vietcell-i18n`
+(translation lookup), `vietcell-numfmt`, `vietcell-pdf`; L1 `vietcell-formula`,
+`vietcell-functions`, `vietcell-spell`, `vietcell-python`; L2 `vietcell-model`,
+`vietcell-calc`, `vietcell-io`; L3 `vietcell-chart`; L5 `vietcell-engine`, `vietcell-assist`;
+L6 `vietcell-ui`, `vietcell-agent`; L7 `apps/*`; L8 `xtask`. Gaps in the numbering are
+deliberate so a layer can be inserted without renumbering.
+
+A crate named here need not exist yet: each change creates its crates when its turn comes, so
+the manifest is the whole intended architecture and the check tolerates an entry with no crate.
+A workspace crate missing from the manifest is the error the check exists to catch.
 
 *Alternative considered:* rely on `cargo-deny`'s ban list alone. Rejected — it catches forbidden
 crates but not the direction of our own edges, which is the error that actually happens.

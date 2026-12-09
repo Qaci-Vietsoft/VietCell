@@ -65,7 +65,7 @@
   apostrophes, including sheet ranges; verify a Vietnamese sheet name with diacritics
   round-trips byte-identically, a name containing an apostrophe prints doubled and reparses, and
   an unqualified reference resolves against the context's active sheet.
-- [ ] 2.6 Add the hostile-input sweep for addresses in `crates/core/tests/it/main.rs`
+- [x] 2.6 Add the hostile-input sweep for addresses in `crates/core/tests/it/main.rs`
   (empty string, only `$`, 40,000-character column runs, mixed notations, embedded NUL,
   unbalanced quotes); verify every input returns an error and none panics.
 

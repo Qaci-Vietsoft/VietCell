@@ -88,7 +88,7 @@
   case-insensitive equality and pluggable locale collation; verify numbers sort before text,
   Vietnamese names differing only in case compare equal, and vi-VN collation orders `D` before
   `Đ` using the Da Nang / Can Tho / Dak Lak case from the spec.
-- [ ] 3.5 Implement date and time serials over `chrono` in `crates/core/src/serial.rs` for the
+- [x] 3.5 Implement date and time serials over `chrono` in `crates/core/src/serial.rs` for the
   1900 and 1904 systems, with the serial-60 interchange shim isolated and named as such; verify
   serial 45,000 is 2023-03-15 under 1900 and four years and a day later under 1904, that a 0.5
   fraction is noon, that serial 60 round-trips and serial 61 is 1900-03-01, and that the 1904

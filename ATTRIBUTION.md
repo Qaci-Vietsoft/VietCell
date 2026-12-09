@@ -16,6 +16,7 @@ it is here.
 
 | Crate | Licence | Why it is here |
 |---|---|---|
+| `chrono` | MIT OR Apache-2.0 | calendar arithmetic for date serials; the specification requires a date library rather than hand-rolled month and leap-year tables |
 | `serde` | MIT OR Apache-2.0 | derives the deserializers for those two policy files |
 | `serde_json` | MIT OR Apache-2.0 | reads cargo metadata output, which is how the checks see the real dependency graph |
 | `toml` | MIT OR Apache-2.0 | reads layers.toml and licences.toml, the two declared policies the checks enforce |
@@ -26,11 +27,13 @@ this file changing.
 
 | Crate | Licence | Why it is here |
 |---|---|---|
+| `autocfg` | Apache-2.0 OR MIT | |
 | `equivalent` | Apache-2.0 OR MIT | |
 | `hashbrown` | MIT OR Apache-2.0 | |
 | `indexmap` | Apache-2.0 OR MIT | |
 | `itoa` | MIT OR Apache-2.0 | |
 | `memchr` | Unlicense OR MIT | |
+| `num-traits` | MIT OR Apache-2.0 | |
 | `proc-macro2` | MIT OR Apache-2.0 | |
 | `quote` | MIT OR Apache-2.0 | |
 | `serde_core` | MIT OR Apache-2.0 | |

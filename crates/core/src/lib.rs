@@ -8,4 +8,5 @@
 //! translation system. An error here never contains a user-facing message.
 
 pub mod addr;
+pub mod coerce;
 pub mod value;

@@ -79,7 +79,7 @@
   broken-reference operand yields that error from arithmetic, that the first error in evaluation
   order wins when two operands are errors, and that an error-inspecting operation does not
   propagate.
-- [ ] 3.3 Implement coercion to number, text and logical in `crates/core/src/coerce.rs`, taking
+- [x] 3.3 Implement coercion to number, text and logical in `crates/core/src/coerce.rs`, taking
   the locale's numeric conventions as input; verify blank coerces to 0, dot-grouped
   comma-decimal Vietnamese text coerces to the right number, non-numeric Vietnamese text yields
   the wrong-value-type error, and a number coerces to its general form rather than any cell

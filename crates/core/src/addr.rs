@@ -13,6 +13,8 @@
 //! was wrong, rather than a sentence: the sentence belongs to a layer that has the translation
 //! system, which layer 0 cannot reach.
 
+pub mod a1;
+
 /// The last row of a worksheet. Rows are numbered from 1.
 pub const MAX_ROW: u32 = 1_048_576;
 
@@ -75,6 +77,16 @@ pub enum AddrError {
         found: Found,
         limit: u32,
     },
+    /// The text held no address at all.
+    EmptyText,
+    /// A character that cannot appear where it did. `at` counts characters from the start of the
+    /// text, so a report can point at it.
+    UnexpectedChar { found: char, at: usize },
+    /// The text ended before the named component was written.
+    Truncated { expected: Component },
+    /// A row number written with a leading zero. Rejected because `A01` and `A1` are the same
+    /// cell but only one of them is the text that formatting produces.
+    LeadingZero { at: usize },
     /// A sheet name with no characters.
     SheetNameEmpty,
     /// A sheet name longer than the limit. Counted in characters.
@@ -119,6 +131,17 @@ impl core::fmt::Display for AddrError {
                     component.as_str(),
                 ),
             },
+            Self::EmptyText => f.write_str("there is no address here"),
+            Self::UnexpectedChar { found, at } => {
+                write!(f, "`{found}` cannot appear at position {at} of an address",)
+            }
+            Self::Truncated { expected } => {
+                write!(f, "the address ends before its {}", expected.as_str(),)
+            }
+            Self::LeadingZero { at } => write!(
+                f,
+                "the row number at position {at} starts with a zero; write it without one",
+            ),
             Self::SheetNameEmpty => f.write_str("a sheet name cannot be empty"),
             Self::SheetNameTooLong { characters, limit } => write!(
                 f,

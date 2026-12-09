@@ -49,7 +49,7 @@
   `RangeAddr` and `SheetRef` with bounds-checked constructors (1,048,576 × 16,384); verify unit
   tests reject row 0, column `XFE` and row 1,048,577 with an out-of-bounds error naming the
   component.
-- [ ] 2.2 Implement A1 parsing and printing in `crates/core/src/addr/a1.rs`, normalizing
+- [x] 2.2 Implement A1 parsing and printing in `crates/core/src/addr/a1.rs`, normalizing
   lowercase columns and preserving the four anchor combinations; verify round-trip tests for
   `A1`, `Z1`, `AA1`, `AZ1`, `BA1`, `XFD1048576`, `$A1`, `A$1`, `$A$1`, and that `A1` and `$A$1`
   compare unequal while resolving to the same cell.

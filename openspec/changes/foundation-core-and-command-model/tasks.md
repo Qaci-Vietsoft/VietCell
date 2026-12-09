@@ -2,7 +2,7 @@
 
 ## 1. Workspace and enforced constraints
 
-- [ ] 1.1 Create the Cargo workspace root (`Cargo.toml`) with `[workspace.lints.rust]
+- [x] 1.1 Create the Cargo workspace root (`Cargo.toml`) with `[workspace.lints.rust]
   unsafe_code = "forbid"`, the denied clippy panic lints (`unwrap_used`, `expect_used`,
   `panic`, `indexing_slicing`) in `[workspace.lints.clippy]`, and `panic = "unwind"` on the
   release profile; verify `cargo clippy --workspace --all-targets -- -D warnings` passes on the

@@ -1,0 +1,8 @@
+# Test code may unwrap, expect, panic and index: a failing assertion is how a test reports.
+# These keys scope the denied lints to non-test code, which is what "non-test code does not
+# panic" asks for. They are configuration, not suppression -- an `allow` attribute on one of
+# these lints in the sources remains a violation.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-indexing-slicing-in-tests = true

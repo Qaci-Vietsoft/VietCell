@@ -53,7 +53,7 @@
   lowercase columns and preserving the four anchor combinations; verify round-trip tests for
   `A1`, `Z1`, `AA1`, `AZ1`, `BA1`, `XFD1048576`, `$A1`, `A$1`, `$A$1`, and that `A1` and `$A$1`
   compare unequal while resolving to the same cell.
-- [ ] 2.3 Implement R1C1 parsing, printing and base-relative resolution in
+- [x] 2.3 Implement R1C1 parsing, printing and base-relative resolution in
   `crates/core/src/addr/r1c1.rs`; verify `R[-1]C[2]` from base `C3` resolves to row 2 column 5
   as relative, `R2C5` ignores the base as absolute, A1↔R1C1 conversion preserves anchoring, and
   `R[-5]C1` from base `A2` fails out of bounds.

@@ -14,6 +14,7 @@
 //! system, which layer 0 cannot reach.
 
 pub mod a1;
+pub mod r1c1;
 
 /// The last row of a worksheet. Rows are numbered from 1.
 pub const MAX_ROW: u32 = 1_048_576;

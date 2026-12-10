@@ -148,11 +148,17 @@ Three defects were found writing it, each by a test of the clause rather than by
 - [ ] 3.3 Implement format-code interning and the parse cache in
   `crates/numfmt/src/cache.rs`; verify a benchmark in `crates/numfmt/benches` shows formatting
   ten thousand cells sharing one code parses that code once.
-- [ ] 3.4 Add the built-in format catalogue with the vi-VN đồng currency, accounting, short and
+- [x] 3.4 Add the built-in format catalogue with the vi-VN đồng currency, accounting, short and
   long date and 24-hour time entries in `crates/numfmt/src/builtin.rs`, names supplied through
   the translation system; verify the đồng entry places the symbol after the amount with dot
   grouping and no decimals, the short date is day-month-year, and the catalogue listing is
   Vietnamese when the interface language is.
+
+  An entry's name is English source text, a key rather than a translation: `numfmt` is layer 0
+  and cannot reach the translation system, so looking one up is `vietcell-model::display`'s
+  `builtin_catalogue`, the first layer that sees both `numfmt` and `vietcell-i18n`. Its listing
+  takes a `Catalogue` -- the interface-language one -- not the data `Locale`, because the two
+  can disagree: a person can read menus in English while entering data the Vietnamese way.
 - [ ] 3.5 Add a corpus test in `crates/numfmt/tests/corpus.rs` of format codes taken from the
   published format specification with their expected output per locale, each case citing its
   source; verify every case passes and that an unsourced case fails the corpus lint.

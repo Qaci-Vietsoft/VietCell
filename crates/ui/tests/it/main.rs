@@ -10,6 +10,9 @@ mod support;
 mod accessibility;
 
 #[cfg(test)]
+mod commands;
+
+#[cfg(test)]
 mod documented;
 
 #[cfg(test)]

@@ -88,7 +88,7 @@ Each task below implements a subset of a requirement that already exists; no new
 added. Every action goes through `Session::execute` — a task that writes engine state directly
 is not done, however it looks on screen.
 
-- [ ] 4.1 Implement the window and frame loop in `crates/ui/src/shell.rs`, holding a session and
+- [x] 4.1 Implement the window and frame loop in `crates/ui/src/shell.rs`, holding a session and
   drawing one workbook, satisfying the subset of `ui/application-shell`'s "Every control runs a
   registered command and nothing else"; verify a test asserts the shell holds no path that
   mutates the document other than through `Session::execute`.

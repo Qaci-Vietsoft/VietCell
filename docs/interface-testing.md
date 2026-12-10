@@ -34,6 +34,16 @@ contributor knows they are their responsibility rather than assuming the suite c
   absent from the environment. The check runs in a child process, because removing a variable
   in-process is `unsafe` in this edition and the workspace forbids that.
 
+## Asserted on the interface source
+
+Some rules are about what the code may contain rather than about what it does, and reading the
+source is the only way to state them for every path at once rather than for the paths a test
+happens to exercise.
+
+- `the_interface_changes_the_document_only_through_session_execute` — of everything the shell asks
+  of its session, only `execute` may change anything. A control that bypassed the command layer
+  would work on screen and be unreachable from automation, which is the failure this prevents.
+
 ## Compared as drawn output
 
 Recordings live under `crates/ui/tests/recorded/`. They are produced by this repository's own

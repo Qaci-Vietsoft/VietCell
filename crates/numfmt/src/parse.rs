@@ -6,9 +6,11 @@
 
 use std::fmt;
 
+pub mod datetime;
 pub mod digits;
 pub mod scale;
 
+pub use datetime::{Field, Moment, Names};
 pub use digits::{Digits, Placeholder};
 pub use scale::Scale;
 

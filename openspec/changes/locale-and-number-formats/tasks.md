@@ -43,7 +43,7 @@
   `crates/numfmt/src/parse/scale.rs`; verify a trailing grouping separator scales by a thousand
   with the stored value unchanged, and that 0.075 under a one-decimal percent code displays as
   7.5 with the locale decimal separator.
-- [ ] 2.4 Implement date and time patterns with minute-versus-month resolved during parsing in
+- [x] 2.4 Implement date and time patterns with minute-versus-month resolved during parsing in
   `crates/numfmt/src/parse/datetime.rs`; verify the same letter resolves to minutes after an hour
   pattern and to a month after a day pattern, and that a text value under a date code is not
   converted.

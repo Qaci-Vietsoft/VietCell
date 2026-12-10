@@ -397,6 +397,12 @@ pub trait Workspace {
     fn locale(&self) -> Option<&crate::locale::Selection> {
         None
     }
+    /// The configured assistant, if one has been wired in. `None` is the default for every
+    /// workspace that never called `Session::with_assist_hook`, which is every workspace in a
+    /// test and every session until a client opts in.
+    fn assist_hook(&self) -> Option<&std::sync::Arc<dyn crate::assist_hook::FormulaDraftHook>> {
+        None
+    }
     fn command_set_locale(
         &mut self,
         _selection: crate::locale::Selection,

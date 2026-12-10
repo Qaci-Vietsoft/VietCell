@@ -68,6 +68,9 @@ impl Workspace for Context<'_> {
     fn locale(&self) -> Option<&crate::locale::Selection> {
         self.state.locale.as_ref()
     }
+    fn assist_hook(&self) -> Option<&Arc<dyn crate::assist_hook::FormulaDraftHook>> {
+        self.state.assist.as_ref()
+    }
     fn command_set_locale(
         &mut self,
         selection: crate::locale::Selection,

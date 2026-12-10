@@ -9,6 +9,7 @@
 //! nothing above it exists as far as it is concerned — the interface is a client of this crate,
 //! never the reverse.
 
+pub mod assist_hook;
 pub mod cmd;
 pub mod history;
 pub mod locale;

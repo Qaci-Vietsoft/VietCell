@@ -39,7 +39,7 @@
   `crates/numfmt/src/parse/digits.rs`; verify the integer part is never truncated, a fractional
   third decimal of 5 rounds the second up, and an optional fractional placeholder omits a
   trailing zero and its separator.
-- [ ] 2.3 Implement grouping, thousands scaling and percent in
+- [x] 2.3 Implement grouping, thousands scaling and percent in
   `crates/numfmt/src/parse/scale.rs`; verify a trailing grouping separator scales by a thousand
   with the stored value unchanged, and that 0.075 under a one-decimal percent code displays as
   7.5 with the locale decimal separator.

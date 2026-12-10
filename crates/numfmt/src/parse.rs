@@ -7,8 +7,10 @@
 use std::fmt;
 
 pub mod digits;
+pub mod scale;
 
 pub use digits::{Digits, Placeholder};
+pub use scale::Scale;
 
 /// What went wrong reading a format code.
 ///

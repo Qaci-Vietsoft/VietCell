@@ -28,8 +28,10 @@
 //! a stack.
 
 pub mod format;
+pub mod locale;
 
 pub use format::{Arguments, FormatError, Formatted};
+pub use locale::{Clock, CurrencyPosition, DateOrder, Locale, LocaleError, Weekday};
 
 use std::collections::BTreeMap;
 use std::fmt;

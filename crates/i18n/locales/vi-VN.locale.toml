@@ -1,0 +1,71 @@
+# The vi-VN conventions. Every key here is required: a locale missing one is refused rather
+# than filled in from another locale, because a half-Vietnamese locale is harder to notice than
+# an English one.
+#
+# This sits beside `vi-VN.toml` rather than inside it: that file is the translation catalogue,
+# and its loader reads a table of string-to-string pairs, so a nested table of conventions
+# would make the catalogue itself unreadable.
+#
+# Sources: Vietnamese government style for numerals and dates, and the VietSoft design system,
+# which writes thousands with a dot ("1.248 V-Coin").
+
+# 1.234,5 -- comma for the decimal, dot between groups of three.
+decimal_separator = ","
+grouping_separator = "."
+group_sizes = [3]
+
+# A formula separates its arguments with a semicolon here, because the comma is already the
+# decimal separator and `SUM(1,5;2)` has to mean two arguments rather than three.
+list_separator = ";"
+
+# The đồng sign follows the amount after a non-breaking space, so a line break never leaves the
+# number on one line and its currency on the next.
+currency_symbol = "₫"
+currency_position = "trailing"
+currency_spacing = " "
+currency_code = "VND"
+# Whole đồng: the smallest circulating coin is larger than one, so decimals read as noise.
+currency_decimals = 0
+
+date_order = "day-month-year"
+short_date = "dd/mm/yyyy"
+long_date = "dddd, d mmmm yyyy"
+short_time = "HH:mm"
+long_time = "HH:mm:ss"
+clock = "24-hour"
+
+# The week starts on Monday, which is also why the weekday names below start there.
+first_weekday = "monday"
+
+months = [
+  "Tháng Một",
+  "Tháng Hai",
+  "Tháng Ba",
+  "Tháng Tư",
+  "Tháng Năm",
+  "Tháng Sáu",
+  "Tháng Bảy",
+  "Tháng Tám",
+  "Tháng Chín",
+  "Tháng Mười",
+  "Tháng Mười Một",
+  "Tháng Mười Hai",
+]
+months_short = [
+  "Th1", "Th2", "Th3", "Th4", "Th5", "Th6",
+  "Th7", "Th8", "Th9", "Th10", "Th11", "Th12",
+]
+
+weekdays = [
+  "Thứ Hai",
+  "Thứ Ba",
+  "Thứ Tư",
+  "Thứ Năm",
+  "Thứ Sáu",
+  "Thứ Bảy",
+  "Chủ Nhật",
+]
+weekdays_short = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"]
+
+# Only reached by a code that asks for a twelve-hour clock; the default is 24-hour above.
+meridiem = ["SA", "CH"]

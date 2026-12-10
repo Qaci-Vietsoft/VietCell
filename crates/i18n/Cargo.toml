@@ -13,3 +13,7 @@ workspace = true
 
 [dependencies]
 toml = { workspace = true }
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"

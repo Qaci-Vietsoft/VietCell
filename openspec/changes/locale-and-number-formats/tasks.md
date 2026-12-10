@@ -2,7 +2,7 @@
 
 ## 1. Locale data and loading
 
-- [ ] 1.1 Define the `Locale` structure and its required conventions in
+- [x] 1.1 Define the `Locale` structure and its required conventions in
   `crates/i18n/src/locale.rs`, with a loader that rejects an incomplete definition; verify a
   fixture locale missing the grouping separator fails to load naming that convention.
 - [ ] 1.2 Add the locale files `crates/i18n/locales/en-US.toml` and

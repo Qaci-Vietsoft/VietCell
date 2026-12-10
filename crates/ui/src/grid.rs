@@ -34,6 +34,9 @@ pub struct View<'a> {
     pub styles: &'a StyleTable,
     pub theme: &'a Theme,
     pub date_system: DateSystem,
+    /// The active locale, or `None` when none could be loaded. Carried rather than reached
+    /// for, so the grid shows what the session decided instead of deciding again.
+    pub locale: Option<&'a vietcell_i18n::Locale>,
 }
 pub fn draw(
     ui: &mut egui::Ui,
@@ -42,6 +45,10 @@ pub fn draw(
     state: &mut GridState,
     cat: &Catalogue,
 ) -> Option<Action> {
+    // Built once per frame: the borrows of the locale's words are cheap, and parsing a format
+    // code per cell is what the cache in `numfmt` is for when that lands.
+    let borrowed = view.locale.map(vietcell_model::display::Borrowed::new);
+    let conventions = borrowed.as_ref().map(|b| b.conventions());
     let sheet = view.sheet;
     let active = view.selection.active_cell;
     let mut action = None;
@@ -108,11 +115,18 @@ pub fn draw(
                         Stroke::new(1.0, theme::BORDER),
                         StrokeKind::Inside,
                     );
-                    let text = vietcell_core::display::value(
-                        cell.cached_value(),
-                        style.num_fmt.as_str(),
-                        view.date_system,
-                    );
+                    let text = match &conventions {
+                        Some(conventions) => vietcell_model::display::value(
+                            cell.cached_value(),
+                            style.num_fmt.as_str(),
+                            view.date_system,
+                            conventions,
+                        ),
+                        // No locale loaded, which is a packaging defect rather than a state a
+                        // person can reach. The value is shown as stored rather than under
+                        // conventions nobody chose.
+                        None => vietcell_model::display::plain(cell.cached_value()),
+                    };
                     let numeric =
                         matches!(cell.cached_value(), vietcell_core::value::Value::Number(_));
                     let colour = style

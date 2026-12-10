@@ -9,7 +9,6 @@
 
 pub mod addr;
 pub mod coerce;
-pub mod display;
 pub mod ord;
 pub mod serial;
 pub mod style;

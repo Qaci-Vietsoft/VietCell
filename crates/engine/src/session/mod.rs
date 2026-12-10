@@ -128,9 +128,16 @@ pub struct Session {
 impl Session {
     pub fn new(mut registry: Registry) -> Result<Self, crate::cmd::RegistryError> {
         registry.register_all(crate::cmd::automate::commands()?)?;
+        let mut state = SessionState::default();
+        // A session always has an active locale: every display path needs one, and leaving it
+        // unset would make "no locale yet" a state every caller had to handle. A packaging
+        // defect that stops the shipped locale loading leaves it `None` rather than failing
+        // the session, and then values show as stored.
+        let reported = crate::locale::system_tag();
+        state.locale = crate::locale::select(None, reported.as_deref()).ok();
         Ok(Self {
             registry,
-            state: SessionState::default(),
+            state,
             budget: HistoryBudget::default(),
         })
     }

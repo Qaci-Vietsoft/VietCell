@@ -603,6 +603,7 @@ fn grid_view(session: &Session) -> Option<grid::View<'_>> {
         styles: &book.styles,
         theme: &book.theme,
         date_system: doc.date_system(),
+        locale: session.locale().map(|selection| &selection.locale),
     })
 }
 fn state(session: &Session) -> State {

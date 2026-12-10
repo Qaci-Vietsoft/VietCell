@@ -250,16 +250,28 @@ pub fn preview_text(values: &ParamValues) -> Result<TextPreview, String> {
         .max()
         .unwrap_or(0);
     let mut rows = vec![vec![String::new(); columns.min(16)]; row_count.min(10)];
+    // A preview is drawn before the file is opened, so there is no document and no user
+    // setting to read. The documented default is used through the one function that decides
+    // defaults, rather than naming a locale here.
+    let chosen = crate::locale::select(None, None).ok();
+    let borrowed = chosen
+        .as_ref()
+        .map(|selection| vietcell_model::display::Borrowed::new(&selection.locale));
+    let conventions = borrowed.as_ref().map(|b| b.conventions());
     for cell in &sheet.cells {
         if let Some(field) = rows
             .get_mut(cell.address.row() as usize - 1)
             .and_then(|r| r.get_mut(cell.address.column() as usize - 1))
         {
-            *field = vietcell_core::display::value(
-                &cell.value,
-                read.workbook.styles.get(cell.style).num_fmt.as_str(),
-                read.workbook.date_system,
-            );
+            *field = match &conventions {
+                Some(conventions) => vietcell_model::display::value(
+                    &cell.value,
+                    read.workbook.styles.get(cell.style).num_fmt.as_str(),
+                    read.workbook.date_system,
+                    conventions,
+                ),
+                None => vietcell_model::display::plain(&cell.value),
+            };
             if field.chars().count() > 256 {
                 *field = field.chars().take(256).collect::<String>() + "…";
             }

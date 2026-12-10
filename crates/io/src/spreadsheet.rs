@@ -468,6 +468,22 @@ fn export_format(style: &Style, theme: &Theme) -> Format {
     }
     f
 }
+/// A hyperlink's visible label.
+///
+/// This crate sits beside `vietcell-model` at layer 2 and cannot use its display adapter, and
+/// it has no locale to consult in any case: a label stored inside a file is read by whatever
+/// opens it next. So the value is written as stored, which is what interchange wants.
+fn link_text(value: &vietcell_core::value::Value) -> String {
+    use vietcell_core::value::Value;
+    match value {
+        Value::Blank => String::new(),
+        Value::Text(text) => text.clone(),
+        Value::Logical(flag) => if *flag { "TRUE" } else { "FALSE" }.to_owned(),
+        Value::Error(error) => error.interchange_text().to_owned(),
+        Value::Number(number) => number.to_string(),
+    }
+}
+
 pub fn write(book: &FileWorkbook) -> Result<Vec<u8>, Error> {
     if book.sheets.is_empty() || !book.sheets.iter().any(|s| s.state == SheetState::Visible) {
         return Err(Error::Corrupt("a visible sheet is required".to_owned()));
@@ -507,7 +523,7 @@ pub fn write(book: &FileWorkbook) -> Result<Vec<u8>, Error> {
                 .or_else(|| formats.first())
                 .ok_or_else(|| Error::Corrupt("missing normal style".to_owned()))?;
             if let Some(url) = &cell.hyperlink {
-                let text = vietcell_core::display::value(&cell.value, "General", book.date_system);
+                let text = link_text(&cell.value);
                 out.write_url_with_format(
                     row,
                     col,

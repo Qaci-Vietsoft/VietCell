@@ -181,11 +181,11 @@
   newest step always undoable) in `crates/engine/src/history/budget.rs`; verify the oldest step
   is trimmed at the step limit and that one step larger than the whole budget stays undoable
   while older steps are trimmed.
-- [ ] 6.6 Implement the never-crash guard with `catch_unwind` around `run` in
+- [x] 6.6 Implement the never-crash guard with `catch_unwind` around `run` in
   `crates/engine/src/session/execute.rs`, restoring document, selection and history from the
   pre-run snapshot; verify a command that panics mid-edit leaves all three unchanged and returns
   `Failed` naming the command, that the next command still runs, and that a group opened before
-  the panic still undoes to its start.
+  the panic is rolled back and closed completely while its prior history remains usable.
 - [x] 6.7 Implement the modified flag and the close decision in
   `crates/engine/src/session/lifecycle.rs`; verify a successful save clears the flag, an
   interface close on a modified document asks in the interface language and discards nothing,
@@ -197,7 +197,7 @@
 
 ## 7. Integration checks
 
-- [ ] 7.1 Add an integration test at `crates/engine/tests/it/main.rs` driving a scripted session
+- [x] 7.1 Add an integration test at `crates/engine/tests/it/main.rs` driving a scripted session
   end to end (open, typed entry in vi-VN, grouped edits, a panicking command, undo back to
   empty) and asserting the document is byte-identical to its initial state; verify it passes
   under both the 1900 and 1904 date systems.

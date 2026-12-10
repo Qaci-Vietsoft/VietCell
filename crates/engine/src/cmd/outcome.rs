@@ -46,6 +46,7 @@ pub struct CommandOutcome {
 pub enum Diagnostic {
     Parameter(ParamError),
     UnknownCommand(String),
+    PanickedCommand(String),
 }
 
 /// Machine status is never translated; visible explanations always are.
@@ -85,6 +86,11 @@ impl CommandOutcome {
         result.diagnostic = Some(Diagnostic::UnknownCommand(id.to_owned()));
         result
     }
+    pub fn panicked_command(id: &str) -> Self {
+        let mut result = Self::failed(format!("Command panicked: {id}"));
+        result.diagnostic = Some(Diagnostic::PanickedCommand(id.to_owned()));
+        result
+    }
 
     pub fn format(&self, catalogue: &Catalogue) -> FormattedOutcome {
         let text = match &self.outcome {
@@ -120,6 +126,14 @@ impl CommandOutcome {
             Some(Diagnostic::Parameter(error)) => error.format(catalogue),
             Some(Diagnostic::UnknownCommand(id)) => {
                 t!(catalogue, "Unknown command: {command}", command = id).text
+            }
+            Some(Diagnostic::PanickedCommand(id)) => {
+                t!(
+                    catalogue,
+                    "Command {command} failed unexpectedly; its changes were rolled back",
+                    command = id
+                )
+                .text
             }
             None => text,
         };

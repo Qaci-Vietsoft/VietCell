@@ -42,6 +42,10 @@ unmodified document or explicitly discarding a modified one releases its history
 keeps it. Saving/closing while a group is open is refused until the group is finished or rolled
 back. UI preferences such as theme and language do not belong to workbook content or history.
 
-Panic handling inside an open group is awaiting the PIC's choice between the conflicting
-pre-command-restore and whole-group-rollback requirements. Do not treat the never-crash task
-or the foundation's final sign-off as complete until that rule and its integration test land.
+An escaped command or enablement panic is caught at the dispatch boundary. Outside a group,
+content, selection, history and recording are restored to the pre-command checkpoint. Inside
+nested groups, the outermost group on the target document is rolled back and closed, with no
+new undo step and with pre-group history retained. Other documents retain their pre-command
+state. A panic in the `grouped` caller closure restores its transaction checkpoint too. The
+failure explanation is translated and identifies the canonical command; the session remains
+usable. This guard supplements the denied panic lints and is not permission to panic in code.

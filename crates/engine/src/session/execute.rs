@@ -3,6 +3,7 @@
 use super::{DocumentId, RecordedCommand, Session};
 use crate::cmd::context::Context;
 use crate::cmd::{CommandOutcome, Enabled, Outcome, ParamValues, UiRequest, Undo, Workspace};
+use std::panic::{AssertUnwindSafe, catch_unwind};
 use vietcell_i18n::t;
 
 impl Session {
@@ -23,6 +24,30 @@ impl Session {
     }
 
     fn execute_on(
+        &mut self,
+        target: Option<DocumentId>,
+        id: &str,
+        params: ParamValues,
+    ) -> CommandOutcome {
+        let before = self.state.clone();
+        let resolved = self
+            .registry
+            .resolve(id)
+            .map(|(spec, alias)| (spec.id.as_str().to_owned(), alias));
+        match catch_unwind(AssertUnwindSafe(|| self.execute_inner(target, id, params))) {
+            Ok(result) => result,
+            Err(_) => {
+                self.state = before;
+                self.rollback_failed_group(target);
+                let (canonical, alias) = resolved.unwrap_or_else(|| (id.to_owned(), None));
+                let mut result = CommandOutcome::panicked_command(&canonical);
+                result.alias = alias;
+                result
+            }
+        }
+    }
+
+    fn execute_inner(
         &mut self,
         target: Option<DocumentId>,
         id: &str,
@@ -161,7 +186,16 @@ impl Session {
         if !begin.outcome.is_complete() {
             return begin;
         }
-        let result = action(self);
+        let result = match catch_unwind(AssertUnwindSafe(|| action(self))) {
+            Ok(result) => result,
+            Err(_) => {
+                self.state = original;
+                self.rollback_failed_group(self.state.active);
+                return CommandOutcome::failed(t!(
+                    "The grouped action failed unexpectedly; all changes were rolled back"
+                ));
+            }
+        };
         if !result.outcome.is_complete() {
             self.state = original;
             if matches!(

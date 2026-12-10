@@ -102,6 +102,14 @@ interface and the GUI all have to render, so there is no code path that quietly 
 `std::panic::catch_unwind`, and on a caught panic restores all three and returns `Failed`. This
 requires the release profile to keep `panic = "unwind"`.
 
+The transaction boundary is explicit. Without an open undo group, recovery restores the
+pre-command checkpoint. Inside one or more nested groups, recovery first restores that
+checkpoint, then rolls back and closes the outermost group on the targeted document. The
+history predating the group is retained and no undo step is created for the failed group.
+The session remains usable; failure identifies the canonical command even through an alias.
+The guard surrounds dispatch, including enablement and command execution, so a predicate
+defect is contained too. A panic in the `grouped` caller closure restores its outer checkpoint.
+
 *Trade-off accepted:* `panic = "abort"` would produce slightly smaller, faster binaries. The
 guard is worth more: a spreadsheet that loses a document to one bad formula is unusable, and we
 cannot prove the absence of panics in dependencies.

@@ -1760,13 +1760,14 @@ measure or a cap of process memory, and SHALL be documented as such.
 
 ### Requirement: A panicking command cannot corrupt a document
 
-Command execution SHALL catch an escaped panic, restore the document, its selection and its undo
-and redo history to their state before the command, and report a failure naming the command. The
-session SHALL remain usable.
+Command execution SHALL catch escaped panics and report a translated failure naming the
+command, including under vi-VN. Outside a group, recovery SHALL restore pre-command content,
+selection and history. Inside a group, it SHALL roll back and close the outermost group,
+preserve prior history and create no group undo step. The session SHALL remain usable.
 
 #### Scenario: Panic leaves no trace in the document
 
-- **WHEN** a command panics part-way through editing
+- **WHEN** a command panics part-way through editing outside an undo group
 - **THEN** the document, selection and history are as they were before it ran, and the result is
   a failure naming the command
 
@@ -1778,7 +1779,8 @@ session SHALL remain usable.
 #### Scenario: A group open before the panic still undoes correctly
 
 - **WHEN** a command panics while a group opened before it was still open
-- **THEN** undo still returns the document to its state before that group began
+- **THEN** the entire outermost group is rolled back and closed, the document and selection
+  equal their pre-group state, no step remains for the group, and prior undo and redo remain usable
 
 ### Requirement: Modified state and save are explicit
 

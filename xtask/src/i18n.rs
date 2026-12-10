@@ -555,7 +555,16 @@ fn rust_sources(root: &Path) -> Result<Vec<(String, String)>, Error> {
             let path = entry.path();
             let name = entry.file_name().to_string_lossy().to_string();
             if path.is_dir() {
-                if matches!(name.as_str(), "target" | ".git" | "plan" | "node_modules") {
+                // `tests` and `benches` hold code that checks the product rather than code that
+                // presents text to a person, so they are out of scope for both halves of this
+                // check: a `t!` there is not a shipped string, and an assertion message is not
+                // interface prose. Inside `src`, the same exclusion is done per item by
+                // `skip_test_item`; a whole directory cannot be, because an integration test
+                // file carries no `#[cfg(test)]` of its own.
+                if matches!(
+                    name.as_str(),
+                    "target" | ".git" | "plan" | "node_modules" | "tests" | "benches"
+                ) {
                     continue;
                 }
                 stack.push(path);
@@ -619,6 +628,9 @@ fn load_catalogues(root: &Path) -> Result<(Catalogues, Vec<String>), Error> {
         for defect in placeholder_defects(&parsed) {
             defects.push(format!("{stem}: {defect}"));
         }
+        for defect in lost_character_defects(&parsed) {
+            defects.push(format!("{stem}: {defect}"));
+        }
         let translated = parsed
             .into_iter()
             .filter(|(_, value)| !value.trim().is_empty())
@@ -627,6 +639,28 @@ fn load_catalogues(root: &Path) -> Result<(Catalogues, Vec<String>), Error> {
         out.insert(stem, translated);
     }
     Ok((out, defects))
+}
+
+/// Translations whose characters did not survive the trip into the file.
+///
+/// A translation is written in its own language, so a bare `?` in one whose English source has
+/// none is almost always a letter that an encoding step could not represent: the whole of
+/// "Sổ tính" arriving as "S? t?nh". Nothing else in this check can see it, because the key
+/// comparison reads only the left-hand side of each entry and never looks at a translation.
+///
+/// A question mark the English asks too is left alone, so "Discard unsaved changes?" keeps its
+/// Vietnamese question mark.
+fn lost_character_defects(entries: &BTreeMap<String, String>) -> Vec<String> {
+    let mut defects = Vec::new();
+    for (key, translation) in entries {
+        if key.contains('?') || !translation.contains('?') {
+            continue;
+        }
+        defects.push(format!(
+            "{key:?} is translated as {translation:?}, which contains `?` where the \n             English does not; a character was almost certainly lost to an encoding step",
+        ));
+    }
+    defects
 }
 
 fn placeholder_defects(entries: &BTreeMap<String, String>) -> Vec<String> {
@@ -887,6 +921,29 @@ mod localization_doc {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_translation_that_lost_its_characters_is_reported_and_a_real_question_is_not() {
+        use std::collections::BTreeMap;
+        let entries: BTreeMap<String, String> = [
+            // What the corruption looks like: every diacritic replaced by a question mark.
+            ("Workbook", "S? t?nh"),
+            // A question the English asks too, which must keep its Vietnamese question mark.
+            ("Discard unsaved changes?", "Bỏ các thay đổi chưa lưu?"),
+            // Sound Vietnamese, diacritics intact.
+            ("Ready", "Sẵn sàng"),
+        ]
+        .into_iter()
+        .map(|(k, v)| (k.to_owned(), v.to_owned()))
+        .collect();
+
+        let defects = super::lost_character_defects(&entries);
+        assert_eq!(defects.len(), 1, "{defects:?}");
+        assert!(
+            defects[0].contains("Workbook"),
+            "the report must name the entry it is talking about: {defects:?}",
+        );
+    }
+
     use super::*;
 
     fn keys_of(source: &str) -> Vec<String> {

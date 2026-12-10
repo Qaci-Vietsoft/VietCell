@@ -93,7 +93,7 @@
   serial 45,000 is 2023-03-15 under 1900 and four years and a day later under 1904, that a 0.5
   fraction is noon, that serial 60 round-trips and serial 61 is 1900-03-01, and that the 1904
   path cannot reach the shim.
-- [ ] 3.6 Implement typed entry resolution in `crates/core/src/typed_input.rs` taking the data
+- [x] 3.6 Implement typed entry resolution in `crates/core/src/typed_input.rs` taking the data
   locale; verify a vi-VN `31/12/2026` becomes the right serial with a day-month-year format, an
   ambiguous `03/04/2026` reads as 3 April, a leading apostrophe forces text and keeps a leading
   zero, and a leading equals sign is reported as a formula rather than parsed here.

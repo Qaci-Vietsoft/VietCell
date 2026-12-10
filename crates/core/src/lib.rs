@@ -11,4 +11,5 @@ pub mod addr;
 pub mod coerce;
 pub mod ord;
 pub mod serial;
+pub mod typed_input;
 pub mod value;

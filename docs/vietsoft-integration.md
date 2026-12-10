@@ -58,7 +58,19 @@ would violate VietCell's accessibility requirements.
 Voice: Vietnamese first for Vietnamese users, English source keys with locale catalogues,
 short sentence-case labels, action verbs, and factual messages. Do not copy sample security,
 storage, billing or availability claims into the app before they are verified. French and
-Japanese in the Store do not establish additional VietCell shipping locales.
+Japanese in the Store do not establish additional VietCell shipping locales: the locale set is
+described for `services/feco-server` and selected by `Accept-Language`, an HTTP header rather
+than anything a desktop application reads, and the supplied font ships only `vietnamese`,
+`latin-ext` and `latin` subsets with no CJK coverage, so even the Store's Japanese falls back to
+a host font. Adding those catalogues here would produce two empty files and a check that
+honestly reports itself skipped.
+
+The package also confirms, from outside this repository, two decisions already made in
+`crates/core/src/coerce.rs`: "Số dùng dấu chấm ngăn nghìn: 1.248 V-Coin" groups thousands with a
+dot and leaves the comma as the decimal mark, which is why a dot cannot also be a date separator
+-- accepting `31.12.2026` would make `1.234` ambiguous between a number and the start of a date.
+The source's rule "chỉ nói điều đã được xác nhận" is the same rule as the outcome model's refusal
+to present `Partial` or `Unsupported` as success.
 
 ## Launcher and application responsibilities
 

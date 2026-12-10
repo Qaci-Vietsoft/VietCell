@@ -54,3 +54,14 @@ automation-cli-mcp-and-sandbox, and should arrive with it rather than ahead of i
 """
 until = "automation-cli-mcp-and-sandbox"
 
+
+[[absent]]
+command = "data.setLocale"
+surface = "interface"
+until = "ui-shell-and-accessibility"
+reason = """
+The locale belongs on the spreadsheet settings surface, beside the time zone and the
+calculation mode, and that surface belongs to ui-shell-and-accessibility. Binding it to a
+toolbar button now would put a language chooser next to bold. Until then it is reachable from
+the command line and from an agent, so the feature exists; it is the interface path that waits.
+"""

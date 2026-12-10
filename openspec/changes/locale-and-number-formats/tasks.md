@@ -17,7 +17,7 @@
   otherwise the operating system's regional setting, otherwise the documented default — with the
   substitution reported in the result; verify an unknown system locale activates the default and
   the report names both the requested and the used locale.
-- [ ] 1.5 Implement the `data.setLocale` command in `crates/engine/src/cmd/data_locale.rs`,
+- [x] 1.5 Implement the `data.setLocale` command in `crates/engine/src/cmd/data_locale.rs`,
   changing display without rewriting stored values and adding no undo step; verify cell values
   are byte-identical after a locale switch and that history length is unchanged.
 - [ ] 1.6 Store and report the workbook's authoring locale in `crates/model/src/workbook.rs`

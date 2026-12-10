@@ -55,6 +55,18 @@ impl Workspace for Context<'_> {
     fn file(&self) -> Option<&crate::session::FileInfo> {
         self.doc().and_then(Document::file)
     }
+    fn locale(&self) -> Option<&crate::locale::Selection> {
+        self.state.locale.as_ref()
+    }
+    fn command_set_locale(
+        &mut self,
+        selection: crate::locale::Selection,
+    ) -> Result<(), &'static str> {
+        // No document is touched and no history step is written: the locale decides how stored
+        // values are shown, never what they are.
+        self.state.locale = Some(selection);
+        Ok(())
+    }
     fn history_group_depth(&self) -> usize {
         self.doc().map_or(0, |d| d.history.group_depth())
     }

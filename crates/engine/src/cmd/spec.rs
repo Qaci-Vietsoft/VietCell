@@ -385,6 +385,15 @@ pub trait Workspace {
     fn file(&self) -> Option<&crate::session::FileInfo> {
         None
     }
+    fn locale(&self) -> Option<&crate::locale::Selection> {
+        None
+    }
+    fn command_set_locale(
+        &mut self,
+        _selection: crate::locale::Selection,
+    ) -> Result<(), &'static str> {
+        Err(t!("The locale cannot be changed here"))
+    }
     fn history_group_depth(&self) -> usize {
         0
     }

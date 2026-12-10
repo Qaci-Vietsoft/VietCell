@@ -111,6 +111,10 @@ pub(crate) struct SessionState {
     pub active: Option<DocumentId>,
     pub next_id: u64,
     pub recorded: Vec<RecordedCommand>,
+    /// The active locale, or `None` until one is chosen. Session state rather than document
+    /// state: a person works in one set of conventions whichever workbook is in front of them,
+    /// and the locale a workbook was authored in is a separate thing the file carries.
+    pub locale: Option<crate::locale::Selection>,
 }
 
 /// Registry and state are private. A caller can inspect them but changes use `execute`.
@@ -133,6 +137,13 @@ impl Session {
     pub fn with_history_budget(mut self, budget: HistoryBudget) -> Self {
         self.budget = budget;
         self
+    }
+    /// The active locale, if one has been chosen.
+    ///
+    /// Carries the substitution with it, so a client reading this after a fallback sees that
+    /// one happened rather than only its result.
+    pub fn locale(&self) -> Option<&crate::locale::Selection> {
+        self.state.locale.as_ref()
     }
     pub fn registry(&self) -> &Registry {
         &self.registry

@@ -106,7 +106,7 @@
 
 ## 4. Translation system
 
-- [ ] 4.1 Create `crates/i18n` (`vietcell-i18n`) with the `t!` macro and a catalogue loader
+- [x] 4.1 Create `crates/i18n` (`vietcell-i18n`) with the `t!` macro and a catalogue loader
   keyed on English source text, falling back to the key on a miss; verify a missing translation
   returns the English text and that lookup never returns an empty string or an identifier.
 - [ ] 4.2 Implement named placeholder substitution in `crates/i18n/src/format.rs`; verify a

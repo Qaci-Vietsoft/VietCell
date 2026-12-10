@@ -6,13 +6,20 @@
 
 [workspace]
 resolver = "3"
-members = ["crates/core", "xtask"]
+members = ["crates/core", "crates/i18n", "xtask"]
 
 [workspace.package]
 edition = "2024"
 rust-version = "1.100"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/Qaci-Vietsoft/VietCell"
+
+# Declared here so a crate cannot pin a different version of something another crate already
+# uses, and so the provenance check sees one entry per dependency rather than several.
+[workspace.dependencies]
+# Default features, which is where `from_str` lives. Reading a catalogue or a policy file into a
+# map is the only thing VietCell asks of this crate, and that is the serde integration.
+toml = "1"
 
 # `forbid`, not `deny`: forbid also rejects a local `allow(unsafe_code)`, which is what the
 # "exemption attribute fails the build" scenario requires. VietCell declares no exempt module.

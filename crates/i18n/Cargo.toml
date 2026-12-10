@@ -1,0 +1,15 @@
+[package]
+name = "vietcell-i18n"
+version = "0.1.0"
+description = "The translation system: every string a person reads goes through it, keyed on its English source."
+publish = false
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+toml = { workspace = true }

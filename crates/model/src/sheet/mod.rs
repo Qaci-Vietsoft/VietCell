@@ -14,6 +14,7 @@ pub struct Sheet {
     pub(crate) visibility: Visibility,
     pub cells: SheetCells,
     pub tab_colour: Option<[u8; 3]>,
+    pub hyperlinks: std::collections::BTreeMap<vietcell_core::addr::CellAddr, String>,
 }
 impl Sheet {
     pub fn id(&self) -> SheetId {
@@ -32,6 +33,7 @@ impl Sheet {
             visibility: Visibility::Visible,
             cells: SheetCells::default(),
             tab_colour: None,
+            hyperlinks: Default::default(),
         }
     }
 }

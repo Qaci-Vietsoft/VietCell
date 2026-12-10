@@ -18,6 +18,16 @@ pub struct Binding {
 }
 pub const BINDINGS: &[Binding] = &[
     Binding {
+        command: "insert.hyperlink",
+        label: t!("Link"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "insert.removeHyperlink",
+        label: t!("Remove link"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
         command: "file.fromTemplate",
         label: t!("New from template"),
         kind: PathKind::FileMenu,

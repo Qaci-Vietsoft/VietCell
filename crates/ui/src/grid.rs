@@ -223,6 +223,21 @@ pub fn draw(
                             Id::unique(("grid-cell", row, col)),
                             Sense::click(),
                         );
+                        let response = if let Some(target) = sheet.hyperlinks.get(&address) {
+                            if response.clicked()
+                                && ui.input(|i| i.modifiers.command)
+                                && ["http://", "https://", "mailto:"]
+                                    .iter()
+                                    .any(|s| target.starts_with(s))
+                            {
+                                ui.ctx().open_url(egui::OpenUrl::new_tab(target));
+                            }
+                            response.on_hover_text(
+                                t!(cat, "Ctrl+click to open {target}", target = target).text,
+                            )
+                        } else {
+                            response
+                        };
                         response.widget_info(|| {
                             egui::WidgetInfo::selected(
                                 egui::accesskit::Role::Cell,

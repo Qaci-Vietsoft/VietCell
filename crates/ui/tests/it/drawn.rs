@@ -16,6 +16,10 @@
 use crate::support::{harness, type_and_commit};
 use egui_kittest::SnapshotOptions;
 
+// Keep software-driver device creation and destruction sequential across snapshot cases.
+// The ordinary interaction tests do not create a GPU device and remain parallel.
+static SNAPSHOT_DEVICE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 /// Recordings live beside the tests rather than under the default directory, so the path says
 /// what they are.
 fn options() -> SnapshotOptions {
@@ -24,12 +28,14 @@ fn options() -> SnapshotOptions {
 
 #[test]
 fn the_shell_with_an_empty_workbook_matches_its_recording() {
+    let _device = SNAPSHOT_DEVICE.lock().unwrap();
     let mut harness = harness();
     harness.snapshot_options("shell-empty", &options());
 }
 
 #[test]
 fn a_committed_value_matches_its_recording() {
+    let _device = SNAPSHOT_DEVICE.lock().unwrap();
     let mut harness = harness();
     type_and_commit(&mut harness, "1.234,5");
     harness.snapshot_options("cell-with-value", &options());
@@ -37,6 +43,7 @@ fn a_committed_value_matches_its_recording() {
 
 #[test]
 fn an_altered_drawing_fails_names_the_case_and_leaves_both_images() {
+    let _device = SNAPSHOT_DEVICE.lock().unwrap();
     // Done against a throwaway copy of a recording in a temporary directory, so the comparison
     // really runs against a baseline while the repository's own recordings are untouched and no
     // failure artefact is left behind in the tree.

@@ -1,0 +1,69 @@
+use crate::support::{harness, value_at};
+use egui_kittest::{Harness, kittest::Queryable};
+use vietcell_core::value::Value;
+use vietcell_i18n::Catalogue;
+use vietcell_model::Workbook;
+use vietcell_ui::Shell;
+fn label(key: &str) -> String {
+    Catalogue::vietnamese().unwrap().translate(key).to_owned()
+}
+fn insert(h: &mut Harness<'static, Shell>) {
+    h.get_by_role_and_label(egui::Role::Tab, &label("Insert"))
+        .click();
+    h.run();
+    h.get_by_label(&label("Link")).click();
+    h.run();
+    h.get_by_role_and_label(egui::Role::TextInput, &label("Link address"))
+        .click();
+    h.run();
+    h.get_by_role_and_label(egui::Role::TextInput, &label("Link address"))
+        .type_text("https://vietcell.example");
+    h.run();
+    h.get_by_role_and_label(egui::Role::TextInput, &label("Link text"))
+        .click();
+    h.run();
+    h.get_by_role_and_label(egui::Role::TextInput, &label("Link text"))
+        .type_text("Bảng điểm");
+    h.run();
+    h.get_by_label(&label("Apply")).click();
+    h.run();
+    assert!(
+        h.state().last_outcome().unwrap().outcome.is_complete(),
+        "{:?}",
+        h.state().last_outcome()
+    );
+}
+fn count(h: &Harness<'static, Shell>) -> usize {
+    h.state()
+        .session()
+        .active_document()
+        .unwrap()
+        .content()
+        .as_any()
+        .downcast_ref::<Workbook>()
+        .unwrap()
+        .sheets()
+        .first()
+        .unwrap()
+        .hyperlinks
+        .len()
+}
+#[test]
+fn reaches_insert_hyperlink() {
+    let mut h = harness();
+    insert(&mut h);
+    assert_eq!(count(&h), 1);
+    assert_eq!(value_at(h.state(), "A1"), Value::text("Bảng điểm"));
+    h.get_by_label(&label("Undo")).click();
+    h.run();
+    assert_eq!(count(&h), 0);
+}
+#[test]
+fn reaches_insert_remove_hyperlink() {
+    let mut h = harness();
+    insert(&mut h);
+    h.get_by_label(&label("Remove link")).click();
+    h.run();
+    assert_eq!(count(&h), 0);
+    assert_eq!(value_at(h.state(), "A1"), Value::text("Bảng điểm"));
+}

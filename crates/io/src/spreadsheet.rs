@@ -202,6 +202,7 @@ pub fn read(bytes: &[u8]) -> Result<ReadResult, Error> {
                     value: value(data),
                     formula: None,
                     style,
+                    hyperlink: None,
                 },
             );
         }
@@ -217,6 +218,7 @@ pub fn read(bytes: &[u8]) -> Result<ReadResult, Error> {
                     value: Value::Blank,
                     formula: None,
                     style: StyleId::DEFAULT,
+                    hyperlink: None,
                 })
                 .formula = Some(formula.clone());
         }
@@ -234,8 +236,33 @@ pub fn read(bytes: &[u8]) -> Result<ReadResult, Error> {
                         value: Value::Blank,
                         formula: None,
                         style,
+                        hyperlink: None,
                     },
                 );
+            }
+        }
+        for link in book.hyperlinks_by_sheet_name(&meta.name).map_err(corrupt)? {
+            let (row, col) = link.range.start;
+            let target = if let Some(target) = link.target {
+                Some(match link.location {
+                    Some(location) => format!("{target}#{location}"),
+                    None => target,
+                })
+            } else {
+                link.location.map(|location| format!("internal:{location}"))
+            };
+            if let Some(target) = target {
+                let address = CellAddr::new(row + 1, col + 1).map_err(corrupt)?;
+                cells
+                    .entry((row, col))
+                    .or_insert(FileCell {
+                        address,
+                        value: Value::Blank,
+                        formula: None,
+                        style: StyleId::DEFAULT,
+                        hyperlink: None,
+                    })
+                    .hyperlink = Some(target);
             }
         }
         count = count
@@ -479,6 +506,16 @@ pub fn write(book: &FileWorkbook) -> Result<Vec<u8>, Error> {
                 .get(cell.style.0 as usize)
                 .or_else(|| formats.first())
                 .ok_or_else(|| Error::Corrupt("missing normal style".to_owned()))?;
+            if let Some(url) = &cell.hyperlink {
+                let text = vietcell_core::display::value(&cell.value, "General", book.date_system);
+                out.write_url_with_format(
+                    row,
+                    col,
+                    rust_xlsxwriter::Url::new(url).set_text(text),
+                    f,
+                )
+                .map_err(corrupt)?;
+            }
             if let Some(source) = &cell.formula {
                 out.write_formula_with_format(
                     row,

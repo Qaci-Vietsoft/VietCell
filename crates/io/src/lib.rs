@@ -16,6 +16,7 @@ pub struct FileCell {
     pub value: Value,
     pub formula: Option<String>,
     pub style: StyleId,
+    pub hyperlink: Option<String>,
 }
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SheetState {

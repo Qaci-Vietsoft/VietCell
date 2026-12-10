@@ -79,6 +79,10 @@ impl Workbook {
                         .saturating_add(s.name.len())
                         .saturating_add(s.cells.estimated_bytes()),
                 )
+                .saturating_add(s.hyperlinks.iter().fold(0usize, |n, (_, url)| {
+                    n.saturating_add(std::mem::size_of::<(vietcell_core::addr::CellAddr, String)>())
+                        .saturating_add(url.len())
+                }))
             },
         )
     }

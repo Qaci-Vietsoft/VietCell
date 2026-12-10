@@ -197,7 +197,7 @@ impl Shell {
             self.grid.reveal = true;
         }
     }
-    fn invoke_control(&mut self, command: &str) {
+    fn invoke_control(&mut self, command: &'static str) {
         if !self.commit() {
             return;
         }
@@ -219,6 +219,15 @@ impl Shell {
                 .is_some_and(|d| d.is_modified())
         {
             self.confirm_close = true;
+            return;
+        }
+        if self
+            .session
+            .registry()
+            .find(command)
+            .is_some_and(|s| s.params.iter().any(|p| p.is_required()))
+        {
+            self.sheet_dialog = sheet_tabs::Dialog::new(command, &self.session, &self.catalogue);
             return;
         }
         self.execute(command, ParamValues::new());
@@ -265,6 +274,10 @@ impl Shell {
                     }
                     if modifiers.command && key == Key::N {
                         self.invoke_control("file.new");
+                        continue;
+                    }
+                    if modifiers.command && key == Key::K {
+                        self.invoke_control("insert.hyperlink");
                         continue;
                     }
                     if key == Key::F2 || key == Key::Enter {

@@ -81,6 +81,7 @@ pub fn export_book(
                             _ => None,
                         },
                         style: c.style,
+                        hyperlink: s.hyperlinks.get(&address).cloned(),
                     })
                     .collect(),
             })
@@ -117,7 +118,15 @@ fn import_book(input: FileWorkbook) -> Result<(Workbook, Selection), String> {
                     c.address,
                     Cell {
                         style: c.style,
-                        attributes: None,
+                        attributes: c.hyperlink.as_ref().map(|_| {
+                            vietcell_model::cells::CellAttributes {
+                                hyperlink: Some(
+                                    (u64::from(c.address.row()) << 16)
+                                        | u64::from(c.address.column()),
+                                ),
+                                ..Default::default()
+                            }
+                        }),
                         content: match &c.formula {
                             Some(source) => CellContent::Formula {
                                 source: source.clone(),
@@ -131,6 +140,11 @@ fn import_book(input: FileWorkbook) -> Result<(Workbook, Selection), String> {
             })
             .collect::<Vec<_>>();
         out.cells.write_batch(cells).map_err(|e| e.to_string())?;
+        out.hyperlinks = sheet
+            .cells
+            .iter()
+            .filter_map(|c| c.hyperlink.as_ref().map(|url| (c.address, url.clone())))
+            .collect();
     }
     let selected = input
         .sheets

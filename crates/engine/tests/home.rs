@@ -158,3 +158,36 @@ fn excessive_range_and_invalid_font_size_are_atomic_failures() {
     );
     assert_eq!(book(&s), &before);
 }
+
+#[test]
+fn vietnamese_date_time_and_percent_entry_apply_display_formats_without_losing_font() {
+    let mut s = session();
+    s.execute("home.bold", ParamValues::new());
+    for (text, code) in [
+        ("10/12/2026", "dd/mm/yyyy"),
+        ("12:30", "hh:mm:ss"),
+        ("12%", "0.00%"),
+    ] {
+        assert!(
+            s.execute(
+                "cell.set",
+                ParamValues::new()
+                    .with("cell", ParamValue::Cell("A1".parse().unwrap()))
+                    .with("text", ParamValue::Text(text.to_owned()))
+            )
+            .outcome
+            .is_complete()
+        );
+        let b = book(&s);
+        let style = b.styles.get(
+            b.sheets()
+                .first()
+                .unwrap()
+                .cells
+                .get("A1".parse().unwrap())
+                .style,
+        );
+        assert_eq!(style.num_fmt.as_str(), code);
+        assert!(style.font.bold);
+    }
+}

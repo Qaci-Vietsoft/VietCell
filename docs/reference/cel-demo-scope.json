@@ -226,8 +226,13 @@
       "source_marker": "C",
       "release": "MVP",
       "priority": "Must",
-      "status": "planned",
-      "evidence": []
+      "status": "partial",
+      "evidence": [
+        "crates/engine/src/cmd/insert.rs",
+        "crates/engine/tests/insert.rs",
+        "crates/ui/tests/it/insert.rs"
+      ],
+      "implementation_note": "Cell web/email links, display text, removal, Ctrl+click activation, undo, sheet copy and XLSX exchange work. Comments and notes remain pending."
     },
     {
       "id": "CEL-03.8",

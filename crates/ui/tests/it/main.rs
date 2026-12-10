@@ -44,3 +44,6 @@ mod files;
 
 #[cfg(test)]
 mod home;
+
+#[cfg(test)]
+mod insert;

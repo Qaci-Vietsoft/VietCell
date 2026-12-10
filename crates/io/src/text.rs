@@ -129,7 +129,11 @@ fn check_text(text: &str, separator: u8) -> Result<(), Error> {
         } else {
             field_len + 1
         };
-        line_len = if c == '\n' { 0 } else { line_len + 1 };
+        line_len = if c == '\n' {
+            0
+        } else {
+            line_len + c.len_utf8()
+        };
         if field_len > 32767 {
             return Err(Error::Limit("32767 characters per field"));
         }
@@ -203,6 +207,7 @@ pub fn read(bytes: &[u8], options: &TextOptions) -> Result<(ReadResult, Encoding
                 value: entry,
                 formula: None,
                 style: styles.intern(style),
+                hyperlink: None,
             });
         }
     }

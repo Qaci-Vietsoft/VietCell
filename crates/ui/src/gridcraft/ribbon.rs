@@ -182,6 +182,12 @@ const INSERT: &[Control] = &[
     control!(t!("Links and notes"), "insert.hyperlink", t!("Link"), Link),
     control!(
         t!("Links and notes"),
+        "insert.removeHyperlink",
+        t!("Remove link"),
+        Link
+    ),
+    control!(
+        t!("Links and notes"),
         "review.comment",
         t!("Comment"),
         Comment

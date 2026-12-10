@@ -147,7 +147,12 @@ pub fn inspect(bytes: &[u8]) -> Result<PackageInfo, Error> {
                         "XML document types and entity definitions".to_owned(),
                     ));
                 }
-                Event::Eof => break,
+                Event::Eof => {
+                    if depth != 0 {
+                        return Err(Error::Corrupt("unterminated XML".to_owned()));
+                    }
+                    break;
+                }
                 _ => {}
             }
         }

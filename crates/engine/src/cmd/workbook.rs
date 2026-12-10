@@ -58,8 +58,8 @@ fn set(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let entry = typed_input::resolve(text, conventions);
     // Formula storage/evaluation is owned by the formula change. Refuse it explicitly until
     // that engine exists instead of storing a convincing-looking, unevaluated result.
-    let value = match entry {
-        TypedEntry::Value { value, .. } => value,
+    let (value, hint) = match entry {
+        TypedEntry::Value { value, hint } => (value, hint),
         TypedEntry::Formula { .. } => {
             return Outcome::Unsupported {
                 what: t!("formula calculation"),
@@ -75,6 +75,22 @@ fn set(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let Some(sheet_id) = book.sheet_named(&selection.sheet).map(|s| s.id()) else {
         return Outcome::failed(t!("No worksheet is available"));
     };
+    use vietcell_core::{style::NumFmt, typed_input::FormatHint};
+    let format = match hint {
+        FormatHint::Date(_) => Some("dd/mm/yyyy"),
+        FormatHint::DateTime(_) => Some("dd/mm/yyyy hh:mm:ss"),
+        FormatHint::Time => Some("hh:mm:ss"),
+        FormatHint::Percent => Some("0.00%"),
+        _ => None,
+    };
+    let original_style = book
+        .sheet(sheet_id)
+        .map(|s| s.cells.get(cell).style)
+        .unwrap_or_default();
+    let resolved_style = format.map_or(original_style, |format| {
+        book.styles
+            .derive(original_style, |style| style.num_fmt = NumFmt::new(format))
+    });
     let Some(sheet) = book.sheet_mut(sheet_id) else {
         return Outcome::failed(t!("No worksheet is available"));
     };
@@ -83,6 +99,7 @@ fn set(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         Err(e) => return Outcome::failed(e.to_string()),
     };
     updated.content = CellContent::Value(value);
+    updated.style = resolved_style;
     match sheet.cells.set(cell, updated) {
         Ok(_) => Outcome::Done,
         Err(e) => Outcome::failed(e.to_string()),
@@ -186,5 +203,6 @@ pub fn registry() -> Result<Registry, RegistryError> {
     super::file::register(&mut registry)?;
     super::home::register(&mut registry)?;
     super::templates::register(&mut registry)?;
+    super::insert::register(&mut registry)?;
     Ok(registry)
 }

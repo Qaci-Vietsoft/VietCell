@@ -5,7 +5,7 @@ File access lives in engine commands; `vietcell-io` accepts and returns byte buf
 translated warning. OLE encryption is distinguished from unsupported legacy XLS; corrupt
 packages fail without opening a document. XLS, XLSB and ODS codecs remain pending.
 
-XLSX exchanges cell values, cached formulas, basic font/fill/alignment/borders and number-format
+XLSX exchanges cell values, cached formulas, web/email hyperlinks, basic font/fill/alignment/borders and number-format
 codes, sheet names and visibility, and 1900/1904 date systems. This is a partial importer:
 dimensions, panes, theme identity, names, tables, charts and other workbook objects are not
 modelled yet. Imported formula results are displayed from their caches; editing does not
@@ -57,3 +57,5 @@ entities, deep nesting, corrupt ZIP content and enormous sparse rectangles. A br
 corpus and a browser-target build remain outstanding acceptance work.
 
 The File template gallery creates original Vietnamese gradebook and class-list workbooks, with styled headers and identifier/phone/date column formats.
+
+Insert supports http/https/mailto cell links and removal, preserving Vietnamese display text and links through undo, sheet copy and XLSX exchange. Attaching a link without display-text replacement preserves numeric, boolean, error and formula cell types. Replacing a formula with a new display caption is explicitly refused.

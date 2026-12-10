@@ -33,6 +33,7 @@ fn sample(system: DateSystem) -> FileWorkbook {
         value: v,
         formula: f,
         style: id,
+        hyperlink: None,
     })
     .collect();
     FileWorkbook {
@@ -181,4 +182,52 @@ fn package_rejects_entities_deep_xml_and_sparse_rectangles_before_reader_allocat
         vietcell_io::package::inspect(b"broken"),
         Err(Error::Corrupt(_))
     ));
+    assert!(matches!(
+        vietcell_io::package::inspect(&package("<worksheet>")),
+        Err(Error::Corrupt(_))
+    ));
+}
+
+#[test]
+fn delimited_line_limit_counts_utf8_bytes_before_creating_cells() {
+    let content = std::iter::repeat_n("ế".repeat(1000), 1500)
+        .collect::<Vec<_>>()
+        .join(";");
+    assert!(matches!(
+        text::read(content.as_bytes(), &Default::default()),
+        Err(Error::Limit("4 MiB delimited line"))
+    ));
+}
+
+#[test]
+fn hyperlinks_do_not_convert_numeric_boolean_error_or_formula_cells_to_text() {
+    let mut book = sample(DateSystem::Y1900);
+    book.sheets
+        .first_mut()
+        .unwrap()
+        .cells
+        .last_mut()
+        .unwrap()
+        .value = Value::Logical(true);
+    for sheet in &mut book.sheets {
+        for cell in &mut sheet.cells {
+            cell.hyperlink = Some("https://vietcell.example".to_owned());
+        }
+    }
+    let bytes = spreadsheet::write(&book).unwrap();
+    let read = spreadsheet::read(&bytes).unwrap();
+    for original in book.sheets.first().unwrap().cells.iter() {
+        let back = read
+            .workbook
+            .sheets
+            .first()
+            .unwrap()
+            .cells
+            .iter()
+            .find(|c| c.address == original.address)
+            .unwrap();
+        assert_eq!(original.value, back.value);
+        assert_eq!(original.formula, back.formula);
+        assert_eq!(original.hyperlink, back.hyperlink);
+    }
 }

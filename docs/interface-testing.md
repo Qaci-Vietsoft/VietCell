@@ -167,6 +167,9 @@ Home controls are exercised against document styles, values and undo: `reaches_h
 `reaches_file_from_template` creates the class-list workbook through the template gallery.
 `csv_preview_can_preserve_columns_as_text_and_cancel_without_opening_a_document` checks preview cancellation and text typing before commit.
 
+`reaches_insert_hyperlink` and `reaches_insert_remove_hyperlink` exercise link creation,
+undo and removal through the Insert ribbon, checking document links and Vietnamese display text.
+
 ## Checked by hand
 
 

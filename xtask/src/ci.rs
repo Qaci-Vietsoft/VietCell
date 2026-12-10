@@ -217,6 +217,10 @@ pub fn run_all(root: &Path) -> Vec<Report> {
         inner_check("boundary", || crate::boundary::run(root)),
     );
     add(
+        "reachability",
+        inner_check("reachability", || crate::reachability::run(root)),
+    );
+    add(
         "i18n-report",
         inner_check("i18n-report", || crate::i18n::run(root)),
     );

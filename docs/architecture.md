@@ -194,6 +194,42 @@ CI runs `cargo xtask ci --no-skips` on an Ubuntu and a Windows runner. Two platf
 checks walk directories and normalise path separators, while the project is developed on Windows
 and CI would otherwise only ever run on Linux.
 
+## Reachability
+
+Every command the registry holds must be reachable from a surface, or carry a recorded reason it
+is not. A command the interface cannot reach is not a smaller feature: it is a feature a person
+cannot use, while the registry, the command line and the agent all report it as present.
+
+The command line and the agent interface reach the whole registry by construction, because they
+take an identifier. Only the interface needs a binding, so only the interface can be short of
+one, and `interface` is the only surface a record names today.
+
+`cargo xtask reachability` compares three things that can each be right while the others are
+wrong:
+
+- the registry, read by opening a session, because a session registers its own history and
+  document-lifecycle commands on top of the workbook ones;
+- the binding table at `crates/ui/src/commands/bindings.rs`, read from its source so that a label
+  written inline can be told from one that went through the translation system;
+- the recorded absences at `reachability.toml`, each naming a command, a surface and a reason.
+
+It reports each command as one of three statuses: **reachable and demonstrated**, **bound but
+undemonstrated**, or **deliberately absent**. A demonstration is a test named `reaches_<command>`
+in `crates/ui/tests/it/reachability.rs`, found by that convention so there is no second table to
+keep in step with the first; it activates the control a person would use and asserts the document
+changed through the session rather than on screen.
+
+The check fails on: a command with no path and no record, naming the command and the surface; a
+command both bound and recorded absent, which means one of the two is stale; a record for a
+command the registry no longer holds; a record with an empty reason; a label written inline
+instead of as a translation key; a path reachable only by typing an identifier, which a person
+who does not know the identifier cannot find; and a binding with no demonstration. A documented
+keyboard shortcut does count as a path, and its kind is reported.
+
+The toolbar is built from the table rather than written alongside it, so removing an entry
+removes the control. A demonstration finds its control by the control's translated name, so
+renaming a control fails its test rather than silently unbinding the command.
+
 ## Interface dependency policy
 
 The runnable shell uses published egui, eframe and egui_kittest, pinned at 0.37.0

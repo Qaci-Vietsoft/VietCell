@@ -4048,6 +4048,7 @@ dependencies = [
  "serde_json",
  "toml",
  "ttf-parser",
+ "vietcell-engine",
  "vietcell-i18n",
 ]
 

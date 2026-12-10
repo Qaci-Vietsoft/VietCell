@@ -150,32 +150,32 @@ is not done, however it looks on screen.
 
 ## 6. Reachability, enforced
 
-- [ ] 6.1 Implement the binding table in `crates/ui/src/commands/bindings.rs` mapping each
+- [x] 6.1 Implement the binding table in `crates/ui/src/commands/bindings.rs` mapping each
   command identifier to the control that reaches it and the translation key of its label, and
   build the shell's controls from it rather than alongside it; verify removing an entry removes
   the control, so the table cannot be accurate while the interface is wrong.
-- [ ] 6.2 Add the recorded-absence file `reachability.toml` at the repository root, each entry
+- [x] 6.2 Add the recorded-absence file `reachability.toml` at the repository root, each entry
   naming a command, a surface and a reason; verify it parses and that an entry missing its reason
   is rejected.
-- [ ] 6.3 Implement `xtask reachability` in `xtask/src/reachability.rs` comparing the registry,
+- [x] 6.3 Implement `xtask reachability` in `xtask/src/reachability.rs` comparing the registry,
   the binding table and the absence records, reporting each command as reachable and
   demonstrated, bound but undemonstrated, or deliberately absent; verify a command with no path
   and no record fails naming the command and the surface, a recorded absence passes and is
   reported as absent rather than reachable, a command both bound and recorded absent fails as
   stale, and a record naming a command no longer in the registry fails as an orphan.
-- [ ] 6.4 Extend the check to reject a binding whose label is a literal rather than a translation
+- [x] 6.4 Extend the check to reject a binding whose label is a literal rather than a translation
   key, and to reject a command reachable only by typing its identifier; verify each case fails
   with a message saying why it does not count as a path, and that a command whose only path is a
   documented keyboard shortcut passes with its path kind reported.
-- [ ] 6.5 Require a demonstration test per binding, discovered by naming convention in
+- [x] 6.5 Require a demonstration test per binding, discovered by naming convention in
   `crates/ui/tests/it/reachability.rs`, each activating the control and asserting the document
   changed; verify a binding with no such test is reported as undemonstrated, distinctly from
   reachable and from absent, and that renaming a control fails its test rather than silently
   unbinding the command.
-- [ ] 6.6 Add `reachability` to `cargo xtask ci` so it runs with the other checks and is reported
+- [x] 6.6 Add `reachability` to `cargo xtask ci` so it runs with the other checks and is reported
   as passed, failed or skipped; verify the check command fails when a command is unreachable and
   that `--no-skips` treats a reachability check that could not run as a failure.
-- [ ] 6.7 Record in `docs/architecture.md` the reachability rule, the three statuses, where the
+- [x] 6.7 Record in `docs/architecture.md` the reachability rule, the three statuses, where the
   binding table and the absence records live, and that the command line and agent surfaces are
   satisfied by construction while the interface needs a binding; verify the documented command
   invocation runs as written.

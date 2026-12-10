@@ -76,6 +76,25 @@ prose and not a control: there is no widget name to ask for.
   declined by the registry rather than silently accepted, so the path is exercised end to end and
   not only through a constructed outcome.
 
+## Asserted as reachability demonstrations
+
+One per binding, found by name by `cargo xtask reachability`: a test called `reaches_<command>`
+demonstrates that command. Each activates the control a person would use and asserts the document
+changed through the session rather than on screen, because a control that repainted something
+without executing its command would pass a visual check. Finding the control by its translated
+name is also what makes renaming a control fail its test instead of silently unbinding the
+command.
+
+- `reaches_file_new` — the new workbook control opens a document rather than leaving the old one.
+- `reaches_history_undo` — the undo control undoes.
+- `reaches_history_redo` — the redo control reapplies what undo took away.
+- `reaches_document_close` — the close control closes, when there is nothing unsaved to lose.
+- `reaches_cell_set` — the editing surface reaches the cell command.
+- `reaches_selection_set` — clicking a cell in the grid reaches the selection command.
+- `the_toolbar_is_built_from_the_binding_table_and_not_alongside_it` — the toolbar draws exactly
+  as many controls as the table declares, so removing an entry removes a control and the table
+  cannot be accurate while the interface is wrong.
+
 ## Asserted on the interface source
 
 Some rules are about what the code may contain rather than about what it does, and reading the

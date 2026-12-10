@@ -13,6 +13,9 @@ workspace = true
 [dependencies]
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
+# The command registry itself, so the reachability check compares what is really registered
+# rather than what a parser guessed from source. Layer 5, no interface toolkit.
+vietcell-engine = { path = "../crates/engine" }
 toml = { workspace = true }
 vietcell-i18n = { path = "../crates/i18n" }
 ttf-parser = "=0.25.1"

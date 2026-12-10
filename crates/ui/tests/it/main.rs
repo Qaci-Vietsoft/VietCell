@@ -22,6 +22,9 @@ mod history;
 mod status;
 
 #[cfg(test)]
+mod reachability;
+
+#[cfg(test)]
 mod documented;
 
 #[cfg(test)]

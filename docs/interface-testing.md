@@ -157,7 +157,15 @@ The previous image is kept as `<case>.old.png`. A failed comparison leaves `<cas
 - `borrowed_ribbon_dispatches_sheet_commands_and_can_collapse_for_editing` ? a ribbon control
   opens a real sheet command dialog; collapsing the ribbon keeps cell editing usable.
 
+The file ribbon dispatches real commands through an injected native picker:
+`reaches_file_open`, `reaches_file_save`, `reaches_file_save_as`, and
+`reaches_file_export_csv` check imported values and the bytes written on disk.
+`cancelling_native_path_selection_keeps_changes_and_creates_no_file` checks cancellation.
+
+Home controls are exercised against document styles, values and undo: `reaches_home_bold`, `reaches_home_italic`, `reaches_home_underline`, `reaches_home_align_left`, `reaches_home_align_center`, `reaches_home_align_right`, `reaches_home_wrap_text`, `reaches_home_fill_color`, `reaches_home_font_color`, `reaches_home_font_name`, `reaches_home_font_size`, `reaches_home_borders`, `reaches_home_currency`, `reaches_home_percent`, `reaches_home_decimal_increase`, `reaches_home_decimal_decrease`, `reaches_home_clear`, `reaches_home_fill_down`.
+
 ## Checked by hand
+
 
 No automated test in this repository covers these. A contributor changing the interface is
 responsible for them.

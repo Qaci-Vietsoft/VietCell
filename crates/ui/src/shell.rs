@@ -27,6 +27,8 @@ pub struct Shell {
     confirm_close: bool,
     sheet_dialog: Option<sheet_tabs::Dialog>,
     ribbon: ribbon::RibbonState,
+    file_picker: Box<dyn crate::files::FilePicker>,
+    conversion: Option<crate::files::Conversion>,
 }
 impl Shell {
     pub fn new(ctx: &egui::Context) -> Result<Self, Box<dyn std::error::Error + Send + Sync>> {
@@ -47,12 +49,66 @@ impl Shell {
             confirm_close: false,
             sheet_dialog: None,
             ribbon: ribbon::RibbonState::default(),
+            file_picker: Box::new(crate::files::NativePicker),
+            conversion: None,
         };
         shell.sync_editor();
         shell
     }
     pub fn session(&self) -> &Session {
         &self.session
+    }
+    pub fn with_file_picker(mut self, picker: impl crate::files::FilePicker + 'static) -> Self {
+        self.file_picker = Box::new(picker);
+        self
+    }
+    fn invoke_file(&mut self, command: &str) {
+        use crate::files::Purpose;
+        let purpose = match command {
+            "file.open" => Purpose::Open,
+            "file.exportCsv" => Purpose::ExportText,
+            _ => Purpose::Save,
+        };
+        let existing = if command == "file.save" {
+            self.session
+                .active_document()
+                .and_then(|d| d.file())
+                .and_then(|f| f.path.clone())
+        } else {
+            None
+        };
+        let Some(mut path) = existing.or_else(|| self.file_picker.choose(purpose, &self.catalogue))
+        else {
+            return;
+        };
+        if purpose != Purpose::Open && path.extension().is_none() {
+            path.set_extension(if purpose == Purpose::Save {
+                "xlsx"
+            } else {
+                "csv"
+            });
+        }
+        let conversion = purpose == Purpose::Save
+            && self.session.active_document().is_some_and(|d| {
+                d.is_modified() && d.file().is_some_and(|f| f.requires_conversion)
+            });
+        if conversion {
+            self.conversion = Some(crate::files::Conversion {
+                command: if command == "file.saveAs" {
+                    "file.saveAs"
+                } else {
+                    "file.save"
+                },
+                path,
+            });
+            return;
+        }
+        self.execute(
+            command,
+            ParamValues::new().with("path", ParamValue::Text(path.display().to_string())),
+        );
+        self.sync_editor();
+        self.grid.reveal = true;
     }
     pub fn grid_state(&self) -> &GridState {
         &self.grid
@@ -97,6 +153,7 @@ impl Shell {
         }
     }
     fn select(&mut self, cell: CellAddr) {
+        self.grid.anchor = None;
         if !self.commit() {
             return;
         }
@@ -108,8 +165,34 @@ impl Shell {
             self.grid.reveal = true;
         }
     }
+    fn extend(&mut self, cell: CellAddr) {
+        if !self.commit() {
+            return;
+        }
+        let Some((_, active)) = self.active() else {
+            return;
+        };
+        let anchor = *self.grid.anchor.get_or_insert(active);
+        let range = format!("{anchor}:{cell}");
+        if self.execute(
+            "selection.set",
+            ParamValues::new()
+                .with("cell", ParamValue::Cell(cell))
+                .with("range", ParamValue::Text(range)),
+        ) {
+            self.sync_editor();
+            self.grid.reveal = true;
+        }
+    }
     fn invoke_control(&mut self, command: &str) {
         if !self.commit() {
+            return;
+        }
+        if matches!(
+            command,
+            "file.open" | "file.save" | "file.saveAs" | "file.exportCsv"
+        ) {
+            self.invoke_file(command);
             return;
         }
         if command == "document.close"
@@ -126,7 +209,7 @@ impl Shell {
         self.grid.reveal = true;
     }
     fn keyboard(&mut self, ui: &egui::Ui) {
-        if self.sheet_dialog.is_some() || self.confirm_close {
+        if self.sheet_dialog.is_some() || self.confirm_close || self.conversion.is_some() {
             return;
         }
         let text_focus = ui.memory(|m| {
@@ -141,6 +224,16 @@ impl Shell {
                     modifiers,
                     ..
                 } => {
+                    if modifiers.command && matches!(key, Key::O | Key::S) {
+                        self.invoke_control(if key == Key::O {
+                            "file.open"
+                        } else if modifiers.shift {
+                            "file.saveAs"
+                        } else {
+                            "file.save"
+                        });
+                        continue;
+                    }
                     if text_focus {
                         continue;
                     }
@@ -175,7 +268,11 @@ impl Shell {
                         if next == cell {
                             self.bound_message = true;
                         } else {
-                            self.select(next);
+                            if modifiers.shift {
+                                self.extend(next);
+                            } else {
+                                self.select(next);
+                            }
                         }
                     }
                 }
@@ -201,7 +298,15 @@ impl Shell {
                         .family(egui::FontFamily::Name("Semibold".into())),
                 );
                 ui.separator();
-                ui.label(t!(&self.catalogue, "Workbook"));
+                ui.label(
+                    self.session
+                        .active_document()
+                        .and_then(|d| d.file())
+                        .and_then(|f| f.path.as_ref())
+                        .and_then(|p| p.file_name())
+                        .map(|n| n.to_string_lossy().into_owned())
+                        .unwrap_or_else(|| self.catalogue.translate(t!("Workbook")).to_owned()),
+                );
                 if self
                     .session
                     .active_document()
@@ -236,8 +341,15 @@ impl Shell {
                     ribbon::Action::Run(command) => self.invoke_control(command),
                     ribbon::Action::Configure(command) => {
                         if self.commit() {
-                            self.sheet_dialog =
-                                sheet_tabs::Dialog::new(command, &self.session, &self.catalogue);
+                            if command.starts_with("file.") {
+                                self.invoke_file(command);
+                            } else {
+                                self.sheet_dialog = sheet_tabs::Dialog::new(
+                                    command,
+                                    &self.session,
+                                    &self.catalogue,
+                                );
+                            }
                         }
                     }
                 }
@@ -303,15 +415,8 @@ impl Shell {
         egui::CentralPanel::default()
             .frame(egui::Frame::NONE.fill(theme::CARD))
             .show(ui, |ui| {
-                let action = if let Some((sheet, cell)) = active(&self.session) {
-                    grid::draw(
-                        ui,
-                        sheet,
-                        cell,
-                        &mut self.editor,
-                        &mut self.grid,
-                        &self.catalogue,
-                    )
+                let action = if let Some(view) = grid_view(&self.session) {
+                    grid::draw(ui, view, &mut self.editor, &mut self.grid, &self.catalogue)
                 } else {
                     ui.centered_and_justified(|ui| {
                         ui.label(t!(&self.catalogue, "Create a workbook to begin"));
@@ -320,6 +425,7 @@ impl Shell {
                 };
                 match action {
                     Some(grid::Action::Select(cell)) => self.select(cell),
+                    Some(grid::Action::Extend(cell)) => self.extend(cell),
                     Some(grid::Action::Edit(cell)) => {
                         self.select(cell);
                         self.editor.surface = Some(Surface::Cell);
@@ -377,6 +483,20 @@ impl Shell {
                 });
             });
         }
+        if self.conversion.is_some() {
+            egui::Modal::new(Id::unique("file-conversion")).show(ui.ctx(),|ui|{
+                ui.set_max_width(480.0);
+                ui.label(t!(&self.catalogue,"Saving edits will keep cell values and basic formatting only. Confirm conversion or save the original unchanged."));
+                ui.horizontal(|ui|{
+                    if ui.button(t!(&self.catalogue,"Save converted workbook")).clicked()
+                        && let Some(conversion)=self.conversion.take(){
+                            self.execute(conversion.command,ParamValues::new().with("path",ParamValue::Text(conversion.path.display().to_string())).with("allowConversion",ParamValue::Logical(true)));
+                            self.sync_editor();
+                    }
+                    if ui.button(t!(&self.catalogue,"Cancel")).clicked()||ui.input(|i|i.key_pressed(Key::Escape)){self.conversion=None;}
+                });
+            });
+        }
     }
 }
 impl eframe::App for Shell {
@@ -392,6 +512,17 @@ fn active(session: &Session) -> Option<(&Sheet, CellAddr)> {
         book.sheet_named(&doc.selection().sheet)?,
         doc.selection().active_cell,
     ))
+}
+fn grid_view(session: &Session) -> Option<grid::View<'_>> {
+    let doc = session.active_document()?;
+    let book = doc.content().as_any().downcast_ref::<Workbook>()?;
+    Some(grid::View {
+        sheet: book.sheet_named(&doc.selection().sheet)?,
+        selection: doc.selection(),
+        styles: &book.styles,
+        theme: &book.theme,
+        date_system: doc.date_system(),
+    })
 }
 fn state(session: &Session) -> State {
     session

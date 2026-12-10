@@ -1,0 +1,164 @@
+use crate::support::{harness_over, shell_with, value_at};
+use egui_kittest::{Harness, kittest::Queryable};
+use vietcell_core::{style::*, value::Value};
+use vietcell_i18n::Catalogue;
+use vietcell_model::Workbook;
+use vietcell_ui::Shell;
+fn harness() -> Harness<'static, Shell> {
+    let mut h = harness_over(shell_with("A1", "8,75"));
+    h.set_size(egui::vec2(1920.0, 900.0));
+    h.run();
+    h
+}
+fn label(key: &str) -> String {
+    Catalogue::vietnamese().unwrap().translate(key).to_owned()
+}
+fn click(h: &mut Harness<'static, Shell>, key: &str) {
+    h.get_by_label(&label(key)).click();
+    h.run();
+}
+fn style(h: &Harness<'static, Shell>) -> Style {
+    let d = h.state().session().active_document().unwrap();
+    let b = d.content().as_any().downcast_ref::<Workbook>().unwrap();
+    b.styles
+        .get(
+            b.sheets()
+                .first()
+                .unwrap()
+                .cells
+                .get("A1".parse().unwrap())
+                .style,
+        )
+        .clone()
+}
+fn field(h: &mut Harness<'static, Shell>, key: &str, text: &str) {
+    let label = label(key);
+    h.get_by_role_and_label(egui::Role::TextInput, &label)
+        .click();
+    h.run();
+    h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
+    h.run();
+    h.get_by_role_and_label(egui::Role::TextInput, &label)
+        .type_text(text);
+    h.run();
+    click(h, "Apply");
+}
+#[test]
+fn reaches_home_bold() {
+    let mut h = harness();
+    click(&mut h, "Bold");
+    assert!(style(&h).font.bold);
+    click(&mut h, "Undo");
+    assert!(!style(&h).font.bold);
+}
+#[test]
+fn reaches_home_italic() {
+    let mut h = harness();
+    click(&mut h, "Italic");
+    assert!(style(&h).font.italic);
+}
+#[test]
+fn reaches_home_underline() {
+    let mut h = harness();
+    click(&mut h, "Underline");
+    assert_eq!(style(&h).font.underline, Underline::Single);
+}
+#[test]
+fn reaches_home_align_left() {
+    let mut h = harness();
+    click(&mut h, "Align left");
+    assert_eq!(style(&h).align.h, HAlign::Left);
+}
+#[test]
+fn reaches_home_align_center() {
+    let mut h = harness();
+    click(&mut h, "Align centre");
+    assert_eq!(style(&h).align.h, HAlign::Center);
+}
+#[test]
+fn reaches_home_align_right() {
+    let mut h = harness();
+    click(&mut h, "Align right");
+    assert_eq!(style(&h).align.h, HAlign::Right);
+}
+#[test]
+fn reaches_home_wrap_text() {
+    let mut h = harness();
+    click(&mut h, "Wrap text");
+    assert!(style(&h).align.wrap);
+}
+#[test]
+fn reaches_home_fill_color() {
+    let mut h = harness();
+    click(&mut h, "Fill colour");
+    field(&mut h, "Colour in hexadecimal", "FFDD55");
+    assert_eq!(style(&h).fill.fg, Color::Rgb(0xffdd55));
+}
+#[test]
+fn reaches_home_font_color() {
+    let mut h = harness();
+    click(&mut h, "Font colour");
+    field(&mut h, "Colour in hexadecimal", "08774D");
+    assert_eq!(style(&h).font.color, Color::Rgb(0x08774d));
+}
+#[test]
+fn reaches_home_font_name() {
+    let mut h = harness();
+    click(&mut h, "Font name");
+    field(&mut h, "Font name", "Arial");
+    assert_eq!(style(&h).font.name, "Arial");
+}
+#[test]
+fn reaches_home_font_size() {
+    let mut h = harness();
+    click(&mut h, "Font size");
+    field(&mut h, "Font size in points", "18");
+    assert_eq!(style(&h).font.size, 18.0);
+}
+#[test]
+fn reaches_home_borders() {
+    let mut h = harness();
+    click(&mut h, "Borders");
+    assert_eq!(style(&h).borders.bottom.style, BorderStyle::Thin);
+}
+#[test]
+fn reaches_home_currency() {
+    let mut h = harness();
+    click(&mut h, "Currency");
+    assert_eq!(style(&h).num_fmt.as_str(), "#,##0\" ₫\"");
+}
+#[test]
+fn reaches_home_percent() {
+    let mut h = harness();
+    click(&mut h, "Percent");
+    assert_eq!(style(&h).num_fmt.as_str(), "0.00%");
+}
+#[test]
+fn reaches_home_decimal_increase() {
+    let mut h = harness();
+    click(&mut h, "More decimals");
+    assert_eq!(style(&h).num_fmt.as_str(), "0.0");
+}
+#[test]
+fn reaches_home_decimal_decrease() {
+    let mut h = harness();
+    click(&mut h, "More decimals");
+    click(&mut h, "Fewer decimals");
+    assert_eq!(style(&h).num_fmt.as_str(), "0");
+}
+#[test]
+fn reaches_home_clear() {
+    let mut h = harness();
+    click(&mut h, "Clear");
+    assert_eq!(value_at(h.state(), "A1"), Value::Blank);
+}
+#[test]
+fn reaches_home_fill_down() {
+    let mut h = harness();
+    h.key_press_modifiers(egui::Modifiers::SHIFT, egui::Key::ArrowDown);
+    h.run();
+    h.key_press_modifiers(egui::Modifiers::SHIFT, egui::Key::ArrowDown);
+    h.run();
+    click(&mut h, "Fill down");
+    assert_eq!(value_at(h.state(), "A3"), Value::Number(8.75));
+}

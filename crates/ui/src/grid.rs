@@ -5,6 +5,11 @@ use crate::{
 };
 use egui::{Align2, FontId, Id, Rect, Sense, Stroke, StrokeKind, pos2, vec2};
 use vietcell_core::addr::{CellAddr, MAX_COLUMN, MAX_ROW};
+use vietcell_core::{
+    serial::DateSystem,
+    style::{BorderStyle, HAlign, PatternType, StyleTable, Theme, Underline, VAlign},
+};
+use vietcell_engine::session::Selection;
 use vietcell_i18n::{Catalogue, t};
 use vietcell_model::sheet::Sheet;
 
@@ -13,22 +18,32 @@ pub struct GridState {
     pub cells_read: usize,
     pub visible_rows: u32,
     pub reveal: bool,
+    pub anchor: Option<CellAddr>,
 }
 pub enum Action {
     Select(CellAddr),
+    Extend(CellAddr),
     Edit(CellAddr),
     Commit,
     Cancel,
 }
 
+pub struct View<'a> {
+    pub sheet: &'a Sheet,
+    pub selection: &'a Selection,
+    pub styles: &'a StyleTable,
+    pub theme: &'a Theme,
+    pub date_system: DateSystem,
+}
 pub fn draw(
     ui: &mut egui::Ui,
-    sheet: &Sheet,
-    active: CellAddr,
+    view: View<'_>,
     editor: &mut Editor,
     state: &mut GridState,
     cat: &Catalogue,
 ) -> Option<Action> {
+    let sheet = view.sheet;
+    let active = view.selection.active_cell;
     let mut action = None;
     state.cells_read = 0;
     let width = theme::COLUMN_WIDTH;
@@ -76,31 +91,99 @@ pub fn draw(
                     }
                     state.cells_read += 1;
                     let cell = sheet.cells.get(address);
+                    let style = view.styles.get(cell.style);
                     let painter = ui.painter().with_clip_rect(rect.intersect(clip));
+                    if style.fill.pattern != PatternType::None
+                        && let Some(rgb) = style.fill.fg.resolve(view.theme)
+                    {
+                        painter.rect_filled(rect, 0.0, theme::tab_colour(rgb));
+                    }
+                    let selected = view.selection.areas.iter().any(|r| r.contains(address));
+                    if selected {
+                        painter.rect_filled(rect, 0.0, theme::PRIMARY.gamma_multiply(0.08));
+                    }
                     painter.rect_stroke(
                         rect,
                         0.0,
                         Stroke::new(1.0, theme::BORDER),
                         StrokeKind::Inside,
                     );
-                    let text = editor::value_text(cell.cached_value());
+                    let text = vietcell_core::display::value(
+                        cell.cached_value(),
+                        style.num_fmt.as_str(),
+                        view.date_system,
+                    );
                     let numeric =
                         matches!(cell.cached_value(), vietcell_core::value::Value::Number(_));
-                    painter.text(
-                        if numeric {
-                            rect.right_center() - vec2(7.0, 0.0)
+                    let colour = style
+                        .font
+                        .color
+                        .resolve(view.theme)
+                        .map_or(theme::TEXT, theme::tab_colour);
+                    let font = FontId::new(
+                        style.font.size * 14.0 / 11.0,
+                        if style.font.bold {
+                            egui::FontFamily::Name("Semibold".into())
                         } else {
-                            rect.left_center() + vec2(7.0, 0.0)
+                            egui::FontFamily::Proportional
                         },
-                        if numeric {
-                            Align2::RIGHT_CENTER
-                        } else {
-                            Align2::LEFT_CENTER
-                        },
-                        &text,
-                        FontId::proportional(14.0),
-                        theme::TEXT,
                     );
+                    let mut job = egui::text::LayoutJob::single_section(
+                        text.clone(),
+                        egui::TextFormat {
+                            font_id: font,
+                            color: colour,
+                            italics: style.font.italic,
+                            underline: if style.font.underline != Underline::None {
+                                Stroke::new(1.0, colour)
+                            } else {
+                                Stroke::NONE
+                            },
+                            strikethrough: if style.font.strike {
+                                Stroke::new(1.0, colour)
+                            } else {
+                                Stroke::NONE
+                            },
+                            ..Default::default()
+                        },
+                    );
+                    if style.align.wrap {
+                        job.wrap.max_width = (rect.width() - 14.0).max(1.0);
+                    }
+                    let galley = ui.fonts_mut(|f| f.layout_job(job));
+                    let horizontal = match style.align.h {
+                        HAlign::Center | HAlign::CenterAcross => 0.5,
+                        HAlign::Right => 1.0,
+                        HAlign::General if numeric => 1.0,
+                        _ => 0.0,
+                    };
+                    let x =
+                        rect.left() + 7.0 + (rect.width() - 14.0 - galley.size().x) * horizontal;
+                    let y = match style.align.v {
+                        VAlign::Top => rect.top() + 3.0,
+                        VAlign::Bottom => rect.bottom() - 3.0 - galley.size().y,
+                        _ => rect.center().y - galley.size().y / 2.0,
+                    };
+                    painter.galley(pos2(x, y), galley, colour);
+                    for (line, start, end) in [
+                        (style.borders.left, rect.left_top(), rect.left_bottom()),
+                        (style.borders.right, rect.right_top(), rect.right_bottom()),
+                        (style.borders.top, rect.left_top(), rect.right_top()),
+                        (
+                            style.borders.bottom,
+                            rect.left_bottom(),
+                            rect.right_bottom(),
+                        ),
+                    ] {
+                        if line.style != BorderStyle::None {
+                            let color = line
+                                .color
+                                .resolve(view.theme)
+                                .map_or(theme::TEXT, theme::tab_colour);
+                            painter
+                                .line_segment([start, end], Stroke::new(line.style.width(), color));
+                        }
+                    }
                     if address == active {
                         painter.rect_stroke(
                             rect.shrink(0.5),
@@ -144,14 +227,18 @@ pub fn draw(
                             egui::WidgetInfo::selected(
                                 egui::accesskit::Role::Cell,
                                 true,
-                                address == active,
+                                address == active || selected,
                                 t!(cat, "Cell {address}", address = address).text,
                             )
                         });
                         if response.double_clicked() {
                             action = Some(Action::Edit(address));
                         } else if response.clicked() {
-                            action = Some(Action::Select(address));
+                            action = Some(if ui.input(|i| i.modifiers.shift) {
+                                Action::Extend(address)
+                            } else {
+                                Action::Select(address)
+                            });
                         }
                     }
                 }

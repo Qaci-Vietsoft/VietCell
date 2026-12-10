@@ -9,6 +9,8 @@ use std::fmt;
 pub struct Workbook {
     sheets: Vec<Sheet>,
     next_id: u64,
+    pub styles: vietcell_core::style::StyleTable,
+    pub theme: vietcell_core::style::Theme,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -42,6 +44,8 @@ impl Default for Workbook {
         Self {
             sheets: vec![Sheet::new(SheetId(1), "Trang 1".to_owned())],
             next_id: 1,
+            styles: Default::default(),
+            theme: Default::default(),
         }
     }
 }
@@ -64,15 +68,19 @@ impl Workbook {
             .filter(|s| s.visibility == Visibility::Hidden)
     }
     pub fn estimated_bytes(&self) -> usize {
-        self.sheets
-            .iter()
-            .fold(std::mem::size_of::<Self>(), |sum, s| {
+        self.sheets.iter().fold(
+            std::mem::size_of::<Self>()
+                .saturating_add(self.styles.estimated_bytes())
+                .saturating_add(self.theme.major_font.len())
+                .saturating_add(self.theme.minor_font.len()),
+            |sum, s| {
                 sum.saturating_add(
                     std::mem::size_of::<Sheet>()
                         .saturating_add(s.name.len())
                         .saturating_add(s.cells.estimated_bytes()),
                 )
-            })
+            },
+        )
     }
     fn valid_name(&self, name: &str, except: Option<SheetId>) -> Result<(), NameError> {
         name::validate(name)?;

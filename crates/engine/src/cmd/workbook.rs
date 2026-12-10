@@ -99,6 +99,22 @@ fn select(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     };
     selection.active_cell = cell;
     selection.areas.clear();
+    if let Ok(range) = p.text("range")
+        && !range.value().is_empty()
+    {
+        let area = match range.value().parse::<vietcell_core::addr::RangeAddr>() {
+            Ok(area) => area,
+            Err(e) => return Outcome::failed(e.to_string()),
+        };
+        if cell.row() < area.top_row()
+            || cell.row() > area.bottom_row()
+            || cell.column() < area.left_column()
+            || cell.column() > area.right_column()
+        {
+            return Outcome::failed(t!("The active cell must be inside the selected range"));
+        }
+        selection.areas.push(area);
+    }
     match w.command_set_selection(selection) {
         Ok(()) => Outcome::Done,
         Err(e) => Outcome::failed(e),
@@ -108,11 +124,10 @@ const EDIT_PARAMS: &[ParamSpec] = &[
     ParamSpec::required("cell", ParamKind::Cell, t!("Cell address")),
     ParamSpec::required("text", ParamKind::Text, t!("Cell input")),
 ];
-const SELECT_PARAMS: &[ParamSpec] = &[ParamSpec::required(
-    "cell",
-    ParamKind::Cell,
-    t!("Cell address"),
-)];
+const SELECT_PARAMS: &[ParamSpec] = &[
+    ParamSpec::required("cell", ParamKind::Cell, t!("Cell address")),
+    ParamSpec::optional("range", ParamKind::Text, t!("Selected range"), ""),
+];
 
 /// The production registry is shared by every client; session controls are installed by Session.
 pub fn registry() -> Result<Registry, RegistryError> {
@@ -168,5 +183,7 @@ pub fn registry() -> Result<Registry, RegistryError> {
         })?;
     }
     super::sheet::register(&mut registry)?;
+    super::file::register(&mut registry)?;
+    super::home::register(&mut registry)?;
     Ok(registry)
 }

@@ -9,7 +9,11 @@
 
 pub mod addr;
 pub mod coerce;
+pub mod display;
 pub mod ord;
 pub mod serial;
+pub mod style;
 pub mod typed_input;
+pub const DEFAULT_FONT: &str = "Be Vietnam Pro";
+pub const DEFAULT_FONT_SIZE: f32 = 11.0;
 pub mod value;

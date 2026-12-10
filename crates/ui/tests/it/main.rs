@@ -38,3 +38,9 @@ mod headless;
 
 #[cfg(test)]
 mod ribbon;
+
+#[cfg(test)]
+mod files;
+
+#[cfg(test)]
+mod home;

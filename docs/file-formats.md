@@ -1,0 +1,56 @@
+# File exchange milestone
+
+File access lives in engine commands; `vietcell-io` accepts and returns byte buffers only.
+`file.open` detects ZIP packages and delimited text by content. A differing extension is a
+translated warning. OLE encryption is distinguished from unsupported legacy XLS; corrupt
+packages fail without opening a document. XLS, XLSB and ODS codecs remain pending.
+
+XLSX exchanges cell values, cached formulas, basic font/fill/alignment/borders and number-format
+codes, sheet names and visibility, and 1900/1904 date systems. This is a partial importer:
+dimensions, panes, theme identity, names, tables, charts and other workbook objects are not
+modelled yet. Imported formula results are displayed from their caches; editing does not
+recalculate them. Advanced imported number-format codes remain stored for export; only the
+initial Home formats have a Vietnamese display renderer. Font names are stored and exported;
+the grid currently uses the bundled Be Vietnam Pro faces as its rendering fallback.
+
+An unchanged imported XLSX saves its original bytes, preserving every package part. Saving
+edits requires explicit conversion confirmation because unsupported content cannot yet be
+written back alongside edits. GUI and CLI use the same rule (`allowConversion=true`), and
+the completed conversion returns a loss warning. Keep a copy of an original external workbook.
+This is not the per-part opaque retention required for the completed file-format change.
+
+New/converted XLSX output uses fixed document dates and stable package order/settings. Tests
+save twice and compare bytes, and use an independent reader to inspect values, errors,
+formulas, date systems and styles. Engine save writes a new temporary sibling, syncs it,
+re-reads and compares its bytes, then renames it over the destination. A failure before the
+rename preserves the previous destination; temporary files are removed on error.
+
+CSV/TSV import supports UTF-8, UTF-16LE/BE and Windows-1258, separator detection and CLI
+overrides. Comma decimals and day-first dates use Vietnamese entry conventions. An `allText`
+override preserves identifiers as text. Fields beginning with `=` or `@` remain inert text.
+TCVN3/VNI decoding, confidence scores, GUI preview and per-column type choices remain pending.
+Export writes the active sheet's raw values as UTF-8 with BOM and CRLF: semicolon for CSV,
+tab for TSV. Quotes, separators and line breaks are escaped by the CSV codec. Formatting,
+formulas and other sheets are omitted and reported; formatted date/currency strings and
+alternate export encodings are not offered yet. Export does not mark the workbook saved.
+
+Current enforced bounds:
+
+| Bound | Value |
+|---|---|
+| Input file | 128 MiB |
+| ZIP entries | 10,000 |
+| ZIP uncompressed bytes | 512 MiB |
+| ZIP compression ratio | 500 |
+| XML nesting | 128 |
+| XLSX dense import rectangle | 2,000,000 cells per sheet |
+| Imported stored cells | 2,000,000 per workbook |
+| CSV field length | 32,767 characters |
+| CSV physical line | 4 MiB |
+| Delimited export rectangle | 2,000,000 fields |
+| One Home range operation | 100,000 cells |
+
+XML document types are refused and no external entity resolver is installed. Package contents
+are inspected in memory and never extracted to filesystem paths. Hostile-input tests exercise
+entities, deep nesting, corrupt ZIP content and enormous sparse rectangles. A broader fuzz
+corpus and a browser-target build remain outstanding acceptance work.

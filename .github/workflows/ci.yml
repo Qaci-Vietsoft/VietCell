@@ -40,6 +40,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # The snapshot tests render to an off-screen texture. Linux runners need a software
+      # Vulkan device even though no display server or window is used.
+      - name: Install Linux software rendering
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mesa-vulkan-drivers libvulkan1 vulkan-tools libwayland-dev libxkbcommon-dev pkg-config
+          vulkaninfo --summary
+
       # rustup is preinstalled on the runners; installing the toolchain explicitly pins what
       # ran instead of inheriting whatever the image happens to ship. No third-party action is
       # used here, so the workflow adds no supply-chain surface of its own.

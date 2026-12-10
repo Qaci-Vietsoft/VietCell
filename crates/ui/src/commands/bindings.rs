@@ -7,6 +7,8 @@ pub enum PathKind {
     Grid,
     SheetMenu,
     SheetTab,
+    FileMenu,
+    Ribbon,
 }
 #[derive(Clone, Copy, Debug)]
 pub struct Binding {
@@ -15,6 +17,116 @@ pub struct Binding {
     pub kind: PathKind,
 }
 pub const BINDINGS: &[Binding] = &[
+    Binding {
+        command: "home.bold",
+        label: t!("Bold"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.italic",
+        label: t!("Italic"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.underline",
+        label: t!("Underline"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.alignLeft",
+        label: t!("Align left"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.alignCenter",
+        label: t!("Align centre"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.alignRight",
+        label: t!("Align right"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.wrapText",
+        label: t!("Wrap text"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.fillColor",
+        label: t!("Fill colour"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.fontColor",
+        label: t!("Font colour"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.fontName",
+        label: t!("Font name"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.fontSize",
+        label: t!("Font size"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.borders",
+        label: t!("Borders"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.currency",
+        label: t!("Currency"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.percent",
+        label: t!("Percent"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.decimalIncrease",
+        label: t!("More decimals"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.decimalDecrease",
+        label: t!("Fewer decimals"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.clear",
+        label: t!("Clear"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.fillDown",
+        label: t!("Fill down"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "file.open",
+        label: t!("Open workbook"),
+        kind: PathKind::FileMenu,
+    },
+    Binding {
+        command: "file.save",
+        label: t!("Save workbook"),
+        kind: PathKind::FileMenu,
+    },
+    Binding {
+        command: "file.saveAs",
+        label: t!("Save workbook as"),
+        kind: PathKind::FileMenu,
+    },
+    Binding {
+        command: "file.exportCsv",
+        label: t!("Export CSV or TSV"),
+        kind: PathKind::FileMenu,
+    },
     Binding {
         command: "sheet.activate",
         label: t!("Select sheet"),

@@ -1,8 +1,7 @@
 use super::alloc::{StorageError, clone_text};
 use vietcell_core::value::Value;
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-pub struct StyleId(pub u32);
+pub use vietcell_core::style::StyleId;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct CellAttributes {

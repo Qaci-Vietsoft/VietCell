@@ -79,6 +79,8 @@ const HOME: &[Control] = &[
         Brush
     ),
     control!(t!("Font"), "home.bold", t!("Bold"), Bold),
+    control!(t!("Font"), "home.fontName", t!("Font name"), Format),
+    control!(t!("Font"), "home.fontSize", t!("Font size"), Format),
     control!(t!("Font"), "home.italic", t!("Italic"), Italic),
     control!(t!("Font"), "home.underline", t!("Underline"), Underline),
     control!(t!("Font"), "home.borders", t!("Borders"), Borders),
@@ -494,9 +496,13 @@ pub fn show(
                         ("file.new", t!("Create workbook"), Icon::Sheet),
                         ("file.open", t!("Open file"), Icon::Folder),
                         ("file.save", t!("Save file"), Icon::Save),
-                        ("file.export", t!("Export"), Icon::Paper),
+                        ("file.saveAs", t!("Save workbook as"), Icon::Save),
+                        ("file.exportCsv", t!("Export CSV or TSV"), Icon::Paper),
                     ] {
-                        let enabled = session.registry().find(id).is_some();
+                        let enabled = session
+                            .registry()
+                            .find(id)
+                            .is_some_and(|s| (s.enabled)(state_of(session)).is_yes());
                         if ui
                             .add_enabled_ui(enabled, |ui| {
                                 widgets::big_button(
@@ -569,6 +575,17 @@ pub fn show(
     });
     ui.advance_cursor_after_rect(card);
     action
+}
+fn state_of(session: &Session) -> State {
+    session
+        .active_document()
+        .map_or(State::default(), |d| State {
+            has_document: true,
+            modified: d.is_modified(),
+            can_undo: d.history().can_undo(),
+            can_redo: d.history().can_redo(),
+            selected_cells: d.selection().selected_cells(),
+        })
 }
 fn draw_control(
     ui: &mut Ui,

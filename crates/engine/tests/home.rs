@@ -1,0 +1,160 @@
+#![cfg(test)]
+use vietcell_core::{style::*, value::Value};
+use vietcell_engine::{
+    Session,
+    cmd::{self, ParamValue, ParamValues},
+};
+use vietcell_model::Workbook;
+fn session() -> Session {
+    let mut s = Session::new(cmd::workbook::registry().unwrap()).unwrap();
+    s.execute("file.new", ParamValues::new());
+    s
+}
+fn select(s: &mut Session, range: &str) {
+    let start = range.split(':').next().unwrap();
+    assert!(
+        s.execute(
+            "selection.set",
+            ParamValues::new()
+                .with("cell", ParamValue::Cell(start.parse().unwrap()))
+                .with("range", ParamValue::Text(range.to_owned()))
+        )
+        .outcome
+        .is_complete()
+    );
+}
+fn book(s: &Session) -> &Workbook {
+    s.active_document()
+        .unwrap()
+        .content()
+        .as_any()
+        .downcast_ref::<Workbook>()
+        .unwrap()
+}
+#[test]
+fn formats_apply_to_whole_range_undo_atomically_and_survive_xlsx_exchange() {
+    let mut s = session();
+    select(&mut s, "A1:C3");
+    for command in [
+        "home.bold",
+        "home.italic",
+        "home.underline",
+        "home.alignCenter",
+        "home.wrapText",
+        "home.borders",
+        "home.currency",
+    ] {
+        assert!(s.execute(command, ParamValues::new()).outcome.is_complete());
+    }
+    assert!(
+        s.execute(
+            "home.fillColor",
+            ParamValues::new().with("colour", ParamValue::Text("FFDD55".to_owned()))
+        )
+        .outcome
+        .is_complete()
+    );
+    let b = book(&s);
+    assert_eq!(b.sheets().first().unwrap().cells.len(), 9);
+    for (_, cell) in b.sheets().first().unwrap().cells.iter() {
+        let style = b.styles.get(cell.style);
+        assert!(style.font.bold && style.font.italic && style.align.wrap);
+        assert_eq!(style.align.h, HAlign::Center);
+        assert_eq!(style.fill.fg, Color::Rgb(0xffdd55));
+        assert_eq!(style.num_fmt.as_str(), "#,##0\" ₫\"");
+    }
+    assert!(
+        s.execute("history.undo", ParamValues::new())
+            .outcome
+            .is_complete()
+    );
+    let b = book(&s);
+    assert!(
+        b.sheets()
+            .first()
+            .unwrap()
+            .cells
+            .iter()
+            .all(|(_, c)| b.styles.get(c.style).fill == Fill::default())
+    );
+    assert!(
+        s.execute("history.redo", ParamValues::new())
+            .outcome
+            .is_complete()
+    );
+    let data = cmd::file::export_book(book(&s), Default::default());
+    let bytes = vietcell_io::spreadsheet::write(&data).unwrap();
+    let back = vietcell_io::spreadsheet::read(&bytes).unwrap();
+    assert!(
+        back.workbook
+            .sheets
+            .first()
+            .unwrap()
+            .cells
+            .iter()
+            .all(|c| back.workbook.styles.get(c.style).font.bold)
+    );
+}
+#[test]
+fn fill_down_copies_values_and_styles_and_clear_keeps_formatting() {
+    let mut s = session();
+    s.execute(
+        "cell.set",
+        ParamValues::new()
+            .with("cell", ParamValue::Cell("A1".parse().unwrap()))
+            .with("text", ParamValue::Text("8,75".to_owned())),
+    );
+    s.execute("home.percent", ParamValues::new());
+    select(&mut s, "A1:A4");
+    assert!(
+        s.execute("home.fillDown", ParamValues::new())
+            .outcome
+            .is_complete()
+    );
+    assert!(
+        book(&s)
+            .sheets()
+            .first()
+            .unwrap()
+            .cells
+            .iter()
+            .all(|(_, c)| c.cached_value() == &Value::Number(8.75))
+    );
+    assert!(
+        s.execute("home.clear", ParamValues::new())
+            .outcome
+            .is_complete()
+    );
+    let b = book(&s);
+    assert!(
+        b.sheets()
+            .first()
+            .unwrap()
+            .cells
+            .iter()
+            .all(|(_, c)| c.cached_value() == &Value::Blank
+                && b.styles.get(c.style).num_fmt.as_str() == "0.00%")
+    );
+}
+#[test]
+fn excessive_range_and_invalid_font_size_are_atomic_failures() {
+    let mut s = session();
+    select(&mut s, "A1:XFD1048576");
+    let before = book(&s).clone();
+    assert!(
+        !s.execute("home.bold", ParamValues::new())
+            .outcome
+            .is_complete()
+    );
+    assert_eq!(book(&s), &before);
+    select(&mut s, "A1");
+    assert!(
+        !s.execute(
+            "home.fontSize",
+            ParamValues::new().with("size", ParamValue::Number(0.0))
+        )
+        .outcome
+        .is_complete()
+    );
+    assert_eq!(book(&s), &before);
+}

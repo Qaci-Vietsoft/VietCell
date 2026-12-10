@@ -16,6 +16,7 @@ vietcell-engine = { path = "../engine" }
 vietcell-core = { path = "../core" }
 vietcell-model = { path = "../model" }
 vietcell-i18n = { path = "../i18n" }
+rfd = { version = "=0.18.0", default-features = false, features = ["xdg-portal"] }
 
 [dev-dependencies]
 egui_kittest.workspace = true

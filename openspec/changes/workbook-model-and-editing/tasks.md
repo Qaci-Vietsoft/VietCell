@@ -15,14 +15,13 @@
 - [x] 1.4 Implement the `Cell` record (content, style id, optional attributes) and the clear
   variants in `crates/model/src/cells/cell.rs`; verify a styled empty cell reads blank yet keeps
   its fill, clear-contents keeps the style, and clear-all reclaims storage.
-- [ ] 1.5 Implement used-range tracking and deterministic row-major iteration in
+- [x] 1.5 Implement used-range tracking and deterministic row-major iteration in
   `crates/model/src/cells/used_range.rs`; verify the used range shrinks after clearing the
   bottom rows, extends to a far styled cell, iteration skips blanks, and two saves of an
   unchanged workbook are byte-identical.
-      Left open deliberately: the first three clauses are covered by
-      `crates/model/tests/cell_storage.rs`, but "two saves are byte-identical" needs a save
-      path, which `file-formats-print-and-export` introduces. Ticking this now would report a
-      clause nobody checked as checked.
+      Used-range and iteration clauses are covered by `crates/model/tests/cell_storage.rs`;
+      byte-identical saves are now covered by `crates/io/tests/exchange.rs` and
+      `crates/engine/tests/files.rs` through the real XLSX save path.
 - [x] 1.6 Implement the out-of-memory failure path in `crates/model/src/cells/alloc.rs`
   returning an error rather than aborting; verify a constrained-memory test reports a named
   out-of-memory failure with the document unchanged and the session usable.

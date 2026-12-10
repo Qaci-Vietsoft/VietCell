@@ -445,17 +445,30 @@ pub fn run(root: &Path) -> Result<usize, Error> {
         }
     };
 
-    let demonstrations_path = root.join("crates/ui/tests/it/reachability.rs");
-    let demonstrated = match std::fs::read_to_string(&demonstrations_path) {
-        Ok(source) => parse_demonstrations(&source, &registered),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Vec::new(),
+    let demonstrations_path = root.join("crates/ui/tests/it");
+    let mut demonstrated = Vec::new();
+    match std::fs::read_dir(&demonstrations_path) {
+        Ok(entries) => {
+            for entry in entries {
+                let path = entry.map_err(|e| Error::new(e.to_string()))?.path();
+                if path.extension().and_then(|e| e.to_str()) != Some("rs") {
+                    continue;
+                }
+                let source = std::fs::read_to_string(&path)
+                    .map_err(|e| Error::new(format!("could not read {}: {e}", path.display())))?;
+                demonstrated.extend(parse_demonstrations(&source, &registered));
+            }
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
         Err(e) => {
             return Err(Error::new(format!(
                 "could not read {}: {e}",
                 demonstrations_path.display()
             )));
         }
-    };
+    }
+    demonstrated.sort();
+    demonstrated.dedup();
 
     if registered.is_empty() {
         return Err(Error::new(

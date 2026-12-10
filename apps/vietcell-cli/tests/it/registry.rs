@@ -4,6 +4,51 @@ use vietcell_cli::output::{self, Form};
 use vietcell_engine::cmd::{CommandOutcome, Outcome, outcome::Warning};
 
 #[test]
+fn script_preserves_quoted_vietnamese_values_and_windows_paths() {
+    let (mut session, catalogue) = vietcell_cli::open().unwrap();
+    let result = vietcell_cli::script(
+        &mut session,
+        &catalogue,
+        "cell.set cell=A1 text=\"Nguyễn Vũ Huy\"\nhome.bold\n",
+    )
+    .unwrap();
+    assert_eq!(result.len(), 2);
+    let book = session
+        .active_document()
+        .unwrap()
+        .content()
+        .as_any()
+        .downcast_ref::<vietcell_model::Workbook>()
+        .unwrap();
+    assert_eq!(
+        book.sheets()
+            .first()
+            .unwrap()
+            .cells
+            .get("A1".parse().unwrap())
+            .cached_value(),
+        &vietcell_core::value::Value::text("Nguyễn Vũ Huy")
+    );
+    let result = vietcell_cli::script(
+        &mut session,
+        &catalogue,
+        "file.open path=\"C:\\Missing Folder\\Danh sách.xlsx\"",
+    )
+    .unwrap();
+    assert!(
+        result
+            .first()
+            .unwrap()
+            .format(&catalogue)
+            .text
+            .contains("Thao tác tệp thất bại")
+    );
+    let error = vietcell_cli::script(&mut session, &catalogue, "cell.set cell=B1 text=\"unclosed")
+        .unwrap_err();
+    assert!(error.0.contains("dấu nháy"));
+}
+
+#[test]
 fn every_command_the_registry_holds_is_listable_and_invocable_by_identifier() {
     let (session, catalogue) = match vietcell_cli::open() {
         Ok(pair) => pair,

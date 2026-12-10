@@ -11,6 +11,8 @@
 
 pub mod automate;
 pub(crate) mod context;
+pub mod file;
+pub mod home;
 pub mod outcome;
 pub mod params;
 pub mod registry;

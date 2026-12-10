@@ -382,6 +382,15 @@ pub trait Workspace {
     fn date_system(&self) -> Option<vietcell_core::serial::DateSystem> {
         None
     }
+    fn file(&self) -> Option<&crate::session::FileInfo> {
+        None
+    }
+    fn history_group_depth(&self) -> usize {
+        0
+    }
+    fn command_set_file(&mut self, _file: crate::session::FileInfo) -> Result<(), &'static str> {
+        Err(t!("No workbook is open"))
+    }
     fn command_set_selection(
         &mut self,
         _selection: crate::session::Selection,

@@ -13,13 +13,15 @@
     "crates/ui-egui/src/ribbon/data.rs": "d7bf118f754fcbadd59c81813f329784bb9033e1d1c07a12471d2552ef7790a4",
     "crates/ui-egui/src/ribbon/review.rs": "0c3eda5a3c06ed813dc293bfa09f5a9545104a4f735cc55e2d492d45c639ad9b",
     "crates/ui-egui/src/ribbon/view.rs": "1a5fd8e044c219b2751a6b1c577f592d760fc18dd7f86e722fce8581662a7a7b",
-    "crates/ui-egui/src/ribbon/automate.rs": "a824977a1b130a19738876d34f8d300915f44c538d091dd077055785b354fe8d"
+    "crates/ui-egui/src/ribbon/automate.rs": "a824977a1b130a19738876d34f8d300915f44c538d091dd077055785b354fe8d",
+    "crates/model/src/style.rs": "7ff116c4a1df49ffac680f2f15dbc0c62d4a3963a15760a64ad589bb4221e78c"
   },
   "adaptations": [
     "VietCell theme/font aliases and translated caller text",
     "Icon colour literal moved to palette; insertable icon gallery omitted",
     "Ribbon host dispatches only registered VietCell commands; unavailable commands disabled",
     "Ribbon tab buttons use native egui interaction and expose selected state in AccessKit",
-    "Horizontal ribbon overflow retains upstream arrow and per-tab offset behaviour"
+    "Horizontal ribbon overflow retains upstream arrow and per-tab offset behaviour",
+    "Style vocabulary and interning shared at VietCell core layer for model and file codecs"
   ]
 }

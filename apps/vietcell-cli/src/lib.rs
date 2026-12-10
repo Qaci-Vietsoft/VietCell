@@ -192,10 +192,59 @@ pub fn script(
         if line.is_empty() || line.starts_with('#') {
             continue;
         }
-        let mut words = line.split_whitespace().map(str::to_owned);
+        let mut words = script_words(line)
+            .map_err(|()| Error(t!(catalogue, "Unclosed quoted argument in script").to_owned()))?
+            .into_iter();
         let Some(id) = words.next() else { continue };
         let arguments: Vec<String> = words.collect();
-        out.push(run(session, catalogue, &id, &arguments)?);
+        let outcome = run(session, catalogue, &id, &arguments)?;
+        let stop = !outcome.outcome.is_complete();
+        out.push(outcome);
+        if stop {
+            break;
+        }
     }
     Ok(out)
+}
+
+// Quotes can surround a whole argument or just its value. Backslashes in Windows paths are
+// literal, except before a matching quote inside quoted text.
+fn script_words(line: &str) -> Result<Vec<String>, ()> {
+    let mut words = Vec::new();
+    let mut word = String::new();
+    let mut quote = None;
+    let mut started = false;
+    let mut chars = line.chars().peekable();
+    while let Some(c) = chars.next() {
+        match quote {
+            Some(q) if c == q => quote = None,
+            Some(q) if c == '\\' && chars.peek().is_some_and(|next| *next == q) => {
+                if let Some(next) = chars.next() {
+                    word.push(next);
+                }
+            }
+            Some(_) => word.push(c),
+            None if c == '"' || c == '\'' => {
+                quote = Some(c);
+                started = true;
+            }
+            None if c.is_whitespace() => {
+                if started {
+                    words.push(std::mem::take(&mut word));
+                    started = false;
+                }
+            }
+            None => {
+                word.push(c);
+                started = true;
+            }
+        }
+    }
+    if quote.is_some() {
+        return Err(());
+    }
+    if started {
+        words.push(word);
+    }
+    Ok(words)
 }

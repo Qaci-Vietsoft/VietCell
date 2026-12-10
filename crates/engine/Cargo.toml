@@ -15,3 +15,4 @@ workspace = true
 vietcell-core = { path = "../core" }
 vietcell-i18n = { path = "../i18n" }
 vietcell-model = { path = "../model" }
+vietcell-io = { path = "../io" }

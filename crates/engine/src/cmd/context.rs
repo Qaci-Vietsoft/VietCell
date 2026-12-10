@@ -52,6 +52,16 @@ impl Workspace for Context<'_> {
     fn date_system(&self) -> Option<DateSystem> {
         self.doc().map(Document::date_system)
     }
+    fn file(&self) -> Option<&crate::session::FileInfo> {
+        self.doc().and_then(Document::file)
+    }
+    fn history_group_depth(&self) -> usize {
+        self.doc().map_or(0, |d| d.history.group_depth())
+    }
+    fn command_set_file(&mut self, file: crate::session::FileInfo) -> Result<(), &'static str> {
+        self.doc_mut()?.file = Some(file);
+        Ok(())
+    }
     fn command_content_mut(&mut self) -> Option<&mut dyn Content> {
         make_mut(&mut self.doc_mut().ok()?.content)
     }
@@ -80,6 +90,7 @@ impl Workspace for Context<'_> {
                 selection,
                 history: History::new(self.budget),
                 date_system: system,
+                file: None,
             },
         );
         self.state.active = Some(id);

@@ -12,10 +12,11 @@
       "priority": "Must",
       "status": "partial",
       "evidence": [
-        "crates/engine/src/cmd/workbook.rs",
-        "docs/demo-progress.md"
+        "crates/io/src/spreadsheet.rs",
+        "crates/engine/src/cmd/file.rs",
+        "crates/ui/tests/it/files.rs"
       ],
-      "implementation_note": "Empty workbook creation is implemented; templates and file import/export remain pending."
+      "implementation_note": "XLSX open/save/save-as, safe overwrite and CSV/TSV export work. New templates, XLS/ODS/PDF and XLSB import remain pending."
     },
     {
       "id": "CEL-01.2",
@@ -25,8 +26,12 @@
       "source_marker": "M",
       "release": "MVP",
       "priority": "Must",
-      "status": "planned",
-      "evidence": []
+      "status": "partial",
+      "evidence": [
+        "crates/io/src/text.rs",
+        "crates/io/tests/exchange.rs"
+      ],
+      "implementation_note": "UTF-8, UTF-16LE/BE and Windows-1258 import, delimiter detection and CLI overrides work. Legacy TCVN3/VNI, confidence and GUI preview remain pending."
     },
     {
       "id": "CEL-01.3",
@@ -69,8 +74,13 @@
       "source_marker": "C",
       "release": "MVP",
       "priority": "Must",
-      "status": "planned",
-      "evidence": []
+      "status": "partial",
+      "evidence": [
+        "crates/engine/src/cmd/home.rs",
+        "crates/ui/src/grid.rs",
+        "crates/ui/tests/it/home.rs"
+      ],
+      "implementation_note": "Basic fonts, bold/italic/underline, alignment, wrap, colours and all-cell borders work with undo and XLSX export. Merge, rotation UI, complete border choices and automatic row sizing remain pending."
     },
     {
       "id": "CEL-02.3",
@@ -80,8 +90,12 @@
       "source_marker": "C+V",
       "release": "MVP",
       "priority": "Must",
-      "status": "planned",
-      "evidence": []
+      "status": "partial",
+      "evidence": [
+        "crates/core/src/display.rs",
+        "crates/engine/src/cmd/home.rs"
+      ],
+      "implementation_note": "Currency, percent, decimal precision and typed date formats work. Full Excel custom-format interpretation remains pending."
     },
     {
       "id": "CEL-02.4",
@@ -118,8 +132,12 @@
       "source_marker": "C+V",
       "release": "MVP",
       "priority": "Must",
-      "status": "planned",
-      "evidence": []
+      "status": "partial",
+      "evidence": [
+        "crates/engine/src/cmd/home.rs",
+        "crates/engine/tests/home.rs"
+      ],
+      "implementation_note": "Selection ranges, value fill-down and clear contents work. Formula fill, AutoSum, sorting/filtering and accent-insensitive find remain pending."
     },
     {
       "id": "CEL-02.7",

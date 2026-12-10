@@ -64,9 +64,20 @@ pub struct Document {
     pub(crate) selection: Selection,
     pub(crate) history: History,
     pub(crate) date_system: DateSystem,
+    pub(crate) file: Option<FileInfo>,
+}
+
+#[derive(Clone, Debug)]
+pub struct FileInfo {
+    pub path: Option<std::path::PathBuf>,
+    pub original: Option<Arc<[u8]>>,
+    pub requires_conversion: bool,
 }
 
 impl Document {
+    pub fn file(&self) -> Option<&FileInfo> {
+        self.file.as_ref()
+    }
     pub fn content(&self) -> &dyn Content {
         self.content.as_ref()
     }

@@ -202,6 +202,36 @@ impl<'a> Scanner<'a> {
         Some(out)
     }
 
+    /// How many characters a character literal at the cursor occupies, or `None` when the quote
+    /// starts a lifetime instead.
+    ///
+    /// `'a'`, `'\n'`, `'\''` and `'\u{1}'` are literals; the `'a` in `&'a str` is a lifetime.
+    /// The distinction matters because a literal quote character, as in `push('"')`, would
+    /// otherwise leave the scanner believing a string had opened, and it would then read code as
+    /// prose until the next quote.
+    fn char_literal_length(&self) -> Option<usize> {
+        if self.peek(0) != Some('\'') {
+            return None;
+        }
+        if self.peek(1) == Some('\\') {
+            // An escape of unknown length: walk to the closing quote, stepping over escaped pairs.
+            let mut at = 1usize;
+            while let Some(ch) = self.peek(at) {
+                match ch {
+                    '\\' => at += 2,
+                    '\'' => return Some(at + 1),
+                    _ => at += 1,
+                }
+            }
+            return None;
+        }
+        // One character between quotes, which may itself be a quote.
+        if self.peek(1).is_some() && self.peek(2) == Some('\'') {
+            return Some(3);
+        }
+        None
+    }
+
     /// Skip a `#[cfg(test)]` item entirely. Returns whether anything was skipped.
     ///
     /// The attribute may decorate a module or a single function; either way the next braced
@@ -307,8 +337,9 @@ pub fn scan_source(file: &str, source: &str) -> (Vec<Key>, Vec<Suspect>) {
             continue;
         }
         if scanner.peek(0) == Some('\'') {
-            // A character literal or a lifetime; neither holds prose.
-            scanner.at += 1;
+            // A character literal or a lifetime. Neither holds prose, but a character literal
+            // must be stepped over whole: see `char_literal_length`.
+            scanner.at += scanner.char_literal_length().unwrap_or(1);
             continue;
         }
         // Test code is fixtures and assertion messages, neither of which a user reads.

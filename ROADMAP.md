@@ -77,7 +77,7 @@ names them. Do not read the Requires column as a clean build order on its own.
 | 14 | `formula-auditing-and-view-modes` | 1, 4, 6, 9 | — | 3 |
 | 15 | `sharing-and-version-history` | 1, 3, 6, 9 | — | 3 |
 | 16 | `python-mode` | 1, 4, 6 | — | 2 |
-| 17 | `runnable-shell-and-feature-reachability` | 1 | needs group 1 of 3 (tasks 1.1–1.6) for cell storage | 2 |
+| 17 | `runnable-shell-and-feature-reachability` | 1 | needs the cell storage of group 1 of 3 (tasks 1.1–1.4 and 1.6; 1.5's code is in place, its box waits on a save path) | 2 |
 
 71 capabilities in total, each with its own spec delta file. Changes 1 to 10 are the parity and
 foundation set; 11 to 16 were added after a feature-by-feature audit against the Microsoft and

@@ -1,8 +1,11 @@
 # Tasks
 
 Depends on `foundation-core-and-command-model` complete, for `Session::execute`, the command
-registry and the undo history; and on group 1 of `workbook-model-and-editing`, tasks 1.1–1.6,
-for cell storage. The rest of `workbook-model-and-editing` is not required.
+registry and the undo history; and on the cell storage of group 1 of `workbook-model-and-editing`
+— tasks 1.1–1.4 and 1.6, plus the used-range tracking task 1.5 describes, whose code is in place
+and which the grid uses, though its own box stays open because one of its four verification
+clauses needs a save path that does not exist yet. The rest of `workbook-model-and-editing` is
+not required.
 
 ## 1. Licence policy, before any of the tree is added
 
@@ -182,18 +185,73 @@ is not done, however it looks on screen.
 
 ## 7. Integration checks
 
-- [ ] 7.1 Re-check `ROADMAP.md` and `docs/feature-matrix.md` against what was actually built.
+- [x] 7.1 Re-check `ROADMAP.md` and `docs/feature-matrix.md` against what was actually built.
   Both were updated when this change was proposed — the roadmap places it after
   `foundation-core-and-command-model` and group 1 of `workbook-model-and-editing` and records
   that changes 9 and 10 now extend these crates rather than create them, and the matrix lists
   the two new capabilities. Verify the dependency table contradicts no task list, checked against
   each change's tasks, and that `python tools/check-feature-matrix.py --check` passes.
-- [ ] 7.2 Run `cargo xtask ci --no-skips` and record in this change what passed, what was skipped
+- [x] 7.2 Run `cargo xtask ci --no-skips` and record in this change what passed, what was skipped
   and why; verify the layer, provenance, lint, reachability and glyph-coverage checks all report
   passed rather than skipped.
-- [ ] 7.3 Confirm the engine remains usable without the interface by building `vietcell-engine`
+- [x] 7.3 Confirm the engine remains usable without the interface by building `vietcell-engine`
   and everything below it alone; verify `cargo tree` for that subset contains no crate on the
   forbidden list, and that `apps/vietcell-cli` performs every operation the interface offers.
-- [ ] 7.4 Record in the change the dependency count that ships and the count including the test
+- [x] 7.4 Record in the change the dependency count that ships and the count including the test
   harness, with the audit's findings and what each was decided to be; verify the recorded counts
   match what `cargo xtask assets` reports.
+
+## Verification
+
+Recorded here because tasks 7.2 and 7.4 ask for it in the change rather than in a commit message.
+
+### What the checks report
+
+`cargo xtask ci --no-skips`: **10 passed, 0 failed, 0 skipped** — fmt, clippy, test, layers,
+assets, glyphs, lints, boundary, reachability, i18n-report. Nothing is skipped, so the layer,
+provenance, lint, reachability and glyph-coverage checks all report passed rather than skipped,
+which is what task 7.2 requires. `openspec validate --all --strict` passes 69 items;
+`python tools/check-feature-matrix.py --check` cites 71 of 71 capabilities with none uncited and
+none non-existent; `python tools/build-spec-book.py --check` reports SPEC.md current.
+
+### The engine without the interface
+
+`cargo build -p vietcell-engine` succeeds on its own. `cargo tree --all-features` for
+`vietcell-core`, `vietcell-i18n`, `vietcell-model` and `vietcell-engine` contains no interface
+toolkit, windowing, graphics-surface or native-dialog crate: zero matches in all four.
+
+`apps/vietcell-cli` reaches all ten registered commands by identifier, where the interface binds
+six and records four as deliberately absent. The parity test runs the same sequence — write
+1.234,5 to A1, undo, redo — through the command line and through typed keystrokes and compares
+the two documents cell by cell over the used range and then whole.
+
+### Dependencies, against what the audit predicted
+
+| | audit, before the work | measured now |
+|---|---|---|
+| total | 394 | 375 |
+| ships | 378 | 357 |
+| development only | 16 | 18 |
+
+Smaller than predicted, for three reasons: the table extras of the toolkit family are not
+declared yet, because a crate declared before anything uses it fails clippy as an unused
+dependency; the closure is now computed rather than assumed, with normal and build edges from
+product crates forming the shipping closure and the repository tool plus dev-dependencies the
+development one; and `vietcell-cli` added `serde_json` as a development dependency, to parse its
+own machine-readable output in a test with something that did not write it.
+
+The audit's three licence findings and what each became:
+
+1. **The pre-SPDX slash form.** `MIT/Apache-2.0` and `Unlicense/MIT` appear in the tree and the
+   expression evaluator did not accept them. Task 1.1 taught it that a slash between recognised
+   identifiers means OR, leaving a slash inside a custom identifier alone. Two further defects
+   surfaced while using it: the version-conflict check compared licence spellings rather than
+   meaning, and a crate resolving at two versions with genuinely different licences had only one
+   row to record them in. Both fixed; the four `objc2-*` crates now carry a row per version.
+2. **`colored` is MPL-2.0, reached only through a dev-dependency.** The permitted list is split,
+   MPL-2.0 permitted for development and not for shipping. `ATTRIBUTION.md` records `colored` in
+   the development closure, and the check fails if it ever moves.
+3. **The interface font needs its licence permitted.** `OFL-1.1` is on the shipping list, and the
+   two Be Vietnam Pro files are recorded with their origin, the pinned upstream commit and the
+   redistribution conditions.
+

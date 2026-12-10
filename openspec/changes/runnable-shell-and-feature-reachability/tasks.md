@@ -106,7 +106,7 @@ is not done, however it looks on screen.
   `ui/formula-entry`'s "A cell is editable in place and in the formula bar, consistently"; verify
   a value typed in either place appears in the other and in the cell, and that committing goes
   through `Session::execute`.
-- [ ] 4.5 Implement undo and redo as interface paths to the existing history commands in
+- [x] 4.5 Implement undo and redo as interface paths to the existing history commands in
   `crates/ui/src/shell/history.rs`; verify typing a value then undoing restores the previous cell
   content and selection, redo reapplies it, and both are reachable by keyboard and by a control.
 - [ ] 4.6 Implement the colour and metric tokens the shell needs in `crates/ui/src/theme.rs`,

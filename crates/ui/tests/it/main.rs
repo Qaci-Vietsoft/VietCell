@@ -16,6 +16,9 @@ mod commands;
 mod editing;
 
 #[cfg(test)]
+mod history;
+
+#[cfg(test)]
 mod documented;
 
 #[cfg(test)]

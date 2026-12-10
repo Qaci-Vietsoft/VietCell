@@ -51,6 +51,15 @@ contributor knows they are their responsibility rather than assuming the suite c
   an executed command records. It also asserts a freshly opened document has nothing to undo, so
   the check cannot pass on a document that already had history.
 
+## Asserted on undo and redo
+
+- `undo_restores_the_cell_and_the_selection_and_redo_reapplies_it` — after an edit on B1, Ctrl+Z
+  restores both what the cell held and where the selection was, and Ctrl+Y reapplies it. The
+  selection half matters because a restored value under a moved cursor makes the next action
+  unpredictable.
+- `undo_is_reachable_by_a_control_as_well_as_by_the_keyboard` — clicking the control named
+  "Hoàn tác" does what the shortcut does, so neither path is the only way in.
+
 ## Asserted on the interface source
 
 Some rules are about what the code may contain rather than about what it does, and reading the

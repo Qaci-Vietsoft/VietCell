@@ -632,6 +632,12 @@ fn require_shipping_catalogue(report: &mut Report, catalogues: &Catalogues) {
             .insert("vi-VN".to_owned(), report.keys.keys().cloned().collect());
     }
 }
+/// Whether a file under `locales/` describes a locale's conventions rather than its
+/// translations. Its stem ends in `.locale`, because the file is `<tag>.locale.toml`.
+fn is_conventions_file(stem: &str) -> bool {
+    stem.ends_with(".locale")
+}
+
 fn load_catalogues(root: &Path) -> Result<(Catalogues, Vec<String>), Error> {
     let dir = root.join(i18n_locales_path());
     if !dir.is_dir() {
@@ -650,6 +656,14 @@ fn load_catalogues(root: &Path) -> Result<(Catalogues, Vec<String>), Error> {
             continue;
         };
         if path.extension().map(|e| e.to_string_lossy().to_string()) != Some("toml".to_owned()) {
+            continue;
+        }
+        // `vi-VN.locale.toml` holds the locale's conventions -- separators, month names, group
+        // sizes -- not translations. It lives in the same directory because it describes the
+        // same language, but it is a different shape: parsing it as a catalogue of string pairs
+        // fails on the first list or number, and counting its keys as translated strings would
+        // report a coverage this catalogue does not have.
+        if is_conventions_file(&stem) {
             continue;
         }
         let text = std::fs::read_to_string(&path)
@@ -946,6 +960,38 @@ mod localization_doc {
         assert!(
             super::i18n_locales_path().ends_with("locales"),
             "and the code must look in the directory the document names",
+        );
+    }
+
+    #[test]
+    fn a_conventions_file_is_not_read_as_a_catalogue() {
+        // `<tag>.locale.toml` describes separators and month names, not translations. Reading
+        // it as a catalogue fails on its first list, which is how this was found: the whole
+        // i18n check skipped, and `--no-skips` turned that into a failure.
+        assert!(super::is_conventions_file("vi-VN.locale"));
+        assert!(super::is_conventions_file("en-US.locale"));
+        assert!(!super::is_conventions_file("vi-VN"));
+        assert!(!super::is_conventions_file("en-US"));
+
+        // And one really is there, or the skip guards nothing.
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join(super::i18n_locales_path());
+        let names: Vec<String> = std::fs::read_dir(&dir)
+            .map(|entries| {
+                entries
+                    .flatten()
+                    .map(|e| e.file_name().to_string_lossy().to_string())
+                    .collect()
+            })
+            .unwrap_or_default();
+        assert!(
+            names.iter().any(|name| name.ends_with(".locale.toml")),
+            "no conventions file is present, so this skip is dead code: {names:?}",
+        );
+        assert!(
+            names.iter().any(|name| name == "vi-VN.toml"),
+            "and the catalogue it must not be confused with is gone: {names:?}",
         );
     }
 }

@@ -166,3 +166,78 @@ fn csv_import_does_not_overwrite_source_when_saved_as_xlsx() {
             .contains("Nguyễn Vũ Huy\t8,75")
     );
 }
+
+#[test]
+fn preview_and_commit_share_column_types_and_identifier_preservation() {
+    let dir = Directory::new();
+    let path = dir.0.join("Mã.csv");
+    std::fs::write(&path, "123;8,75;0123456789;1234567890123456789").unwrap();
+    let values = ParamValues::new()
+        .with("path", ParamValue::Text(path.display().to_string()))
+        .with("textColumns", ParamValue::Text("1".to_owned()));
+    let preview = cmd::file::preview_text(&values).unwrap();
+    assert_eq!(preview.encoding, "UTF-8");
+    assert_eq!(preview.separator, b';');
+    assert_eq!(preview.columns, 4);
+    assert_eq!(preview.rows.first().unwrap().first().unwrap(), "123");
+    let mut s = session();
+    assert!(s.execute("file.open", values).outcome.is_complete());
+    let b = s
+        .active_document()
+        .unwrap()
+        .content()
+        .as_any()
+        .downcast_ref::<Workbook>()
+        .unwrap();
+    let cells = &b.sheets().first().unwrap().cells;
+    for (a, text) in [
+        ("A1", "123"),
+        ("C1", "0123456789"),
+        ("D1", "1234567890123456789"),
+    ] {
+        assert_eq!(
+            cells.get(a.parse().unwrap()).cached_value(),
+            &Value::text(text)
+        );
+    }
+    assert_eq!(
+        cells.get("B1".parse().unwrap()).cached_value(),
+        &Value::Number(8.75)
+    );
+}
+#[test]
+fn classroom_templates_have_real_styles_and_survive_exchange() {
+    for kind in ["gradebook", "classList"] {
+        let mut s = session();
+        assert!(
+            s.execute(
+                "file.fromTemplate",
+                ParamValues::new().with("template", ParamValue::Choice(kind.to_owned()))
+            )
+            .outcome
+            .is_complete()
+        );
+        let doc = s.active_document().unwrap();
+        let b = doc.content().as_any().downcast_ref::<Workbook>().unwrap();
+        assert!(
+            b.styles
+                .get(
+                    b.sheets()
+                        .first()
+                        .unwrap()
+                        .cells
+                        .get("A1".parse().unwrap())
+                        .style
+                )
+                .font
+                .bold
+        );
+        let file = cmd::file::export_book(b, doc.date_system());
+        let data = vietcell_io::spreadsheet::write(&file).unwrap();
+        let read = vietcell_io::spreadsheet::read(&data).unwrap();
+        assert_eq!(
+            read.workbook.sheets.first().unwrap().name,
+            b.sheets().first().unwrap().name()
+        );
+    }
+}

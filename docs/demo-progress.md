@@ -21,7 +21,7 @@ the visibility dialog; very hidden sheets remain accessible through the headless
 Renaming, hiding or deleting the active sheet updates selection in the same undo step.
 Duplicate and invalid names produce Vietnamese errors that retain the conflicting user data.
 
-All these actions use `Session::execute`. Forty commands are registered; thirty-six have
+All these actions use `Session::execute`. Forty-one commands are registered; thirty-seven have
 interface bindings exercised by headless tests. Three history-group controls are absent from
 the interface by design; the stop-action control is pending the automation change. The CLI
 invokes the registry generically. A network MCP transport is still pending.
@@ -31,7 +31,7 @@ invokes the registry generically. A network MCP transport is still pending.
 The deadline is 2026-12-18. Implementation order is File, Home, then Insert. XLSX open,
 save and save-as and CSV/TSV import/export are now executable from the File ribbon and CLI.
 Imported workbooks warn about partial fidelity and cached formulas. Saving an unchanged XLSX
-retains its original bytes; saving edits requires explicit conversion confirmation. See
+retains its original bytes; saving edits requires explicit conversion confirmation. The File ribbon also creates gradebook and class-list templates and previews CSV with encoding, separator and text-column overrides. See
 [file formats](file-formats.md) for supported data, limits and remaining codecs.
 
 Home now applies eighteen commands over a cell or Shift-selected rectangle: font family/size,
@@ -62,7 +62,7 @@ characters, including the entire Vietnamese precomposed block and decomposed mar
 
 `cargo xtask ci --no-skips` checks formatting, clippy, tests, layers, provenance, glyphs,
 guarded lints, command boundaries, feature reachability and translations. The full Windows
-run passes all ten checks (572 tests including doctests). UI tests drive controls through AccessKit and compare two drawings;
+run passes all ten checks (576 tests including doctests). UI tests drive controls through AccessKit and compare two drawings;
 engine tests cover selection consistency, undo and translated failures.
 
 The foundation checklist is 44/44 and the initial runnable-shell checklist is 39/39. The
@@ -70,7 +70,7 @@ workbook-model checklist is 8/57 because its broader acceptance criteria still i
 defined names, complete styles, column widths and formula evaluation that have not landed.
 
 CEL-01.1, CEL-01.2, CEL-02.2, CEL-02.3, CEL-02.5 and CEL-02.6 are partial, with
-source/test evidence in the scope JSON. Templates, XLS/ODS/XLSB, legacy Vietnamese encodings,
-CSV preview, row/column operations, calculation/functions, advanced formatting, Insert features,
+source/test evidence in the scope JSON. XLS/ODS/XLSB, legacy Vietnamese encodings,
+advanced CSV typing, row/column operations, calculation/functions, advanced formatting, Insert features,
 printing/PDF, AI and collaboration remain outstanding. Formula input currently reports
 unsupported instead of displaying an invented result. The full 48-row feature set is not complete.

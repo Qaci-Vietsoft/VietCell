@@ -164,7 +164,11 @@ The file ribbon dispatches real commands through an injected native picker:
 
 Home controls are exercised against document styles, values and undo: `reaches_home_bold`, `reaches_home_italic`, `reaches_home_underline`, `reaches_home_align_left`, `reaches_home_align_center`, `reaches_home_align_right`, `reaches_home_wrap_text`, `reaches_home_fill_color`, `reaches_home_font_color`, `reaches_home_font_name`, `reaches_home_font_size`, `reaches_home_borders`, `reaches_home_currency`, `reaches_home_percent`, `reaches_home_decimal_increase`, `reaches_home_decimal_decrease`, `reaches_home_clear`, `reaches_home_fill_down`.
 
+`reaches_file_from_template` creates the class-list workbook through the template gallery.
+`csv_preview_can_preserve_columns_as_text_and_cancel_without_opening_a_document` checks preview cancellation and text typing before commit.
+
 ## Checked by hand
+
 
 
 No automated test in this repository covers these. A contributor changing the interface is

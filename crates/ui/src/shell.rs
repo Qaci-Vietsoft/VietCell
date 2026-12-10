@@ -29,6 +29,8 @@ pub struct Shell {
     ribbon: ribbon::RibbonState,
     file_picker: Box<dyn crate::files::FilePicker>,
     conversion: Option<crate::files::Conversion>,
+    text_import: Option<crate::files::Import>,
+    template: Option<&'static str>,
 }
 impl Shell {
     pub fn new(ctx: &egui::Context) -> Result<Self, Box<dyn std::error::Error + Send + Sync>> {
@@ -51,6 +53,8 @@ impl Shell {
             ribbon: ribbon::RibbonState::default(),
             file_picker: Box::new(crate::files::NativePicker),
             conversion: None,
+            text_import: None,
+            template: None,
         };
         shell.sync_editor();
         shell
@@ -81,6 +85,15 @@ impl Shell {
         else {
             return;
         };
+        if purpose == Purpose::Open
+            && path
+                .extension()
+                .and_then(|e| e.to_str())
+                .is_some_and(|e| matches!(e.to_ascii_lowercase().as_str(), "csv" | "tsv" | "txt"))
+        {
+            self.text_import = Some(crate::files::Import::new(path));
+            return;
+        }
         if purpose != Purpose::Open && path.extension().is_none() {
             path.set_extension(if purpose == Purpose::Save {
                 "xlsx"
@@ -188,6 +201,10 @@ impl Shell {
         if !self.commit() {
             return;
         }
+        if command == "file.fromTemplate" {
+            self.template = Some("gradebook");
+            return;
+        }
         if matches!(
             command,
             "file.open" | "file.save" | "file.saveAs" | "file.exportCsv"
@@ -209,7 +226,12 @@ impl Shell {
         self.grid.reveal = true;
     }
     fn keyboard(&mut self, ui: &egui::Ui) {
-        if self.sheet_dialog.is_some() || self.confirm_close || self.conversion.is_some() {
+        if self.sheet_dialog.is_some()
+            || self.confirm_close
+            || self.conversion.is_some()
+            || self.text_import.is_some()
+            || self.template.is_some()
+        {
             return;
         }
         let text_focus = ui.memory(|m| {
@@ -494,6 +516,52 @@ impl Shell {
                             self.sync_editor();
                     }
                     if ui.button(t!(&self.catalogue,"Cancel")).clicked()||ui.input(|i|i.key_pressed(Key::Escape)){self.conversion=None;}
+                });
+            });
+        }
+        self.show_file_dialogs(ui);
+    }
+}
+impl Shell {
+    fn show_file_dialogs(&mut self, ui: &egui::Ui) {
+        if let Some(import) = self.text_import.as_mut() {
+            match import.show(ui.ctx(), &self.catalogue) {
+                Some(crate::files::ImportAction::Apply(params)) => {
+                    if self.execute("file.open", params) {
+                        self.text_import = None;
+                        self.sync_editor();
+                        self.grid.reveal = true;
+                    }
+                }
+                Some(crate::files::ImportAction::Cancel) => self.text_import = None,
+                None => {}
+            }
+        }
+        if self.template.is_some() {
+            egui::Modal::new(Id::unique("template-gallery")).show(ui.ctx(), |ui| {
+                ui.heading(t!(&self.catalogue, "New from template"));
+                let mut kind = self.template.unwrap_or("gradebook");
+                ui.radio_value(&mut kind, "gradebook", t!(&self.catalogue, "Gradebook"));
+                ui.radio_value(&mut kind, "classList", t!(&self.catalogue, "Class list"));
+                self.template = Some(kind);
+                ui.horizontal(|ui| {
+                    if ui
+                        .button(t!(&self.catalogue, "Create from template"))
+                        .clicked()
+                        && self.execute(
+                            "file.fromTemplate",
+                            ParamValues::new()
+                                .with("template", ParamValue::Choice(kind.to_owned())),
+                        )
+                    {
+                        self.template = None;
+                        self.sync_editor();
+                    }
+                    if ui.button(t!(&self.catalogue, "Cancel")).clicked()
+                        || ui.input(|i| i.key_pressed(Key::Escape))
+                    {
+                        self.template = None;
+                    }
                 });
             });
         }

@@ -14,9 +14,10 @@
       "evidence": [
         "crates/io/src/spreadsheet.rs",
         "crates/engine/src/cmd/file.rs",
-        "crates/ui/tests/it/files.rs"
+        "crates/ui/tests/it/files.rs",
+        "crates/engine/src/cmd/templates.rs"
       ],
-      "implementation_note": "XLSX open/save/save-as, safe overwrite and CSV/TSV export work. New templates, XLS/ODS/PDF and XLSB import remain pending."
+      "implementation_note": "XLSX open/save/save-as, gradebook/class-list templates, safe overwrite and CSV/TSV export work. XLS/ODS/PDF and XLSB import remain pending."
     },
     {
       "id": "CEL-01.2",
@@ -29,9 +30,10 @@
       "status": "partial",
       "evidence": [
         "crates/io/src/text.rs",
-        "crates/io/tests/exchange.rs"
+        "crates/io/tests/exchange.rs",
+        "crates/ui/src/files.rs"
       ],
-      "implementation_note": "UTF-8, UTF-16LE/BE and Windows-1258 import, delimiter detection and CLI overrides work. Legacy TCVN3/VNI, confidence and GUI preview remain pending."
+      "implementation_note": "UTF-8, UTF-16LE/BE and Windows-1258 import, delimiter detection, GUI preview and text-column overrides work. Leading-zero and long identifiers are preserved. TCVN3/VNI and confidence scoring remain pending."
     },
     {
       "id": "CEL-01.3",

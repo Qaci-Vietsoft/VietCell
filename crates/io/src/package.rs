@@ -53,6 +53,9 @@ pub fn inspect(bytes: &[u8]) -> Result<PackageInfo, Error> {
             .name()
             .map_err(|e| Error::Corrupt(e.to_string()))?
             .into_owned();
+        if file.size() > 64 * 1024 * 1024 {
+            return Err(Error::Limit("64 MiB archive part"));
+        }
         if name.contains("/charts/")
             || name.contains("/drawings/")
             || name.contains("vbaProject")

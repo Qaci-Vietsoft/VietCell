@@ -34,6 +34,7 @@ pub struct TextOptions {
     pub encoding: Encoding,
     pub delimiter: Option<u8>,
     pub all_text: bool,
+    pub text_columns: Vec<usize>,
 }
 impl Default for TextOptions {
     fn default() -> Self {
@@ -41,6 +42,7 @@ impl Default for TextOptions {
             encoding: Encoding::Auto,
             delimiter: None,
             all_text: false,
+            text_columns: Vec::new(),
         }
     }
 }
@@ -109,7 +111,7 @@ pub fn delimiter(text: &str) -> u8 {
         .max_by_key(|(_, count)| *count)
         .map_or(b',', |(d, _)| d)
 }
-fn check_text(text: &str) -> Result<(), Error> {
+fn check_text(text: &str, separator: u8) -> Result<(), Error> {
     let mut quoted = false;
     let mut field_len = 0usize;
     let mut line_len = 0usize;
@@ -122,7 +124,7 @@ fn check_text(text: &str) -> Result<(), Error> {
                 quoted = !quoted;
             }
         }
-        field_len = if !quoted && matches!(c, ',' | ';' | '\t' | '\n' | '\r') {
+        field_len = if !quoted && (c == char::from(separator) || matches!(c, '\n' | '\r')) {
             0
         } else {
             field_len + 1
@@ -142,8 +144,8 @@ fn check_text(text: &str) -> Result<(), Error> {
 }
 pub fn read(bytes: &[u8], options: &TextOptions) -> Result<(ReadResult, Encoding, u8), Error> {
     let (text, encoding) = decode(bytes, options.encoding)?;
-    check_text(&text)?;
     let separator = options.delimiter.unwrap_or_else(|| delimiter(&text));
+    check_text(&text, separator)?;
     if !matches!(separator, b',' | b';' | b'\t' | b'|') {
         return Err(Error::Unsupported("delimiter".to_owned()));
     }
@@ -163,21 +165,30 @@ pub fn read(bytes: &[u8], options: &TextOptions) -> Result<(ReadResult, Encoding
             return Err(Error::Limit("worksheet columns"));
         }
         for (col, field) in record.iter().enumerate() {
+            if field.chars().count() > 32767 {
+                return Err(Error::Limit("32767 characters per field"));
+            }
             if field.is_empty() {
                 continue;
             }
             if cells.len() >= MAX_CELLS {
                 return Err(Error::Limit("2000000 imported cells"));
             }
-            let (entry, hint) =
-                if options.all_text || field.starts_with('=') || field.starts_with('@') {
-                    (Value::text(field), FormatHint::General)
-                } else {
-                    match typed_input::resolve(field, EntryConventions::VIETNAMESE) {
-                        TypedEntry::Value { value, hint } => (value, hint),
-                        TypedEntry::Formula { .. } => (Value::text(field), FormatHint::General),
-                    }
-                };
+            let identifier = field.bytes().all(|b| b.is_ascii_digit())
+                && (field.len() > 15 || (field.len() > 1 && field.starts_with('0')));
+            let (entry, hint) = if options.all_text
+                || options.text_columns.contains(&(col + 1))
+                || identifier
+                || field.starts_with('=')
+                || field.starts_with('@')
+            {
+                (Value::text(field), FormatHint::General)
+            } else {
+                match typed_input::resolve(field, EntryConventions::VIETNAMESE) {
+                    TypedEntry::Value { value, hint } => (value, hint),
+                    TypedEntry::Formula { .. } => (Value::text(field), FormatHint::General),
+                }
+            };
             let mut style = Style::default();
             style.num_fmt = match hint {
                 FormatHint::Date(_) => vietcell_core::style::NumFmt::new("dd/mm/yyyy"),

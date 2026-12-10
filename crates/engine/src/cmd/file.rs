@@ -166,6 +166,99 @@ fn read_file(path: &Path) -> std::io::Result<Vec<u8>> {
     }
     Ok(bytes)
 }
+fn parse_columns(text: &str) -> Result<Vec<usize>, &'static str> {
+    if text.trim().is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut columns = Vec::new();
+    for item in text.split(',') {
+        let column = item
+            .trim()
+            .parse::<usize>()
+            .map_err(|_| t!("Text columns must be comma-separated column numbers"))?;
+        if !(1..=16384).contains(&column) {
+            return Err(t!("Text columns must be comma-separated column numbers"));
+        }
+        columns.push(column);
+    }
+    columns.sort_unstable();
+    columns.dedup();
+    Ok(columns)
+}
+pub struct TextPreview {
+    pub rows: Vec<Vec<String>>,
+    pub columns: usize,
+    pub row_count: usize,
+    pub encoding: &'static str,
+    pub separator: u8,
+}
+/// Read-only preview. Path access stays in the engine; committing still uses `file.open`.
+pub fn preview_text(values: &ParamValues) -> Result<TextPreview, String> {
+    let p = values.validate(OPEN).map_err(|e| e.to_string())?;
+    let path = p.text("path").map_err(|e| e.to_string())?;
+    let bytes = read_file(Path::new(path.value())).map_err(|e| e.to_string())?;
+    let encoding = match p.choice("encoding").map(|p| p.value()) {
+        Ok("utf16le") => text::Encoding::Utf16Le,
+        Ok("utf16be") => text::Encoding::Utf16Be,
+        Ok("windows1258") => text::Encoding::Windows1258,
+        Ok("utf8") => text::Encoding::Utf8,
+        _ => text::Encoding::Auto,
+    };
+    let delimiter = match p.choice("delimiter").map(|p| p.value()) {
+        Ok("comma") => Some(b','),
+        Ok("semicolon") => Some(b';'),
+        Ok("tab") => Some(b'\t'),
+        _ => None,
+    };
+    let options = text::TextOptions {
+        encoding,
+        delimiter,
+        all_text: p.logical("allText").is_ok_and(|b| b.value()),
+        text_columns: parse_columns(p.text("textColumns").map(|p| p.value()).unwrap_or_default())
+            .map_err(str::to_owned)?,
+    };
+    let (read, encoding, separator) = text::read(&bytes, &options).map_err(|e| e.to_string())?;
+    let sheet = read
+        .workbook
+        .sheets
+        .first()
+        .ok_or(t!("No worksheet is available"))?;
+    let columns = sheet
+        .cells
+        .iter()
+        .map(|c| c.address.column() as usize)
+        .max()
+        .unwrap_or(0);
+    let row_count = sheet
+        .cells
+        .iter()
+        .map(|c| c.address.row() as usize)
+        .max()
+        .unwrap_or(0);
+    let mut rows = vec![vec![String::new(); columns.min(16)]; row_count.min(10)];
+    for cell in &sheet.cells {
+        if let Some(field) = rows
+            .get_mut(cell.address.row() as usize - 1)
+            .and_then(|r| r.get_mut(cell.address.column() as usize - 1))
+        {
+            *field = vietcell_core::display::value(
+                &cell.value,
+                read.workbook.styles.get(cell.style).num_fmt.as_str(),
+                read.workbook.date_system,
+            );
+            if field.chars().count() > 256 {
+                *field = field.chars().take(256).collect::<String>() + "…";
+            }
+        }
+    }
+    Ok(TextPreview {
+        rows,
+        columns,
+        row_count,
+        encoding: encoding.label(),
+        separator,
+    })
+}
 fn open(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let path = match p.text("path") {
         Ok(p) => PathBuf::from(p.value()),
@@ -176,6 +269,9 @@ fn open(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         Err(e) => return failure(e),
     };
     let is_package = bytes.starts_with(b"PK\x03\x04");
+    if bytes.starts_with(b"%PDF-") {
+        return io_failure(vietcell_io::Error::Unsupported("PDF import".to_owned()));
+    }
     if bytes.starts_with(&[0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]) {
         let encrypted = "EncryptedPackage"
             .encode_utf16()
@@ -200,6 +296,11 @@ fn open(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         Ok("tab") => Some(b'\t'),
         _ => None,
     };
+    let text_columns =
+        match parse_columns(p.text("textColumns").map(|p| p.value()).unwrap_or_default()) {
+            Ok(c) => c,
+            Err(e) => return Outcome::failed(e),
+        };
     let result = if is_package {
         spreadsheet::read(&bytes)
     } else {
@@ -209,6 +310,7 @@ fn open(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
                 encoding,
                 delimiter,
                 all_text: p.logical("allText").is_ok_and(|b| b.value()),
+                text_columns,
             },
         )
         .map(|r| r.0)
@@ -451,6 +553,12 @@ const OPEN: &[ParamSpec] = &[
         ParamKind::Logical,
         t!("Import every column as text"),
         "false",
+    ),
+    ParamSpec::optional(
+        "textColumns",
+        ParamKind::Text,
+        t!("Columns imported as text"),
+        "",
     ),
 ];
 const SAVE: &[ParamSpec] = &[

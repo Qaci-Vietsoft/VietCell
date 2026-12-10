@@ -243,13 +243,7 @@ const FORMULAS: &[Control] = &[
     ),
 ];
 const DATA: &[Control] = &[
-    control!(
-        t!("Import"),
-        "file.importCsv",
-        t!("Import CSV"),
-        Folder,
-        large
-    ),
+    control!(t!("Import"), "file.open", t!("Import CSV"), Folder, large),
     control!(
         t!("Sort and filter"),
         "data.sort",
@@ -494,6 +488,7 @@ pub fn show(
                 if state.tab == "File" {
                     for (id, label, icon) in [
                         ("file.new", t!("Create workbook"), Icon::Sheet),
+                        ("file.fromTemplate", t!("New from template"), Icon::Sheet),
                         ("file.open", t!("Open file"), Icon::Folder),
                         ("file.save", t!("Save file"), Icon::Save),
                         ("file.saveAs", t!("Save workbook as"), Icon::Save),

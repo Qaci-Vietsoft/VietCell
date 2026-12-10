@@ -18,6 +18,7 @@ pub mod params;
 pub mod registry;
 pub mod sheet;
 pub mod spec;
+pub mod templates;
 pub mod workbook;
 
 pub use outcome::{CommandOutcome, Outcome, UiRequest};

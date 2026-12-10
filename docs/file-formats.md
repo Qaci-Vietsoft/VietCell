@@ -28,7 +28,7 @@ rename preserves the previous destination; temporary files are removed on error.
 CSV/TSV import supports UTF-8, UTF-16LE/BE and Windows-1258, separator detection and CLI
 overrides. Comma decimals and day-first dates use Vietnamese entry conventions. An `allText`
 override preserves identifiers as text. Fields beginning with `=` or `@` remain inert text.
-TCVN3/VNI decoding, confidence scores, GUI preview and per-column type choices remain pending.
+The GUI previews ten rows and sixteen columns, re-decodes after encoding/separator changes, and allows individual columns to be preserved as text. Leading-zero integers and digit sequences longer than fifteen digits are preserved as text automatically. TCVN3/VNI decoding, confidence scores and additional per-column date-order choices remain pending.
 Export writes the active sheet's raw values as UTF-8 with BOM and CRLF: semicolon for CSV,
 tab for TSV. Quotes, separators and line breaks are escaped by the CSV codec. Formatting,
 formulas and other sheets are omitted and reported; formatted date/currency strings and
@@ -41,6 +41,7 @@ Current enforced bounds:
 | Input file | 128 MiB |
 | ZIP entries | 10,000 |
 | ZIP uncompressed bytes | 512 MiB |
+| One ZIP part | 64 MiB |
 | ZIP compression ratio | 500 |
 | XML nesting | 128 |
 | XLSX dense import rectangle | 2,000,000 cells per sheet |
@@ -54,3 +55,5 @@ XML document types are refused and no external entity resolver is installed. Pac
 are inspected in memory and never extracted to filesystem paths. Hostile-input tests exercise
 entities, deep nesting, corrupt ZIP content and enormous sparse rectangles. A broader fuzz
 corpus and a browser-target build remain outstanding acceptance work.
+
+The File template gallery creates original Vietnamese gradebook and class-list workbooks, with styled headers and identifier/phone/date column formats.

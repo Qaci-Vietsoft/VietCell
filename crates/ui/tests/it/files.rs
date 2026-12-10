@@ -85,6 +85,8 @@ fn reaches_file_open() {
     h.run();
     h.get_by_label(&label("Open file")).click();
     h.run();
+    h.get_by_label(&label("Import")).click();
+    h.run();
     assert_eq!(value_at(h.state(), "A1"), Value::text("Nguyễn Vũ Huy"));
     assert_eq!(value_at(h.state(), "B1"), Value::Number(8.75));
 }
@@ -115,4 +117,46 @@ fn cancelling_native_path_selection_keeps_changes_and_creates_no_file() {
     h.run();
     assert_eq!(value_at(h.state(), "A1"), Value::Number(7.5));
     assert!(h.state().session().active_document().unwrap().is_modified());
+}
+
+#[test]
+fn reaches_file_from_template() {
+    let mut h = harness_over(shell_with("A1", "cũ"));
+    h.get_by_label(&label("File")).click();
+    h.run();
+    h.get_by_label(&label("New from template")).click();
+    h.run();
+    h.get_by_label(&label("Class list")).click();
+    h.run();
+    h.get_by_label(&label("Create from template")).click();
+    h.run();
+    assert_eq!(value_at(h.state(), "C1"), Value::text("Họ và tên"));
+    assert_eq!(value_at(h.state(), "F1"), Value::text("Số điện thoại"));
+}
+#[test]
+fn csv_preview_can_preserve_columns_as_text_and_cancel_without_opening_a_document() {
+    let dir = Directory::new();
+    let path = dir.0.join("Import.csv");
+    std::fs::write(&path, "123;8,75\r\n").unwrap();
+    let shell = shell_with("A1", "cũ").with_file_picker(Picker(VecDeque::from([
+        (Purpose::Open, Some(path.clone())),
+        (Purpose::Open, Some(path)),
+    ])));
+    let mut h = harness_over(shell);
+    h.get_by_label(&label("File")).click();
+    h.run();
+    h.get_by_label(&label("Open file")).click();
+    h.run();
+    h.get_by_label(&label("Cancel")).click();
+    h.run();
+    assert_eq!(value_at(h.state(), "A1"), Value::text("cũ"));
+    h.get_by_label(&label("Open file")).click();
+    h.run();
+    h.get_by_label(&label("Import every column as text"))
+        .click();
+    h.run();
+    h.get_by_label(&label("Import")).click();
+    h.run();
+    assert_eq!(value_at(h.state(), "A1"), Value::text("123"));
+    assert_eq!(value_at(h.state(), "B1"), Value::text("8,75"));
 }

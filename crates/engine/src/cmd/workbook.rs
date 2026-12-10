@@ -185,5 +185,6 @@ pub fn registry() -> Result<Registry, RegistryError> {
     super::sheet::register(&mut registry)?;
     super::file::register(&mut registry)?;
     super::home::register(&mut registry)?;
+    super::templates::register(&mut registry)?;
     Ok(registry)
 }

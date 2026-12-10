@@ -18,6 +18,11 @@ pub struct Binding {
 }
 pub const BINDINGS: &[Binding] = &[
     Binding {
+        command: "file.fromTemplate",
+        label: t!("New from template"),
+        kind: PathKind::FileMenu,
+    },
+    Binding {
         command: "home.bold",
         label: t!("Bold"),
         kind: PathKind::Ribbon,

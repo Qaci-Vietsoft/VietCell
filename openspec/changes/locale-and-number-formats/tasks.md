@@ -67,13 +67,15 @@ than left implicit:
   `datetime::render` takes a decomposed `Moment`. Composition in task 3.1 dispatches on
   `elapsed::is_elapsed` first and `datetime::is_temporal` second.
 
-A limitation for task 2.7 to remove: `scale::render` emits the whole digit block at the first
-placeholder, so a code with digits on both sides of literal text renders them together.
+Task 2.7 removed the limitation recorded against `scale::render` for literal placement:
+`literal::pieces` keeps text on both sides of the number, so `"US$ "#,##0" chan"` lays out in
+order. `scale::render` still places the digit block at the first placeholder; it is the older
+path, and task 3.1 composes the two so there is one route rather than two.
 
 - [x] 2.6 Implement fraction and scientific forms in `crates/numfmt/src/parse/forms.rs`; verify a
   two-digit denominator limit picks the nearest fraction under 100 and that a scientific code
   requiring a sign shows the exponent sign and digit count it specifies.
-- [ ] 2.7 Implement literals, quoting, escaping, repeat-and-fill and width padding in
+- [x] 2.7 Implement literals, quoting, escaping, repeat-and-fill and width padding in
   `crates/numfmt/src/parse/literal.rs`; verify repeat fills a widened column with its character
   and that padding reserves width without drawing the character.
 - [ ] 2.8 Implement section colours and comparison conditions in

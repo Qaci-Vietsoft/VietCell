@@ -10,6 +10,7 @@ pub mod datetime;
 pub mod digits;
 pub mod elapsed;
 pub mod forms;
+pub mod literal;
 pub mod scale;
 
 pub use datetime::{Field, Moment, Names};

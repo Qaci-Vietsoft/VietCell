@@ -10,7 +10,7 @@
 mod tests {
     use vietcell_numfmt::{
         Code, Selector,
-        parse::{datetime, digits::Digits, elapsed, forms, scale},
+        parse::{datetime, digits::Digits, elapsed, forms, literal, scale},
     };
 
     /// Codes chosen to break a parser rather than to format anything.
@@ -150,6 +150,10 @@ mod tests {
             let _ = elapsed::is_elapsed(&section);
             let fraction = forms::fraction(&section);
             let scientific = forms::scientific(&section);
+            let pieces = literal::pieces(&section);
+            for column in [None, Some(0), Some(1), Some(12), Some(255)] {
+                let _ = literal::render(&pieces, "1.234", column);
+            }
 
             // A very long code is paired with two values rather than all of them. The point of
             // the long codes is the parser; the full cross product spends minutes re-proving

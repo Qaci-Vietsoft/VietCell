@@ -10,4 +10,7 @@ mod support;
 mod accessibility;
 
 #[cfg(test)]
+mod drawn;
+
+#[cfg(test)]
 mod headless;

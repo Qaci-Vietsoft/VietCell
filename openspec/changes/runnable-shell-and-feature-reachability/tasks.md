@@ -73,7 +73,7 @@ for cell storage. The rest of `workbook-model-and-editing` is not required.
   control's role, name, state and whether it is editable; verify a control with no accessible
   name fails and is named, and that names come from the translation system by asserting the
   Vietnamese catalogue's string appears when the interface language is Vietnamese.
-- [ ] 3.3 Add drawn-output comparison for a small number of cases, with the recordings stored
+- [x] 3.3 Add drawn-output comparison for a small number of cases, with the recordings stored
   under `crates/ui/tests/recorded/` and a documented way to re-record; verify an altered drawing
   fails the comparison, names the case, and leaves both the recorded and the produced image
   available.

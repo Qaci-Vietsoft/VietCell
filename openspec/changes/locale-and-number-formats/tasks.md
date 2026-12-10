@@ -145,9 +145,17 @@ Three defects were found writing it, each by a test of the clause rather than by
   does not have. `vietcell-model::display::value`/`value_in_column` now call
   `vietcell_numfmt::general::render` directly instead of the placeholder decimal-only
   rendering they carried before this task landed.
-- [ ] 3.3 Implement format-code interning and the parse cache in
+- [x] 3.3 Implement format-code interning and the parse cache in
   `crates/numfmt/src/cache.rs`; verify a benchmark in `crates/numfmt/benches` shows formatting
   ten thousand cells sharing one code parses that code once.
+
+  `Cache::get` hands out an `Rc<Format>`, not a clone, so ten thousand cells sharing one code
+  share the one parse's allocation too, not just the work of producing it. The "parses once"
+  clause is pinned down twice: a unit test asserts `cache.parses() == 1` after ten thousand
+  lookups built from fresh `String`s (so it cannot be succeeding on pointer identity), and the
+  benchmark in `crates/numfmt/benches/cache.rs` fails the run (non-zero exit, the same
+  convention `crates/model/benches/cells.rs` uses) if that count is ever more than one, or if
+  the cached path is not actually faster than parsing the code every time.
 - [x] 3.4 Add the built-in format catalogue with the vi-VN đồng currency, accounting, short and
   long date and 24-hour time entries in `crates/numfmt/src/builtin.rs`, names supplied through
   the translation system; verify the đồng entry places the symbol after the amount with dot

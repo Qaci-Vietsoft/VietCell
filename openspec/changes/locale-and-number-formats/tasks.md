@@ -35,7 +35,7 @@
   into at most four sections and applying the documented fallbacks for one, two and three
   sections; verify a two-section code formats a negative with its second section, a four-section
   code uses its fourth for text, and a five-section code fails naming the count.
-- [ ] 2.2 Implement digit, optional-digit and aligning-space placeholders in
+- [x] 2.2 Implement digit, optional-digit and aligning-space placeholders in
   `crates/numfmt/src/parse/digits.rs`; verify the integer part is never truncated, a fractional
   third decimal of 5 rounds the second up, and an optional fractional placeholder omits a
   trailing zero and its separator.

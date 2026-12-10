@@ -6,6 +6,10 @@
 
 use std::fmt;
 
+pub mod digits;
+
+pub use digits::{Digits, Placeholder};
+
 /// What went wrong reading a format code.
 ///
 /// Structured, not phrased: this crate cannot reach the translation system, and a message

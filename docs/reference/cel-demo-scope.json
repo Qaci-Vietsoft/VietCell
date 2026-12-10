@@ -1,6 +1,20 @@
 {
   "source": "PIC feature list, 2026-12-10",
   "scope": "All supplied CEL items; source claims are not implementation claims",
+  "delivery_policy": {
+    "confirmed_on": "2026-12-10",
+    "active_phase": "MVP",
+    "phase_order": [
+      "MVP",
+      "Beta"
+    ],
+    "phase_priorities": {
+      "MVP": "Must",
+      "Beta": "Should"
+    },
+    "beta_entry_rule": "Implement and validate every MVP row with recorded evidence before starting Beta/Should features; partial rows remain outstanding.",
+    "dependency_rule": "Shared prerequisites needed for MVP may be implemented during MVP without promoting unrelated Beta features."
+  },
   "features": [
     {
       "id": "CEL-01.1",

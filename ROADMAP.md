@@ -3,10 +3,27 @@
 VietCell is a self-reliant spreadsheet application written in pure Rust, targeting Microsoft
 Excel's documented behaviour as its parity goal, with Vietnamese (vi-VN) as a first-class locale.
 
-The Rust foundation is being implemented; the desktop application has not been built yet.
+The native desktop application and CLI are runnable. Verified implementation progress and
+remaining gaps are recorded in [`docs/demo-progress.md`](docs/demo-progress.md).
 Every change below has OpenSpec planning artifacts (proposal, spec deltas, design, tasks).
 Implementation progress is recorded in its task list. Shared VietSoft design and launcher
 constraints are reconciled in [`docs/vietsoft-integration.md`](docs/vietsoft-integration.md).
+
+## Delivery priority
+
+The operator's delivery order, confirmed 2026-12-10, is **MVP / Must first, then
+Beta / Should**. The source of scope is the 48 supplied rows in
+[`docs/reference/cel-demo-scope.json`](docs/reference/cel-demo-scope.json): 37 MVP rows,
+8 Beta rows and 3 GA rows. A source marker such as `C` or `C+M` is not implementation evidence.
+
+Stay in the MVP phase until every MVP row has its requested behaviour implemented and
+validated, with evidence and remaining limitations recorded. Partial rows remain outstanding.
+Only then start the Beta / Should feature queue. Dependencies needed to finish an MVP feature
+may be implemented in the MVP phase; this does not make an unrelated Beta feature a priority.
+The change dependencies below still determine the technical order within each phase.
+
+Continue selective reuse of commercially permitted code to accelerate delivery, preserving
+required licence notices and provenance in `ATTRIBUTION.md` and `third_party`.
 
 ## Project constraints
 

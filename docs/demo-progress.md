@@ -4,6 +4,11 @@ Verified locally on Windows, 2026-12-10. The complete requested scope remains th
 [`reference/cel-demo-scope.json`](reference/cel-demo-scope.json). A source marker in that list
 is not evidence that a feature has been implemented here.
 
+Delivery order is MVP / Must (37 rows), followed by Beta / Should (8 rows), as confirmed
+2026-12-10. All MVP rows must be implemented and validated before starting the Beta feature
+queue. Partial rows do not satisfy that gate. The three GA / Could rows remain in the scope
+list without being promoted ahead of these phases. See [delivery priority](../ROADMAP.md#delivery-priority).
+
 ## What runs
 
 ```powershell

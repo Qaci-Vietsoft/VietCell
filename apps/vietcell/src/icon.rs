@@ -90,13 +90,13 @@ mod tests {
     fn the_icon_uses_the_brand_colours_and_nothing_else() {
         let pixels = rgba();
         let mut seen = std::collections::BTreeSet::new();
-        for pixel in pixels.chunks_exact(4) {
-            if let [r, g, b, a] = pixel {
-                if *a == 0 {
-                    continue;
-                }
-                seen.insert([*r, *g, *b]);
+        let (whole, rest) = pixels.as_chunks::<4>();
+        assert!(rest.is_empty(), "the buffer is whole pixels");
+        for [r, g, b, a] in whole {
+            if *a == 0 {
+                continue;
             }
+            seen.insert([*r, *g, *b]);
         }
         assert_eq!(
             seen,

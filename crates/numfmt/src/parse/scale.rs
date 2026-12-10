@@ -100,6 +100,11 @@ pub fn group(digits: &str, separator: char) -> String {
 /// put it. Conditions, colours and date patterns are not handled here; they arrive with their
 /// own tasks, and a section carrying them renders its digits and its literals only.
 pub fn render(section: &str, value: f64, decimal: char, grouping: char) -> String {
+    // Nothing at all for a value that is not a number: the literals of the section would
+    // otherwise be shown around an absent number, reading as a currency amount with no amount.
+    if !value.is_finite() {
+        return String::new();
+    }
     let scale = Scale::parse(section);
     let digits = Digits::parse(section);
     let shown = scale.apply(value);

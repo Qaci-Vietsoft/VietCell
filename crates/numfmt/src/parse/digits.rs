@@ -90,7 +90,14 @@ impl Digits {
     ///
     /// `decimal` is the locale's decimal separator, so the same code reads `1.24` in en-US and
     /// `1,24` in vi-VN without the code changing.
+    /// A value that is not a number renders as nothing, never as zeros. `rounded_parts` has no
+    /// digits to give for a NaN or an infinity, and the zero placeholders would otherwise fill
+    /// the gap: NaN under `0.00` would read `0,00`, which is a number, and a wrong one. The
+    /// caller is expected to refuse a non-finite value and report it rather than display it.
     pub fn render(&self, value: f64, decimal: char) -> String {
+        if !value.is_finite() {
+            return String::new();
+        }
         let (integer, fraction) = rounded_parts(value.abs(), self.scale());
         let mut out = self.render_integer(&integer);
         let fraction = self.render_fraction(&fraction);

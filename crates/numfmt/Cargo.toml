@@ -12,3 +12,7 @@ repository.workspace = true
 workspace = true
 
 [dependencies]
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"

@@ -84,6 +84,16 @@ placeholder, so a code with digits on both sides of literal text renders them to
   (empty code, unbalanced brackets and quotes, 100,000-character codes, nested conditions,
   embedded NUL); verify each returns an error and none panics.
 
+Task 2.9 is partially done and deliberately left open. A sweep covering the empty code,
+unbalanced brackets and quotes, hundred-thousand-character codes, embedded NUL and a
+zero-width space lives in `crates/numfmt/tests/it/main.rs` and passes. Nested conditions are
+not in it, because conditions arrive with task 2.8 and there is nothing yet to nest. Ticking
+now would report a clause nobody checked as checked.
+
+The sweep has already earned its place twice: it found a non-finite value rendering as
+`0,00` -- zeros supplied by the placeholders rather than by the value -- and a quadratic
+meridiem scan that took three minutes over a long code and now takes under a second.
+
 ## 3. Formatting values
 
 - [ ] 3.1 Implement `format(value, &Format, &Locale, width)` in

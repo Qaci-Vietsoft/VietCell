@@ -144,11 +144,19 @@ fn has_meridiem(pattern: &str) -> bool {
 }
 
 /// The length of a meridiem marker at this position, if one starts here.
+/// Compares only as many characters as the longest marker. Collecting the rest of the pattern
+/// into a string here instead would make this quadratic, and a format code is user input: a
+/// hundred thousand characters of it took three minutes before this was a slice comparison.
 fn meridiem_at(chars: &[char], at: usize) -> Option<usize> {
-    let rest: String = chars.get(at..)?.iter().collect::<String>().to_uppercase();
     for marker in ["AM/PM", "A/P"] {
-        if rest.starts_with(marker) {
-            return Some(marker.chars().count());
+        let width = marker.chars().count();
+        let window = chars.get(at..at.saturating_add(width))?;
+        if window
+            .iter()
+            .zip(marker.chars())
+            .all(|(have, want)| have.eq_ignore_ascii_case(&want))
+        {
+            return Some(width);
         }
     }
     None

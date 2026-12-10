@@ -162,7 +162,7 @@ PivotChart · time zone · mẫu/template · nêu tên xls/xlsb/ods trong requir
 
 ---
 
-## 16 capability không có dòng nào trên ribbon
+## 18 capability không có dòng nào trên ribbon
 
 `python tools/check-feature-matrix.py` báo 16 capability không được dòng nào trong bảng trỏ tới.
 Đó **không phải thiếu sót**: ribbon chỉ liệt kê tính năng người dùng bấm được, còn đây là nền
@@ -186,6 +186,13 @@ PivotChart · time zone · mẫu/template · nêu tên xls/xlsb/ods trong requir
 | `ui/browser-build` | Bản WebAssembly và giới hạn được báo trung thực |
 | `automation/filesystem-sandbox` | Chặn đường ra khỏi thư mục cho phép |
 | `automation/control-channel` | Điều khiển app đang chạy, dùng để test và chụp ảnh |
+| `platform/interface-toolkit` | Toolkit giao diện, font phủ tiếng Việt, giới hạn tầng |
+| `platform/feature-reachability` | Luật: mọi command phải có đường đi từ giao diện, hoặc ghi rõ lý do không có |
 
-Nói cách khác: 53 trong 69 capability phục vụ trực tiếp một dòng ribbon; 16 còn lại là lí do
+Nói cách khác: 53 trong 71 capability phục vụ trực tiếp một dòng ribbon; 18 còn lại là lí do
 53 dòng kia làm được việc.
+
+Hai dòng cuối bảng là mới, thuộc change `runnable-shell-and-feature-reachability`. Dòng thứ hai
+đáng chú ý vì nó là **luật về chính bảng này**: từ change đó trở đi, một command không có đường
+đi từ giao diện thì chưa xong, và `cargo xtask reachability` chặn lại — nên bảng này không thể
+tụt lại sau code một cách im lặng.

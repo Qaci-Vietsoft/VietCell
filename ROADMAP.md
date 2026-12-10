@@ -47,9 +47,13 @@ amends this list.
 | `automation/` | CLI, the agent interface, control channel, filesystem sandbox |
 | `assist/` | Model-mediated suggestions: provider and consent, formula and data assistance |
 
-## Changes, in dependency order
+## Changes and their dependencies
 
-A change's *requirements* depend only on the changes listed under "Requires". Three pairs also
+The numbers in this table are **identifiers, not an order**. Change 17 was added after the
+others and runs second; the implementation order is the list further down, and it is the one to
+follow.
+
+A change's *requirements* depend only on the changes listed under "Requires". Four pairs also
 have a **task-level** entanglement, where one change's task list writes into a crate or
 application another change creates; those tasks say so inline, and the "Deferred tasks" column
 names them. Do not read the Requires column as a clean build order on its own.
@@ -72,10 +76,13 @@ names them. Do not read the Requires column as a clean build order on its own.
 | 14 | `formula-auditing-and-view-modes` | 1, 4, 6, 9 | — | 3 |
 | 15 | `sharing-and-version-history` | 1, 3, 6, 9 | — | 3 |
 | 16 | `python-mode` | 1, 4, 6 | — | 2 |
+| 17 | `runnable-shell-and-feature-reachability` | 1 | needs group 1 of 3 (tasks 1.1–1.6) for cell storage | 2 |
 
-69 capabilities in total, each with its own spec delta file. Changes 1 to 10 are the parity and
+71 capabilities in total, each with its own spec delta file. Changes 1 to 10 are the parity and
 foundation set; 11 to 16 were added after a feature-by-feature audit against the Microsoft and
-Google ribbon, and cover the gaps that audit found.
+Google ribbon, and cover the gaps that audit found. Change 17 was added to make the product
+runnable early: under the original order the first build anyone could run arrived last, which
+delayed finding gaps in the command surface until almost everything was built on it.
 
 Changes 9 and 10 are **mutually entangled at the task level**: 10 creates the command line and
 the headless-completeness check, while 9 creates the desktop application the control channel
@@ -175,14 +182,24 @@ later change calls its types and its command entry point.
 A workable order, accounting for the deferred tasks above:
 
 1. **Change 1** complete.
-2. **Changes 2 and 3 together.** They are entangled: change 2's locale loader and formatter are
-   needed before change 3 can display a cell, and change 2's task 1.6 writes into the crate change
-   3 creates. Treat them as one landing, 2's groups 1–4 before 3's group 2.
-3. **Change 4**, then the deferred formula tasks in 2 and 3 (2.5.2, 3.7.2, 3.7.6's formula arm).
-4. **Changes 5, 6 and 7 in parallel** — none depends on another.
-5. **Change 8**, which needs 5 and 7.
-6. **Changes 9 and 10 together**, as described above: 10's groups 1–4 first, then 9, then 10's
-   group 5 and 9's task 8.2.
+2. **Group 1 of change 3** (tasks 1.1–1.6, cell storage), then **change 17**. This is where the
+   product first becomes something anyone can run, and where the reachability check starts
+   holding later changes to it. Change 3's remaining groups stay in step 3 below.
+3. **Changes 2 and the rest of 3 together.** They are entangled: change 2's locale loader and
+   formatter are needed before change 3 can display a cell, and change 2's task 1.6 writes into
+   the crate change 3's group 1 created in step 2. Treat them as one landing, 2's groups 1–4
+   before 3's group 2.
+4. **Change 4**, then the deferred formula tasks in 2 and 3 (2.5.2, 3.7.2, 3.7.6's formula arm).
+5. **Changes 5, 6 and 7 in parallel** — none depends on another.
+6. **Change 8**, which needs 5 and 7.
+7. **Changes 9 and 10 together**, as described above: 10's groups 1–4 first, then 9, then 10's
+   group 5 and 9's task 8.2. Both now **extend** `crates/ui`, `apps/vietcell` and
+   `apps/vietcell-cli`, which change 17 created, rather than creating them; their requirements
+   are unchanged.
+
+From step 2 onward, every change lands with a path to its commands in the application, or a
+recorded reason it has none. `cargo xtask reachability` is what enforces that, and it runs inside
+`cargo xtask ci`.
 
 Changes 5, 6, 7 and the 9/10 pair are the four places where separate contributors can work without
 colliding.

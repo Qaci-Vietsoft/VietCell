@@ -46,6 +46,15 @@ pub struct Absence {
     pub surface: String,
     #[serde(default)]
     pub reason: String,
+    /// The change that is to provide the path, when one is owed.
+    ///
+    /// Absent means the absence is final: a control would be the wrong thing to build, now or
+    /// ever. Present means the opposite -- the path is owed, and this names who owes it. The
+    /// two look identical in a count and are opposites in meaning: one is a decision, the
+    /// other is a debt. A debt a reader cannot tell apart from a decision is a backlog the
+    /// check absorbs silently, which is the one thing this check exists to prevent.
+    #[serde(default)]
+    pub until: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -61,8 +70,10 @@ pub enum Status {
     ReachableAndDemonstrated,
     /// A control reaches it, but nothing proves the control works.
     BoundButUndemonstrated,
-    /// No control reaches it, and that is recorded with a reason.
-    DeliberatelyAbsent,
+    /// No control reaches it, and none ever should: the absence is the decision.
+    AbsentByDesign,
+    /// No control reaches it yet, and a named change owes the path.
+    AbsentPendingChange,
 }
 
 impl Status {
@@ -70,7 +81,8 @@ impl Status {
         match self {
             Self::ReachableAndDemonstrated => "reachable and demonstrated",
             Self::BoundButUndemonstrated => "bound but undemonstrated",
-            Self::DeliberatelyAbsent => "deliberately absent",
+            Self::AbsentByDesign => "absent by design",
+            Self::AbsentPendingChange => "absent pending a named change",
         }
     }
 }
@@ -86,6 +98,10 @@ pub enum Violation {
     OrphanRecord { command: String },
     /// A record with nothing in its reason.
     RecordWithoutReason { command: String },
+    /// A record waiting on a change that does not exist.
+    AbsenceNamesUnknownChange { command: String, change: String },
+    /// A record waiting on a change that has already landed, so the path is overdue.
+    AbsenceWaitsOnFinishedChange { command: String, change: String },
     /// A binding whose label is written inline instead of being a translation key.
     LabelIsLiteral { command: String },
     /// A command whose only way in is typing its identifier, which is not an interface path.
@@ -116,6 +132,17 @@ impl fmt::Display for Violation {
                 f,
                 "the record for `{command}` has no reason; an absence has to say why, or it is \
                  only an exemption"
+            ),
+            Self::AbsenceNamesUnknownChange { command, change } => write!(
+                f,
+                "the record for `{command}` waits on `{change}`, which is not a change in \
+                 openspec/changes; a path owed by nobody is not owed at all"
+            ),
+            Self::AbsenceWaitsOnFinishedChange { command, change } => write!(
+                f,
+                "the record for `{command}` waits on `{change}`, which is archived: the path \
+                 was due with that change and did not arrive. Bind the command to a control, or \
+                 say which change owes it now"
             ),
             Self::LabelIsLiteral { command } => write!(
                 f,
@@ -196,12 +223,17 @@ fn is_identifier_only(kind: &str) -> bool {
 
 /// Compare the three sources.
 ///
-/// `demonstrated` holds the commands a test is known to activate.
+/// `demonstrated` holds the commands a test is known to activate. `open_changes` and
+/// `archived_changes` are the change names a record may wait on: a record pointing outside
+/// both names nobody, and one pointing into the archive names a change that has already had
+/// its chance.
 pub fn check(
     registered: &[String],
     bindings: &[Binding],
     records: &[Absence],
     demonstrated: &[String],
+    open_changes: &[String],
+    archived_changes: &[String],
 ) -> (BTreeMap<String, Status>, Vec<Violation>) {
     let mut statuses = BTreeMap::new();
     let mut violations = Vec::new();
@@ -216,6 +248,19 @@ pub fn check(
             violations.push(Violation::RecordWithoutReason {
                 command: record.command.clone(),
             });
+        }
+        if let Some(change) = record.until.as_deref() {
+            if archived_changes.iter().any(|c| c == change) {
+                violations.push(Violation::AbsenceWaitsOnFinishedChange {
+                    command: record.command.clone(),
+                    change: change.to_owned(),
+                });
+            } else if !open_changes.iter().any(|c| c == change) {
+                violations.push(Violation::AbsenceNamesUnknownChange {
+                    command: record.command.clone(),
+                    change: change.to_owned(),
+                });
+            }
         }
     }
 
@@ -234,8 +279,13 @@ pub fn check(
                     surface: "interface".to_owned(),
                 });
             }
-            (None, Some(_)) => {
-                statuses.insert(command.clone(), Status::DeliberatelyAbsent);
+            (None, Some(record)) => {
+                let status = if record.until.is_some() {
+                    Status::AbsentPendingChange
+                } else {
+                    Status::AbsentByDesign
+                };
+                statuses.insert(command.clone(), status);
             }
             (Some(binding), None) => {
                 if !binding.label_is_key {
@@ -316,6 +366,53 @@ pub fn parse_demonstrations(source: &str, registered: &[String]) -> Vec<String> 
     out
 }
 
+/// The change names in one directory: its subdirectories, less the archive itself.
+///
+/// A missing directory reads as no changes rather than as an error, so the check still runs in
+/// a tree that has not adopted OpenSpec. The consequence is only that a record waiting on a
+/// change is reported as naming an unknown one, which is the safe direction to be wrong in.
+fn change_names(dir: &Path) -> Vec<String> {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return Vec::new();
+    };
+    let mut out: Vec<String> = entries
+        .flatten()
+        .filter(|e| e.path().is_dir())
+        .filter_map(|e| e.file_name().into_string().ok())
+        .filter(|name| name != "archive")
+        .map(|name| {
+            if dir.file_name().is_some_and(|part| part == "archive") {
+                archived_change_name(&name).to_owned()
+            } else {
+                name
+            }
+        })
+        .collect();
+    out.sort();
+    out.dedup();
+    out
+}
+
+/// OpenSpec archives changes as `YYYY-MM-DD-change-name`; records keep the original name.
+fn archived_change_name(name: &str) -> &str {
+    let dated = name.get(..11).is_some_and(|prefix| {
+        prefix.chars().enumerate().all(|(at, ch)| {
+            if matches!(at, 4 | 7 | 10) {
+                ch == '-'
+            } else {
+                ch.is_ascii_digit()
+            }
+        })
+    });
+    if dated {
+        name.get(11..)
+            .filter(|rest| !rest.is_empty())
+            .unwrap_or(name)
+    } else {
+        name
+    }
+}
+
 /// Run the check over the repository. Returns the number of violations.
 pub fn run(root: &Path) -> Result<usize, Error> {
     // The registry a surface actually sees: opening a session registers the session's own
@@ -366,7 +463,18 @@ pub fn run(root: &Path) -> Result<usize, Error> {
         ));
     }
 
-    let (statuses, violations) = check(&registered, &bindings, &records, &demonstrated);
+    let changes_dir = root.join("openspec/changes");
+    let open_changes = change_names(&changes_dir);
+    let archived_changes = change_names(&changes_dir.join("archive"));
+
+    let (statuses, violations) = check(
+        &registered,
+        &bindings,
+        &records,
+        &demonstrated,
+        &open_changes,
+        &archived_changes,
+    );
 
     let mut counts: BTreeMap<&'static str, usize> = BTreeMap::new();
     for status in statuses.values() {
@@ -380,6 +488,21 @@ pub fn run(root: &Path) -> Result<usize, Error> {
     );
     for (label, count) in &counts {
         println!("  {count:>3}  {label}");
+    }
+    // Name the debts. A count of commands waiting on a change says how much is owed but not by
+    // whom, and a backlog nobody can see the shape of is the one that grows.
+    let mut owed: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+    for record in &records {
+        if let Some(change) = record.until.as_deref() {
+            owed.entry(change).or_default().push(&record.command);
+        }
+    }
+    for (change, commands) in &owed {
+        println!(
+            "  path owed by {change}: {} command(s) -- {}",
+            commands.len(),
+            commands.join(", "),
+        );
     }
     for violation in &violations {
         eprintln!("  - {violation}");
@@ -411,12 +534,43 @@ mod tests {
             command: command.to_owned(),
             surface: "interface".to_owned(),
             reason: "a reason a reviewer can disagree with".to_owned(),
+            until: None,
         }
+    }
+
+    /// A record that owes a path, naming the change that owes it.
+    fn owed(command: &str, change: &str) -> Absence {
+        Absence {
+            until: Some(change.to_owned()),
+            ..absent(command)
+        }
+    }
+
+    /// The changes a record may name in these tests.
+    fn open_changes() -> Vec<String> {
+        vec!["ui-shell-and-accessibility".to_owned()]
+    }
+
+    /// `check` with the change lists most tests do not care about.
+    fn checked(
+        registered: &[String],
+        bindings: &[Binding],
+        records: &[Absence],
+        demonstrated: &[String],
+    ) -> (BTreeMap<String, Status>, Vec<Violation>) {
+        check(
+            registered,
+            bindings,
+            records,
+            demonstrated,
+            &open_changes(),
+            &[],
+        )
     }
 
     #[test]
     fn a_command_with_no_path_and_no_record_fails_naming_the_command_and_the_surface() {
-        let (_, violations) = check(&registered(), &[bound("file.new")], &[], &[]);
+        let (_, violations) = checked(&registered(), &[bound("file.new")], &[], &[]);
         let reported: Vec<String> = violations.iter().map(ToString::to_string).collect();
         assert!(
             reported
@@ -429,7 +583,7 @@ mod tests {
     #[test]
     fn a_recorded_absence_passes_and_is_reported_as_absent_rather_than_reachable() {
         let records = [absent("history.groupBegin")];
-        let (statuses, violations) = check(
+        let (statuses, violations) = checked(
             &registered(),
             &[bound("file.new"), bound("history.undo")],
             &records,
@@ -438,7 +592,7 @@ mod tests {
         assert_eq!(violations, Vec::new(), "{violations:?}");
         assert_eq!(
             statuses.get("history.groupBegin"),
-            Some(&Status::DeliberatelyAbsent),
+            Some(&Status::AbsentByDesign),
         );
         assert_eq!(
             statuses.get("file.new"),
@@ -448,7 +602,7 @@ mod tests {
 
     #[test]
     fn a_command_both_bound_and_recorded_absent_fails_as_stale() {
-        let (_, violations) = check(
+        let (_, violations) = checked(
             &registered(),
             &[bound("file.new")],
             &[
@@ -468,7 +622,7 @@ mod tests {
 
     #[test]
     fn a_record_for_a_command_the_registry_no_longer_holds_fails_as_an_orphan() {
-        let (_, violations) = check(&registered(), &[], &[absent("home.gone")], &[]);
+        let (_, violations) = checked(&registered(), &[], &[absent("home.gone")], &[]);
         assert!(
             violations.contains(&Violation::OrphanRecord {
                 command: "home.gone".to_owned(),
@@ -481,7 +635,7 @@ mod tests {
     fn a_record_with_no_reason_is_rejected() {
         let mut record = absent("history.groupBegin");
         record.reason = "   ".to_owned();
-        let (_, violations) = check(&registered(), &[], &[record], &[]);
+        let (_, violations) = checked(&registered(), &[], &[record], &[]);
         assert!(
             violations.contains(&Violation::RecordWithoutReason {
                 command: "history.groupBegin".to_owned(),
@@ -496,7 +650,7 @@ mod tests {
         inline.label_is_key = false;
         let mut typed = bound("history.undo");
         typed.kind = "Identifier".to_owned();
-        let (_, violations) = check(
+        let (_, violations) = checked(
             &registered(),
             &[inline, typed],
             &[absent("history.groupBegin")],
@@ -521,7 +675,7 @@ mod tests {
     fn a_documented_keyboard_shortcut_counts_as_a_path_and_reports_its_kind() {
         let mut shortcut = bound("history.undo");
         shortcut.kind = "Shortcut".to_owned();
-        let (statuses, violations) = check(
+        let (statuses, violations) = checked(
             &registered(),
             &[bound("file.new"), shortcut],
             &[absent("history.groupBegin")],
@@ -537,7 +691,7 @@ mod tests {
 
     #[test]
     fn a_binding_with_no_demonstration_is_reported_distinctly_from_reachable_and_absent() {
-        let (statuses, violations) = check(
+        let (statuses, violations) = checked(
             &registered(),
             &[bound("file.new"), bound("history.undo")],
             &[absent("history.groupBegin")],
@@ -555,7 +709,7 @@ mod tests {
         assert_ne!(
             statuses.get("history.undo"),
             statuses.get("history.groupBegin"),
-            "nor the same as deliberately absent",
+            "nor the same as absent by design",
         );
         assert!(
             violations.contains(&Violation::Undemonstrated {
@@ -594,6 +748,126 @@ pub const BINDINGS: &[Binding] = &[
         );
         assert_eq!(demonstrated_command("reaches_nothing", &registered), None);
         assert_eq!(demonstrated_command("some_other_test", &registered), None);
+    }
+
+    #[test]
+    fn a_debt_and_a_decision_are_not_the_same_status() {
+        let decided = checked(
+            &registered(),
+            &[bound("file.new"), bound("history.undo")],
+            &[absent("history.groupBegin")],
+            &["file.new".to_owned(), "history.undo".to_owned()],
+        );
+        let owing = checked(
+            &registered(),
+            &[bound("file.new"), bound("history.undo")],
+            &[owed("history.groupBegin", "ui-shell-and-accessibility")],
+            &["file.new".to_owned(), "history.undo".to_owned()],
+        );
+
+        assert_eq!(decided.1, Vec::new(), "{:?}", decided.1);
+        assert_eq!(owing.1, Vec::new(), "{:?}", owing.1);
+
+        let decided = decided.0.get("history.groupBegin").copied();
+        let owing = owing.0.get("history.groupBegin").copied();
+        assert_eq!(decided, Some(Status::AbsentByDesign));
+        assert_eq!(owing, Some(Status::AbsentPendingChange));
+        assert_ne!(
+            decided, owing,
+            "a path nobody should ever build and a path somebody owes would count as one              number, and a growing backlog would read as a growing set of decisions",
+        );
+    }
+
+    #[test]
+    fn a_debt_owed_by_nobody_fails() {
+        let (_, violations) = checked(
+            &registered(),
+            &[bound("file.new"), bound("history.undo")],
+            &[owed("history.groupBegin", "no-such-change")],
+            &["file.new".to_owned(), "history.undo".to_owned()],
+        );
+        assert!(
+            violations.contains(&Violation::AbsenceNamesUnknownChange {
+                command: "history.groupBegin".to_owned(),
+                change: "no-such-change".to_owned(),
+            }),
+            "a record may not wait on a change that does not exist: {violations:?}",
+        );
+    }
+
+    #[test]
+    fn a_debt_whose_change_has_landed_fails_as_overdue() {
+        // The point of naming the change is that finishing it settles the debt. If the change
+        // is archived and the command is still unbound, the path did not arrive and nothing
+        // else would ever say so.
+        let (_, violations) = check(
+            &registered(),
+            &[bound("file.new"), bound("history.undo")],
+            &[owed("history.groupBegin", "ui-shell-and-accessibility")],
+            &["file.new".to_owned(), "history.undo".to_owned()],
+            &[],
+            &["ui-shell-and-accessibility".to_owned()],
+        );
+        assert!(
+            violations.contains(&Violation::AbsenceWaitsOnFinishedChange {
+                command: "history.groupBegin".to_owned(),
+                change: "ui-shell-and-accessibility".to_owned(),
+            }),
+            "an archived change cannot still owe a path: {violations:?}",
+        );
+    }
+
+    #[test]
+    fn dated_archives_match_the_change_named_by_an_absence() {
+        assert_eq!(
+            archived_change_name("2026-12-10-ui-shell-and-accessibility"),
+            "ui-shell-and-accessibility"
+        );
+        for name in [
+            "ui-shell-and-accessibility",
+            "2026-custom-change",
+            "2026-12-10-",
+        ] {
+            assert_eq!(archived_change_name(name), name);
+        }
+        let (_, violations) = check(
+            &registered(),
+            &[bound("file.new"), bound("history.undo")],
+            &[owed("history.groupBegin", "ui-shell-and-accessibility")],
+            &["file.new".to_owned(), "history.undo".to_owned()],
+            &[],
+            &[archived_change_name("2026-12-10-ui-shell-and-accessibility").to_owned()],
+        );
+        assert!(
+            violations
+                .iter()
+                .any(|v| matches!(v, Violation::AbsenceWaitsOnFinishedChange { .. }))
+        );
+    }
+
+    #[test]
+    fn the_recorded_absences_in_this_repository_name_changes_that_exist() {
+        // The records are data, and this is the one test that reads the real file: a reason
+        // that names a change nobody can find is the failure mode the `until` field invites.
+        let records = parse_records(include_str!("../../reachability.toml"))
+            .expect("reachability.toml parses");
+        let waiting: Vec<&Absence> = records.iter().filter(|r| r.until.is_some()).collect();
+        assert!(
+            !waiting.is_empty(),
+            "no record owes a path, so this test compares nothing; delete it or the field",
+        );
+        for record in waiting {
+            let change = record.until.as_deref().unwrap_or_default();
+            let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("..")
+                .join("openspec/changes")
+                .join(change);
+            assert!(
+                dir.is_dir(),
+                "`{}` waits on `{change}`, which is not a directory under openspec/changes",
+                record.command,
+            );
+        }
     }
 }
 
@@ -639,7 +913,8 @@ mod architecture_doc {
         for status in [
             super::Status::ReachableAndDemonstrated,
             super::Status::BoundButUndemonstrated,
-            super::Status::DeliberatelyAbsent,
+            super::Status::AbsentByDesign,
+            super::Status::AbsentPendingChange,
         ] {
             assert!(
                 body.contains(status.label()),
@@ -652,6 +927,7 @@ mod architecture_doc {
             "reachability.toml",
             "crates/ui/src/commands/bindings.rs",
             "crates/ui/tests/it/reachability.rs",
+            "openspec/changes",
         ] {
             assert!(
                 body.contains(path),

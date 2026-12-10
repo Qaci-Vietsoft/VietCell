@@ -186,3 +186,10 @@ be reviewed.
   reached without changing anything above.
 - Whether the browser build is exercised in continuous integration from the start or after
   `ui/browser-build` is implemented. The toolkit choice makes it possible either way.
+
+### Follow-up: pending interface paths retain an owner
+
+Absence records distinguish a design decision from an implementation backlog. `until` names an
+active OpenSpec change that owes the missing path. The check reports the two absence states
+separately, groups pending commands by owner, and rejects unknown or archived owners, including
+OpenSpec's date-prefixed archives. This does not make a pending command reachable.

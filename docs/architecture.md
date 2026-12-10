@@ -213,15 +213,20 @@ wrong:
   written inline can be told from one that went through the translation system;
 - the recorded absences at `reachability.toml`, each naming a command, a surface and a reason.
 
-It reports each command as one of three statuses: **reachable and demonstrated**, **bound but
-undemonstrated**, or **deliberately absent**. A demonstration is a test named `reaches_<command>`
+It reports four statuses: **reachable and demonstrated**, **bound but undemonstrated**,
+**absent by design**, and **absent pending a named change**. An absence without `until` is a
+design decision; an absence with `until` names the OpenSpec change that owes the interface path.
+The report lists these pending paths by owner instead of counting them as settled decisions.
+The check reads `openspec/changes` and its archive to reject an unknown or archived owner.
+Archive names with a `YYYY-MM-DD-` prefix are matched to the original change name. A demonstration is a test named `reaches_<command>`
 in `crates/ui/tests/it/reachability.rs`, found by that convention so there is no second table to
 keep in step with the first; it activates the control a person would use and asserts the document
 changed through the session rather than on screen.
 
 The check fails on: a command with no path and no record, naming the command and the surface; a
 command both bound and recorded absent, which means one of the two is stale; a record for a
-command the registry no longer holds; a record with an empty reason; a label written inline
+command the registry no longer holds; a record with an empty reason; a pending absence naming
+an unknown or archived change; a label written inline
 instead of as a translation key; a path reachable only by typing an identifier, which a person
 who does not know the identifier cannot find; and a binding with no demonstration. A documented
 keyboard shortcut does count as a path, and its kind is reported.

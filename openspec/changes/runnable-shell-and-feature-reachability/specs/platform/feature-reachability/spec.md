@@ -35,6 +35,29 @@ surface with no such record SHALL fail the repository check.
 - **THEN** each command appears once with its status on each surface, so a command reachable from
   the command line but not the interface is visible as such rather than counted as reachable
 
+### Requirement: Design absences and pending paths are reported separately
+
+A recorded absence without an `until` field SHALL report absent by design. A recorded absence
+with `until` SHALL report absent pending a named change, naming the change that owns the missing
+path. A pending path SHALL NOT be counted as a settled design absence or as reachable. The
+named change SHALL exist in the active change directory. A record naming an unknown or archived
+change SHALL fail; date-prefixed archive directories SHALL match the original change name.
+
+#### Scenario: A pending path identifies its owner
+
+- **WHEN** an absence names an active change in `until`
+- **THEN** the report lists the command as pending and groups it under that change
+
+#### Scenario: An owner must exist
+
+- **WHEN** an absence names a change that does not exist
+- **THEN** the check fails naming the command and unknown change
+
+#### Scenario: An archived owner cannot still owe a path
+
+- **WHEN** an absence names a change archived under `YYYY-MM-DD-change-name`
+- **THEN** the check fails and reports the interface path as overdue
+
 ### Requirement: Reachable from the interface means findable in the reader's own language
 
 A command counts as reachable from the interface when a person can get to it without knowing its

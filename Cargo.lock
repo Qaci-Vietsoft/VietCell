@@ -3457,7 +3457,10 @@ dependencies = [
 name = "vietcell-model"
 version = "0.1.0"
 dependencies = [
+ "chrono",
  "vietcell-core",
+ "vietcell-i18n",
+ "vietcell-numfmt",
 ]
 
 [[package]]

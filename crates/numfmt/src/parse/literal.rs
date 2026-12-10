@@ -64,9 +64,12 @@ pub fn pieces(section: &str) -> Vec<Piece> {
             // section draws itself: `[Red]-0` writes its own minus, and absorbing it into the
             // number would lose it, because the number is rendered from its magnitude.
             '+' | '-' if after_exponent => {}
+            // `%` is deliberately absent: scaling the value by a hundred is `Scale`'s
+            // job, and the sign itself is text that has to be drawn. Absorbing it into
+            // the number slot showed `7,6` where the code asked for `7,6%`.
             // The number and everything that belongs to it. `@` is the text placeholder, and
             // it marks the same slot: what the value renders to goes where it stands.
-            '0' | '#' | '?' | '@' | '.' | ',' | '%' | 'E' | 'e' | '/' => {
+            '0' | '#' | '?' | '@' | '.' | ',' | 'E' | 'e' | '/' => {
                 if !number_placed {
                     out.push(Piece::Number);
                     number_placed = true;

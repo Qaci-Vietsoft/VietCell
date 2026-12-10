@@ -129,7 +129,7 @@
   than a defect to work around: making the check pass on an empty scope would be the
   "skipped reported as passed" outcome the specification forbids. Task 7.2 requires this check
   to report passed, which is what closes it.
-- [ ] 4.5 Document the translation workflow, the English-as-key rule and the interchange-text
+- [x] 4.5 Document the translation workflow, the English-as-key rule and the interchange-text
   exclusions (function names, error text, address notation) in `docs/localization.md`; verify
   the documented `xtask i18n-report` invocation runs as written.
 

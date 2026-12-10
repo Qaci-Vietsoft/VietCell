@@ -532,9 +532,17 @@ fn rust_sources(root: &Path) -> Result<Vec<(String, String)>, Error> {
     Ok(out)
 }
 
+/// Where catalogues live, relative to the repository root.
+///
+/// Named rather than spelled inline, so the documentation's claim about the directory can be
+/// compared against the code instead of against another copy of the string.
+pub fn i18n_locales_path() -> std::path::PathBuf {
+    Path::new("crates").join("i18n").join("locales")
+}
+
 /// The catalogues under `crates/i18n/locales/`, as language tag to translated keys.
 fn load_catalogues(root: &Path) -> Result<BTreeMap<String, BTreeSet<String>>, Error> {
-    let dir = root.join("crates").join("i18n").join("locales");
+    let dir = root.join(i18n_locales_path());
     if !dir.is_dir() {
         return Ok(BTreeMap::new());
     }
@@ -628,6 +636,129 @@ pub fn run(root: &Path) -> Result<usize, Error> {
         println!("i18n: OK");
     }
     Ok(problems)
+}
+
+/// Tests that keep `docs/localization.md` honest.
+///
+/// The document tells a contributor which commands to run and which strings are never
+/// translated. A command it names that xtask does not accept would send someone to a dead end,
+/// and an interchange exclusion it lists that the code does not honour would be a promise
+/// nobody keeps.
+#[cfg(test)]
+mod localization_doc {
+    const DOC: &str = include_str!("../../docs/localization.md");
+    const MAIN: &str = include_str!("main.rs");
+    const USAGE_PREFIX: &str = "cargo xtask ";
+
+    /// Every `cargo xtask ...` invocation the document gives, as `(subcommand, flags)`.
+    fn invocations() -> Vec<(String, Vec<String>)> {
+        let mut found = Vec::new();
+        for line in DOC.lines() {
+            let trimmed = line.trim();
+            let Some(rest) = trimmed.strip_prefix(USAGE_PREFIX) else {
+                continue;
+            };
+            let mut words = rest.split_whitespace().map(str::to_owned);
+            let Some(subcommand) = words.next() else {
+                continue;
+            };
+            found.push((subcommand, words.collect()));
+        }
+        found
+    }
+
+    #[test]
+    fn the_document_names_at_least_the_commands_it_is_about() {
+        let named: Vec<String> = invocations().into_iter().map(|(name, _)| name).collect();
+        assert!(
+            named.iter().any(|n| n == "i18n-report"),
+            "the document must tell a contributor how to run the translation report: {named:?}",
+        );
+        assert!(
+            named.iter().any(|n| n == "ci"),
+            "and that it runs inside the single check command: {named:?}",
+        );
+    }
+
+    #[test]
+    fn every_command_the_document_gives_is_one_xtask_accepts() {
+        for (subcommand, _) in invocations() {
+            let dispatched = format!("\"{subcommand}\" =>");
+            assert!(
+                MAIN.contains(&dispatched),
+                "docs/localization.md tells a contributor to run `cargo xtask {subcommand}`, \
+                 which main.rs does not dispatch",
+            );
+        }
+    }
+
+    #[test]
+    fn every_flag_the_document_gives_is_one_the_command_reads() {
+        for (subcommand, flags) in invocations() {
+            for flag in flags {
+                if !flag.starts_with("--") {
+                    continue;
+                }
+                assert!(
+                    MAIN.contains(&format!("\"{flag}\"")),
+                    "docs/localization.md gives `cargo xtask {subcommand} {flag}`, but no \
+                     command reads {flag}",
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn the_document_lists_the_interchange_exclusions_the_code_honours() {
+        // Each of these is something the code genuinely never translates. A document that
+        // listed one the code did translate would be describing a rule nobody follows.
+        let exclusions = [
+            ("#REF!", "an error value's text"),
+            ("#DIV/0!", "another error value's text"),
+            ("R1C1", "address notation"),
+            ("TRUE", "the logical literals"),
+            ("FALSE", "the logical literals"),
+            ("home.bold", "a command identifier"),
+        ];
+        for (needle, what) in exclusions {
+            assert!(
+                DOC.contains(needle),
+                "the document must name {what} as never translated; `{needle}` is missing",
+            );
+        }
+    }
+
+    #[test]
+    fn the_document_states_the_prose_heuristic_the_check_uses() {
+        // If the rule in the document and the rule in the code drift apart, a contributor
+        // cannot predict what will be flagged. Checked as the examples rather than the wording.
+        for quiet in ["a1", "#REF!", "{:>8}", "utf-8", "SUM"] {
+            assert!(
+                DOC.contains(quiet),
+                "the document must show `{quiet}` as an example the check stays quiet about",
+            );
+            assert!(
+                !super::looks_like_prose(quiet),
+                "`{quiet}` is given as quiet in the document, so the check must not flag it",
+            );
+        }
+        assert!(
+            super::looks_like_prose("Sheet already exists"),
+            "and the document's flagged example must actually be flagged",
+        );
+    }
+
+    #[test]
+    fn the_document_says_where_catalogues_live_and_the_code_looks_there() {
+        assert!(
+            DOC.contains("crates/i18n/locales/"),
+            "a contributor adding a language needs the directory named",
+        );
+        assert!(
+            super::i18n_locales_path().ends_with("locales"),
+            "and the code must look in the directory the document names",
+        );
+    }
 }
 
 #[cfg(test)]

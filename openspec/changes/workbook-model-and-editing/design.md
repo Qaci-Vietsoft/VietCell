@@ -32,10 +32,13 @@ here — it is the mechanism that makes an already-specified requirement true.
 
 ### Cell storage: row bands behind reference-counted pointers
 
-A sheet is a map from band index to `Arc<Band>`, where a band holds a fixed number of consecutive
-rows (64) as a sparse map from `(row_in_band, col)` to `Cell`. A snapshot clones the map of
-`Arc`s — cheap, and it shares every band. An edit calls `Arc::make_mut` on the one band it
-touches, so only that band is copied, and only the first time after a snapshot.
+A sheet is a sparse sorted directory of band-index to `Arc<Band>` behind a shared root. A band
+holds 64 consecutive rows as a sorted sparse map from `(row_in_band, col)` to `Cell`. Sorted
+vectors implement both maps so data/directory growth can use fallible reservations. A snapshot
+clones one root handle and copies no directory entries or cells. Editing a shared root copies
+only directory handles and the touched band, using fallible text/data copies; a subsequent edit
+to that exclusive band copies nothing. Used bounds are cached lazily and invalidated by clears,
+avoiding a full-sheet scan for every cell in a cleared region. Cache state is not document data.
 
 Band size 64 is a trade: smaller bands copy less per edit but cost more map entries and more
 pointer chasing when scanning; larger bands make a one-cell edit after a snapshot copy more. 64

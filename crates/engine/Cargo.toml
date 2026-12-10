@@ -14,3 +14,6 @@ workspace = true
 [dependencies]
 vietcell-core = { path = "../core" }
 vietcell-i18n = { path = "../i18n" }
+
+[dev-dependencies]
+vietcell-model = { path = "../model" }

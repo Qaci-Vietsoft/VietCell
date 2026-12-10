@@ -2,27 +2,27 @@
 
 ## 1. Cell storage
 
-- [ ] 1.1 Create `crates/model` (`vietcell-model`, layer 2) with `cells/band.rs` holding a
+- [x] 1.1 Create `crates/model` (`vietcell-model`, layer 2) with `cells/band.rs` holding a
   64-row band as a sparse map and `cells/sheet_cells.rs` mapping band index to a shared band;
   verify writing one value at the last grid cell leaves memory proportional to one cell and every
   other cell reading blank.
-- [ ] 1.2 Implement snapshot and copy-on-write in `crates/model/src/cells/snapshot.rs`; verify a
+- [x] 1.2 Implement snapshot and copy-on-write in `crates/model/src/cells/snapshot.rs`; verify a
   snapshot of a million-cell sheet copies no cell data, a later edit to a covered cell leaves the
   snapshot's value intact, and only the touched band is copied.
-- [ ] 1.3 Add benchmarks in `crates/model/benches/cells.rs` for snapshot, one-cell edit after
+- [x] 1.3 Add benchmarks in `crates/model/benches/cells.rs` for snapshot, one-cell edit after
   snapshot, bulk write to one band, and a visible-window scan; verify the benchmark records
   baselines and that the one-cell-edit case copies one band.
-- [ ] 1.4 Implement the `Cell` record (content, style id, optional attributes) and the clear
+- [x] 1.4 Implement the `Cell` record (content, style id, optional attributes) and the clear
   variants in `crates/model/src/cells/cell.rs`; verify a styled empty cell reads blank yet keeps
   its fill, clear-contents keeps the style, and clear-all reclaims storage.
 - [ ] 1.5 Implement used-range tracking and deterministic row-major iteration in
   `crates/model/src/cells/used_range.rs`; verify the used range shrinks after clearing the
   bottom rows, extends to a far styled cell, iteration skips blanks, and two saves of an
   unchanged workbook are byte-identical.
-- [ ] 1.6 Implement the out-of-memory failure path in `crates/model/src/cells/alloc.rs`
+- [x] 1.6 Implement the out-of-memory failure path in `crates/model/src/cells/alloc.rs`
   returning an error rather than aborting; verify a constrained-memory test reports a named
   out-of-memory failure with the document unchanged and the session usable.
-- [ ] 1.7 Document the band granularity, the snapshot cost model and the measured supported
+- [x] 1.7 Document the band granularity, the snapshot cost model and the measured supported
   workbook size in `docs/cell-storage.md`; verify the documented granularity matches the
   constant, with a test comparing them.
 

@@ -69,7 +69,7 @@ for cell storage. The rest of `workbook-model-and-editing` is not required.
 - [x] 3.1 Add the harness wiring in `crates/ui/tests/it/main.rs` so a test can construct the
   interface, send keyboard and pointer input, and read what was drawn with no display present;
   verify a test that types into a cell and reads the result passes with the display unset.
-- [ ] 3.2 Add accessibility-tree assertions in `crates/ui/tests/it/accessibility.rs` reading each
+- [x] 3.2 Add accessibility-tree assertions in `crates/ui/tests/it/accessibility.rs` reading each
   control's role, name, state and whether it is editable; verify a control with no accessible
   name fails and is named, and that names come from the translation system by asserting the
   Vietnamese catalogue's string appears when the interface language is Vietnamese.

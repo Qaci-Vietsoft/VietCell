@@ -7,4 +7,7 @@
 mod support;
 
 #[cfg(test)]
+mod accessibility;
+
+#[cfg(test)]
 mod headless;

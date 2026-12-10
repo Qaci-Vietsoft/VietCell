@@ -135,7 +135,7 @@
 
 ## 5. Command registry
 
-- [ ] 5.1 Create `crates/engine` (`vietcell-engine`) with `cmd/spec.rs` defining `CommandSpec`
+- [x] 5.1 Create `crates/engine` (`vietcell-engine`) with `cmd/spec.rs` defining `CommandSpec`
   (id, label key, menu, shortcut, parameter schema, enabled predicate, undoable, recordable,
   run) and `cmd/registry.rs` holding the enumerable registry; verify a test asserts every
   registered id is unique and that the registry can be listed with labels and parameters.

@@ -1,0 +1,12 @@
+//! The session and the command registry.
+//!
+//! One rule shapes this crate: **every change to a document happens by executing a registered
+//! command.** Interface panels, keyboard shortcuts, the command line and the agent interface all
+//! call the same entry point, and nothing reaches document state by another path. That is what
+//! makes a feature impossible to build for the mouse alone.
+//!
+//! This crate sits at layer 5. It may use the layer-0 vocabulary and the translation system, and
+//! nothing above it exists as far as it is concerned — the interface is a client of this crate,
+//! never the reverse.
+
+pub mod cmd;

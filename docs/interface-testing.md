@@ -113,7 +113,7 @@ happens to exercise.
 ## Compared as drawn output
 
 Recordings live under `crates/ui/tests/recorded/`. They are produced by this repository's own
-code and need no third-party provenance. To re-record after an intended change:
+code, including the GridCraft widgets attributed in ATTRIBUTION.md. To re-record after an intended change:
 
 ```text
 UPDATE_SNAPSHOTS=1 cargo test -p vietcell-ui --test it matches_its_recording
@@ -149,6 +149,13 @@ The previous image is kept as `<case>.old.png`. A failed comparison leaves `<cas
 - `reaches_sheet_tab_colour` ? sets a tab colour through the dialog.
 
 - `sheet_dialog_escape_cancels_without_changing_the_workbook` ? Escape cancels a sheet dialog and returns to editing.
+
+## Reused ribbon
+
+- `borrowed_ribbon_switches_tabs_and_reports_unavailable_controls_as_disabled` ? the reused
+  ribbon switches all tabs and exposes unavailable commands as disabled controls.
+- `borrowed_ribbon_dispatches_sheet_commands_and_can_collapse_for_editing` ? a ribbon control
+  opens a real sheet command dialog; collapsing the ribbon keeps cell editing usable.
 
 ## Checked by hand
 

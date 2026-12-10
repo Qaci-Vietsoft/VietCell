@@ -5,6 +5,7 @@ use crate::{
     editor::{self, Editor, Surface},
     fonts,
     grid::{self, GridState},
+    gridcraft::ribbon,
     sheet_tabs, theme,
 };
 use egui::{Id, Key, RichText};
@@ -25,6 +26,7 @@ pub struct Shell {
     bound_message: bool,
     confirm_close: bool,
     sheet_dialog: Option<sheet_tabs::Dialog>,
+    ribbon: ribbon::RibbonState,
 }
 impl Shell {
     pub fn new(ctx: &egui::Context) -> Result<Self, Box<dyn std::error::Error + Send + Sync>> {
@@ -44,6 +46,7 @@ impl Shell {
             bound_message: false,
             confirm_close: false,
             sheet_dialog: None,
+            ribbon: ribbon::RibbonState::default(),
         };
         shell.sync_editor();
         shell
@@ -226,6 +229,19 @@ impl Shell {
                     }
                 }
             });
+            ui.add_space(8.0);
+            if let Some(action) = ribbon::show(ui, &mut self.ribbon, &self.session, &self.catalogue)
+            {
+                match action {
+                    ribbon::Action::Run(command) => self.invoke_control(command),
+                    ribbon::Action::Configure(command) => {
+                        if self.commit() {
+                            self.sheet_dialog =
+                                sheet_tabs::Dialog::new(command, &self.session, &self.catalogue);
+                        }
+                    }
+                }
+            }
             ui.add_space(8.0);
             if let Some((_, cell)) = self.active() {
                 let address = cell.to_string();

@@ -247,8 +247,10 @@ harness enables wgpu and snapshot. Default fonts are disabled: the interface emb
 its own Vietnamese font. Dependency optimisation belongs in the repository profile.
 
 The reference project GridCraft (https://github.com/storytold/gridcraft, MIT OR
-Apache-2.0) was read to inform these published-crate choices. No code, assets or
-interface wording were copied for this toolkit integration. Its internal craft-*
+Apache-2.0) informed the initial published-crate choices. At the operator's request, its icon
+renderer, ribbon widgets and ribbon layout are now reused under MIT in
+`crates/ui/src/gridcraft`, adapted to VietCell commands, translations, tokens and fonts.
+`ATTRIBUTION.md` and `third_party/gridcraft` retain the source revision and full licence. Its internal craft-*
 libraries are not reused, including craft-ui, craft-theme, craft-window, craft-host,
 craft-behavior, craft-keymap, craft-update, craft-print and craft-web-api. More such
 internal libraries exist in the current reference; none are accepted implicitly.

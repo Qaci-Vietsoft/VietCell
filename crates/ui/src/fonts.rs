@@ -28,5 +28,9 @@ pub fn install(ctx: &egui::Context) {
         egui::FontFamily::Name("Semibold".into()),
         vec!["be-vietnam-pro-semibold".to_owned()],
     );
+    definitions.families.insert(
+        egui::FontFamily::Name("GridcraftCell".into()),
+        vec!["be-vietnam-pro".to_owned()],
+    );
     ctx.set_fonts(definitions);
 }

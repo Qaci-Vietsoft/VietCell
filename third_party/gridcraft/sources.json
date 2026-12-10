@@ -1,0 +1,25 @@
+{
+  "source": "https://github.com/storytold/gridcraft",
+  "revision": "0f2589bfef85b5a6abb4feef6ec3ce2831215e40",
+  "licence_choice": "MIT",
+  "files": {
+    "crates/ui-egui/src/icons.rs": "cd278a4c5244833ea1ab2b72c82c0546bed7a6c33b5c8c338ba02d7f8b8bf861",
+    "crates/ui-egui/src/widgets.rs": "9f44a05b6650dbe869b25af30e92160dd8097328510e14acc38733434cc898fd",
+    "crates/ui-egui/src/ribbon.rs": "366f30e0d47ac80aca32d866854727dd7a0f7fadaeb59175ded1c2354ca5e2c6",
+    "crates/ui-egui/src/ribbon/home.rs": "0c58212ce029a2ea6f55bbd21a68e6b18f782ea89436063b48029ca4726c46c5",
+    "crates/ui-egui/src/ribbon/insert.rs": "f88d71341aff669837b6a10ab99f1291e00a08a22f6fba870460f108f2899e40",
+    "crates/ui-egui/src/ribbon/page_layout.rs": "71717df9045b03c84594dbcbdb755fd91cdfbb6fae7a73d6cd413a6938a8aef8",
+    "crates/ui-egui/src/ribbon/formulas.rs": "c7dc6c85347bcada699e8a7eb124cb201f49d470f68a2c80a745a015bd9bb483",
+    "crates/ui-egui/src/ribbon/data.rs": "d7bf118f754fcbadd59c81813f329784bb9033e1d1c07a12471d2552ef7790a4",
+    "crates/ui-egui/src/ribbon/review.rs": "0c3eda5a3c06ed813dc293bfa09f5a9545104a4f735cc55e2d492d45c639ad9b",
+    "crates/ui-egui/src/ribbon/view.rs": "1a5fd8e044c219b2751a6b1c577f592d760fc18dd7f86e722fce8581662a7a7b",
+    "crates/ui-egui/src/ribbon/automate.rs": "a824977a1b130a19738876d34f8d300915f44c538d091dd077055785b354fe8d"
+  },
+  "adaptations": [
+    "VietCell theme/font aliases and translated caller text",
+    "Icon colour literal moved to palette; insertable icon gallery omitted",
+    "Ribbon host dispatches only registered VietCell commands; unavailable commands disabled",
+    "Ribbon tab buttons use native egui interaction and expose selected state in AccessKit",
+    "Horizontal ribbon overflow retains upstream arrow and per-tab offset behaviour"
+  ]
+}

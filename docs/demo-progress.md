@@ -26,6 +26,18 @@ interface bindings exercised by headless tests. Three history-group controls are
 the interface by design; the stop-action control is pending the automation change. The CLI
 invokes the registry generically. A network MCP transport is still pending.
 
+## Reused GridCraft interface
+
+At the operator's request, the native UI now reuses GridCraft's code-drawn icons, five ribbon
+widget functions, tab/card layout and horizontal overflow arrows. Its nine tabs are translated
+into Vietnamese and use VietCell's font and colour tokens. The source is pinned to
+`0f2589bfef85b5a6abb4feef6ec3ce2831215e40`; MIT notices and original file hashes are retained
+under `third_party/gridcraft` and listed in `ATTRIBUTION.md`.
+
+The sheet controls dispatch real VietCell commands. Controls whose engine implementation is
+still absent are disabled, with an unavailable explanation; copying the interface does not
+change the implementation status of calculation, file formats or other CEL features.
+
 ## Demo sequence
 
 1. Enter `1.234,5` in A1 and text in B1. Show the shared formula-bar/cell draft.

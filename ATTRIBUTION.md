@@ -425,5 +425,23 @@ are added. This reference review does not grant an asset licence or approve a re
 ## Toolkit reference
 
 GridCraft (https://github.com/storytold/gridcraft, MIT OR Apache-2.0) informed the
-choice of published egui-family crates only. No reference application code, assets
-or interface wording were taken in this integration. No craft-* library is reused.
+choice of published egui-family crates in the initial integration. The later reuse below
+was explicitly requested by the operator. No craft-* library is reused.
+
+## Reused GridCraft source
+
+Copyright (c) 2026 ArtCraft Team and the GridCraft contributors. Code is reused from
+https://github.com/storytold/gridcraft/tree/0f2589bfef85b5a6abb4feef6ec3ce2831215e40
+under the MIT option of its MIT OR Apache-2.0 licence. The complete MIT permission and
+copyright notice is redistributed in `third_party/gridcraft/LICENSE-MIT`; original source
+hashes and adaptations are recorded in `third_party/gridcraft/sources.json`.
+
+| VietCell source | GridCraft source | Reuse and adaptation |
+|---|---|---|
+| `crates/ui/src/gridcraft/icons.rs` | `crates/ui-egui/src/icons.rs` | code-drawn icon renderer; font aliases and colours use VietCell tokens; Greek glyphs are geometry; insertable icon gallery omitted |
+| `crates/ui/src/gridcraft/widgets.rs` | `crates/ui-egui/src/widgets.rs` | five ribbon button/layout functions; translated labels supplied by VietCell |
+| `crates/ui/src/gridcraft/ribbon.rs` | `crates/ui-egui/src/ribbon.rs` and ribbon modules | tab/card/scroll layout and grouping, adapted to registered VietCell commands and parameter dialogs |
+
+The compatibility theme is VietCell code. No GridCraft brand assets, application icon,
+fonts, update service or internal craft-* dependency is copied. Workbook and session state
+remain VietCell types; borrowed controls dispatch `Session::execute`.

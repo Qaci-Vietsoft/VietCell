@@ -35,3 +35,6 @@ mod drawn;
 
 #[cfg(test)]
 mod headless;
+
+#[cfg(test)]
+mod ribbon;

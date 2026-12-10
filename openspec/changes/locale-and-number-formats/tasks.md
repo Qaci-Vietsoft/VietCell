@@ -31,7 +31,7 @@
 
 ## 2. Format-code parsing
 
-- [ ] 2.1 Create `crates/numfmt` (`vietcell-numfmt`, layer 0) with `parse.rs` splitting a code
+- [x] 2.1 Create `crates/numfmt` (`vietcell-numfmt`, layer 0) with `parse.rs` splitting a code
   into at most four sections and applying the documented fallbacks for one, two and three
   sections; verify a two-section code formats a negative with its second section, a four-section
   code uses its fourth for text, and a five-section code fails naming the count.

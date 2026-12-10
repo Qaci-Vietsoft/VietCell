@@ -3461,6 +3461,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "vietcell-numfmt"
+version = "0.1.0"
+
+[[package]]
 name = "vietcell-ui"
 version = "0.1.0"
 dependencies = [

@@ -70,7 +70,7 @@ than left implicit:
 A limitation for task 2.7 to remove: `scale::render` emits the whole digit block at the first
 placeholder, so a code with digits on both sides of literal text renders them together.
 
-- [ ] 2.6 Implement fraction and scientific forms in `crates/numfmt/src/parse/forms.rs`; verify a
+- [x] 2.6 Implement fraction and scientific forms in `crates/numfmt/src/parse/forms.rs`; verify a
   two-digit denominator limit picks the nearest fraction under 100 and that a scientific code
   requiring a sign shows the exponent sign and digit count it specifies.
 - [ ] 2.7 Implement literals, quoting, escaping, repeat-and-fill and width padding in

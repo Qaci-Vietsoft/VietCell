@@ -10,7 +10,7 @@
 mod tests {
     use vietcell_numfmt::{
         Code, Selector,
-        parse::{datetime, digits::Digits, elapsed, scale},
+        parse::{datetime, digits::Digits, elapsed, forms, scale},
     };
 
     /// Codes chosen to break a parser rather than to format anything.
@@ -148,6 +148,8 @@ mod tests {
             let _ = datetime::is_temporal(&section);
             let _ = elapsed::bracketed(&section);
             let _ = elapsed::is_elapsed(&section);
+            let fraction = forms::fraction(&section);
+            let scientific = forms::scientific(&section);
 
             // A very long code is paired with two values rather than all of them. The point of
             // the long codes is the parser; the full cross product spends minutes re-proving
@@ -162,6 +164,12 @@ mod tests {
                 let _ = digits.render(value, ',');
                 let _ = scale::render(&section, value, ',', '.');
                 let _ = elapsed::render(&section, value);
+                if let Some(form) = fraction.as_ref() {
+                    let _ = forms::render_fraction(form, value);
+                }
+                if let Some(form) = scientific.as_ref() {
+                    let _ = forms::render_scientific(form, value, ',');
+                }
             }
         }
     }

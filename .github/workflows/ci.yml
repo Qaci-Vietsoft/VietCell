@@ -47,6 +47,10 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y mesa-vulkan-drivers libvulkan1 vulkan-tools libwayland-dev libxkbcommon-dev pkg-config
+          mkdir -p "$RUNNER_TEMP/vietcell-render"
+          chmod 700 "$RUNNER_TEMP/vietcell-render"
+          echo "XDG_RUNTIME_DIR=$RUNNER_TEMP/vietcell-render" >> "$GITHUB_ENV"
+          echo "WGPU_BACKEND=vulkan" >> "$GITHUB_ENV"
           vulkaninfo --summary
 
       # rustup is preinstalled on the runners; installing the toolchain explicitly pins what

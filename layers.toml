@@ -17,6 +17,11 @@
 # keeps the engine usable headless and the interface replaceable.
 ui-layer = 6
 
+# Repository tooling. At or above `ui-layer` by number, but it presents nothing to a user: its
+# output goes to a contributor's terminal. Declared so the translation check can tell a label
+# from a diagnostic, instead of flagging every message xtask prints.
+tooling-layer = 8
+
 [[layer]]
 level = 0
 purpose = "Vocabulary and self-contained formats. Depends on nothing else in VietCell."

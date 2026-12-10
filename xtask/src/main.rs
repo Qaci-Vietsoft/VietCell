@@ -5,6 +5,7 @@
 
 mod assets;
 mod ci;
+mod i18n;
 mod layers;
 mod lints;
 
@@ -18,6 +19,7 @@ subcommands:
   layers    check the workspace against layers.toml
   assets    check asset and dependency provenance against ATTRIBUTION.md
   lints     check that no guarded lint is silenced instead of fixed
+  i18n-report   translation coverage, and hard-coded user-facing strings
   ci        run every check; add --no-skips to fail on a check that did not run
 
 Run `cargo xtask` with no argument to see this message.
@@ -37,6 +39,7 @@ fn main() -> ExitCode {
         "layers" => report("layers", layers::run(&repo_root().join("layers.toml"))),
         "assets" => report("assets", assets::run(&repo_root())),
         "lints" => report("lints", lints::run(&repo_root())),
+        "i18n-report" => report("i18n-report", i18n::run(&repo_root())),
         "ci" => {
             let no_skips = std::env::args().any(|a| a == "--no-skips");
             report("ci", ci::run(&repo_root(), no_skips))

@@ -114,11 +114,21 @@
   naming an undefined placeholder is reported and falls back to English for that string.
 - [ ] 4.3 Add the Vietnamese catalogue at `crates/i18n/locales/vi-VN.toml` covering every key
   this change introduces; verify the coverage check reports vi-VN at 100% for the keys that
-  exist so far.
-- [ ] 4.4 Implement `xtask i18n-report` in `xtask/src/i18n.rs` extracting `t!` keys from the
+  exist so far. **Do this after group 6.** This change's user-facing strings are the command
+  labels and the session messages, which groups 5 and 6 create; there are no `t!` call sites
+  before them, so doing it now would add an empty file and a check that passes by having
+  nothing to check. Task 4.4 lands the check first, so the catalogue is forced to keep up with
+  the strings as they arrive rather than being retrofitted.
+- [x] 4.4 Implement `xtask i18n-report` in `xtask/src/i18n.rs` extracting `t!` keys from the
   source, reporting per-language coverage and listing missing keys, plus a check that fails on a
   user-facing literal string presented outside `t!`; verify a fixture with a hard-coded label
-  fails and names the string and its location.
+  fails and names the string and its location. **Known consequence:** with no `t!` call site, no
+  catalogue and no user-facing crate yet, the check honestly reports *skipped*, so
+  `cargo xtask ci --no-skips` — which is what `.github/workflows/ci.yml` runs — fails until
+  task 4.3 lands a catalogue after group 6. That is the accurate state of the project rather
+  than a defect to work around: making the check pass on an empty scope would be the
+  "skipped reported as passed" outcome the specification forbids. Task 7.2 requires this check
+  to report passed, which is what closes it.
 - [ ] 4.5 Document the translation workflow, the English-as-key rule and the interchange-text
   exclusions (function names, error text, address notation) in `docs/localization.md`; verify
   the documented `xtask i18n-report` invocation runs as written.

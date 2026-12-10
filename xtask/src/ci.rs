@@ -211,6 +211,10 @@ pub fn run_all(root: &Path) -> Vec<Report> {
     );
     add("assets", inner_check("assets", || crate::assets::run(root)));
     add("lints", inner_check("lints", || crate::lints::run(root)));
+    add(
+        "i18n-report",
+        inner_check("i18n-report", || crate::i18n::run(root)),
+    );
 
     reports
 }

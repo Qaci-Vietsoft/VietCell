@@ -147,6 +147,8 @@ impl fmt::Display for Violation {
 struct RawManifest {
     #[serde(rename = "ui-layer")]
     ui_layer: u32,
+    #[serde(rename = "tooling-layer")]
+    tooling_layer: Option<u32>,
     #[serde(rename = "layer")]
     layers: Vec<RawLayer>,
     forbidden: BTreeMap<String, Vec<String>>,
@@ -163,6 +165,7 @@ struct RawLayer {
 #[derive(Debug)]
 pub struct Plan {
     ui_layer: u32,
+    tooling_layer: Option<u32>,
     level_of: BTreeMap<String, u32>,
     purpose_of: BTreeMap<u32, String>,
     /// Forbidden crate name to the category it was listed under, so the report can say which
@@ -224,11 +227,29 @@ impl Plan {
 
         Ok(Self {
             ui_layer: raw.ui_layer,
+            tooling_layer: raw.tooling_layer,
             level_of,
             purpose_of,
             forbidden,
             manifest_violations,
         })
+    }
+
+    /// Whether a crate presents text to a person.
+    ///
+    /// At or above the interface layer, excluding the declared tooling layer. Both halves are
+    /// needed, and the second was learned the hard way: tooling sits above the interface layer
+    /// by number, so "at or above" alone put xtask in scope and flagged 317 of its own
+    /// diagnostics and test fixtures as untranslated labels.
+    ///
+    /// Below the interface layer a string literal is usually an interchange contract -- an
+    /// error's text, a function name, `A1` notation -- so flagging one there would be a defect
+    /// rather than an improvement. A crate with no layer assignment answers `false`; the layer
+    /// check already reports it, and guessing would be worse.
+    pub fn is_user_facing(&self, crate_name: &str) -> bool {
+        self.level_of
+            .get(crate_name)
+            .is_some_and(|&level| level >= self.ui_layer && Some(level) != self.tooling_layer)
     }
 
     /// The layers in ascending order, with their stated purpose and declared crates.
@@ -938,6 +959,34 @@ mod architecture_doc {
             unmentioned.is_empty(),
             "layers.toml assigns these crates a layer but docs/architecture.md never mentions \
              them, so the document is already out of date: {unmentioned:?}",
+        );
+    }
+
+    #[test]
+    fn tooling_is_above_the_interface_layer_yet_not_user_facing() {
+        let plan = match Plan::from_toml(MANIFEST) {
+            Ok(plan) => plan,
+            Err(e) => unreachable!("the committed layers.toml must parse: {e}"),
+        };
+        assert!(
+            plan.is_user_facing("vietcell-ui"),
+            "the interface crate presents text to a person",
+        );
+        assert!(
+            plan.is_user_facing("vietcell"),
+            "and so does the application"
+        );
+        assert!(
+            !plan.is_user_facing("xtask"),
+            "tooling sits above the interface layer by number but its output goes to a              contributor's terminal; treating it as user-facing flagged 317 of its own              diagnostics once",
+        );
+        assert!(
+            !plan.is_user_facing("vietcell-core"),
+            "below the interface layer a literal is usually an interchange contract",
+        );
+        assert!(
+            !plan.is_user_facing("vietcell-nonexistent"),
+            "a crate with no layer answers no; the layer check reports it instead",
         );
     }
 

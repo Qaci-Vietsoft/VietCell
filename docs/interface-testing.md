@@ -204,6 +204,11 @@ extra visible rows, continued cell editing and restoring the ribbon with Ctrl+F1
 `formula_bar_function_button_inserts_a_calculated_formula` exercises the formula bar action
 through the function dialog and verifies its calculated result.
 
+Windows drawing comparisons require zero differing pixels. The Linux software renderer is
+allowed six failing pixels at the existing colour threshold, measured in run 48589188965
+for both compact-UI cases. An intentionally changed drawing must still fail and leave its
+comparison images. CI uploads failed comparison images for inspection.
+
 ## Checked by hand
 No automated test in this repository covers these. A contributor changing the interface is
 responsible for them.

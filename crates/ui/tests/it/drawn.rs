@@ -23,10 +23,12 @@ static SNAPSHOT_DEVICE: std::sync::Mutex<()> = std::sync::Mutex::new(());
 /// Recordings live beside the tests rather than under the default directory, so the path says
 /// what they are.
 fn options() -> SnapshotOptions {
-    // Hosted Linux software rendering differs from the Windows reference at five pixels.
+    // Hosted Linux software rendering differs from the compact Windows reference at six
+    // pixels (run 48589188965: both cases, 0.6 colour threshold). Keep Windows exact;
+    // the altered-drawing test still rejects content changes and retains their diff images.
     SnapshotOptions::new()
         .output_path("tests/recorded")
-        .max_failed_pixels(OsThreshold::new(0).linux(5))
+        .max_failed_pixels(OsThreshold::new(0).linux(6))
 }
 
 #[test]

@@ -115,6 +115,14 @@ pub fn type_and_commit(harness: &mut Harness<'static, Shell>, text: &str) {
     harness.run();
 }
 
+/// The cell the document considers selected.
+pub fn active_cell(shell: &Shell) -> CellAddr {
+    match shell.session().active_document() {
+        Some(document) => document.selection().active_cell,
+        None => unreachable!("the shell opens a document"),
+    }
+}
+
 /// The cached value of a cell on the first sheet.
 pub fn value_at(shell: &Shell, address: &str) -> Value {
     let cell: CellAddr = match address.parse() {

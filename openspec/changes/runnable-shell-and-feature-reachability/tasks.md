@@ -96,7 +96,7 @@ is not done, however it looks on screen.
   cell store, satisfying the subset of `ui/grid-view`'s "Only the visible window is rendered";
   verify a test on a sheet with a value at the last cell reports the number of cells read for one
   frame as proportional to the viewport, not to the sheet.
-- [ ] 4.3 Implement single-cell selection and the arrow-key, Home, End and page movements in
+- [x] 4.3 Implement single-cell selection and the arrow-key, Home, End and page movements in
   `crates/ui/src/grid/selection.rs`, satisfying the subset of `ui/grid-view`'s "Keyboard
   navigation covers the documented movement set" and its "Scrolling at the grid's bounds stops
   rather than wrapping"; verify movement at each of the four bounds stops rather than wrapping,

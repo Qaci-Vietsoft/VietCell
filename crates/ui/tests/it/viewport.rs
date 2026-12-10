@@ -30,3 +30,32 @@ fn one_frame_reads_cells_in_proportion_to_the_viewport_not_the_sheet() {
         "one frame read {far_read} of the sheet's {sheet} cells, which is not a window over it",
     );
 }
+
+#[test]
+fn arrow_keys_move_the_selection_and_stop_at_the_sheet_edge() {
+    use crate::support::active_cell;
+    let mut harness = harness_over(shell());
+    assert_eq!(
+        active_cell(harness.state()).to_a1(),
+        "A1",
+        "the shell starts on the first cell",
+    );
+
+    harness.key_press(egui::Key::ArrowDown);
+    harness.run();
+    assert_eq!(
+        active_cell(harness.state()).to_a1(),
+        "A2",
+        "pressing an arrow key must move the selection through the command layer",
+    );
+
+    harness.key_press(egui::Key::ArrowUp);
+    harness.run();
+    harness.key_press(egui::Key::ArrowUp);
+    harness.run();
+    assert_eq!(
+        active_cell(harness.state()).to_a1(),
+        "A1",
+        "at the top edge the selection stops rather than wrapping to the last row",
+    );
+}

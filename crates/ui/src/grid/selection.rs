@@ -31,3 +31,85 @@ pub fn movement(
     };
     CellAddr::new(row, col).ok()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Every key the movement set covers. A key absent from this list is not reachable from the
+    /// keyboard, which is the thing the grid-view requirement forbids.
+    const MOVEMENTS: [Key; 8] = [
+        Key::ArrowUp,
+        Key::ArrowDown,
+        Key::ArrowLeft,
+        Key::ArrowRight,
+        Key::Home,
+        Key::End,
+        Key::PageUp,
+        Key::PageDown,
+    ];
+
+    fn cell(text: &str) -> CellAddr {
+        match text.parse() {
+            Ok(cell) => cell,
+            Err(e) => unreachable!("`{text}` must parse: {e}"),
+        }
+    }
+
+    fn moved(from: &str, key: Key) -> CellAddr {
+        match movement(cell(from), key, false, 20, None) {
+            Some(cell) => cell,
+            None => unreachable!("{key:?} is in the movement set"),
+        }
+    }
+
+    #[test]
+    fn every_movement_in_the_set_is_reachable_from_the_keyboard() {
+        for key in MOVEMENTS {
+            assert!(
+                movement(cell("C3"), key, false, 20, None).is_some(),
+                "{key:?} is documented as a movement but the keyboard cannot reach it",
+            );
+        }
+        // A key outside the set must not quietly move the selection somewhere.
+        assert_eq!(movement(cell("C3"), Key::Space, false, 20, None), None);
+    }
+
+    #[test]
+    fn movement_stops_at_each_of_the_four_bounds_rather_than_wrapping() {
+        let top_left = "A1";
+        assert_eq!(moved(top_left, Key::ArrowUp), cell(top_left), "top edge");
+        assert_eq!(moved(top_left, Key::ArrowLeft), cell(top_left), "left edge");
+        assert_eq!(moved(top_left, Key::PageUp), cell(top_left), "top, by page");
+
+        let bottom_right = "XFD1048576";
+        let at = moved(bottom_right, Key::ArrowDown);
+        assert_eq!(at.row(), MAX_ROW, "bottom edge");
+        assert_eq!(
+            moved(bottom_right, Key::ArrowRight).column(),
+            MAX_COLUMN,
+            "right edge",
+        );
+        assert_eq!(
+            moved(bottom_right, Key::PageDown).row(),
+            MAX_ROW,
+            "bottom, by page",
+        );
+
+        // Wrapping would show up as the opposite corner rather than as staying put.
+        assert_ne!(moved(top_left, Key::ArrowUp).row(), MAX_ROW);
+        assert_ne!(moved(bottom_right, Key::ArrowDown).row(), 1);
+    }
+
+    #[test]
+    fn a_page_moves_by_the_viewport_and_a_control_home_returns_to_the_first_cell() {
+        let from = "B500";
+        assert_eq!(moved(from, Key::PageUp).row(), 480, "500 - 20 rows");
+        assert_eq!(moved(from, Key::PageDown).row(), 520);
+        let home = match movement(cell(from), Key::Home, true, 20, None) {
+            Some(cell) => cell,
+            None => unreachable!("Home is in the movement set"),
+        };
+        assert_eq!(home, cell("A1"));
+    }
+}

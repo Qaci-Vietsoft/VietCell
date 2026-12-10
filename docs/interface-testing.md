@@ -37,6 +37,10 @@ contributor knows they are their responsibility rather than assuming the suite c
   last cell does not change how many cells one frame reads, and one frame reads a millionth of
   the sheet or less. Stated as a relation between two runs rather than as a number we chose, so
   it does not break when the window size or a row height changes.
+- `arrow_keys_move_the_selection_and_stop_at_the_sheet_edge` — an arrow key moves the selection
+  through the command layer, and at the top edge it stays put rather than wrapping to the last
+  row. The movement set itself, including the page and Home/End cases at all four bounds, is
+  covered by unit tests on `grid::selection`, which is a pure function and needs no interface.
 
 ## Asserted on the interface source
 

@@ -64,8 +64,9 @@ pub fn pieces(section: &str) -> Vec<Piece> {
             // section draws itself: `[Red]-0` writes its own minus, and absorbing it into the
             // number would lose it, because the number is rendered from its magnitude.
             '+' | '-' if after_exponent => {}
-            // The number and everything that belongs to it.
-            '0' | '#' | '?' | '.' | ',' | '%' | 'E' | 'e' | '/' => {
+            // The number and everything that belongs to it. `@` is the text placeholder, and
+            // it marks the same slot: what the value renders to goes where it stands.
+            '0' | '#' | '?' | '@' | '.' | ',' | '%' | 'E' | 'e' | '/' => {
                 if !number_placed {
                     out.push(Piece::Number);
                     number_placed = true;
@@ -85,9 +86,9 @@ pub fn pieces(section: &str) -> Vec<Piece> {
         }
         after_exponent = false;
     }
-    if !number_placed {
-        out.push(Piece::Number);
-    }
+    // A section with no placeholder at all shows its literal text and nothing else. `"cao"`
+    // means the word, not the word followed by the number it was testing.
+    let _ = number_placed;
     out
 }
 

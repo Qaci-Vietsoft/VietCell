@@ -9,7 +9,7 @@
 #[cfg(test)]
 mod tests {
     use vietcell_numfmt::{
-        Code, Selector,
+        Code, Conventions, Format, Selector, Subject,
         parse::{datetime, digits::Digits, elapsed, forms, literal, scale, select},
     };
 
@@ -92,6 +92,25 @@ mod tests {
         codes
     }
 
+    const MONTHS: [&str; 12] = [
+        "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12",
+    ];
+    const WEEKDAYS: [&str; 7] = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+
+    fn conventions() -> Conventions<'static> {
+        Conventions {
+            decimal: ',',
+            grouping: '.',
+            names: datetime::Names {
+                months: &MONTHS,
+                months_short: &MONTHS,
+                weekdays: &WEEKDAYS,
+                weekdays_short: &WEEKDAYS,
+                meridiem: ("SA", "CH"),
+            },
+        }
+    }
+
     /// Values chosen for the same reason.
     fn hostile_values() -> Vec<f64> {
         vec![
@@ -168,6 +187,34 @@ mod tests {
             let scientific = forms::scientific(&section);
             let _ = select::read(&section);
             let _ = select::choose(&[section.as_str()], 1.0);
+            // The whole formatter over the whole code, which is the path a cell takes.
+            if let Ok(format) = Format::parse(&code) {
+                for subject in [
+                    Subject::Blank,
+                    Subject::Text("Hà Nội"),
+                    Subject::Verbatim("#DIV/0!"),
+                    Subject::Number {
+                        value: 1234.5,
+                        moment: None,
+                    },
+                    Subject::Number {
+                        value: -0.0,
+                        moment: Some(datetime::Moment {
+                            year: 2026,
+                            month: 9,
+                            day: 1,
+                            hour: 14,
+                            minute: 5,
+                            second: 9,
+                            weekday: 1,
+                        }),
+                    },
+                ] {
+                    for column in [None, Some(0), Some(1), Some(80)] {
+                        let _ = vietcell_numfmt::format(subject, &format, &conventions(), column);
+                    }
+                }
+            }
             let pieces = literal::pieces(&section);
             for column in [None, Some(0), Some(1), Some(12), Some(255)] {
                 let _ = literal::render(&pieces, "1.234", column);

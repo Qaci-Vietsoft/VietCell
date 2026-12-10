@@ -105,10 +105,31 @@ unreadable bracket is refused rather than silently dropped.
 
 ## 3. Formatting values
 
-- [ ] 3.1 Implement `format(value, &Format, &Locale, width)` in
+- [x] 3.1 Implement `format(value, &Format, &Locale, width)` in
   `crates/numfmt/src/format.rs` as a pure function taking the locale explicitly, with a
   documented unconstrained-width variant; verify the same value and code produce different
   grouping under en-US and vi-VN from one call site.
+Task 3.1's signature is not the one written. The task asks for `&Locale` meaning
+`vietcell_i18n::Locale`, and a value meaning `vietcell_core::Value`. Neither is reachable:
+`layers.toml` fails a same-layer edge, and `vietcell-core`, `vietcell-i18n` and
+`vietcell-numfmt` are all layer 0. The inputs are therefore this crate's own --
+`format::Subject`, a deliberately lossy view of a cell value, and `format::Conventions`, the
+three locale values a formatter actually reads. The adapter from the real types is a few lines
+in the first crate that can see both, which is `vietcell-engine`, and it lands when a cell is
+displayed. Everything the clause asks for holds: the function is pure, the conventions are an
+argument, and `format_unconstrained` is the documented no-width variant.
+
+Three defects were found writing it, each by a test of the clause rather than by reading:
+
+- A single-section code lost the minus sign. The digit placeholders render a magnitude, so an
+  unsigned section's sign is the formatter's to supply; only a section with its own sign text
+  may keep it.
+- `*.` and `_.` were read as decimal points. Both take the next character as an argument, so
+  `Digits::parse` put every placeholder of `*.#,##0` into the fraction and `Scale::parse` would
+  have divided `*,0` by a thousand.
+- A section of literal text only, such as a condition's `"cao"`, had the number appended to it.
+  A section with no placeholder shows its words and nothing else.
+
 - [ ] 3.2 Implement the General format, including the fixed-to-scientific switch and the
   width-overflow marker, in `crates/numfmt/src/general.rs`; verify a very large number in a
   narrow column shows scientific, a date too wide shows the overflow marker and recovers on

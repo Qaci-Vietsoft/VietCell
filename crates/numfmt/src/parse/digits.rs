@@ -61,7 +61,10 @@ impl Digits {
         let mut chars = section.chars();
         while let Some(ch) = chars.next() {
             match ch {
-                '\\' => {
+                // A backslash escapes the next character; `*` and `_` take it as an argument.
+                // In each case it is not a placeholder, and reading the dot in `*.` as a
+                // decimal point would put every digit of the code into the fraction.
+                '\\' | '*' | '_' => {
                     chars.next();
                 }
                 '"' => quoted = !quoted,

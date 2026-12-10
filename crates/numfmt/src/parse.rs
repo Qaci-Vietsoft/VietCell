@@ -108,6 +108,11 @@ impl Code {
         self.sections.len()
     }
 
+    /// The sections, in the order the code wrote them.
+    pub fn sections(&self) -> impl Iterator<Item = &str> {
+        self.sections.iter().map(String::as_str)
+    }
+
     /// The section that formats this kind of value, with the documented fallbacks.
     ///
     /// `None` means the value is shown unformatted: a code of three sections or fewer says

@@ -37,7 +37,10 @@ impl Scale {
         let mut chars = section.chars();
         while let Some(ch) = chars.next() {
             match ch {
-                '\\' => {
+                // A backslash escapes the next character; `*` and `_` take it as an argument.
+                // The comma in `*,` is a fill character, not a grouping separator, and
+                // counting it would divide the displayed value by a thousand.
+                '\\' | '*' | '_' => {
                     chars.next();
                 }
                 '"' => quoted = !quoted,

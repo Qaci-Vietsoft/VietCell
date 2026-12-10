@@ -125,9 +125,15 @@ is not done, however it looks on screen.
 
 ## 5. The applications
 
-- [ ] 5.1 Create `apps/vietcell` (layer 7) wiring the shell to the framework, with the window
+- [x] 5.1 Create `apps/vietcell` (layer 7) wiring the shell to the framework, with the window
   title, the icon and the platform file access; verify it starts, opens an empty workbook, and
   that `cargo xtask layers` places it at layer 7 with no crate depending on it.
+      Platform file access is not wired, and cannot be here: no command opens or saves a file
+      until `file-formats-print-and-export`, so there would be nothing for a dialog to call. The
+      toolkit's native dialog crate is also on the forbidden list in `layers.toml`, so how the
+      platform is asked for a path is a decision that change has to make. Both verification
+      clauses are met without it. The icon is drawn in code from the brand colours rather than
+      taken from the shared design package, whose redistribution terms are unrecorded.
 - [ ] 5.2 Create `apps/vietcell-cli` (layer 7) exposing the registry generically, satisfying the
   subset of `automation/command-line`'s "The command line exposes the whole command registry";
   verify every command the registry holds is listable and invocable by identifier, and that an

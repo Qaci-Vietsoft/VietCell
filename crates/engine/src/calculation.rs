@@ -138,6 +138,18 @@ pub fn recalculate(
         })
         .collect();
     if !changes.is_empty() {
+        for name in &mut book.names {
+            if let Ok(mut expr) = gridcraft_formula::parse_name(&name.formula) {
+                for (old, new) in &changes {
+                    expr = if let Some(new) = new {
+                        gridcraft_formula::adjust::rename_sheet(expr, old, new)
+                    } else {
+                        gridcraft_formula::adjust::delete_sheet(expr, old, &order)
+                    };
+                }
+                name.formula = gridcraft_formula::print(&expr);
+            }
+        }
         let ids: Vec<_> = book.sheets().iter().map(|s| s.id()).collect();
         for id in ids {
             let sheet = book.sheet_mut(id).ok_or(t!("No worksheet is available"))?;
@@ -234,6 +246,19 @@ pub fn recalculate(
         }
         shadow.sheets.push(Arc::new(target));
     }
+    shadow.names = book
+        .names
+        .iter()
+        .map(|n| gridcraft_model::DefinedName {
+            name: n.name.clone(),
+            scope: n
+                .scope
+                .and_then(|id| book.sheets().iter().position(|s| s.id() == id)),
+            formula: n.formula.clone(),
+            comment: n.comment.clone(),
+            hidden: n.hidden,
+        })
+        .collect();
     // The upstream evaluator bounds recursion and work. A dedicated stack keeps its
     // deepest supported formula independent of the caller's GUI or test thread stack.
     let (shadow, circular) = std::thread::Builder::new()

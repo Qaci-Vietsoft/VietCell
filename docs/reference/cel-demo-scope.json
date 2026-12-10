@@ -339,8 +339,15 @@
       "source_marker": "C",
       "release": "MVP",
       "priority": "Must",
-      "status": "planned",
-      "evidence": []
+      "status": "partial",
+      "evidence": [
+        "crates/engine/src/cmd/names.rs",
+        "crates/engine/tests/formulas.rs",
+        "crates/io/src/array_metadata.rs",
+        "crates/ui/tests/it/home.rs",
+        "docs/formulas.md"
+      ],
+      "implementation_note": "Defined-name manager creates, lists, updates and deletes workbook/sheet-scoped ranges, constants, formulas and named LAMBDA definitions. Local names shadow global names, follow sheet order/copy/delete and survive XLSX with comments/hidden flags. Reference rewriting on name rename, rescoping, Create from Selection labels and relative-definition editing remain pending."
     },
     {
       "id": "CEL-06.4",

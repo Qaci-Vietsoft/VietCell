@@ -60,6 +60,19 @@ pub fn export_book(
     date_system: vietcell_core::serial::DateSystem,
 ) -> FileWorkbook {
     FileWorkbook {
+        names: book
+            .names
+            .iter()
+            .map(|n| vietcell_io::FileDefinedName {
+                name: n.name.clone(),
+                scope: n
+                    .scope
+                    .and_then(|id| book.sheets().iter().position(|s| s.id() == id)),
+                formula: crate::xlsx_formula::text_to_file(&n.formula),
+                comment: n.comment.clone(),
+                hidden: n.hidden,
+            })
+            .collect(),
         manual_calculation: book.manual_calculation,
         date_system,
         theme: book.theme.clone(),
@@ -84,7 +97,9 @@ fn export_sheet(s: &vietcell_model::sheet::Sheet) -> FileSheet {
                 value: c.content.value().clone(),
                 array_range: s.spill_ranges.get(&address).copied(),
                 formula: match &c.content {
-                    CellContent::Formula { source, .. } => Some(source.clone()),
+                    CellContent::Formula { source, .. } => {
+                        Some(crate::xlsx_formula::text_to_file(source))
+                    }
                     _ => None,
                 },
                 style: c.style,
@@ -166,7 +181,7 @@ fn import_book(input: FileWorkbook) -> Result<(Workbook, Selection), String> {
                         }),
                         content: match &c.formula {
                             Some(source) => CellContent::Formula {
-                                source: source.clone(),
+                                source: crate::xlsx_formula::from_file(source),
                                 cached: c.value.clone(),
                                 dirty: input.manual_calculation,
                             },
@@ -225,6 +240,24 @@ fn import_book(input: FileWorkbook) -> Result<(Workbook, Selection), String> {
     book.styles = input.styles;
     book.theme = input.theme;
     book.manual_calculation = input.manual_calculation;
+    for n in input.names {
+        let scope = n
+            .scope
+            .map(|index| {
+                book.sheets()
+                    .get(index)
+                    .map(|s| s.id())
+                    .ok_or(t!("The defined name scope is invalid"))
+            })
+            .transpose()?;
+        book.names.push(vietcell_model::workbook::DefinedName {
+            name: n.name,
+            scope,
+            formula: crate::xlsx_formula::from_file(&n.formula),
+            comment: n.comment,
+            hidden: n.hidden,
+        });
+    }
     Ok((book, selection))
 }
 fn read_file(path: &Path) -> std::io::Result<Vec<u8>> {

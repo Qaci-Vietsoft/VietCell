@@ -178,7 +178,7 @@ pub(crate) fn read_archive(
 ) -> Result<ReadResult, Error> {
     let info = crate::package::inspect_xml(archive)?;
     let mut book: calamine::Xlsx<_> = calamine::Xlsx::new(Cursor::new(bytes)).map_err(corrupt)?;
-    let array_ranges = crate::array_metadata::read(bytes)?;
+    let workbook_metadata = crate::array_metadata::read(bytes)?;
     let metadata = book.sheets_metadata().to_vec();
     let mut styles = StyleTable::default();
     let mut sheets = Vec::new();
@@ -276,7 +276,7 @@ pub(crate) fn read_archive(
                     .hyperlink = Some(target);
             }
         }
-        if let Some(ranges) = array_ranges.get(&meta.name) {
+        if let Some(ranges) = workbook_metadata.arrays.get(&meta.name) {
             for cell in cells.values_mut() {
                 cell.array_range = ranges.get(&cell.address).copied();
                 // Calamine expands an array formula into its cached result cells.
@@ -329,6 +329,7 @@ pub(crate) fn read_archive(
     }
     Ok(ReadResult {
         workbook: FileWorkbook {
+            names: workbook_metadata.names,
             manual_calculation: info.manual_calculation,
             sheets,
             date_system: if info.date_1904 {
@@ -561,6 +562,9 @@ pub fn write(book: &FileWorkbook) -> Result<Vec<u8>, Error> {
                 .map_err(corrupt)?;
             }
             if let Some(source) = &cell.formula {
+                if source.chars().count() > 8192 {
+                    return Err(Error::Limit("8192 characters in an XLSX formula"));
+                }
                 let formula = Formula::new(source).set_result(match &cell.value {
                     Value::Number(n) => n.to_string(),
                     Value::Text(s) => s.clone(),
@@ -614,8 +618,46 @@ pub fn write(book: &FileWorkbook) -> Result<Vec<u8>, Error> {
     patch_package(&bytes, book)
 }
 
-// The writer uses the 1900 epoch and has no literal error-cell API. Preserve those two
-// interchange facts in the generated XML, using a streaming XML writer for escaping.
+// Preserve epoch, literal errors and complete defined-name metadata, with XML escaping.
+fn write_names(xml: &mut quick_xml::Writer<Vec<u8>>, book: &FileWorkbook) -> Result<(), Error> {
+    use quick_xml::events::{BytesEnd, BytesStart, BytesText, Event};
+    if book.names.is_empty() {
+        return Ok(());
+    }
+    if book.names.len() > 10_000 {
+        return Err(Error::Limit("10000 defined names"));
+    }
+    xml.write_event(Event::Start(BytesStart::new("definedNames")))
+        .map_err(corrupt)?;
+    for n in &book.names {
+        if n.formula.chars().count() > 8192 {
+            return Err(Error::Limit("8192 characters in an XLSX name formula"));
+        }
+        if n.scope.is_some_and(|i| i >= book.sheets.len()) {
+            return Err(corrupt("invalid defined name scope"));
+        }
+        let mut tag = BytesStart::new("definedName");
+        tag.push_attribute(("name", n.name.as_str()));
+        let scope = n.scope.map(|i| i.to_string());
+        if let Some(scope) = &scope {
+            tag.push_attribute(("localSheetId", scope.as_str()));
+        }
+        if n.hidden {
+            tag.push_attribute(("hidden", "1"));
+        }
+        if !n.comment.is_empty() {
+            tag.push_attribute(("comment", n.comment.as_str()));
+        }
+        xml.write_event(Event::Start(tag)).map_err(corrupt)?;
+        xml.write_event(Event::Text(BytesText::new(&n.formula)))
+            .map_err(corrupt)?;
+        xml.write_event(Event::End(BytesEnd::new("definedName")))
+            .map_err(corrupt)?;
+    }
+    xml.write_event(Event::End(BytesEnd::new("definedNames")))
+        .map_err(corrupt)?;
+    Ok(())
+}
 fn patch_package(bytes: &[u8], book: &FileWorkbook) -> Result<Vec<u8>, Error> {
     use quick_xml::{
         Reader, Writer,
@@ -653,13 +695,15 @@ fn patch_package(bytes: &[u8], book: &FileWorkbook) -> Result<Vec<u8>, Error> {
                     .collect::<BTreeMap<_, _>>()
             })
             .unwrap_or_default();
-        if (name == "xl/workbook.xml" && book.date_system == DateSystem::Y1904)
+        if (name == "xl/workbook.xml"
+            && (book.date_system == DateSystem::Y1904 || !book.names.is_empty()))
             || !errors.is_empty()
         {
             let mut reader = Reader::from_reader(data.as_slice());
             let mut xml = Writer::new(Vec::new());
             let mut replacement: Option<&str> = None;
             let mut skip = 0usize;
+            let mut names_written = false;
             loop {
                 let event = reader.read_event().map_err(corrupt)?;
                 if matches!(event, Event::Eof) {
@@ -672,6 +716,14 @@ fn patch_package(bytes: &[u8], book: &FileWorkbook) -> Result<Vec<u8>, Error> {
                         _ => {}
                     }
                     continue;
+                }
+                if name == "xl/workbook.xml"
+                    && !names_written
+                    && (matches!(&event, Event::Start(t) | Event::Empty(t) if t.local_name().as_ref() == "calcPr")
+                        || matches!(&event, Event::End(t) if t.local_name().as_ref() == "workbook"))
+                {
+                    write_names(&mut xml, book)?;
+                    names_written = true;
                 }
                 match event {
                     Event::Start(tag) if tag.local_name().as_ref() == "c" => {
@@ -714,6 +766,7 @@ fn patch_package(bytes: &[u8], book: &FileWorkbook) -> Result<Vec<u8>, Error> {
                     }
                     Event::Empty(tag)
                         if name == "xl/workbook.xml"
+                            && book.date_system == DateSystem::Y1904
                             && tag.local_name().as_ref() == "workbookPr" =>
                     {
                         let mut tag = tag.to_owned();

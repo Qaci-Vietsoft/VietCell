@@ -18,6 +18,16 @@ pub struct Binding {
 }
 pub const BINDINGS: &[Binding] = &[
     Binding {
+        command: "formula.defineName",
+        label: t!("Defined names"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "formula.deleteName",
+        label: t!("Delete defined name"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
         command: "formula.calculationMode",
         label: t!("Calculation mode"),
         kind: PathKind::Ribbon,

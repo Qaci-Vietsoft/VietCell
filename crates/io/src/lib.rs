@@ -37,11 +37,20 @@ pub struct FileSheet {
 }
 #[derive(Clone, Debug, PartialEq)]
 pub struct FileWorkbook {
+    pub names: Vec<FileDefinedName>,
     pub manual_calculation: bool,
     pub sheets: Vec<FileSheet>,
     pub date_system: DateSystem,
     pub theme: Theme,
     pub styles: StyleTable,
+}
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FileDefinedName {
+    pub name: String,
+    pub scope: Option<usize>,
+    pub formula: String,
+    pub comment: String,
+    pub hidden: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

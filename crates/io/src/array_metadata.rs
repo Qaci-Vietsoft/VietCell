@@ -46,7 +46,11 @@ fn resolve(base: &str, target: &str) -> String {
     }
     parts.join("/")
 }
-pub(crate) fn read(bytes: &[u8]) -> Result<BTreeMap<String, BTreeMap<CellAddr, RangeAddr>>, Error> {
+pub(crate) struct Metadata {
+    pub arrays: BTreeMap<String, BTreeMap<CellAddr, RangeAddr>>,
+    pub names: Vec<crate::FileDefinedName>,
+}
+pub(crate) fn read(bytes: &[u8]) -> Result<Metadata, Error> {
     let mut zip = zip::ZipArchive::new(Cursor::new(bytes)).map_err(bad)?;
     let root = xml(&mut zip, "_rels/.rels")?;
     let mut reader = Reader::from_str(&root);
@@ -104,6 +108,7 @@ pub(crate) fn read(bytes: &[u8]) -> Result<BTreeMap<String, BTreeMap<CellAddr, R
     let workbook = xml(&mut zip, &workbook_path)?;
     let mut reader = Reader::from_str(&workbook);
     let mut sheets = Vec::new();
+    let mut names = Vec::new();
     loop {
         match reader.read_event().map_err(bad)? {
             Event::Start(tag) | Event::Empty(tag) if tag.local_name().as_ref() == "sheet" => {
@@ -113,6 +118,36 @@ pub(crate) fn read(bytes: &[u8]) -> Result<BTreeMap<String, BTreeMap<CellAddr, R
                 {
                     sheets.push((name.clone(), path.clone()));
                 }
+            }
+            Event::Start(tag) if tag.local_name().as_ref() == "definedName" => {
+                let a = attrs(&tag)?;
+                let formula = reader.read_text(tag.name()).map_err(bad)?;
+                let formula = quick_xml::escape::unescape(&formula)
+                    .map_err(bad)?
+                    .into_owned();
+                let name = a
+                    .get("name")
+                    .cloned()
+                    .ok_or_else(|| bad("missing defined name"))?;
+                let comment = a.get("comment").cloned().unwrap_or_default();
+                if names.len() >= 10_000
+                    || name.chars().count() > 255
+                    || formula.chars().count() > 8192
+                    || comment.chars().count() > 32767
+                {
+                    return Err(Error::Limit("defined name count or text length"));
+                }
+                names.push(crate::FileDefinedName {
+                    name,
+                    scope: a
+                        .get("localSheetId")
+                        .map(|s| s.parse::<usize>())
+                        .transpose()
+                        .map_err(bad)?,
+                    formula,
+                    comment,
+                    hidden: a.get("hidden").is_some_and(|s| s == "1" || s == "true"),
+                });
             }
             Event::Eof => break,
             _ => {}
@@ -127,15 +162,36 @@ pub(crate) fn read(bytes: &[u8]) -> Result<BTreeMap<String, BTreeMap<CellAddr, R
         let mut reader = Reader::from_str(&content);
         let mut address = None;
         let mut ranges = BTreeMap::new();
+        let (mut top, mut left, mut bottom, mut right) = (u32::MAX, u32::MAX, 0, 0);
+        let mut count = 0usize;
         loop {
             match reader.read_event().map_err(bad)? {
                 Event::Start(tag) | Event::Empty(tag) => {
                     if tag.local_name().as_ref() == "c" {
+                        count = count.saturating_add(1);
+                        if count > crate::MAX_CELLS {
+                            return Err(Error::Limit("2000000 stored cells per sheet"));
+                        }
                         address = attrs(&tag)?
                             .get("r")
                             .map(|s| s.parse::<CellAddr>())
                             .transpose()
                             .map_err(bad)?;
+                        // Resolve bounds from relationships, regardless of the part's
+                        // directory name, before an independent reader allocates a grid.
+                        if let Some(at) = address {
+                            top = top.min(at.row());
+                            left = left.min(at.column());
+                            bottom = bottom.max(at.row());
+                            right = right.max(at.column());
+                            if u64::from(bottom - top + 1) * u64::from(right - left + 1)
+                                > crate::MAX_CELLS as u64
+                            {
+                                return Err(Error::Limit(
+                                    "2000000 cells in dense import rectangle",
+                                ));
+                            }
+                        }
                     } else if tag.local_name().as_ref() == "f" {
                         let a = attrs(&tag)?;
                         if a.get("t").is_some_and(|s| s == "array")
@@ -159,7 +215,10 @@ pub(crate) fn read(bytes: &[u8]) -> Result<BTreeMap<String, BTreeMap<CellAddr, R
         }
         result.insert(name, ranges);
     }
-    Ok(result)
+    Ok(Metadata {
+        arrays: result,
+        names,
+    })
 }
 
 #[cfg(test)]
@@ -167,8 +226,7 @@ mod tests {
     use super::*;
     use std::io::Write;
 
-    #[test]
-    fn array_metadata_resolves_nonstandard_workbook_and_sheet_relationships() {
+    fn archive(sheet: &str) -> Vec<u8> {
         let mut zip = zip::ZipWriter::new(Cursor::new(Vec::new()));
         for (path, xml) in [
             (
@@ -183,17 +241,32 @@ mod tests {
                 "custom/_rels/book.xml.rels",
                 r#"<Relationships><Relationship Id="sheet1" Target="../sheets/data.xml"/></Relationships>"#,
             ),
-            (
-                "sheets/data.xml",
-                r#"<worksheet><sheetData><row><c r="B2"><f t="array" ref="B2:B4">SEQUENCE(3)</f></c></row></sheetData></worksheet>"#,
-            ),
+            ("sheets/data.xml", sheet),
         ] {
             zip.start_file(path, zip::write::SimpleFileOptions::default())
                 .unwrap();
             zip.write_all(xml.as_bytes()).unwrap();
         }
-        let bytes = zip.finish().unwrap().into_inner();
+        zip.finish().unwrap().into_inner()
+    }
+
+    #[test]
+    fn array_metadata_resolves_nonstandard_workbook_and_sheet_relationships() {
+        let bytes = archive(
+            r#"<worksheet><sheetData><row><c r="B2"><f t="array" ref="B2:B4">SEQUENCE(3)</f></c></row></sheetData></worksheet>"#,
+        );
         let result = read(&bytes).unwrap();
-        assert_eq!(result["Demo"][&"B2".parse().unwrap()].to_string(), "B2:B4");
+        assert_eq!(
+            result.arrays["Demo"][&"B2".parse().unwrap()].to_string(),
+            "B2:B4"
+        );
+    }
+
+    #[test]
+    fn resolved_sheet_paths_keep_the_dense_import_bound() {
+        let bytes = archive(
+            r#"<worksheet><sheetData><row><c r="A1"/><c r="XFD1048576"/></row></sheetData></worksheet>"#,
+        );
+        assert!(matches!(read(&bytes), Err(Error::Limit(_))));
     }
 }

@@ -297,6 +297,7 @@ pub fn read(bytes: &[u8], options: &TextOptions) -> Result<(ReadResult, Encoding
     Ok((
         ReadResult {
             workbook: FileWorkbook {
+                names: Vec::new(),
                 manual_calculation: false,
                 sheets: vec![FileSheet {
                     name: "Trang 1".to_owned(),

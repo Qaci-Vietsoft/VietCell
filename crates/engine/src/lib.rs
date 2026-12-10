@@ -18,3 +18,4 @@ pub use session::Session;
 #[doc = include_str!("../../../docs/commands.md")]
 pub mod command_contract {}
 pub mod calculation;
+mod xlsx_formula;

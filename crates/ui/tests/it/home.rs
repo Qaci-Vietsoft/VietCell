@@ -262,6 +262,70 @@ fn reaches_formula_calculation_mode() {
     );
 }
 #[test]
+fn reaches_formula_define_name() {
+    let mut h = harness();
+    h.get_by_role_and_label(egui::Role::Tab, &label("Formulas"))
+        .click();
+    h.run();
+    click(&mut h, "Defined names");
+    field(&mut h, "Defined name", "DiemToan");
+    let d = h.state().session().active_document().unwrap();
+    assert_eq!(
+        d.content()
+            .as_any()
+            .downcast_ref::<Workbook>()
+            .unwrap()
+            .names[0]
+            .name,
+        "DiemToan"
+    );
+    click(&mut h, "Defined names");
+    click(&mut h, "DiemToan");
+    field(&mut h, "Definition, blank for selected cells", "20");
+    let d = h.state().session().active_document().unwrap();
+    assert_eq!(
+        d.content()
+            .as_any()
+            .downcast_ref::<Workbook>()
+            .unwrap()
+            .names[0]
+            .formula,
+        "20"
+    );
+}
+#[test]
+fn reaches_formula_delete_name() {
+    let mut h = harness();
+    h.get_by_role_and_label(egui::Role::Tab, &label("Formulas"))
+        .click();
+    h.run();
+    click(&mut h, "Defined names");
+    field(&mut h, "Defined name", "DiemToan");
+    click(&mut h, "Delete defined name");
+    click(&mut h, "DiemToan");
+    click(&mut h, "Apply");
+    let d = h.state().session().active_document().unwrap();
+    assert!(
+        d.content()
+            .as_any()
+            .downcast_ref::<Workbook>()
+            .unwrap()
+            .names
+            .is_empty()
+    );
+    click(&mut h, "Undo");
+    let d = h.state().session().active_document().unwrap();
+    assert_eq!(
+        d.content()
+            .as_any()
+            .downcast_ref::<Workbook>()
+            .unwrap()
+            .names
+            .len(),
+        1
+    );
+}
+#[test]
 fn reaches_home_decimal_increase() {
     let mut h = harness();
     click(&mut h, "More decimals");

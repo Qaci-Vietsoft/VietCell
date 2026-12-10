@@ -194,6 +194,9 @@ the viewport clipboard request.
 
 `reaches_formula_calculation_mode` selects manual calculation in the formula controls.
 
+`reaches_formula_define_name` creates a name from the selection, selects it in the manager
+and edits its definition. `reaches_formula_delete_name` selects a name, deletes it and undoes.
+
 ## Checked by hand
 
 

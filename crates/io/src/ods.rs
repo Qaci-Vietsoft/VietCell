@@ -241,6 +241,7 @@ pub(crate) fn read(bytes: &[u8]) -> Result<ReadResult, Error> {
     }
     Ok(ReadResult {
         workbook: FileWorkbook {
+            names: Vec::new(),
             manual_calculation: false,
             sheets,
             date_system: DateSystem::Y1900,

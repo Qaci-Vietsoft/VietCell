@@ -15,7 +15,10 @@
     "crates/ui-egui/src/ribbon/review.rs": "0c3eda5a3c06ed813dc293bfa09f5a9545104a4f735cc55e2d492d45c639ad9b",
     "crates/ui-egui/src/ribbon/view.rs": "1a5fd8e044c219b2751a6b1c577f592d760fc18dd7f86e722fce8581662a7a7b",
     "crates/ui-egui/src/ribbon/automate.rs": "a824977a1b130a19738876d34f8d300915f44c538d091dd077055785b354fe8d",
-    "crates/model/src/style.rs": "7ff116c4a1df49ffac680f2f15dbc0c62d4a3963a15760a64ad589bb4221e78c"
+    "crates/model/src/style.rs": "7ff116c4a1df49ffac680f2f15dbc0c62d4a3963a15760a64ad589bb4221e78c",
+    "crates/engine/src/cmd/formulas.rs": "f34ab7838a3ea7b9283c56a55428aa24b248fd272ee09ecaa5e3e9aeafe8a063",
+    "crates/xlsx/src/fmla.rs": "27c4e8438a137fd7da8fa8c8cb4703aa36b96281250f9be477830d65cf42b86d",
+    "crates/xlsx/src/tables.rs": "e9c8698ecadb2fc3bef46514d9c4d13adf39a710624054b919659b97c40e48ee"
   },
   "adaptations": [
     "ODS mimetype detection, typed import and number formats adapted to the VietCell file model; Insert symbol choices adapted to the Vietnamese gallery",
@@ -24,6 +27,8 @@
     "Ribbon host dispatches only registered VietCell commands; unavailable commands disabled",
     "Ribbon tab buttons use native egui interaction and expose selected state in AccessKit",
     "Horizontal ribbon overflow retains upstream arrow and per-tab offset behaviour",
-    "Style vocabulary and interning shared at VietCell core layer for model and file codecs"
+    "Style vocabulary and interning shared at VietCell core layer for model and file codecs",
+    "Selected defined-name and R1C1 validation adapted to VietCell typed commands; calculation uses pinned backend crates rather than copied application state",
+    "Selected XLSX formula-spelling helpers and future-function table; LET/LAMBDA parameters, spill and implicit-intersection operators convert at the VietCell file boundary"
   ]
 }

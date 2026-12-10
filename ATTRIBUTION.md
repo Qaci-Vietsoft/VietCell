@@ -515,6 +515,8 @@ hashes and adaptations are recorded in `third_party/gridcraft/sources.json`.
 | `crates/core/src/style.rs` | `crates/model/src/style.rs` | shared style vocabulary and style interning, adapted to VietCell's core constants and retained-size accounting |
 | `crates/io/src/ods.rs` | `crates/xlsx/src/ods.rs` | exact mimetype check, value conversion and typed cell formats adapted to the VietCell byte codec |
 | `crates/ui/src/gridcraft/widgets.rs` (symbol choices) | `crates/ui-egui/src/ribbon/insert.rs` | gallery adapted to an editable Vietnamese symbol dialog |
+| `crates/engine/src/cmd/names.rs` | `crates/engine/src/cmd/formulas.rs` | selected name/R1C1 validation adapted to typed parameters and VietCell session commands |
+| `crates/engine/src/xlsx_formula.rs` | `crates/xlsx/src/fmla.rs` and `tables.rs` | selected LET/LAMBDA parameter and XLSX function/operator spelling; upstream app and Google Sheets wrapper handling omitted |
 
 The compatibility theme is VietCell code. No GridCraft brand assets, application icon,
 fonts or update service is copied. The ODS reader depends on the MIT-licensed craft-ods

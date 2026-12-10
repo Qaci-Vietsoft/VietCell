@@ -38,6 +38,34 @@ their anchor, extent and cached children. Renaming/deleting sheets rewrites form
 references. All these mutations, including dependent results, share the initiating edit's
 undo step.
 
+## Defined names
+
+The file boundary converts LET/LAMBDA parameter prefixes and newer-function, spill and
+implicit-intersection spellings to the XLSX forms, and removes file prefixes on import.
+Tests inspect those spellings and reopen/recalculate the output in VietCell; manual testing
+in Microsoft Excel remains outstanding. Export refuses formulas whose XLSX spelling exceeds
+8,192 characters, preserving the previous destination on failure.
+
+Formulas → Defined names creates a workbook or sheet-scoped name from the selected
+rectangle, using absolute references and quoted sheet names. An explicit definition may
+also be a constant, an absolute reference, a formula or a named LAMBDA. Use the name in
+formulas, for example `=SUM(DiemToan)` or `=Double(5)` for a named LAMBDA.
+
+Choose a listed name to load its definition, then Apply to update it. New definitions
+refuse a duplicate unless Replace definition is selected. Delete defined name removes the
+chosen name; dependent formulas update and undo restores both. Sheet-local names shadow
+workbook names. Their scope uses stable sheet identities, so reordering keeps scope,
+copying a sheet copies its local definitions, and deleting a sheet removes its local names.
+Sheet rename/delete adjusts references inside definitions. XLSX retains scopes, comments
+and hidden flags; hidden names are not listed in the interface.
+
+New relative-reference definitions are refused: use `$A$1` or leave the definition blank
+to use the selection. Imported relative definitions remain stored. Renaming a name with
+reference rewriting, changing the scope of an existing name, Create from Selection labels,
+and Unicode case-folding parity in the backend remain pending. A different name/scope
+creates a separate definition; it does not rename the original. At most 10,000 names are
+accepted. Name definitions and their dependent results share one undo step.
+
 ## Bounds and remaining work
 
 The adapter currently builds a fresh calculation workbook for every automatic edit or F9.
@@ -56,7 +84,7 @@ evaluation also has its own recursion, work and intermediate-array bounds. These
 a performance guarantee for every formula. Large-workbook performance, browser execution,
 and complete financial/date/lookup conformance remain acceptance work.
 
-Defined names, table/structured-reference metadata, style-introspection functions,
+Table/structured-reference metadata, style-introspection functions,
 external workbook providers, iterative calculation settings, formula auditing and the
 Vietnamese-specific `VNWORDS`, `VNNAME` and `AMLICH` functions are not integrated. References
 depending on omitted import metadata can therefore return errors after recalculation.

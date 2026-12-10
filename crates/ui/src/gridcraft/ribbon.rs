@@ -248,7 +248,7 @@ const FORMULAS: &[Control] = &[
     control!(t!("Functions"), "home.autoSum", t!("Auto sum"), Sum, large),
     control!(
         t!("Names"),
-        "formulas.nameManager",
+        "formula.defineName",
         t!("Defined names"),
         Book,
         large
@@ -259,6 +259,12 @@ const FORMULAS: &[Control] = &[
         t!("Recalculate workbook"),
         Calc,
         large
+    ),
+    control!(
+        t!("Names"),
+        "formula.deleteName",
+        t!("Delete defined name"),
+        Book
     ),
     control!(
         t!("Auditing"),

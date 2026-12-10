@@ -120,7 +120,6 @@ pub(crate) fn inspect_xml(
                         "conditionalFormatting"
                             | "dataValidations"
                             | "mergeCells"
-                            | "definedNames"
                             | "drawing"
                             | "tableParts"
                     ) {

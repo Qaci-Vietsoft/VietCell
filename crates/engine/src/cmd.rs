@@ -17,6 +17,7 @@ pub mod file;
 pub mod formula;
 pub mod home;
 pub mod insert;
+pub mod names;
 pub mod outcome;
 pub mod params;
 pub mod registry;

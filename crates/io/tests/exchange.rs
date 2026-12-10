@@ -38,6 +38,7 @@ fn sample(system: DateSystem) -> FileWorkbook {
     })
     .collect();
     FileWorkbook {
+        names: Vec::new(),
         manual_calculation: false,
         sheets: vec![FileSheet {
             name: "Báo cáo".to_owned(),
@@ -95,6 +96,32 @@ fn xlsx_is_deterministic_and_independent_reader_sees_values_formulas_styles_and_
             assert_eq!(style.num_fmt.as_str(), "#,##0.00\" ₫\"");
         }
     }
+}
+
+#[test]
+fn names_preserve_scope_hidden_comments_and_xml_escaping() {
+    let mut book = sample(DateSystem::Y1900);
+    book.names = vec![
+        vietcell_io::FileDefinedName {
+            name: "Scores".into(),
+            scope: None,
+            formula: "'Báo cáo'!$B$2".into(),
+            comment: "Điểm < 10 & tên có dấu".into(),
+            hidden: false,
+        },
+        vietcell_io::FileDefinedName {
+            name: "Caption".into(),
+            scope: Some(0),
+            formula: "\"A&B < C\"".into(),
+            comment: String::new(),
+            hidden: true,
+        },
+    ];
+    let bytes = spreadsheet::write(&book).unwrap();
+    let independent: calamine::Xlsx<_> = calamine::Xlsx::new(Cursor::new(&bytes)).unwrap();
+    assert_eq!(independent.defined_names().len(), 2);
+    let read = spreadsheet::read(&bytes).unwrap();
+    assert_eq!(read.workbook.names, book.names);
 }
 #[test]
 fn csv_preserves_vietnamese_quotes_newlines_numbers_and_inert_formula_text() {

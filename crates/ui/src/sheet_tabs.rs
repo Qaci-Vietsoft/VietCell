@@ -111,6 +111,9 @@ impl Dialog {
                         .num_fmt
                         .as_str()
                         .to_owned(),
+                    "name" if matches!(command, "formula.defineName" | "formula.deleteName") => {
+                        String::new()
+                    }
                     "sheet" => current.name().to_owned(),
                     "name" if command == "sheet.rename" => current.name().to_owned(),
                     "name" => next_name.clone(),
@@ -153,6 +156,50 @@ impl Dialog {
         let modal = egui::Modal::new(Id::unique("sheet-dialog")).show(ctx, |ui| {
             ui.set_min_width(360.0);
             ui.heading(cat.translate(self.label));
+            if matches!(self.command, "formula.defineName" | "formula.deleteName") {
+                ui.label(t!(cat, "Select a name to load its definition"));
+                egui::ScrollArea::vertical()
+                    .max_height(150.0)
+                    .show(ui, |ui| {
+                        for name in book
+                            .into_iter()
+                            .flat_map(|b| &b.names)
+                            .filter(|n| !n.hidden)
+                        {
+                            let scope = name
+                                .scope
+                                .and_then(|id| book.and_then(|b| b.sheet(id)))
+                                .map_or("", |s| s.name());
+                            ui.push_id((&name.name, name.scope), |ui| {
+                                ui.horizontal(|ui| {
+                                    if ui.button(&name.name).clicked() {
+                                        for field in &mut self.fields {
+                                            field.value = match field.spec.name {
+                                                "name" => name.name.clone(),
+                                                "scope" => scope.into(),
+                                                "definition" => {
+                                                    vietcell_engine::calculation::display_formula(
+                                                        &name.formula,
+                                                        session
+                                                            .locale()
+                                                            .is_none_or(|l| l.tag() == "vi-VN"),
+                                                    )
+                                                }
+                                                "replace" => "true".into(),
+                                                _ => field.value.clone(),
+                                            };
+                                        }
+                                    }
+                                    ui.label(if scope.is_empty() {
+                                        t!(cat, "Workbook scope")
+                                    } else {
+                                        scope
+                                    });
+                                });
+                            });
+                        }
+                    });
+            }
             if self.command == "formula.insertFunction" {
                 ui.collapsing(t!(cat, "Function library"), |ui| {
                     let label = ui.label(t!(cat, "Search functions"));
@@ -183,7 +230,30 @@ impl Dialog {
                 if self.command == "insert.symbol" {
                     crate::gridcraft::widgets::symbol_choices(ui, &mut field.value);
                 }
-                if field.spec.name == "sheet" {
+                if field.spec.name == "scope" {
+                    egui::ComboBox::from_id_salt((self.command, field.spec.name))
+                        .selected_text(if field.value.is_empty() {
+                            t!(cat, "Workbook scope")
+                        } else {
+                            &field.value
+                        })
+                        .show_ui(ui, |ui| {
+                            ui.selectable_value(
+                                &mut field.value,
+                                String::new(),
+                                t!(cat, "Workbook scope"),
+                            );
+                            for sheet in book.into_iter().flat_map(|b| b.sheets()) {
+                                ui.selectable_value(
+                                    &mut field.value,
+                                    sheet.name().to_owned(),
+                                    sheet.name(),
+                                );
+                            }
+                        })
+                        .response
+                        .labelled_by(label.id);
+                } else if field.spec.name == "sheet" {
                     egui::ComboBox::from_id_salt((self.command, field.spec.name))
                         .selected_text(&field.value)
                         .show_ui(ui, |ui| {

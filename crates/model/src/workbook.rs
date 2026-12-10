@@ -5,6 +5,15 @@ use crate::sheet::{
 };
 use std::fmt;
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DefinedName {
+    pub name: String,
+    pub scope: Option<SheetId>,
+    pub formula: String,
+    pub comment: String,
+    pub hidden: bool,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct Workbook {
     sheets: Vec<Sheet>,
@@ -12,6 +21,7 @@ pub struct Workbook {
     pub styles: vietcell_core::style::StyleTable,
     pub theme: vietcell_core::style::Theme,
     pub manual_calculation: bool,
+    pub names: Vec<DefinedName>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -48,6 +58,7 @@ impl Default for Workbook {
             styles: Default::default(),
             theme: Default::default(),
             manual_calculation: false,
+            names: Vec::new(),
         }
     }
 }
@@ -70,32 +81,42 @@ impl Workbook {
             .filter(|s| s.visibility == Visibility::Hidden)
     }
     pub fn estimated_bytes(&self) -> usize {
-        self.sheets.iter().fold(
-            std::mem::size_of::<Self>()
-                .saturating_add(self.styles.estimated_bytes())
-                .saturating_add(self.theme.major_font.len())
-                .saturating_add(self.theme.minor_font.len()),
-            |sum, s| {
-                sum.saturating_add(
-                    std::mem::size_of::<Sheet>()
-                        .saturating_add(s.name.len())
-                        .saturating_add(s.cells.estimated_bytes()),
-                )
-                .saturating_add(s.hyperlinks.iter().fold(0usize, |n, (_, url)| {
-                    n.saturating_add(std::mem::size_of::<(vietcell_core::addr::CellAddr, String)>())
+        self.sheets
+            .iter()
+            .fold(
+                std::mem::size_of::<Self>()
+                    .saturating_add(self.styles.estimated_bytes())
+                    .saturating_add(self.theme.major_font.len())
+                    .saturating_add(self.theme.minor_font.len()),
+                |sum, s| {
+                    sum.saturating_add(
+                        std::mem::size_of::<Sheet>()
+                            .saturating_add(s.name.len())
+                            .saturating_add(s.cells.estimated_bytes()),
+                    )
+                    .saturating_add(s.hyperlinks.iter().fold(0usize, |n, (_, url)| {
+                        n.saturating_add(
+                            std::mem::size_of::<(vietcell_core::addr::CellAddr, String)>(),
+                        )
                         .saturating_add(url.len())
-                }))
-                .saturating_add(
-                    s.spill_ranges
-                        .len()
-                        .saturating_mul(std::mem::size_of::<(
-                            vietcell_core::addr::CellAddr,
-                            vietcell_core::addr::RangeAddr,
-                        )>())
-                        .saturating_mul(2),
-                )
-            },
-        )
+                    }))
+                    .saturating_add(
+                        s.spill_ranges
+                            .len()
+                            .saturating_mul(std::mem::size_of::<(
+                                vietcell_core::addr::CellAddr,
+                                vietcell_core::addr::RangeAddr,
+                            )>())
+                            .saturating_mul(2),
+                    )
+                },
+            )
+            .saturating_add(self.names.iter().fold(0usize, |sum, n| {
+                sum.saturating_add(std::mem::size_of::<DefinedName>())
+                    .saturating_add(n.name.len())
+                    .saturating_add(n.formula.len())
+                    .saturating_add(n.comment.len())
+            }))
     }
     fn valid_name(&self, name: &str, except: Option<SheetId>) -> Result<(), NameError> {
         name::validate(name)?;
@@ -183,6 +204,7 @@ impl Workbook {
             .ok_or(WorkbookError::MissingSheet(id))?;
         self.ensure_other_visible(id)?;
         self.sheets.remove(index);
+        self.names.retain(|n| n.scope != Some(id));
         Ok(())
     }
     pub fn set_visibility(

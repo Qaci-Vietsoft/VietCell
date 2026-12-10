@@ -108,16 +108,17 @@ impl Session {
                 else {
                     continue;
                 };
-                let has_calculation = book.sheets().iter().any(|s| {
-                    !s.spill_ranges.is_empty()
-                        || s.cells.iter().any(|(_, c)| {
-                            matches!(
-                                c.content,
-                                vietcell_model::cells::CellContent::Formula { .. }
-                                    | vietcell_model::cells::CellContent::Spill { .. }
-                            )
-                        })
-                });
+                let has_calculation = !book.names.is_empty()
+                    || book.sheets().iter().any(|s| {
+                        !s.spill_ranges.is_empty()
+                            || s.cells.iter().any(|(_, c)| {
+                                matches!(
+                                    c.content,
+                                    vietcell_model::cells::CellContent::Formula { .. }
+                                        | vietcell_model::cells::CellContent::Spill { .. }
+                                )
+                            })
+                    });
                 if has_calculation {
                     match crate::calculation::recalculate(previous, book, system, false) {
                         Ok(found) => warnings.extend(found),

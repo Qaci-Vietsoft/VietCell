@@ -196,8 +196,34 @@ fn copy(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         Ok(id) => id,
         Err(outcome) => return outcome,
     };
+    if book
+        .names
+        .len()
+        .saturating_add(book.names.iter().filter(|n| n.scope == Some(id)).count())
+        > 10_000
+    {
+        return Outcome::failed(t!("A workbook supports at most 10000 defined names"));
+    }
     match book.copy_sheet(id, &name) {
-        Ok(_) => finish(w, Some(&name), true),
+        Ok(copy_id) => {
+            let names: Vec<_> = book
+                .names
+                .iter()
+                .filter(|n| n.scope == Some(id))
+                .cloned()
+                .map(|mut n| {
+                    n.scope = Some(copy_id);
+                    if let Ok(expr) = gridcraft_formula::parse_name(&n.formula) {
+                        n.formula = gridcraft_formula::print(
+                            &gridcraft_formula::adjust::rename_sheet(expr, &sheet, &name),
+                        );
+                    }
+                    n
+                })
+                .collect();
+            book.names.extend(names);
+            finish(w, Some(&name), true)
+        }
         Err(e) => failure(e),
     }
 }

@@ -376,3 +376,282 @@ fn manual_mode_marks_stale_results_and_f9_refreshes_without_changing_the_mode() 
     set(&mut s, "A1", "6");
     assert_eq!(value(&s, "B1"), Value::Number(12.0));
 }
+
+fn define(
+    s: &mut Session,
+    name: &str,
+    formula: &str,
+    scope: &str,
+    replace: bool,
+) -> cmd::CommandOutcome {
+    s.execute(
+        "formula.defineName",
+        ParamValues::new()
+            .with("name", ParamValue::Text(name.into()))
+            .with("definition", ParamValue::Text(formula.into()))
+            .with("scope", ParamValue::Text(scope.into()))
+            .with("replace", ParamValue::Logical(replace)),
+    )
+}
+#[test]
+fn defined_ranges_update_dependents_and_delete_and_undo_restore_them() {
+    let mut s = session();
+    set(&mut s, "A1", "2");
+    set(&mut s, "A2", "3");
+    select(&mut s, "A1:A2");
+    assert!(
+        define(&mut s, "DiemToan", "", "", false)
+            .outcome
+            .is_complete()
+    );
+    set(&mut s, "B1", "=SUM(DiemToan)");
+    assert_eq!(value(&s, "B1"), Value::Number(5.0));
+    assert!(
+        !define(&mut s, "diemtoan", "10", "", false)
+            .outcome
+            .is_complete()
+    );
+    assert_eq!(value(&s, "B1"), Value::Number(5.0));
+    assert!(
+        define(&mut s, "DiemToan", "10", "", true)
+            .outcome
+            .is_complete()
+    );
+    assert_eq!(value(&s, "B1"), Value::Number(10.0));
+    s.execute("history.undo", ParamValues::new());
+    assert_eq!(value(&s, "B1"), Value::Number(5.0));
+    assert!(
+        s.execute(
+            "formula.deleteName",
+            ParamValues::new().with("name", ParamValue::Text("DiemToan".into()))
+        )
+        .outcome
+        .is_complete()
+    );
+    assert_eq!(value(&s, "B1"), Value::Error(CellError::UnknownName));
+    s.execute("history.undo", ParamValues::new());
+    assert_eq!(value(&s, "B1"), Value::Number(5.0));
+}
+#[test]
+fn scoped_names_shadow_global_names_and_follow_sheet_identity_through_copy_and_delete() {
+    let mut s = session();
+    assert!(define(&mut s, "Rate", "2", "", false).outcome.is_complete());
+    assert!(
+        define(&mut s, "Rate", "9", "Trang 1", false)
+            .outcome
+            .is_complete()
+    );
+    set(&mut s, "A1", "=Rate");
+    assert_eq!(value(&s, "A1"), Value::Number(9.0));
+    s.execute(
+        "sheet.copy",
+        ParamValues::new()
+            .with("sheet", ParamValue::Text("Trang 1".into()))
+            .with("name", ParamValue::Text("Copy".into())),
+    );
+    assert_eq!(book(&s).names.len(), 3);
+    set(&mut s, "A1", "=Rate");
+    assert_eq!(
+        book(&s)
+            .sheet_named("Copy")
+            .unwrap()
+            .cells
+            .get("A1".parse().unwrap())
+            .cached_value(),
+        &Value::Number(9.0)
+    );
+    s.execute(
+        "sheet.delete",
+        ParamValues::new().with("sheet", ParamValue::Text("Copy".into())),
+    );
+    assert_eq!(book(&s).names.len(), 2);
+    s.execute(
+        "sheet.add",
+        ParamValues::new().with("name", ParamValue::Text("Other".into())),
+    );
+    set(&mut s, "A1", "=Rate");
+    assert_eq!(
+        book(&s)
+            .sheet_named("Other")
+            .unwrap()
+            .cells
+            .get("A1".parse().unwrap())
+            .cached_value(),
+        &Value::Number(2.0)
+    );
+}
+#[test]
+fn defined_name_validation_and_named_lambdas_use_the_pinned_parser() {
+    let mut s = session();
+    let before = book(&s).clone();
+    for name in [
+        "A1",
+        "R",
+        "C",
+        "RC",
+        "R1C1",
+        "1bad",
+        "Bad name",
+        "_xlnm.Test",
+    ] {
+        assert!(
+            !define(&mut s, name, "2", "", false).outcome.is_complete(),
+            "{name}"
+        );
+        assert_eq!(book(&s), &before);
+    }
+    assert!(
+        !define(&mut s, "Relative", "A1", "", false)
+            .outcome
+            .is_complete()
+    );
+    assert!(
+        define(&mut s, "Double", "LAMBDA(x;x*2)", "", false)
+            .outcome
+            .is_complete()
+    );
+    set(&mut s, "A1", "=Double(5)");
+    assert_eq!(value(&s, "A1"), Value::Number(10.0));
+}
+#[test]
+fn xlsx_defined_names_keep_scopes_and_renamed_references() {
+    let mut s = session();
+    set(&mut s, "A1", "5");
+    select(&mut s, "A1");
+    assert!(
+        define(&mut s, "Scores", "", "Trang 1", false)
+            .outcome
+            .is_complete()
+    );
+    set(&mut s, "B1", "=SUM(Scores)");
+    s.execute(
+        "sheet.rename",
+        ParamValues::new()
+            .with("sheet", ParamValue::Text("Trang 1".into()))
+            .with("name", ParamValue::Text("Lớp 12".into())),
+    );
+    assert!(book(&s).names[0].formula.contains("Lớp 12"));
+    s.execute(
+        "sheet.add",
+        ParamValues::new().with("name", ParamValue::Text("Other".into())),
+    );
+    assert!(
+        s.execute(
+            "sheet.move",
+            ParamValues::new()
+                .with("sheet", ParamValue::Text("Other".into()))
+                .with("position", ParamValue::Number(1.0))
+        )
+        .outcome
+        .is_complete()
+    );
+    let file = cmd::file::export_book(book(&s), Default::default());
+    assert_eq!(file.names[0].scope, Some(1));
+    let bytes = vietcell_io::spreadsheet::write(&file).unwrap();
+    let read = vietcell_io::spreadsheet::read(&bytes).unwrap();
+    assert_eq!(read.workbook.names, file.names);
+    assert_eq!(
+        read.workbook.sheets[1]
+            .cells
+            .iter()
+            .find(|c| c.address == "B1".parse().unwrap())
+            .unwrap()
+            .value,
+        Value::Number(5.0)
+    );
+    let path = std::env::temp_dir().join(format!(
+        "vietcell-names-{}-{}.xlsx",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    std::fs::write(&path, bytes).unwrap();
+    assert!(
+        s.execute(
+            "file.open",
+            ParamValues::new().with("path", ParamValue::Text(path.display().to_string()))
+        )
+        .outcome
+        .is_complete()
+    );
+    std::fs::remove_file(path).unwrap();
+    assert!(
+        s.execute("formula.recalculate", ParamValues::new())
+            .outcome
+            .is_complete()
+    );
+    assert_eq!(
+        book(&s)
+            .sheet_named("Lớp 12")
+            .unwrap()
+            .cells
+            .get("B1".parse().unwrap())
+            .cached_value(),
+        &Value::Number(5.0)
+    );
+    s.execute(
+        "sheet.delete",
+        ParamValues::new().with("sheet", ParamValue::Text("Lớp 12".into())),
+    );
+    assert!(book(&s).names.is_empty());
+}
+
+#[test]
+fn xlsx_let_lambda_and_spill_operators_use_excel_file_spellings_and_reopen() {
+    let mut s = session();
+    assert!(
+        define(&mut s, "Double", "LAMBDA(x;x*2)", "", false)
+            .outcome
+            .is_complete()
+    );
+    set(&mut s, "A1", "=LET(x;2;Double(x))");
+    set(&mut s, "B1", "=SEQUENCE(3)");
+    set(&mut s, "C1", "=SUM(B1#)");
+    let file = cmd::file::export_book(book(&s), Default::default());
+    assert_eq!(file.names[0].formula, "_xlfn.LAMBDA(_xlpm.x,_xlpm.x*2)");
+    assert!(
+        file.sheets[0]
+            .cells
+            .iter()
+            .find(|c| c.address == "A1".parse().unwrap())
+            .unwrap()
+            .formula
+            .as_deref()
+            .unwrap()
+            .contains("_xlpm.x")
+    );
+    assert!(
+        file.sheets[0]
+            .cells
+            .iter()
+            .find(|c| c.address == "C1".parse().unwrap())
+            .unwrap()
+            .formula
+            .as_deref()
+            .unwrap()
+            .contains("_xlfn.ANCHORARRAY")
+    );
+    let path = std::env::temp_dir().join(format!(
+        "vietcell-xlsx-lambda-{}-{}.xlsx",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    let p = || ParamValues::new().with("path", ParamValue::Text(path.display().to_string()));
+    assert!(s.execute("file.saveAs", p()).outcome.is_complete());
+    assert!(s.execute("file.open", p()).outcome.is_complete());
+    std::fs::remove_file(path).unwrap();
+    assert_eq!(book(&s).names[0].formula, "LAMBDA(x,x*2)");
+    assert_eq!(source(&s, "A1"), "LET(x,2,DOUBLE(x))");
+    assert!(
+        s.execute("formula.recalculate", ParamValues::new())
+            .outcome
+            .is_complete()
+    );
+    assert_eq!(value(&s, "A1"), Value::Number(4.0));
+    assert_eq!(value(&s, "C1"), Value::Number(6.0));
+}

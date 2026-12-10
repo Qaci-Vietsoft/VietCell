@@ -21,7 +21,7 @@ the visibility dialog; very hidden sheets remain accessible through the headless
 Renaming, hiding or deleting the active sheet updates selection in the same undo step.
 Duplicate and invalid names produce Vietnamese errors that retain the conflicting user data.
 
-All these actions use `Session::execute`. Fifty-eight commands are registered; fifty-four have
+All these actions use `Session::execute`. Sixty commands are registered; fifty-six have
 interface bindings exercised by headless tests. Three history-group controls are absent from
 the interface by design; the stop-action control is pending the automation change. The CLI
 invokes the registry generically. A network MCP transport is still pending.
@@ -81,7 +81,8 @@ Dynamic arrays protect their children, report blocked spills, resize with inputs
 preserve anchor/extents/caches through XLSX. Sheet rename/delete rewrites references and
 undo restores the initiating edit together with dependent results. Automatic mode refreshes
 after edits; manual mode retains caches and shows a stale-result notice until F9. XLSX
-preserves that calculation mode. See [formula support](formulas.md) for limits and gaps.
+preserves that calculation mode. Defined names now support workbook/sheet scopes,
+create/update/delete, named LAMBDA and XLSX exchange. See [formula support](formulas.md) for limits and gaps.
 
 ## Demo sequence
 
@@ -104,19 +105,19 @@ characters, including the entire Vietnamese precomposed block and decomposed mar
 
 `cargo xtask ci --no-skips` checks formatting, clippy, tests, layers, provenance, glyphs,
 guarded lints, command boundaries, feature reachability and translations. The full Windows
-run passes all ten checks (752 tests including doctests). UI tests drive controls through AccessKit and compare two drawings;
+run passes all ten checks (769 tests including doctests). UI tests drive controls through AccessKit and compare two drawings;
 engine tests cover selection consistency, undo and translated failures.
 
 The foundation checklist is 44/44 and the initial runnable-shell checklist is 39/39. The
 workbook-model checklist is 8/57 because its broader acceptance criteria still include
-defined names, complete styles and column widths that have not landed. Formula integration
+complete name semantics, styles and column widths that have not landed. Formula integration
 is a partial implementation of the separate formula-engine change; broad acceptance tasks
 are not marked complete merely because the loaded backend exposes those functions.
 
 CEL-01.1, CEL-01.2, CEL-01.4, CEL-02.1, CEL-02.2, CEL-02.3, CEL-02.5, CEL-02.6, CEL-03.7,
-CEL-03.8, CEL-06.1 and CEL-06.5 are partial, with
+CEL-03.8, CEL-06.1, CEL-06.3 and CEL-06.5 are partial, with
 source/test evidence in the scope JSON. XLS/XLSB, full ODS fidelity, legacy Vietnamese encodings,
 advanced CSV typing, row/column operations, full formula conformance and Vietnamese function
-descriptions, iterative calculation, names, Vietnamese-specific functions, advanced formatting,
+descriptions, iterative calculation, complete name-management semantics, Vietnamese-specific functions, advanced formatting,
 advanced Insert features, printing/PDF, AI and collaboration remain outstanding. The full
 48-row feature set is not complete.

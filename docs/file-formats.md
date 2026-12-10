@@ -15,10 +15,11 @@ text. Other sheets, links and styles are omitted. Export leaves the workbook's s
 
 XLSX exchanges cell values, cached formulas, web/email hyperlinks, basic font/fill/alignment/borders and number-format
 codes, sheet names and visibility, and 1900/1904 date systems. This is a partial importer:
-dimensions, panes, theme identity, names, tables, charts and other workbook objects are not
+dimensions, panes, theme identity, tables, charts and other workbook objects are not
 modelled yet. Imported formula results initially display their saved caches. F9 refreshes
 them; edits refresh them in automatic mode. Manual mode retains caches until F9 and is
-preserved in XLSX. Dynamic-array anchors and extents are exchanged with their cached
+preserved in XLSX. Defined names retain formula text, workbook/local scope, comments and
+hidden flags. Dynamic-array anchors and extents are exchanged with their cached
 children. See [formula support](formulas.md) for calculation limits and unsupported metadata.
 Advanced imported number-format codes remain stored for export; only the
 supported format sections, separators, dates, times, percentages and literals are interpreted

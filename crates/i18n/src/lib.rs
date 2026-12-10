@@ -119,6 +119,11 @@ pub struct Catalogue {
 }
 
 impl Catalogue {
+    /// The catalogue shipped with VietCell; loading is fallible rather than panicking on a
+    /// packaging defect. The source key still supplies a fallback for an untranslated string.
+    pub fn vietnamese() -> Result<Self, CatalogueError> {
+        Self::load("vi-VN", include_str!("../locales/vi-VN.toml"))
+    }
     /// The source-language catalogue: no entries, because every key is already its own text.
     pub fn source() -> Self {
         Self {
@@ -353,6 +358,9 @@ fn looks_like_identifier(key: &str) -> bool {
 /// ```
 #[macro_export]
 macro_rules! t {
+    // A declaration stores an English key, not translated text. Registry labels and static
+    // diagnostics use this arm; the consumer looks it up when presenting the declaration.
+    ($english:literal) => { $english };
     ($catalogue:expr, $english:literal) => {
         $crate::Catalogue::translate(&$catalogue, $english)
     };

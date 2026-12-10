@@ -1,0 +1,304 @@
+{
+  "schema_version": 1,
+  "reviewed": "2026-12-10",
+  "origin": {
+    "source": "github",
+    "repo": "casanos/vietsoft (Azure DevOps)",
+    "ref": "dev@a28296b",
+    "package": "services/feco-server",
+    "paths": {
+      "tokens": [
+        "services/feco-server/templates/base.html"
+      ],
+      "fonts": [
+        "assets/fonts/be-vietnam-pro"
+      ],
+      "assets": [
+        "docs/design/logos/bo-8-app/svg",
+        "services/feco-server/templates/base.html (brand-logo, icon sprite)"
+      ],
+      "docs": [
+        "docs/design/template",
+        "QUESTIONS.md"
+      ]
+    },
+    "synced": "2026-12-09"
+  },
+  "sources": {
+    "tokens.json": {
+      "sha256": "eed7a82f3301d506cf745565b76cd8fbd06e2e38bd7c39df963938462f54e8dd",
+      "bytes": 19294
+    },
+    "README.md": {
+      "sha256": "cf2ed386879a1acc7d0be87085a429e76063daf87ccdd083e33544b0066e281a",
+      "bytes": 7699
+    },
+    "VietCell.svg": {
+      "sha256": "215838921fc6a4d68378ed0162f622d449bdebf89e4f05006052ec0a2e399771",
+      "bytes": 571
+    },
+    "feco-launcher-macos": {
+      "sha256": "f61c2993bbbce69460f5716e6fd4562fa66d7d508738baab04af1533b264d515",
+      "bytes": 23824176
+    },
+    "feco-launcher-window.exe": {
+      "sha256": "be4550de2cb0ae7c02d3f020c1e8f9e2e54224a9d4eb4e6df60ae943c5c723bb",
+      "bytes": 24473088
+    },
+    "launcher-layout.html": {
+      "sha256": "f5c862c75704814567ad57a2cb4e7e7df712c6df44ed7fc6fa2e580b1f78212e",
+      "bytes": 3010022
+    }
+  },
+  "app": {
+    "name": "VietCell",
+    "tint": "#08774D",
+    "source_logo": "assets/Apps/VietCell.svg"
+  },
+  "font": {
+    "family": "Be Vietnam Pro",
+    "weights": [
+      400,
+      500,
+      700,
+      800
+    ],
+    "supplied_format": "woff2-subsets",
+    "licence": "OFL-1.1",
+    "bundled": false
+  },
+  "upstream_colours": [
+    "vs-bg",
+    "vs-card",
+    "vs-heading",
+    "vs-fg",
+    "vs-muted",
+    "vs-muted-fg",
+    "vs-border",
+    "vs-primary-strong",
+    "vs-primary",
+    "vs-secondary",
+    "vs-on-primary",
+    "vs-ring",
+    "vs-ok-bg",
+    "vs-ok-fg",
+    "vs-wait-bg",
+    "vs-wait-fg",
+    "vs-bad-bg",
+    "vs-bad-fg",
+    "vs-info-bg",
+    "vs-info-fg"
+  ],
+  "colours": {
+    "vs-bg": {
+      "light": "#f5f5f7",
+      "dark": "#000000"
+    },
+    "vs-card": {
+      "light": "#ffffff",
+      "dark": "#1c1c1e"
+    },
+    "vs-heading": {
+      "light": "#1d1d1f",
+      "dark": "#f5f5f7"
+    },
+    "vs-fg": {
+      "light": "#3a3a3c",
+      "dark": "#d1d1d6"
+    },
+    "vs-muted": {
+      "light": "#efeff2",
+      "dark": "#2c2c2e"
+    },
+    "vs-muted-fg": {
+      "light": "#626267",
+      "dark": "#a1a1a6"
+    },
+    "vs-border": {
+      "light": "#e0e0e5",
+      "dark": "#38383a"
+    },
+    "vs-primary-strong": {
+      "light": "#4338ca",
+      "dark": "#5e5ce6"
+    },
+    "vs-primary": {
+      "light": "#5b5bd6",
+      "dark": "#8e8cf5"
+    },
+    "vs-secondary": {
+      "light": "#6366f1",
+      "dark": "#a5a4f7"
+    },
+    "vs-on-primary": {
+      "light": "#ffffff",
+      "dark": "#ffffff"
+    },
+    "vs-ring": {
+      "light": "#4338ca",
+      "dark": "#a5a4f7"
+    },
+    "vs-ok-bg": {
+      "light": "#e8f5ec",
+      "dark": "#163a24"
+    },
+    "vs-ok-fg": {
+      "light": "#166534",
+      "dark": "#bbf7d0"
+    },
+    "vs-wait-bg": {
+      "light": "#fdf3dc",
+      "dark": "#3d2a06"
+    },
+    "vs-wait-fg": {
+      "light": "#8a4b08",
+      "dark": "#fde68a"
+    },
+    "vs-bad-bg": {
+      "light": "#fdecec",
+      "dark": "#3f1010"
+    },
+    "vs-bad-fg": {
+      "light": "#991b1b",
+      "dark": "#fecaca"
+    },
+    "vs-info-bg": {
+      "light": "#ececfb",
+      "dark": "#25244a"
+    },
+    "vs-info-fg": {
+      "light": "#3730a3",
+      "dark": "#d6d5fb"
+    },
+    "link": {
+      "light": "#4338ca",
+      "dark": "#a5a4f7"
+    },
+    "control-boundary": {
+      "light": "#626267",
+      "dark": "#a1a1a6"
+    }
+  },
+  "pairs": [
+    {
+      "foreground": "vs-heading",
+      "background": "vs-bg",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "vs-heading",
+      "background": "vs-card",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "vs-heading",
+      "background": "vs-muted",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "vs-fg",
+      "background": "vs-bg",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "vs-fg",
+      "background": "vs-card",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "vs-fg",
+      "background": "vs-muted",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "vs-muted-fg",
+      "background": "vs-bg",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "vs-muted-fg",
+      "background": "vs-card",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "vs-muted-fg",
+      "background": "vs-muted",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "link",
+      "background": "vs-bg",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "link",
+      "background": "vs-card",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "link",
+      "background": "vs-muted",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "vs-on-primary",
+      "background": "vs-primary-strong",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "vs-ok-fg",
+      "background": "vs-ok-bg",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "vs-wait-fg",
+      "background": "vs-wait-bg",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "vs-bad-fg",
+      "background": "vs-bad-bg",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "vs-info-fg",
+      "background": "vs-info-bg",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "vs-ring",
+      "background": "vs-bg",
+      "minimum": 3.0
+    },
+    {
+      "foreground": "vs-ring",
+      "background": "vs-card",
+      "minimum": 3.0
+    },
+    {
+      "foreground": "vs-ring",
+      "background": "vs-muted",
+      "minimum": 3.0
+    },
+    {
+      "foreground": "control-boundary",
+      "background": "vs-bg",
+      "minimum": 3.0
+    },
+    {
+      "foreground": "control-boundary",
+      "background": "vs-card",
+      "minimum": 3.0
+    },
+    {
+      "foreground": "control-boundary",
+      "background": "vs-muted",
+      "minimum": 3.0
+    }
+  ],
+  "known_exceptions": [
+    "vs-border is decorative, not an accessible control boundary",
+    "dark vs-primary-strong is a background, not a small-text colour on dark cards"
+  ],
+  "scope": "Reference facts only; no upstream code, font, logo or binary bundled"
+}

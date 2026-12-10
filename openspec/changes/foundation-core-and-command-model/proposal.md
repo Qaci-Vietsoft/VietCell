@@ -29,7 +29,9 @@ so the ten area changes that follow can be written and built in parallel.
   recordable. Results carry warnings and explicit "not supported" outcomes.
 - Introduce the **session and history** model: copy-on-write document snapshots, bounded undo
   and redo, undo groups that make many commands one step and roll back together, and a
-  never-crash guard that restores the document when a command panics.
+  never-crash guard that restores the document when a command panics. Outside an undo group
+  recovery restores the pre-command state; within a group it rolls back the entire outermost
+  group, closes it and preserves the history that predates the group.
 - Introduce the **translation system**: English strings as keys, Vietnamese (vi-VN) as a
   first-class shipping locale, and a missing-translation fallback that degrades to English
   instead of failing.

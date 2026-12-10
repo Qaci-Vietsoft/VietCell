@@ -2,8 +2,10 @@ schema: spec-driven
 
 context: |
   VietCell is a greenfield, self-reliant ("tu chu") spreadsheet application written in
-  pure Rust. There is no code in this repository yet: every change is a greenfield
-  design, so artifacts must not claim to describe existing behaviour.
+  pure Rust, within the VietSoft ecosystem. The core, translation and command/session
+  foundation is being implemented; the remaining feature changes are plans, so artifacts
+  must distinguish implemented behaviour from proposed behaviour. Shared design evidence
+  and launcher integration gaps are recorded in docs/vietsoft-integration.md.
 
   Target and clean-room limits. The behavioural target is Microsoft Excel (Microsoft 365).
   Requirements about Excel MUST be derived only from Microsoft's public documentation,

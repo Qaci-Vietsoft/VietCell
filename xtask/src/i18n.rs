@@ -364,6 +364,44 @@ pub fn scan_source(file: &str, source: &str) -> (Vec<Key>, Vec<Suspect>) {
     (keys, literals)
 }
 
+/// Reserved mutation-capability identifiers in production code. Reuses the source scanner so
+/// comments, raw/escaped strings and cfg(test) items cannot create false call sites.
+pub(crate) fn mutation_identifiers(source: &str) -> Vec<(usize, String)> {
+    let mut scanner = Scanner::new(source);
+    let mut found = Vec::new();
+    while scanner.at < scanner.chars.len() {
+        if scanner.skip_comment() || scanner.skip_test_item() {
+            continue;
+        }
+        if scanner.take_string().is_some() {
+            continue;
+        }
+        if scanner
+            .peek(0)
+            .is_some_and(|c| c.is_alphabetic() || c == '_')
+        {
+            let line = scanner.line;
+            let mut word = String::new();
+            while let Some(c) = scanner.peek(0) {
+                if !c.is_alphanumeric() && c != '_' {
+                    break;
+                }
+                word.push(c);
+                scanner.at += 1;
+            }
+            if word.starts_with("command_") {
+                found.push((line, word));
+            }
+        } else {
+            if scanner.peek(0) == Some('\n') {
+                scanner.line += 1;
+            }
+            scanner.at += 1;
+        }
+    }
+    found
+}
+
 /// Whether a literal looks like something a person reads.
 ///
 /// Two or more words of letters. Deliberately quiet: a check that flags format specifiers and
@@ -382,6 +420,7 @@ pub fn looks_like_prose(text: &str) -> bool {
 /// What the report found.
 #[derive(Clone, Debug, Default)]
 pub struct Report {
+    pub catalogue_defects: Vec<String>,
     /// Every translatable key, by text, with the places it is declared.
     pub keys: BTreeMap<String, Vec<Key>>,
     /// Per language, the keys it does not translate.
@@ -413,7 +452,9 @@ impl Report {
 
     /// Whether anything needs fixing.
     pub fn is_clean(&self) -> bool {
-        self.suspects.is_empty() && self.missing.values().all(Vec::is_empty)
+        self.catalogue_defects.is_empty()
+            && self.suspects.is_empty()
+            && self.missing.values().all(Vec::is_empty)
     }
 }
 
@@ -474,9 +515,11 @@ fn collect(root: &Path) -> Result<Report, Error> {
     report.suspects.sort();
     report.suspects.dedup();
 
-    let catalogues = load_catalogues(root)?;
+    let (catalogues, defects) = load_catalogues(root)?;
+    report.catalogue_defects = defects;
     let (missing, unused) = measure(&report.keys, &catalogues);
     report.missing = missing;
+    require_shipping_catalogue(&mut report, &catalogues);
     report.unused = unused;
 
     if report.keys.is_empty() && catalogues.is_empty() && report.interface_crates == 0 {
@@ -541,13 +584,22 @@ pub fn i18n_locales_path() -> std::path::PathBuf {
 }
 
 /// The catalogues under `crates/i18n/locales/`, as language tag to translated keys.
-fn load_catalogues(root: &Path) -> Result<BTreeMap<String, BTreeSet<String>>, Error> {
+type Catalogues = BTreeMap<String, BTreeSet<String>>;
+fn require_shipping_catalogue(report: &mut Report, catalogues: &Catalogues) {
+    if !report.keys.is_empty() && !catalogues.contains_key("vi-VN") {
+        report
+            .missing
+            .insert("vi-VN".to_owned(), report.keys.keys().cloned().collect());
+    }
+}
+fn load_catalogues(root: &Path) -> Result<(Catalogues, Vec<String>), Error> {
     let dir = root.join(i18n_locales_path());
     if !dir.is_dir() {
-        return Ok(BTreeMap::new());
+        return Ok((BTreeMap::new(), Vec::new()));
     }
 
     let mut out = BTreeMap::new();
+    let mut defects = Vec::new();
     let entries = std::fs::read_dir(&dir)
         .map_err(|e| Error::new(format!("could not read {}: {e}", dir.display())))?;
     for entry in entries {
@@ -564,6 +616,9 @@ fn load_catalogues(root: &Path) -> Result<BTreeMap<String, BTreeSet<String>>, Er
             .map_err(|e| Error::new(format!("could not read {}: {e}", path.display())))?;
         let parsed: BTreeMap<String, String> =
             toml::from_str(&text).map_err(|e| Error::new(format!("{}: {e}", path.display())))?;
+        for defect in placeholder_defects(&parsed) {
+            defects.push(format!("{stem}: {defect}"));
+        }
         let translated = parsed
             .into_iter()
             .filter(|(_, value)| !value.trim().is_empty())
@@ -571,7 +626,73 @@ fn load_catalogues(root: &Path) -> Result<BTreeMap<String, BTreeSet<String>>, Er
             .collect();
         out.insert(stem, translated);
     }
-    Ok(out)
+    Ok((out, defects))
+}
+
+fn placeholder_defects(entries: &BTreeMap<String, String>) -> Vec<String> {
+    let mut defects = Vec::new();
+    for (key, translation) in entries {
+        if translation.trim().is_empty() {
+            continue;
+        }
+        if let Err(error) = vietcell_i18n::format::validate_translation(key, translation) {
+            defects.push(format!("{key:?}: {error}"));
+        }
+    }
+    defects
+}
+
+/// Produce the report. Returns the number of problems found.
+pub fn print_keys(root: &Path) -> Result<usize, Error> {
+    let keys: Vec<String> = collect(root)?.keys.into_keys().collect();
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&keys).map_err(|e| Error::new(e.to_string()))?
+    );
+    Ok(0)
+}
+
+#[cfg(test)]
+mod declaration_checks {
+    use super::*;
+    #[test]
+    fn declarations_and_runtime_lookups_both_reach_shipping_coverage() {
+        let source =
+            r#"const LABEL: &str = t!("Close document"); let label = t!(catalogue, "Undo");"#;
+        let (keys, _) = scan_source("cmd/close.rs", source);
+        assert_eq!(
+            keys.iter().map(|k| k.text.as_str()).collect::<Vec<_>>(),
+            ["Close document", "Undo"]
+        );
+        let mut report = Report::default();
+        for key in keys {
+            report.keys.entry(key.text.clone()).or_default().push(key);
+        }
+        require_shipping_catalogue(&mut report, &BTreeMap::new());
+        assert!(
+            !report.is_clean(),
+            "real source keys cannot pass with zero catalogues"
+        );
+        assert_eq!(report.missing.get("vi-VN").map(Vec::len), Some(2));
+    }
+    #[test]
+    fn catalogue_gate_reports_omitted_misnamed_and_malformed_placeholders() {
+        for translation in ["Đã xong", "Đã xoá {conut}", "Đã xoá {count"] {
+            let errors = placeholder_defects(&BTreeMap::from([(
+                "Deleted {count}".to_owned(),
+                translation.to_owned(),
+            )]));
+            assert_eq!(errors.len(), 1, "{translation}");
+            assert!(errors[0].contains("Deleted {count}"));
+        }
+        assert!(
+            placeholder_defects(&BTreeMap::from([(
+                "{count} {sheet}".to_owned(),
+                "{sheet}: {count} ({count})".to_owned()
+            )]))
+            .is_empty()
+        );
+    }
 }
 
 /// Produce the report. Returns the number of problems found.
@@ -593,7 +714,10 @@ pub fn run(root: &Path) -> Result<usize, Error> {
         );
     }
 
-    let mut problems = 0usize;
+    let mut problems = report.catalogue_defects.len();
+    for defect in &report.catalogue_defects {
+        eprintln!("i18n: {defect}");
+    }
 
     for (language, missing) in &report.missing {
         if missing.is_empty() {

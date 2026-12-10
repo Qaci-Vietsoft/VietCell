@@ -3,15 +3,21 @@
 A self-reliant spreadsheet application written in pure Rust, targeting Microsoft Excel's
 documented behaviour as its parity goal, with Vietnamese (vi-VN) as a first-class locale.
 
-**This repository currently holds specifications only — there is no implementation yet.**
+**The Rust foundation is being implemented.** The workspace has core address/value types,
+translation support, registered commands and a toolkit-free session/history layer. There is
+no desktop spreadsheet application yet. Panic recovery, the scripted two-epoch integration
+checks and hosted Windows/Ubuntu CI are verified; details are tracked in the
+[task list](openspec/changes/foundation-core-and-command-model/tasks.md).
 
 ## Where to start
 
 | File | What it is |
 |---|---|
-| [`ROADMAP.md`](ROADMAP.md) | The 16 changes, their dependency order, and a workable implementation order |
+| [`ROADMAP.md`](ROADMAP.md) | The 17 changes, their dependency order, and implementation order |
+| [`docs/vietsoft-integration.md`](docs/vietsoft-integration.md) | How VietCell fits the supplied VietSoft design and launcher references; verified facts and missing integration contracts |
+| [`docs/commands.md`](docs/commands.md), [`docs/history.md`](docs/history.md) | Implemented command/session APIs, history budgets and outstanding panic semantics |
 | [`docs/feature-matrix.md`](docs/feature-matrix.md) | Every Excel and Google Sheets ribbon feature mapped to the capability that specifies it |
-| [`SPEC.md`](SPEC.md) | Generated single-file view of all 69 capabilities |
+| [`SPEC.md`](SPEC.md) | Generated view of the 52 currently synced main capabilities; change deltas describe the remaining plans |
 | [`openspec/specs/`](openspec/specs/) | The current specification, one file per capability |
 | [`openspec/changes/`](openspec/changes/) | Each change's proposal, spec deltas, design decisions and tasks |
 
@@ -20,7 +26,9 @@ documented behaviour as its parity goal, with Vietnamese (vi-VN) as a first-clas
 ```bash
 npm install -g openspec                      # or: openspec install
 openspec validate --specs --strict            # expect 52 passed, 0 failed
-openspec list                                 # 16 changes, 0/N tasks each
+openspec list                                 # 17 changes; implementation progress per checklist
+cargo xtask ci --no-skips                      # Rust, layering, provenance, boundary and translation gates
+python tools/check-vietsoft-design.py          # recorded design colours in both themes
 python tools/build-spec-book.py --check       # SPEC.md matches openspec/specs/
 python tools/check-feature-matrix.py --check   # the matrix cites no capability that does not exist
 ```
@@ -38,4 +46,4 @@ Binding on every change; they live in [`openspec/config.yaml`](openspec/config.y
 - **No `unsafe`**; non-test code does not panic.
 - **Nothing partial is reported as success** — in the GUI, the CLI or automation.
 - **Vietnamese is a shipping requirement** of every user-facing change, not a later translation
-  pass. 106 of the 523 requirements carry a Vietnamese obligation, across 43 of 69 capabilities.
+  pass. The current foundation catalogue is checked against declared source keys.

@@ -1,8 +1,8 @@
 //! The values a caller supplies to a command.
 //!
-//! This module carries values. **Validating them against a command's declared schema is the next
-//! task's work** — until then, a `ParamValues` is what a caller supplied and nothing more, and
-//! nothing here claims a value matches the kind the command asked for.
+//! Raw values are validated against the command's complete schema before execution. Validated
+//! value handles have infallible typed accessors; looking up an undeclared name remains a
+//! programmer error reported as an error, never a panic or an invented zero/empty value.
 //!
 //! Values arrive as text from the command line and from an agent, and as typed values from the
 //! interface. Both routes end up here, which is what makes the two surfaces reach the same
@@ -11,6 +11,179 @@
 use std::collections::BTreeMap;
 
 use vietcell_core::addr::{CellAddr, RangeAddr};
+
+use super::spec::{ParamKind, ParamSpec};
+use vietcell_i18n::{Catalogue, t};
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum Problem {
+    Message(&'static str),
+    WrongType {
+        expected: &'static str,
+        found: &'static str,
+    },
+    UnknownChoice(String),
+    InvalidAddress(String),
+}
+
+/// A schema or caller error, with the offending parameter named.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ParamError {
+    pub name: String,
+    pub reason: String,
+    problem: Problem,
+}
+
+impl ParamError {
+    fn new(name: &str, reason: &'static str) -> Self {
+        Self {
+            name: name.to_owned(),
+            reason: reason.to_owned(),
+            problem: Problem::Message(reason),
+        }
+    }
+    fn wrong_type(name: &str, expected: &'static str, found: &'static str) -> Self {
+        Self {
+            name: name.to_owned(),
+            reason: format!("expected {expected}, found {found}"),
+            problem: Problem::WrongType { expected, found },
+        }
+    }
+    fn address(name: &str, input: &str, detail: impl std::fmt::Display) -> Self {
+        Self {
+            name: name.to_owned(),
+            reason: detail.to_string(),
+            problem: Problem::InvalidAddress(input.to_owned()),
+        }
+    }
+    pub fn format(&self, catalogue: &Catalogue) -> String {
+        match &self.problem {
+            Problem::Message(reason) => {
+                t!(
+                    catalogue,
+                    "Parameter {name}: {reason}",
+                    name = &self.name,
+                    reason = catalogue.translate(reason)
+                )
+                .text
+            }
+            Problem::WrongType { expected, found } => {
+                t!(
+                    catalogue,
+                    "Parameter {name} requires {expected}; received {found}",
+                    name = &self.name,
+                    expected = expected,
+                    found = found
+                )
+                .text
+            }
+            Problem::UnknownChoice(value) => {
+                t!(
+                    catalogue,
+                    "Parameter {name} has an unknown choice: {value}",
+                    name = &self.name,
+                    value = value
+                )
+                .text
+            }
+            Problem::InvalidAddress(value) => {
+                t!(
+                    catalogue,
+                    "Parameter {name} has an invalid address: {value}",
+                    name = &self.name,
+                    value = value
+                )
+                .text
+            }
+        }
+    }
+}
+
+impl std::fmt::Display for ParamError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "parameter `{}`: {}", self.name, self.reason)
+    }
+}
+
+impl std::error::Error for ParamError {}
+
+/// A typed value obtained from the validated schema. Reading it cannot fail.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Param<T>(T);
+
+impl<T: Copy> Param<T> {
+    pub const fn value(self) -> T {
+        self.0
+    }
+}
+
+/// A documented default actually applied to this invocation, in schema order.
+#[derive(Clone, Debug, PartialEq)]
+pub struct AppliedDefault {
+    pub name: String,
+    pub value: ParamValue,
+}
+
+/// Only the validator constructs this; no unchecked caller map can reach a command body.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ValidatedParams {
+    values: ParamValues,
+    defaults: Vec<AppliedDefault>,
+}
+
+impl ValidatedParams {
+    pub fn defaults(&self) -> &[AppliedDefault] {
+        &self.defaults
+    }
+    pub(crate) fn values(&self) -> &ParamValues {
+        &self.values
+    }
+
+    fn typed<T>(
+        &self,
+        name: &str,
+        kind: &'static str,
+        read: impl FnOnce(&ParamValue) -> Option<T>,
+    ) -> Result<Param<T>, ParamError> {
+        let value = self.values.get(name).ok_or_else(|| {
+            ParamError::new(name, t!("not declared in this command's validated schema"))
+        })?;
+        read(value)
+            .map(Param)
+            .ok_or_else(|| ParamError::wrong_type(name, kind, value.kind_name()))
+    }
+
+    pub fn number(&self, name: &str) -> Result<Param<f64>, ParamError> {
+        self.typed(name, "number", ParamValue::as_number)
+    }
+    pub fn logical(&self, name: &str) -> Result<Param<bool>, ParamError> {
+        self.typed(name, "logical", ParamValue::as_logical)
+    }
+    pub fn cell(&self, name: &str) -> Result<Param<CellAddr>, ParamError> {
+        self.typed(name, "cell", ParamValue::as_cell)
+    }
+    pub fn range(&self, name: &str) -> Result<Param<RangeAddr>, ParamError> {
+        self.typed(name, "range", ParamValue::as_range)
+    }
+    pub fn text(&self, name: &str) -> Result<Param<&str>, ParamError> {
+        let value = self.values.get(name).ok_or_else(|| {
+            ParamError::new(name, t!("not declared in this command's validated schema"))
+        })?;
+        match value {
+            ParamValue::Text(text) => Ok(Param(text.as_str())),
+            _ => Err(ParamError::new(name, t!("not a text parameter"))),
+        }
+    }
+    pub fn choice(&self, name: &str) -> Result<Param<&str>, ParamError> {
+        let value = self.values.get(name).ok_or_else(|| {
+            ParamError::new(name, t!("not declared in this command's validated schema"))
+        })?;
+        match value {
+            ParamValue::Choice(text) => Ok(Param(text.as_str())),
+            _ => Err(ParamError::new(name, t!("not a choice parameter"))),
+        }
+    }
+}
 
 /// One value a caller supplied.
 #[derive(Clone, Debug, PartialEq)]
@@ -25,6 +198,16 @@ pub enum ParamValue {
 }
 
 impl ParamValue {
+    /// Stable transport text: independent of UI language and workbook data locale.
+    pub fn interchange_text(&self) -> String {
+        match self {
+            Self::Number(value) => value.to_string(),
+            Self::Text(value) | Self::Choice(value) => value.clone(),
+            Self::Logical(value) => value.to_string(),
+            Self::Cell(value) => value.to_string(),
+            Self::Range(value) => value.to_string(),
+        }
+    }
     /// A stable name for the kind of value this is, for a diagnostic. Not translated.
     pub const fn kind_name(&self) -> &'static str {
         match self {
@@ -91,6 +274,77 @@ pub struct ParamValues {
 }
 
 impl ParamValues {
+    /// Validate the entire schema and every value before constructing an execution argument.
+    pub fn validate(&self, schema: &[ParamSpec]) -> Result<ValidatedParams, ParamError> {
+        let mut seen = std::collections::BTreeSet::new();
+        for spec in schema {
+            if spec.name.is_empty() || !seen.insert(spec.name) {
+                return Err(ParamError::new(
+                    spec.name,
+                    t!("empty or duplicate schema name"),
+                ));
+            }
+            if spec.kind == ParamKind::Choice
+                && (spec.choices.is_empty() || spec.choices.iter().any(|c| c.is_empty()))
+            {
+                return Err(ParamError::new(
+                    spec.name,
+                    t!("choice schema must declare non-empty choices"),
+                ));
+            }
+            // A malformed default is a broken command declaration even when the caller supplied
+            // this parameter. Catch it here rather than making validity depend on invocation.
+            if let Some(default) = spec.default {
+                parse(spec, default)?;
+            }
+        }
+        for name in self.values.keys() {
+            if !seen.contains(name.as_str()) {
+                return Err(ParamError::new(name, t!("not declared by this command")));
+            }
+        }
+        let mut values = Self::new();
+        let mut defaults = Vec::new();
+        for spec in schema {
+            let value = if let Some(value) = self.get(spec.name) {
+                check_kind(spec, value)?;
+                value.clone()
+            } else if let Some(default) = spec.default {
+                let value = parse(spec, default)?;
+                defaults.push(AppliedDefault {
+                    name: spec.name.to_owned(),
+                    value: value.clone(),
+                });
+                value
+            } else {
+                return Err(ParamError::new(
+                    spec.name,
+                    t!("required parameter is missing"),
+                ));
+            };
+            values = values.with(spec.name, value);
+        }
+        Ok(ValidatedParams { values, defaults })
+    }
+
+    /// Parse transport text using the declared type, with locale-independent interchange syntax.
+    pub fn from_text<'a>(
+        schema: &[ParamSpec],
+        pairs: impl IntoIterator<Item = (&'a str, &'a str)>,
+    ) -> Result<Self, ParamError> {
+        let mut values = Self::new();
+        for (name, text) in pairs {
+            if values.has(name) {
+                return Err(ParamError::new(name, t!("supplied more than once")));
+            }
+            let spec = schema
+                .iter()
+                .find(|p| p.name == name)
+                .ok_or_else(|| ParamError::new(name, t!("not declared by this command")))?;
+            values = values.with(name, parse(spec, text)?);
+        }
+        Ok(values)
+    }
     /// Nothing supplied.
     pub fn new() -> Self {
         Self::default()
@@ -127,6 +381,67 @@ impl ParamValues {
     pub fn is_empty(&self) -> bool {
         self.values.is_empty()
     }
+}
+
+fn check_kind(spec: &ParamSpec, value: &ParamValue) -> Result<(), ParamError> {
+    let matches = matches!(
+        (spec.kind, value),
+        (ParamKind::Number, ParamValue::Number(_))
+            | (ParamKind::Text, ParamValue::Text(_))
+            | (ParamKind::Logical, ParamValue::Logical(_))
+            | (ParamKind::Cell, ParamValue::Cell(_))
+            | (ParamKind::Range, ParamValue::Range(_))
+            | (ParamKind::Choice, ParamValue::Choice(_))
+    );
+    if !matches {
+        return Err(ParamError::wrong_type(
+            spec.name,
+            spec.kind.as_str(),
+            value.kind_name(),
+        ));
+    }
+    if let ParamValue::Number(n) = value
+        && !n.is_finite()
+    {
+        return Err(ParamError::new(spec.name, t!("number must be finite")));
+    }
+    if let ParamValue::Choice(choice) = value
+        && !spec.choices.contains(&choice.as_str())
+    {
+        return Err(ParamError {
+            name: spec.name.to_owned(),
+            reason: format!("unknown choice `{choice}`"),
+            problem: Problem::UnknownChoice(choice.clone()),
+        });
+    }
+    Ok(())
+}
+
+fn parse(spec: &ParamSpec, text: &str) -> Result<ParamValue, ParamError> {
+    let value = match spec.kind {
+        ParamKind::Number => ParamValue::Number(
+            text.parse()
+                .map_err(|_| ParamError::new(spec.name, t!("expected an interchange number")))?,
+        ),
+        ParamKind::Text => ParamValue::Text(text.to_owned()),
+        ParamKind::Logical => ParamValue::Logical(
+            text.parse()
+                .map_err(|_| ParamError::new(spec.name, t!("expected true or false")))?,
+        ),
+        ParamKind::Cell => {
+            ParamValue::Cell(text.parse().map_err(|e: vietcell_core::addr::AddrError| {
+                ParamError::address(spec.name, text, e)
+            })?)
+        }
+        ParamKind::Range => {
+            ParamValue::Range(text.parse().map_err(|e: vietcell_core::addr::AddrError| {
+                ParamError::address(spec.name, text, e)
+            })?)
+        }
+        ParamKind::Choice => ParamValue::Choice(text.to_owned()),
+    };
+    check_kind(spec, &value)?;
+    Ok(value)
 }
 
 #[cfg(test)]

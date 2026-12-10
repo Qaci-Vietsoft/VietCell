@@ -10,3 +10,9 @@
 //! never the reverse.
 
 pub mod cmd;
+pub mod history;
+pub mod session;
+pub use session::Session;
+
+#[doc = include_str!("../../../docs/commands.md")]
+pub mod command_contract {}

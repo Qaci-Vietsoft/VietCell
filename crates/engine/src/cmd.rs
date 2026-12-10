@@ -9,13 +9,15 @@
 //! *data*, which is what makes all three able to reach the same behaviour without any of them
 //! knowing about the others.
 
+pub mod automate;
+pub(crate) mod context;
 pub mod outcome;
 pub mod params;
 pub mod registry;
 pub mod spec;
 
-pub use outcome::Outcome;
-pub use params::{ParamValue, ParamValues};
+pub use outcome::{CommandOutcome, Outcome, UiRequest};
+pub use params::{AppliedDefault, Param, ParamError, ParamValue, ParamValues, ValidatedParams};
 pub use registry::{Registry, RegistryError};
 pub use spec::{
     CommandId, CommandSpec, Enabled, IdError, MenuPath, ParamKind, ParamSpec, Recording, Shortcut,

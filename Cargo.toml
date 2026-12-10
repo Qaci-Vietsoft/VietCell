@@ -6,7 +6,7 @@
 
 [workspace]
 resolver = "3"
-members = ["crates/core", "crates/engine", "crates/i18n", "crates/numfmt", "crates/model", "crates/io", "crates/ui", "apps/vietcell", "apps/vietcell-cli", "xtask"]
+members = ["crates/assist", "crates/core", "crates/engine", "crates/i18n", "crates/numfmt", "crates/model", "crates/io", "crates/ui", "apps/vietcell", "apps/vietcell-cli", "xtask"]
 
 [workspace.package]
 edition = "2024"

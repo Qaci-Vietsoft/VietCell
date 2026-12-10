@@ -2,33 +2,36 @@
 
 ## 1. Cell storage
 
-- [ ] 1.1 Create `crates/model` (`vietcell-model`, layer 2) with `cells/band.rs` holding a
+- [x] 1.1 Create `crates/model` (`vietcell-model`, layer 2) with `cells/band.rs` holding a
   64-row band as a sparse map and `cells/sheet_cells.rs` mapping band index to a shared band;
   verify writing one value at the last grid cell leaves memory proportional to one cell and every
   other cell reading blank.
-- [ ] 1.2 Implement snapshot and copy-on-write in `crates/model/src/cells/snapshot.rs`; verify a
+- [x] 1.2 Implement snapshot and copy-on-write in `crates/model/src/cells/snapshot.rs`; verify a
   snapshot of a million-cell sheet copies no cell data, a later edit to a covered cell leaves the
   snapshot's value intact, and only the touched band is copied.
-- [ ] 1.3 Add benchmarks in `crates/model/benches/cells.rs` for snapshot, one-cell edit after
+- [x] 1.3 Add benchmarks in `crates/model/benches/cells.rs` for snapshot, one-cell edit after
   snapshot, bulk write to one band, and a visible-window scan; verify the benchmark records
   baselines and that the one-cell-edit case copies one band.
-- [ ] 1.4 Implement the `Cell` record (content, style id, optional attributes) and the clear
+- [x] 1.4 Implement the `Cell` record (content, style id, optional attributes) and the clear
   variants in `crates/model/src/cells/cell.rs`; verify a styled empty cell reads blank yet keeps
   its fill, clear-contents keeps the style, and clear-all reclaims storage.
-- [ ] 1.5 Implement used-range tracking and deterministic row-major iteration in
+- [x] 1.5 Implement used-range tracking and deterministic row-major iteration in
   `crates/model/src/cells/used_range.rs`; verify the used range shrinks after clearing the
   bottom rows, extends to a far styled cell, iteration skips blanks, and two saves of an
   unchanged workbook are byte-identical.
-- [ ] 1.6 Implement the out-of-memory failure path in `crates/model/src/cells/alloc.rs`
+      Used-range and iteration clauses are covered by `crates/model/tests/cell_storage.rs`;
+      byte-identical saves are now covered by `crates/io/tests/exchange.rs` and
+      `crates/engine/tests/files.rs` through the real XLSX save path.
+- [x] 1.6 Implement the out-of-memory failure path in `crates/model/src/cells/alloc.rs`
   returning an error rather than aborting; verify a constrained-memory test reports a named
   out-of-memory failure with the document unchanged and the session usable.
-- [ ] 1.7 Document the band granularity, the snapshot cost model and the measured supported
+- [x] 1.7 Document the band granularity, the snapshot cost model and the measured supported
   workbook size in `docs/cell-storage.md`; verify the documented granularity matches the
   constant, with a test comparing them.
 
 ## 2. Workbook structure
 
-- [ ] 2.1 Implement the workbook and sheet collection with ordering in
+- [x] 2.1 Implement the workbook and sheet collection with ordering in
   `crates/model/src/workbook.rs` and sheet-name validation in
   `crates/model/src/sheet/name.rs`; verify a Vietnamese 31-character name whose UTF-8 exceeds 31
   bytes is accepted, a case-differing duplicate is rejected naming the conflict, and a reserved
@@ -37,9 +40,33 @@
   `crates/engine/src/cmd/sheet.rs`; verify deleting the only visible sheet is refused, a copy
   duplicates sheet-scoped names and column widths independently, and an undone delete restores
   content, position, styles and attributes.
+      The commands are implemented and registered, and three of this task's clauses are covered
+      by `crates/engine/tests/sheet_commands.rs`: deleting or hiding the only visible sheet is
+      refused and changes nothing; a copy carries the original's content and editing one sheet
+      does not move the other; an undone delete restores the sheet at its old position with the
+      whole workbook equal to what it was.
+      Left open for what cannot be checked yet. A copy's independence is asserted for cells, but
+      not for sheet-scoped names or column widths, because neither exists: column widths arrive
+      with task 2.4 and defined names with a later change. Undo is asserted to restore content
+      and position, but "styles and attributes" have nothing to assert against until 2.4 and
+      group 3. Ticking now would report two clauses nobody checked as checked.
+      The seven sheet operations and the new sheet.activate command now have interface paths
+      in the sheet menu and tab bar, with headless control demonstrations in
+      crates/ui/tests/it/reachability.rs. Their pending-absence records were removed.
+      Structural commands update the active selection within the same undo step; renaming,
+      hiding or deleting the selected sheet leaves a usable sheet selected. Name errors are
+      translated with the conflicting name or reserved character retained as user data.
 - [ ] 2.3 Implement the three visibility states in `crates/model/src/sheet/visibility.rs`;
   verify the unhide list shows only hidden sheets, a very hidden sheet becomes visible by command,
   and a formula referencing a hidden sheet evaluates normally.
+      The three states exist and two of the clauses are covered by
+      `crates/engine/tests/sheet_commands.rs`: the unhide list offers hidden sheets and neither
+      visible nor very hidden ones, and a very hidden sheet becomes visible by command, which is
+      the only way back for it.
+      Left open for the third clause: there is no formula engine, so "a formula referencing a
+      hidden sheet evaluates normally" has nothing to evaluate. It is checkable once
+      `formula-engine` lands, and the roadmap already records that this group's formula arm
+      depends on it.
 - [ ] 2.4 Implement run-length row and column attributes in
   `crates/model/src/sheet/dimensions.rs`; verify an untouched sheet stores no per-row or
   per-column record, hiding is distinct from the smallest height, and autofit over Vietnamese

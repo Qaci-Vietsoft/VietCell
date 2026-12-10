@@ -1,0 +1,39 @@
+[package]
+name = "vietcell-cli"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+vietcell-engine = { path = "../../crates/engine" }
+vietcell-core = { path = "../../crates/core" }
+vietcell-model = { path = "../../crates/model" }
+vietcell-i18n = { path = "../../crates/i18n" }
+
+[[bin]]
+name = "vietcell-cli"
+path = "src/main.rs"
+
+[lib]
+name = "vietcell_cli"
+path = "src/lib.rs"
+
+# The interface, for one test only: the headless path must produce the same document the
+# interface does, and the only way to assert that is to drive both. A dev-dependency never
+# ships, so `vietcell-cli` still runs on a machine with no graphics stack at all.
+[dev-dependencies]
+vietcell-ui = { path = "../../crates/ui" }
+egui_kittest.workspace = true
+# Only to prove the machine-readable output really parses. Never shipped.
+serde_json = "1.0.157"
+egui.workspace = true
+eframe.workspace = true
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"

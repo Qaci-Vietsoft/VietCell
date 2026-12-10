@@ -202,6 +202,36 @@ impl<'a> Scanner<'a> {
         Some(out)
     }
 
+    /// How many characters a character literal at the cursor occupies, or `None` when the quote
+    /// starts a lifetime instead.
+    ///
+    /// `'a'`, `'\n'`, `'\''` and `'\u{1}'` are literals; the `'a` in `&'a str` is a lifetime.
+    /// The distinction matters because a literal quote character, as in `push('"')`, would
+    /// otherwise leave the scanner believing a string had opened, and it would then read code as
+    /// prose until the next quote.
+    fn char_literal_length(&self) -> Option<usize> {
+        if self.peek(0) != Some('\'') {
+            return None;
+        }
+        if self.peek(1) == Some('\\') {
+            // An escape of unknown length: walk to the closing quote, stepping over escaped pairs.
+            let mut at = 1usize;
+            while let Some(ch) = self.peek(at) {
+                match ch {
+                    '\\' => at += 2,
+                    '\'' => return Some(at + 1),
+                    _ => at += 1,
+                }
+            }
+            return None;
+        }
+        // One character between quotes, which may itself be a quote.
+        if self.peek(1).is_some() && self.peek(2) == Some('\'') {
+            return Some(3);
+        }
+        None
+    }
+
     /// Skip a `#[cfg(test)]` item entirely. Returns whether anything was skipped.
     ///
     /// The attribute may decorate a module or a single function; either way the next braced
@@ -307,8 +337,9 @@ pub fn scan_source(file: &str, source: &str) -> (Vec<Key>, Vec<Suspect>) {
             continue;
         }
         if scanner.peek(0) == Some('\'') {
-            // A character literal or a lifetime; neither holds prose.
-            scanner.at += 1;
+            // A character literal or a lifetime. Neither holds prose, but a character literal
+            // must be stepped over whole: see `char_literal_length`.
+            scanner.at += scanner.char_literal_length().unwrap_or(1);
             continue;
         }
         // Test code is fixtures and assertion messages, neither of which a user reads.
@@ -555,7 +586,16 @@ fn rust_sources(root: &Path) -> Result<Vec<(String, String)>, Error> {
             let path = entry.path();
             let name = entry.file_name().to_string_lossy().to_string();
             if path.is_dir() {
-                if matches!(name.as_str(), "target" | ".git" | "plan" | "node_modules") {
+                // `tests` and `benches` hold code that checks the product rather than code that
+                // presents text to a person, so they are out of scope for both halves of this
+                // check: a `t!` there is not a shipped string, and an assertion message is not
+                // interface prose. Inside `src`, the same exclusion is done per item by
+                // `skip_test_item`; a whole directory cannot be, because an integration test
+                // file carries no `#[cfg(test)]` of its own.
+                if matches!(
+                    name.as_str(),
+                    "target" | ".git" | "plan" | "node_modules" | "tests" | "benches"
+                ) {
                     continue;
                 }
                 stack.push(path);
@@ -592,6 +632,12 @@ fn require_shipping_catalogue(report: &mut Report, catalogues: &Catalogues) {
             .insert("vi-VN".to_owned(), report.keys.keys().cloned().collect());
     }
 }
+/// Whether a file under `locales/` describes a locale's conventions rather than its
+/// translations. Its stem ends in `.locale`, because the file is `<tag>.locale.toml`.
+fn is_conventions_file(stem: &str) -> bool {
+    stem.ends_with(".locale")
+}
+
 fn load_catalogues(root: &Path) -> Result<(Catalogues, Vec<String>), Error> {
     let dir = root.join(i18n_locales_path());
     if !dir.is_dir() {
@@ -612,11 +658,22 @@ fn load_catalogues(root: &Path) -> Result<(Catalogues, Vec<String>), Error> {
         if path.extension().map(|e| e.to_string_lossy().to_string()) != Some("toml".to_owned()) {
             continue;
         }
+        // `vi-VN.locale.toml` holds the locale's conventions -- separators, month names, group
+        // sizes -- not translations. It lives in the same directory because it describes the
+        // same language, but it is a different shape: parsing it as a catalogue of string pairs
+        // fails on the first list or number, and counting its keys as translated strings would
+        // report a coverage this catalogue does not have.
+        if is_conventions_file(&stem) {
+            continue;
+        }
         let text = std::fs::read_to_string(&path)
             .map_err(|e| Error::new(format!("could not read {}: {e}", path.display())))?;
         let parsed: BTreeMap<String, String> =
             toml::from_str(&text).map_err(|e| Error::new(format!("{}: {e}", path.display())))?;
         for defect in placeholder_defects(&parsed) {
+            defects.push(format!("{stem}: {defect}"));
+        }
+        for defect in lost_character_defects(&parsed) {
             defects.push(format!("{stem}: {defect}"));
         }
         let translated = parsed
@@ -627,6 +684,28 @@ fn load_catalogues(root: &Path) -> Result<(Catalogues, Vec<String>), Error> {
         out.insert(stem, translated);
     }
     Ok((out, defects))
+}
+
+/// Translations whose characters did not survive the trip into the file.
+///
+/// A translation is written in its own language, so a bare `?` in one whose English source has
+/// none is almost always a letter that an encoding step could not represent: the whole of
+/// "Sổ tính" arriving as "S? t?nh". Nothing else in this check can see it, because the key
+/// comparison reads only the left-hand side of each entry and never looks at a translation.
+///
+/// A question mark the English asks too is left alone, so "Discard unsaved changes?" keeps its
+/// Vietnamese question mark.
+fn lost_character_defects(entries: &BTreeMap<String, String>) -> Vec<String> {
+    let mut defects = Vec::new();
+    for (key, translation) in entries {
+        if key.contains('?') || !translation.contains('?') {
+            continue;
+        }
+        defects.push(format!(
+            "{key:?} is translated as {translation:?}, which contains `?` where the \n             English does not; a character was almost certainly lost to an encoding step",
+        ));
+    }
+    defects
 }
 
 fn placeholder_defects(entries: &BTreeMap<String, String>) -> Vec<String> {
@@ -883,10 +962,65 @@ mod localization_doc {
             "and the code must look in the directory the document names",
         );
     }
+
+    #[test]
+    fn a_conventions_file_is_not_read_as_a_catalogue() {
+        // `<tag>.locale.toml` describes separators and month names, not translations. Reading
+        // it as a catalogue fails on its first list, which is how this was found: the whole
+        // i18n check skipped, and `--no-skips` turned that into a failure.
+        assert!(super::is_conventions_file("vi-VN.locale"));
+        assert!(super::is_conventions_file("en-US.locale"));
+        assert!(!super::is_conventions_file("vi-VN"));
+        assert!(!super::is_conventions_file("en-US"));
+
+        // And one really is there, or the skip guards nothing.
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join(super::i18n_locales_path());
+        let names: Vec<String> = std::fs::read_dir(&dir)
+            .map(|entries| {
+                entries
+                    .flatten()
+                    .map(|e| e.file_name().to_string_lossy().to_string())
+                    .collect()
+            })
+            .unwrap_or_default();
+        assert!(
+            names.iter().any(|name| name.ends_with(".locale.toml")),
+            "no conventions file is present, so this skip is dead code: {names:?}",
+        );
+        assert!(
+            names.iter().any(|name| name == "vi-VN.toml"),
+            "and the catalogue it must not be confused with is gone: {names:?}",
+        );
+    }
 }
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_translation_that_lost_its_characters_is_reported_and_a_real_question_is_not() {
+        use std::collections::BTreeMap;
+        let entries: BTreeMap<String, String> = [
+            // What the corruption looks like: every diacritic replaced by a question mark.
+            ("Workbook", "S? t?nh"),
+            // A question the English asks too, which must keep its Vietnamese question mark.
+            ("Discard unsaved changes?", "Bỏ các thay đổi chưa lưu?"),
+            // Sound Vietnamese, diacritics intact.
+            ("Ready", "Sẵn sàng"),
+        ]
+        .into_iter()
+        .map(|(k, v)| (k.to_owned(), v.to_owned()))
+        .collect();
+
+        let defects = super::lost_character_defects(&entries);
+        assert_eq!(defects.len(), 1, "{defects:?}");
+        assert!(
+            defects[0].contains("Workbook"),
+            "the report must name the entry it is talking about: {defects:?}",
+        );
+    }
+
     use super::*;
 
     fn keys_of(source: &str) -> Vec<String> {

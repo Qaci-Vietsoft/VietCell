@@ -3,10 +3,37 @@
 VietCell is a self-reliant spreadsheet application written in pure Rust, targeting Microsoft
 Excel's documented behaviour as its parity goal, with Vietnamese (vi-VN) as a first-class locale.
 
-The Rust foundation is being implemented; the desktop application has not been built yet.
+The native desktop application and CLI are runnable. Verified implementation progress and
+remaining gaps are recorded in [`docs/demo-progress.md`](docs/demo-progress.md).
 Every change below has OpenSpec planning artifacts (proposal, spec deltas, design, tasks).
 Implementation progress is recorded in its task list. Shared VietSoft design and launcher
 constraints are reconciled in [`docs/vietsoft-integration.md`](docs/vietsoft-integration.md).
+
+## Delivery priority
+
+The operator's delivery order, confirmed 2026-12-10, is **MVP / Must, then
+Beta / Should, then GA / Could**. The source of scope is the 48 supplied rows in
+[`docs/reference/cel-demo-scope.json`](docs/reference/cel-demo-scope.json): 37 MVP rows,
+8 Beta rows and 3 GA rows. A source marker such as `C` or `C+M` is not implementation evidence.
+
+Stay in the MVP phase until every MVP row has its requested behaviour implemented and
+validated, with evidence and remaining limitations recorded. Partial rows remain outstanding.
+Only then start the Beta / Should feature queue. After all Beta rows are implemented and
+validated, continue directly to the GA / Could queue. Apply the same completion and evidence
+requirements to each phase. Dependencies needed for the active phase may be implemented
+earlier; this does not promote an unrelated feature from a later phase.
+The change dependencies below still determine the technical order within each phase.
+
+Before implementing each feature, inspect the pinned GridCraft source for existing backend,
+interface, file-codec and test implementations. Reuse all compatible, commercially permitted
+components to accelerate delivery, adapting them to VietCell commands, models and Vietnamese
+interface. Check the applicable terms for code and assets, preserve required licence notices
+and provenance in `ATTRIBUTION.md` and `third_party`, and validate the integrated behaviour.
+
+The initial [GA source review](docs/reference/gridcraft-ga-candidates.json) records candidates
+at revision `0f2589bfef85b5a6abb4feef6ec3ce2831215e40`. Source availability is not evidence
+of a completed VietCell feature. In particular, Slicer source was located, while Timeline
+availability remains unconfirmed in the inspected snapshot.
 
 ## Project constraints
 
@@ -77,7 +104,7 @@ names them. Do not read the Requires column as a clean build order on its own.
 | 14 | `formula-auditing-and-view-modes` | 1, 4, 6, 9 | — | 3 |
 | 15 | `sharing-and-version-history` | 1, 3, 6, 9 | — | 3 |
 | 16 | `python-mode` | 1, 4, 6 | — | 2 |
-| 17 | `runnable-shell-and-feature-reachability` | 1 | needs group 1 of 3 (tasks 1.1–1.6) for cell storage | 2 |
+| 17 | `runnable-shell-and-feature-reachability` | 1 | needs the cell storage of group 1 of 3 (tasks 1.1–1.4 and 1.6; 1.5's code is in place, its box waits on a save path) | 2 |
 
 71 capabilities in total, each with its own spec delta file. Changes 1 to 10 are the parity and
 foundation set; 11 to 16 were added after a feature-by-feature audit against the Microsoft and

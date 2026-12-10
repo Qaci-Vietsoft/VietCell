@@ -1,0 +1,226 @@
+# Testing the interface
+
+Interface behaviour is asserted in three ways, and the order below is the order of preference.
+
+**The accessibility tree is preferred.** It is what assistive technology actually consumes, so an
+assertion on it checks the thing a person relies on rather than a picture of it. It also survives
+changes nobody cares about: a margin moving, a colour being renamed, a control being reordered.
+A drawing can look correct while exposing nothing at all, and that failure is invisible to a
+comparison of images.
+
+**Drawn output is compared only where the drawing is the behaviour.** A recording breaks on any
+change to any pixel, so every case costs attention for the life of the project. Two cases earn
+that; a third would have to argue for itself.
+
+**Some things no automated test here can judge.** Those are listed last, and they are listed so a
+contributor knows they are their responsibility rather than assuming the suite covered them.
+
+## Asserted on the accessibility tree
+
+- `every_control_exposes_its_role_its_state_and_whether_it_is_editable` — every control reports a
+  role a person can act on, the cell editor reports itself editable, and undo on a document with
+  no history reports itself unavailable rather than merely looking greyed.
+- `a_control_with_no_name_fails_the_run_and_is_named` — a control with no accessible name fails
+  the run, and the failure says which widget. Every other test in the suite leans on this guard
+  being active, which is why it is asserted rather than assumed.
+- `control_names_come_from_the_translation_system` — a control carries the Vietnamese
+  catalogue's wording and none carries the untranslated English source, so a label that skipped
+  the translation system fails.
+
+## Asserted on the document, with no display
+
+- `typing_into_a_cell_reads_back_with_no_display_present` — the interface runs, accepts typed
+  characters and commits them through the command layer with `DISPLAY` and `WAYLAND_DISPLAY`
+  absent from the environment. The check runs in a child process, because removing a variable
+  in-process is `unsafe` in this edition and the workspace forbids that.
+- `one_frame_reads_cells_in_proportion_to_the_viewport_not_the_sheet` — a value in the sheet's
+  last cell does not change how many cells one frame reads, and one frame reads a millionth of
+  the sheet or less. Stated as a relation between two runs rather than as a number we chose, so
+  it does not break when the window size or a row height changes.
+- `arrow_keys_move_the_selection_and_stop_at_the_sheet_edge` — an arrow key moves the selection
+  through the command layer, and at the top edge it stays put rather than wrapping to the last
+  row. The movement set itself, including the page and Home/End cases at all four bounds, is
+  covered by unit tests on `grid::selection`, which is a pure function and needs no interface.
+
+## Asserted on the editing surfaces
+
+- `text_typed_in_one_surface_appears_in_the_other_and_reaches_the_cell` — while a cell is being
+  edited there are two editable surfaces, the cell and the formula bar, they show the same text,
+  and committing puts the value in the cell under Vietnamese decimal conventions.
+- `committing_an_edit_goes_through_the_command_layer` — the edit leaves undo history, which only
+  an executed command records. It also asserts a freshly opened document has nothing to undo, so
+  the check cannot pass on a document that already had history.
+
+## Asserted on undo and redo
+
+- `undo_restores_the_cell_and_the_selection_and_redo_reapplies_it` — after an edit on B1, Ctrl+Z
+  restores both what the cell held and where the selection was, and Ctrl+Y reapplies it. The
+  selection half matters because a restored value under a moved cursor makes the next action
+  unpredictable.
+- `undo_is_reachable_by_a_control_as_well_as_by_the_keyboard` — clicking the control named
+  "Hoàn tác" does what the shortcut does, so neither path is the only way in.
+
+## Asserted on the status area
+
+Read from the drawn text rather than from the accessibility tree, because the status area is
+prose and not a control: there is no widget name to ask for.
+
+- `a_partial_outcome_says_what_was_not_done_and_does_not_read_as_success` — the text names both
+  the part that was done and the part that was not, and contains none of the wording a completed
+  command gets.
+- `an_unsupported_outcome_says_so_and_does_not_read_as_success` — it says it is not supported and
+  says what, translated.
+- `a_completed_command_is_the_only_thing_that_reads_as_success` — a completed command does carry
+  that wording, so the two comparisons above are comparing against something real.
+- `an_invalid_formula_reaches_the_status_area_from_a_real_command` — typing a formula is
+  declined by the registry rather than silently accepted, so the path is exercised end to end and
+  not only through a constructed outcome.
+
+## Asserted as reachability demonstrations
+
+One per binding, found by name by `cargo xtask reachability`: a test called `reaches_<command>`
+demonstrates that command. Each activates the control a person would use and asserts the document
+changed through the session rather than on screen, because a control that repainted something
+without executing its command would pass a visual check. Finding the control by its translated
+name is also what makes renaming a control fail its test instead of silently unbinding the
+command.
+
+- `reaches_file_new` — the new workbook control opens a document rather than leaving the old one.
+- `reaches_history_undo` — the undo control undoes.
+- `reaches_history_redo` — the redo control reapplies what undo took away.
+- `reaches_document_close` — the close control closes, when there is nothing unsaved to lose.
+- `reaches_cell_set` — the editing surface reaches the cell command.
+- `reaches_selection_set` — clicking a cell in the grid reaches the selection command.
+- `the_toolbar_is_built_from_the_binding_table_and_not_alongside_it` — the toolbar draws exactly
+  as many controls as the table declares, so removing an entry removes a control and the table
+  cannot be accurate while the interface is wrong.
+
+## Asserted on the interface source
+
+Some rules are about what the code may contain rather than about what it does, and reading the
+source is the only way to state them for every path at once rather than for the paths a test
+happens to exercise.
+
+- `the_interface_changes_the_document_only_through_session_execute` — of everything the shell asks
+  of its session, only `execute` may change anything. A control that bypassed the command layer
+  would work on screen and be unreachable from automation, which is the failure this prevents.
+- `no_colour_is_written_outside_the_token_module` — no colour literal appears anywhere but
+  `theme.rs`, so a theme can change every colour the shell draws. Contrast itself is asserted in
+  `theme.rs`: every one of the seven foregrounds on each of the three backgrounds clears 4.5:1,
+  and a colour token in neither list must be recorded as not being a text pair, which is where
+  the 1px divider is accounted for.
+
+## Compared as drawn output
+
+Recordings live under `crates/ui/tests/recorded/`. They are produced by this repository's own
+code, including the GridCraft widgets attributed in ATTRIBUTION.md. To re-record after an intended change:
+
+```text
+UPDATE_SNAPSHOTS=1 cargo test -p vietcell-ui --test it matches_its_recording
+```
+
+The previous image is kept as `<case>.old.png`. A failed comparison leaves `<case>.new.png` and
+`<case>.diff.png`; all three are gitignored, and only the recordings are committed.
+
+- `the_shell_with_an_empty_workbook_matches_its_recording` — the shell over an empty workbook.
+- `a_committed_value_matches_its_recording` — the same shell after a value is committed to A1.
+- `an_altered_drawing_fails_names_the_case_and_leaves_both_images` — a changed drawing fails the
+  comparison, the failure names the case, and both the produced image and the difference are left
+  behind. Run against a throwaway copy of a recording, so the committed ones are untouched.
+
+## Asserted about this document
+
+- `every_test_in_this_suite_is_named_in_the_document` — every `#[test]` in the suite is named
+  above. A test the document never mentions means the hand-checked list below may be asking a
+  contributor to check something already covered.
+- `nothing_listed_as_hand_checked_has_an_automated_test` — nothing in the hand-checked list names
+  a test that exists, so the list cannot quietly become a list of things that are in fact
+  automated.
+
+## Sheet operations
+
+- `reaches_sheet_add` ? creates a sheet through its menu and dialog.
+- `reaches_sheet_activate` ? selects a sheet by its tab.
+- `reaches_sheet_rename` ? renames the active sheet and edits it afterwards.
+- `reaches_sheet_copy` ? copies a sheet with data.
+- `reaches_sheet_move` ? changes tab order using an exact position.
+- `reaches_sheet_delete` ? deletes a sheet and restores it with undo.
+- `reaches_sheet_visibility` ? hides and shows a sheet while keeping a visible selection.
+- `reaches_sheet_tab_colour` ? sets a tab colour through the dialog.
+
+- `sheet_dialog_escape_cancels_without_changing_the_workbook` ? Escape cancels a sheet dialog and returns to editing.
+
+## Reused ribbon
+
+- `borrowed_ribbon_switches_tabs_and_reports_unavailable_controls_as_disabled` ? the reused
+  ribbon switches all tabs and exposes unavailable commands as disabled controls.
+- `borrowed_ribbon_dispatches_sheet_commands_and_can_collapse_for_editing` ? a ribbon control
+  opens a real sheet command dialog; collapsing the ribbon keeps cell editing usable.
+
+The file ribbon dispatches real commands through an injected native picker:
+`reaches_file_open`, `reaches_file_save`, `reaches_file_save_as`, and
+`reaches_file_export_csv` check imported values and the bytes written on disk.
+`cancelling_native_path_selection_keeps_changes_and_creates_no_file` checks cancellation.
+
+Home controls are exercised against document styles, values and undo: `reaches_home_bold`, `reaches_home_italic`, `reaches_home_underline`, `reaches_home_align_left`, `reaches_home_align_center`, `reaches_home_align_right`, `reaches_home_wrap_text`, `reaches_home_fill_color`, `reaches_home_font_color`, `reaches_home_font_name`, `reaches_home_font_size`, `reaches_home_borders`, `reaches_home_currency`, `reaches_home_percent`, `reaches_home_decimal_increase`, `reaches_home_decimal_decrease`, `reaches_home_clear`, `reaches_home_fill_down`.
+
+`reaches_file_from_template` creates the class-list workbook through the template gallery.
+`csv_preview_can_preserve_columns_as_text_and_cancel_without_opening_a_document` checks preview cancellation and text typing before commit.
+
+`reaches_insert_hyperlink` and `reaches_insert_remove_hyperlink` exercise link creation,
+undo and removal through the Insert ribbon, checking document links and Vietnamese display text.
+
+`reaches_file_export_ods` exports Vietnamese text, opens the ODS through File, edits it and
+saves as XLSX, then checks the original ODS bytes. `reaches_home_number_format` changes
+the display code and undoes it. `reaches_insert_symbol` chooses a gallery character,
+appends it to text and undoes the insertion.
+
+`reaches_data_set_locale` switches number and date display between English and Vietnamese
+in File settings, preserving cell values and undo history.
+
+`reaches_edit_format_painter` copies a source cell's style onto a blank destination.
+`reaches_home_clear_format` keeps the value and undoes the format reset.
+`reaches_home_fill_right` fills a selected horizontal range and undoes the edit.
+
+`reaches_edit_find` uses Ctrl+F to search without Vietnamese accents and verifies
+that the matching cell becomes active while its content is retained.
+
+`reaches_edit_copy`, `reaches_edit_cut` and `reaches_edit_paste` drive the Home controls,
+clipboard host events and undo. The headless paste test supplies the native event that follows
+the viewport clipboard request.
+
+`reaches_home_auto_sum`, `reaches_formula_insert_function` and
+`reaches_formula_recalculate` drive formula controls, verify calculated values and undo.
+
+`reaches_formula_calculation_mode` selects manual calculation in the formula controls.
+
+`reaches_formula_define_name` creates a name from the selection, selects it in the manager
+and edits its definition. `reaches_formula_delete_name` selects a name, deletes it and undoes.
+
+`ctrl_f1_returns_space_to_the_sheet_without_interrupting_editing` checks ribbon collapse,
+extra visible rows, continued cell editing and restoring the ribbon with Ctrl+F1.
+`compact_home_keeps_fourteen_readable_rows_and_named_controls_on_small_windows` checks
+720/1000/1440px windows, dense-grid usability and accessible format-toggle state.
+`formula_bar_function_button_inserts_a_calculated_formula` exercises the formula bar action
+through the function dialog and verifies its calculated result.
+
+Windows drawing comparisons require zero differing pixels. The Linux software renderer is
+allowed six failing pixels at the existing colour threshold, measured in run 48589188965
+for both compact-UI cases. An intentionally changed drawing must still fail and leave its
+comparison images. CI uploads failed comparison images for inspection.
+
+## Checked by hand
+No automated test in this repository covers these. A contributor changing the interface is
+responsible for them.
+
+- Whether a Vietnamese label reads naturally, rather than merely being present and spelled with
+  its diacritics. The translation check can see that a string was translated and that its
+  characters survived; it cannot judge wording.
+- Whether the window opens, resizes, moves between monitors and closes under a real window
+  manager. The harness never opens a window.
+- Whether a screen reader announces what the tree exposes, in the order a person expects. The
+  tree is asserted; no screen reader is driven.
+- Whether the embedded font renders a vowel carrying both a diacritic and a tone mark legibly at
+  small sizes. Glyph coverage is checked; rendering quality is not.
+- Whether two colours are distinguishable to someone with a colour vision deficiency. Contrast
+  ratios are computable and will be checked; perceptual distinguishability is not.

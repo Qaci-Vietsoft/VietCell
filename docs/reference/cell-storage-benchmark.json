@@ -1,0 +1,19 @@
+{
+  "logical_cores": 22,
+  "cells": 1000000,
+  "bands": 16,
+  "estimated_content_bytes": 136000000,
+  "populate_ms": 159,
+  "snapshot_ns": 12,
+  "one_cell_edit_after_snapshot_us": 3223,
+  "copied_bands_per_edit": 1,
+  "bulk_one_band_us": 2739,
+  "copied_bands": 1,
+  "visible_window_us": 763,
+  "visible_cells": 1681,
+  "date": "2026-12-10",
+  "os": "Windows x64",
+  "rust": "1.100",
+  "command": "cargo bench -p vietcell-model --bench cells",
+  "scope": "numeric-cell storage only; not file I/O or GUI"
+}

@@ -1,0 +1,3 @@
+vietcell-cli list [--json]
+vietcell-cli run <command> [name=value ...] [--json]
+vietcell-cli script [--json]

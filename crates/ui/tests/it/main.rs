@@ -1,0 +1,52 @@
+//! Interface tests, all of which run with no display.
+//!
+//! The harness lays out and draws into a buffer, so these pass on a machine with no X server, no
+//! Wayland compositor and no window manager. `support::no_display` proves that rather than
+//! assuming it.
+#[cfg(test)]
+mod support;
+
+#[cfg(test)]
+mod accessibility;
+
+#[cfg(test)]
+mod commands;
+
+#[cfg(test)]
+mod editing;
+
+#[cfg(test)]
+mod history;
+
+#[cfg(test)]
+mod status;
+
+#[cfg(test)]
+mod reachability;
+
+#[cfg(test)]
+mod documented;
+
+#[cfg(test)]
+mod viewport;
+
+#[cfg(test)]
+mod drawn;
+
+#[cfg(test)]
+mod headless;
+
+#[cfg(test)]
+mod ribbon;
+
+#[cfg(test)]
+mod files;
+
+#[cfg(test)]
+mod home;
+
+#[cfg(test)]
+mod insert;
+
+#[cfg(test)]
+mod clipboard;

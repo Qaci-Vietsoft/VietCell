@@ -121,6 +121,14 @@ impl CommandOutcome {
                 )
                 .text
             }
+            Outcome::FailedWithContext { reason, arguments } => {
+                let mut values = vietcell_i18n::Arguments::new();
+                for (name, value) in arguments {
+                    values = values.with(*name, value);
+                }
+                let reason = catalogue.translate_formatted(reason, &values).text;
+                t!(catalogue, "Failed: {reason}", reason = reason).text
+            }
         };
         let text = match &self.diagnostic {
             Some(Diagnostic::Parameter(error)) => error.format(catalogue),
@@ -261,6 +269,11 @@ pub enum Outcome {
     Unsupported { what: &'static str },
     /// It could not run, or ran and failed. The document is unchanged.
     Failed { reason: String },
+    /// The same failure kind, with a translation template and untranslated user data.
+    FailedWithContext {
+        reason: &'static str,
+        arguments: Vec<(&'static str, String)>,
+    },
 }
 
 impl Outcome {
@@ -290,7 +303,7 @@ impl Outcome {
             Self::DoneWithWarnings { .. } => "done-with-warnings",
             Self::Partial { .. } => "partial",
             Self::Unsupported { .. } => "unsupported",
-            Self::Failed { .. } => "failed",
+            Self::Failed { .. } | Self::FailedWithContext { .. } => "failed",
         }
     }
 
@@ -298,7 +311,10 @@ impl Outcome {
     pub fn warnings(&self) -> &[Warning] {
         match self {
             Self::DoneWithWarnings { warnings } | Self::Partial { warnings, .. } => warnings,
-            Self::Done | Self::Unsupported { .. } | Self::Failed { .. } => &[],
+            Self::Done
+            | Self::Unsupported { .. }
+            | Self::Failed { .. }
+            | Self::FailedWithContext { .. } => &[],
         }
     }
 
@@ -315,6 +331,15 @@ impl Outcome {
     pub fn failed(reason: impl Into<String>) -> Self {
         Self::Failed {
             reason: reason.into(),
+        }
+    }
+    pub fn failed_with<const N: usize>(
+        reason: &'static str,
+        arguments: [(&'static str, String); N],
+    ) -> Self {
+        Self::FailedWithContext {
+            reason,
+            arguments: arguments.into_iter().collect(),
         }
     }
 }

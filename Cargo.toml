@@ -6,7 +6,7 @@
 
 [workspace]
 resolver = "3"
-members = ["crates/core", "crates/engine", "crates/i18n", "xtask"]
+members = ["crates/core", "crates/engine", "crates/i18n", "crates/numfmt", "crates/model", "crates/io", "crates/ui", "apps/vietcell", "apps/vietcell-cli", "xtask"]
 
 [workspace.package]
 edition = "2024"
@@ -20,6 +20,9 @@ repository = "https://github.com/Qaci-Vietsoft/VietCell"
 # Default features, which is where `from_str` lives. Reading a catalogue or a policy file into a
 # map is the only thing VietCell asks of this crate, and that is the serde integration.
 toml = "1"
+egui = { version = "=0.37.0", default-features = false }
+eframe = { version = "=0.37.0", default-features = false, features = ["accesskit", "clipboard", "wgpu", "x11", "wayland"] }
+egui_kittest = { version = "=0.37.0", default-features = false, features = ["wgpu", "snapshot"] }
 
 # `forbid`, not `deny`: forbid also rejects a local `allow(unsafe_code)`, which is what the
 # "exemption attribute fails the build" scenario requires. VietCell declares no exempt module.
@@ -40,3 +43,12 @@ indexing_slicing = "deny"
 # document.
 [profile.release]
 panic = "unwind"
+
+# Immediate-mode layout and painting must keep up with input in development too. Keep our
+# crates quick to rebuild while optimising toolkit dependencies and omitting their debug data.
+[profile.dev]
+opt-level = 1
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+

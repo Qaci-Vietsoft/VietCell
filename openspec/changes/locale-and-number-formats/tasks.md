@@ -2,22 +2,22 @@
 
 ## 1. Locale data and loading
 
-- [ ] 1.1 Define the `Locale` structure and its required conventions in
+- [x] 1.1 Define the `Locale` structure and its required conventions in
   `crates/i18n/src/locale.rs`, with a loader that rejects an incomplete definition; verify a
   fixture locale missing the grouping separator fails to load naming that convention.
-- [ ] 1.2 Add the locale files `crates/i18n/locales/en-US.toml` and
+- [x] 1.2 Add the locale files `crates/i18n/locales/en-US.toml` and
   `crates/i18n/locales/vi-VN.toml` with every required convention, and a build-time validation
   step in `crates/i18n/build.rs`; verify the build fails when a required key is removed from
   either file.
-- [ ] 1.3 Assert the vi-VN values in `crates/i18n/tests/it/main.rs` — comma decimal, dot
+- [x] 1.3 Assert the vi-VN values in `crates/i18n/tests/it/main.rs` — comma decimal, dot
   grouping, three-digit groups, semicolon list separator, đồng symbol trailing with a
   non-breaking space, day-month-year order, 24-hour time, Monday first; verify each as its own
   assertion so a regression names the convention.
-- [ ] 1.4 Implement locale selection in `crates/engine/src/locale.rs` — explicit user setting,
+- [x] 1.4 Implement locale selection in `crates/engine/src/locale.rs` — explicit user setting,
   otherwise the operating system's regional setting, otherwise the documented default — with the
   substitution reported in the result; verify an unknown system locale activates the default and
   the report names both the requested and the used locale.
-- [ ] 1.5 Implement the `data.setLocale` command in `crates/engine/src/cmd/data_locale.rs`,
+- [x] 1.5 Implement the `data.setLocale` command in `crates/engine/src/cmd/data_locale.rs`,
   changing display without rewriting stored values and adding no undo step; verify cell values
   are byte-identical after a locale switch and that history length is unchanged.
 - [ ] 1.6 Store and report the workbook's authoring locale in `crates/model/src/workbook.rs`
@@ -31,44 +31,105 @@
 
 ## 2. Format-code parsing
 
-- [ ] 2.1 Create `crates/numfmt` (`vietcell-numfmt`, layer 0) with `parse.rs` splitting a code
+- [x] 2.1 Create `crates/numfmt` (`vietcell-numfmt`, layer 0) with `parse.rs` splitting a code
   into at most four sections and applying the documented fallbacks for one, two and three
   sections; verify a two-section code formats a negative with its second section, a four-section
   code uses its fourth for text, and a five-section code fails naming the count.
-- [ ] 2.2 Implement digit, optional-digit and aligning-space placeholders in
+- [x] 2.2 Implement digit, optional-digit and aligning-space placeholders in
   `crates/numfmt/src/parse/digits.rs`; verify the integer part is never truncated, a fractional
   third decimal of 5 rounds the second up, and an optional fractional placeholder omits a
   trailing zero and its separator.
-- [ ] 2.3 Implement grouping, thousands scaling and percent in
+- [x] 2.3 Implement grouping, thousands scaling and percent in
   `crates/numfmt/src/parse/scale.rs`; verify a trailing grouping separator scales by a thousand
   with the stored value unchanged, and that 0.075 under a one-decimal percent code displays as
   7.5 with the locale decimal separator.
-- [ ] 2.4 Implement date and time patterns with minute-versus-month resolved during parsing in
+- [x] 2.4 Implement date and time patterns with minute-versus-month resolved during parsing in
   `crates/numfmt/src/parse/datetime.rs`; verify the same letter resolves to minutes after an hour
   pattern and to a month after a day pattern, and that a text value under a date code is not
   converted.
-- [ ] 2.5 Implement bracketed elapsed-time patterns in `crates/numfmt/src/parse/elapsed.rs`;
+- [x] 2.5 Implement bracketed elapsed-time patterns in `crates/numfmt/src/parse/elapsed.rs`;
   verify a 30-hour serial shows 30 under an elapsed pattern and 6 under an ordinary one.
-- [ ] 2.6 Implement fraction and scientific forms in `crates/numfmt/src/parse/forms.rs`; verify a
+Three things group 2 settled that are not yet cross-checked anywhere, recorded here rather
+than left implicit:
+
+- **No `Moment` can be built yet.** `crates/numfmt` is layer 0, so it cannot reach
+  `vietcell-core`, where `serial::split(serial, system)` turns a serial into a `NaiveDate` and
+  a `NaiveTime`. The adapter from those to `datetime::Moment` has to live in a crate above
+  both, which is `vietcell-model` or higher, and it lands with task 3.1. Until it does,
+  nothing downstream can call `datetime::render`.
+- **The Monday-first weekday convention is declared, not verified.** `Moment.weekday` documents
+  `0 = Monday`, and `chrono`'s `Weekday::num_days_from_monday()` is the matching source, so the
+  adapter above has exactly one correct spelling. The tests here pass the weekday in as input,
+  so they would pass under a Sunday-first convention too; `ddd` and `dddd` would then render one
+  day out with nothing to catch it. The cross-check belongs with the adapter and with task 1.3.
+- **Elapsed and ordinary patterns take different inputs, on purpose.** `elapsed::render` takes a
+  serial because `[h]` over thirty hours is 30, which `Moment.hour` (6) cannot express;
+  `datetime::render` takes a decomposed `Moment`. Composition in task 3.1 dispatches on
+  `elapsed::is_elapsed` first and `datetime::is_temporal` second.
+
+Task 2.7 removed the limitation recorded against `scale::render` for literal placement:
+`literal::pieces` keeps text on both sides of the number, so `"US$ "#,##0" chan"` lays out in
+order. `scale::render` still places the digit block at the first placeholder; it is the older
+path, and task 3.1 composes the two so there is one route rather than two.
+
+- [x] 2.6 Implement fraction and scientific forms in `crates/numfmt/src/parse/forms.rs`; verify a
   two-digit denominator limit picks the nearest fraction under 100 and that a scientific code
   requiring a sign shows the exponent sign and digit count it specifies.
-- [ ] 2.7 Implement literals, quoting, escaping, repeat-and-fill and width padding in
+- [x] 2.7 Implement literals, quoting, escaping, repeat-and-fill and width padding in
   `crates/numfmt/src/parse/literal.rs`; verify repeat fills a widened column with its character
   and that padding reserves width without drawing the character.
 - [ ] 2.8 Implement section colours and comparison conditions in
   `crates/numfmt/src/parse/select.rs`; verify a red negative section colours only the displayed
   text, a condition selects a later section when it does not match, and an undocumented colour
   name fails leaving the previous format in place.
-- [ ] 2.9 Add the hostile-input sweep for format codes in `crates/numfmt/tests/it/main.rs`
+- [x] 2.9 Add the hostile-input sweep for format codes in `crates/numfmt/tests/it/main.rs`
   (empty code, unbalanced brackets and quotes, 100,000-character codes, nested conditions,
   embedded NUL); verify each returns an error and none panics.
 
+Task 2.8 is implemented and deliberately left open. `select::read` refuses an undocumented
+colour naming the word written, and `select::choose` fails with it rather than skipping the
+bracket, so both halves that live in this crate are checked. The clause's remaining half --
+that the cell keeps the format it already had -- is a property of the command that applies a
+format to a cell, and no such command exists yet. It lands with group 3 and the engine work.
+Ticking now would report a clause nobody checked as checked.
+
+Task 2.9 is done. The sweep in `crates/numfmt/tests/it/main.rs` covers the empty code,
+unbalanced brackets and quotes, hundred-thousand-character codes, nested and malformed
+conditions, fifty thousand nested brackets, embedded NUL and a zero-width space, over
+eighteen values including the subnormals and the infinities.
+
+It has earned its place three times: it found a non-finite value rendering as `0,00` -- zeros
+supplied by the placeholders rather than by the value -- a quadratic meridiem scan that took
+three minutes over a long code and now takes under a second, and it holds the line that an
+unreadable bracket is refused rather than silently dropped.
+
 ## 3. Formatting values
 
-- [ ] 3.1 Implement `format(value, &Format, &Locale, width)` in
+- [x] 3.1 Implement `format(value, &Format, &Locale, width)` in
   `crates/numfmt/src/format.rs` as a pure function taking the locale explicitly, with a
   documented unconstrained-width variant; verify the same value and code produce different
   grouping under en-US and vi-VN from one call site.
+Task 3.1's signature is not the one written. The task asks for `&Locale` meaning
+`vietcell_i18n::Locale`, and a value meaning `vietcell_core::Value`. Neither is reachable:
+`layers.toml` fails a same-layer edge, and `vietcell-core`, `vietcell-i18n` and
+`vietcell-numfmt` are all layer 0. The inputs are therefore this crate's own --
+`format::Subject`, a deliberately lossy view of a cell value, and `format::Conventions`, the
+three locale values a formatter actually reads. The adapter from the real types is a few lines
+in the first crate that can see both, which is `vietcell-engine`, and it lands when a cell is
+displayed. Everything the clause asks for holds: the function is pure, the conventions are an
+argument, and `format_unconstrained` is the documented no-width variant.
+
+Three defects were found writing it, each by a test of the clause rather than by reading:
+
+- A single-section code lost the minus sign. The digit placeholders render a magnitude, so an
+  unsigned section's sign is the formatter's to supply; only a section with its own sign text
+  may keep it.
+- `*.` and `_.` were read as decimal points. Both take the next character as an argument, so
+  `Digits::parse` put every placeholder of `*.#,##0` into the fraction and `Scale::parse` would
+  have divided `*,0` by a thousand.
+- A section of literal text only, such as a condition's `"cao"`, had the number appended to it.
+  A section with no placeholder shows its words and nothing else.
+
 - [ ] 3.2 Implement the General format, including the fixed-to-scientific switch and the
   width-overflow marker, in `crates/numfmt/src/general.rs`; verify a very large number in a
   narrow column shows scientific, a date too wide shows the overflow marker and recovers on

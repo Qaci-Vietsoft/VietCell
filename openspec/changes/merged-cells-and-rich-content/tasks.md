@@ -2,9 +2,21 @@
 
 ## 1. Merge model and its invariants
 
-- [ ] 1.1 Implement the merged-area set with the non-overlap invariant and a containing-area index in
+- [x] 1.1 Implement the merged-area set with the non-overlap invariant and a containing-area index in
   `crates/model/src/merge.rs`; verify one record is stored with no per-cell flag, an overlapping
   merge applies the documented rule reporting which, and a one-cell merge is refused.
+The overlap rule the spec requires to be documented, and is: a merge that fully contains an
+existing area absorbs it, and a partial overlap is refused naming the area in the way. Full
+containment takes nothing apart -- every cell that was merged stays merged and the area simply
+grows. A partial overlap would leave part of somebody else's area unmerged as a side effect of
+a request about other cells, which is a change nobody asked for. Either outcome is reported,
+because "merged" and "merged, and I took over something you made" are different answers.
+
+A file may hold what a request would be refused, so the reader has its own door
+(`insert_from_file`): there is no user to ask and no request to refuse, and dropping one
+overlapping area beats failing the whole open. It reports what it dropped so the caller can
+warn.
+
 - [ ] 1.2 Implement merge and unmerge with the content-loss warning in
   `crates/engine/src/cmd/merge.rs`; verify a merge discarding two values warns naming those cells
   and discards nothing until confirmed, an automation call without an explicit discard flag fails

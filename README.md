@@ -3,11 +3,22 @@
 A self-reliant spreadsheet application written in pure Rust, targeting Microsoft Excel's
 documented behaviour as its parity goal, with Vietnamese (vi-VN) as a first-class locale.
 
-**The Rust foundation is being implemented.** The workspace has core address/value types,
-translation support, registered commands and a toolkit-free session/history layer. There is
-no desktop spreadsheet application yet. Panic recovery, the scripted two-epoch integration
-checks and hosted Windows/Ubuntu CI are verified; details are tracked in the
-[task list](openspec/changes/foundation-core-and-command-model/tasks.md).
+**A minimal native spreadsheet and CLI are runnable.** You can create workbooks, edit cells
+with Vietnamese numeric input, navigate, undo/redo, and add, rename, copy, move, hide/show,
+delete and colour sheet tabs. These use the same registered engine commands.
+The File ribbon creates classroom templates, opens/saves XLSX, previews CSV/TSV and exchanges
+ODS values. Home applies custom number formats and Insert provides cell links and symbols.
+File settings switch the display locale. Formulas now calculate with automatic/manual modes,
+F9, dynamic arrays, relative fill/copy, AutoSum, defined names and a searchable function library. See
+[formula support](docs/formulas.md) for verified examples and limits. The 48 requested CEL rows
+remain the full scope; this runnable shell is an early milestone, not feature parity.
+See [demo progress](docs/demo-progress.md) for verified behaviour and remaining work.
+
+Run the desktop app with `cargo run -p vietcell`. List headless commands with
+`cargo run -p vietcell-cli -- list --json`.
+Pass a workbook path to the desktop executable to open it on launch. Ctrl+F1 toggles the
+ribbon. Windows preview downloads and packaging instructions are described in
+[Windows preview](docs/windows-preview.md); the complete MVP is still in progress.
 
 ## Where to start
 

@@ -1,0 +1,18 @@
+[package]
+name = "vietcell-numfmt"
+version = "0.1.0"
+description = "Number-format codes: turning a stored value and a format code into the text a person reads."
+publish = false
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"

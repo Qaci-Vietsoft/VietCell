@@ -1,0 +1,840 @@
+pub mod history;
+pub mod status;
+use crate::{
+    commands::bindings::{self, PathKind},
+    editor::{self, Editor, Surface},
+    fonts,
+    grid::{self, GridState},
+    gridcraft::ribbon,
+    sheet_tabs, theme,
+};
+use egui::{Id, Key, RichText};
+use vietcell_core::addr::CellAddr;
+use vietcell_engine::{
+    Session,
+    cmd::{self, CommandOutcome, ParamValue, ParamValues, State},
+};
+use vietcell_i18n::{Catalogue, t};
+use vietcell_model::{Workbook, sheet::Sheet};
+
+pub struct Shell {
+    session: Session,
+    catalogue: Catalogue,
+    editor: Editor,
+    grid: GridState,
+    last: Option<CommandOutcome>,
+    bound_message: bool,
+    confirm_close: bool,
+    sheet_dialog: Option<sheet_tabs::Dialog>,
+    ribbon: ribbon::RibbonState,
+    file_picker: Box<dyn crate::files::FilePicker>,
+    conversion: Option<crate::files::Conversion>,
+    text_import: Option<crate::files::Import>,
+    template: Option<&'static str>,
+    settings_locale: Option<&'static str>,
+    clipboard_output: Option<String>,
+    request_paste: bool,
+    window_title: String,
+}
+impl Shell {
+    pub fn new(ctx: &egui::Context) -> Result<Self, Box<dyn std::error::Error + Send + Sync>> {
+        fonts::install(ctx);
+        theme::install(ctx);
+        let mut session = Session::new(cmd::workbook::registry()?)?;
+        session.execute("file.new", ParamValues::new());
+        Ok(Self::from_session(session, Catalogue::vietnamese()?))
+    }
+    pub fn from_session(session: Session, catalogue: Catalogue) -> Self {
+        let mut shell = Self {
+            session,
+            catalogue,
+            editor: Editor::default(),
+            grid: GridState::default(),
+            last: None,
+            bound_message: false,
+            confirm_close: false,
+            sheet_dialog: None,
+            ribbon: ribbon::RibbonState::default(),
+            file_picker: Box::new(crate::files::NativePicker),
+            conversion: None,
+            text_import: None,
+            template: None,
+            settings_locale: None,
+            clipboard_output: None,
+            request_paste: false,
+            window_title: String::new(),
+        };
+        shell.sync_editor();
+        shell
+    }
+    pub fn session(&self) -> &Session {
+        &self.session
+    }
+    pub fn with_file_picker(mut self, picker: impl crate::files::FilePicker + 'static) -> Self {
+        self.file_picker = Box::new(picker);
+        self
+    }
+    /// Open a document supplied by the launcher or a command-line file argument.
+    pub fn open_file(&mut self, path: &std::path::Path) -> bool {
+        if !self.commit() {
+            return false;
+        }
+        let opened = self.execute(
+            "file.open",
+            ParamValues::new().with("path", ParamValue::Text(path.display().to_string())),
+        );
+        self.sync_editor();
+        self.grid.reveal = true;
+        opened
+    }
+    fn invoke_file(&mut self, command: &str) {
+        use crate::files::Purpose;
+        let purpose = match command {
+            "file.open" => Purpose::Open,
+            "file.exportCsv" => Purpose::ExportText,
+            "file.exportOds" => Purpose::ExportOds,
+            _ => Purpose::Save,
+        };
+        let existing = if command == "file.save" {
+            self.session
+                .active_document()
+                .and_then(|d| d.file())
+                .and_then(|f| f.path.clone())
+        } else {
+            None
+        };
+        let Some(mut path) = existing.or_else(|| self.file_picker.choose(purpose, &self.catalogue))
+        else {
+            return;
+        };
+        if purpose == Purpose::Open
+            && path
+                .extension()
+                .and_then(|e| e.to_str())
+                .is_some_and(|e| matches!(e.to_ascii_lowercase().as_str(), "csv" | "tsv" | "txt"))
+        {
+            self.text_import = Some(crate::files::Import::new(path));
+            return;
+        }
+        if purpose != Purpose::Open && path.extension().is_none() {
+            path.set_extension(match purpose {
+                Purpose::Save => "xlsx",
+                Purpose::ExportOds => "ods",
+                Purpose::ExportText => "csv",
+                Purpose::Open => return,
+            });
+        }
+        let conversion = purpose == Purpose::Save
+            && self.session.active_document().is_some_and(|d| {
+                d.is_modified() && d.file().is_some_and(|f| f.requires_conversion)
+            });
+        if conversion {
+            self.conversion = Some(crate::files::Conversion {
+                command: if command == "file.saveAs" {
+                    "file.saveAs"
+                } else {
+                    "file.save"
+                },
+                path,
+            });
+            return;
+        }
+        self.execute(
+            command,
+            ParamValues::new().with("path", ParamValue::Text(path.display().to_string())),
+        );
+        self.sync_editor();
+        self.grid.reveal = true;
+    }
+    pub fn grid_state(&self) -> &GridState {
+        &self.grid
+    }
+    pub fn last_outcome(&self) -> Option<&CommandOutcome> {
+        self.last.as_ref()
+    }
+    fn active(&self) -> Option<(&Sheet, CellAddr)> {
+        active(&self.session)
+    }
+    fn sync_editor(&mut self) {
+        self.editor.draft = self.active().map_or_else(String::new, |(sheet, cell)| {
+            match &sheet.cells.get(cell).content {
+                vietcell_model::cells::CellContent::Formula { source, .. } => {
+                    vietcell_engine::calculation::display_formula(
+                        source,
+                        self.session.locale().is_none_or(|l| l.tag() == "vi-VN"),
+                    )
+                }
+                _ => editor::input_text(sheet.cells.get(cell)),
+            }
+        });
+        self.editor.dirty = false;
+        self.editor.surface = None;
+        self.editor.request_focus = false;
+    }
+    fn execute(&mut self, id: &str, params: ParamValues) -> bool {
+        let outcome = self.session.execute(id, params);
+        let success = outcome.outcome.is_complete();
+        self.last = Some(outcome);
+        self.bound_message = false;
+        success
+    }
+    fn commit(&mut self) -> bool {
+        if !self.editor.dirty {
+            self.editor.surface = None;
+            return true;
+        }
+        let Some((_, cell)) = self.active() else {
+            return false;
+        };
+        let params = ParamValues::new()
+            .with("cell", ParamValue::Cell(cell))
+            .with("text", ParamValue::Text(self.editor.draft.clone()));
+        if self.execute("cell.set", params) {
+            self.sync_editor();
+            true
+        } else {
+            false
+        }
+    }
+    fn select(&mut self, cell: CellAddr) {
+        self.grid.anchor = None;
+        if !self.commit() {
+            return;
+        }
+        if self.execute(
+            "selection.set",
+            ParamValues::new().with("cell", ParamValue::Cell(cell)),
+        ) {
+            self.sync_editor();
+            self.grid.reveal = true;
+        }
+    }
+    fn extend(&mut self, cell: CellAddr) {
+        if !self.commit() {
+            return;
+        }
+        let Some((_, active)) = self.active() else {
+            return;
+        };
+        let anchor = *self.grid.anchor.get_or_insert(active);
+        let range = format!("{anchor}:{cell}");
+        if self.execute(
+            "selection.set",
+            ParamValues::new()
+                .with("cell", ParamValue::Cell(cell))
+                .with("range", ParamValue::Text(range)),
+        ) {
+            self.sync_editor();
+            self.grid.reveal = true;
+        }
+    }
+    fn invoke_control(&mut self, command: &'static str) {
+        if !self.commit() {
+            return;
+        }
+        if command == "edit.paste" {
+            self.request_paste = true;
+            return;
+        }
+        if matches!(command, "edit.copy" | "edit.cut") {
+            if self.execute(command, ParamValues::new()) {
+                self.clipboard_output = self.session.clipboard().map(|c| c.text().to_owned());
+                self.sync_editor();
+            }
+            return;
+        }
+        if command == "file.fromTemplate" {
+            self.template = Some("gradebook");
+            return;
+        }
+        if command == "data.setLocale" {
+            self.settings_locale = Some(
+                if self.session.locale().is_some_and(|s| s.tag() == "en-US") {
+                    "en-US"
+                } else {
+                    "vi-VN"
+                },
+            );
+            return;
+        }
+        if matches!(
+            command,
+            "file.open" | "file.save" | "file.saveAs" | "file.exportCsv" | "file.exportOds"
+        ) {
+            self.invoke_file(command);
+            return;
+        }
+        if command == "document.close"
+            && self
+                .session
+                .active_document()
+                .is_some_and(|d| d.is_modified())
+        {
+            self.confirm_close = true;
+            return;
+        }
+        if self
+            .session
+            .registry()
+            .find(command)
+            .is_some_and(|s| s.params.iter().any(|p| p.is_required()))
+        {
+            self.sheet_dialog = sheet_tabs::Dialog::new(command, &self.session, &self.catalogue);
+            return;
+        }
+        self.execute(command, ParamValues::new());
+        self.sync_editor();
+        self.grid.reveal = true;
+    }
+    fn keyboard(&mut self, ui: &egui::Ui) {
+        if self.sheet_dialog.is_some()
+            || self.confirm_close
+            || self.conversion.is_some()
+            || self.text_import.is_some()
+            || self.template.is_some()
+            || self.settings_locale.is_some()
+        {
+            return;
+        }
+        let text_focus = ui.memory(|m| {
+            m.has_focus(Id::unique(editor::BAR_ID)) || m.has_focus(Id::unique(editor::CELL_ID))
+        });
+        let events = ui.input(|i| i.events.clone());
+        for event in events {
+            match event {
+                egui::Event::Key {
+                    key,
+                    pressed: true,
+                    modifiers,
+                    ..
+                } => {
+                    if modifiers.command && matches!(key, Key::O | Key::S) {
+                        self.invoke_control(if key == Key::O {
+                            "file.open"
+                        } else if modifiers.shift {
+                            "file.saveAs"
+                        } else {
+                            "file.save"
+                        });
+                        continue;
+                    }
+                    if modifiers.command && key == Key::F1 {
+                        self.ribbon.collapsed = !self.ribbon.collapsed;
+                        continue;
+                    }
+                    if key == Key::F9 {
+                        self.invoke_control("formula.recalculate");
+                        continue;
+                    }
+                    if text_focus {
+                        continue;
+                    }
+                    if let Some(command) = history::shortcut(key, modifiers) {
+                        self.invoke_control(command);
+                        continue;
+                    }
+                    if modifiers.command && key == Key::N {
+                        self.invoke_control("file.new");
+                        continue;
+                    }
+                    if modifiers.command && key == Key::K {
+                        self.invoke_control("insert.hyperlink");
+                        continue;
+                    }
+                    if modifiers.command && key == Key::F {
+                        self.invoke_control("edit.find");
+                        continue;
+                    }
+                    if key == Key::F2 || key == Key::Enter {
+                        self.editor.surface = Some(Surface::Cell);
+                        self.editor.request_focus = true;
+                        continue;
+                    }
+                    if key == Key::Delete || key == Key::Backspace {
+                        self.editor.draft.clear();
+                        self.editor.dirty = true;
+                        self.commit();
+                        continue;
+                    }
+                    if let Some((sheet, cell)) = self.active()
+                        && let Some(next) = grid::selection::movement(
+                            cell,
+                            key,
+                            modifiers.command,
+                            self.grid.visible_rows,
+                            sheet.cells.used_range(),
+                        )
+                    {
+                        if next == cell {
+                            self.bound_message = true;
+                        } else {
+                            if modifiers.shift {
+                                self.extend(next);
+                            } else {
+                                self.select(next);
+                            }
+                        }
+                    }
+                }
+                egui::Event::Text(text) if !text_focus => {
+                    self.editor.draft = text;
+                    self.editor.dirty = true;
+                    self.editor.surface = Some(Surface::Cell);
+                    self.editor.request_focus = true;
+                }
+                egui::Event::Copy if !text_focus => self.invoke_control("edit.copy"),
+                egui::Event::Cut if !text_focus => self.invoke_control("edit.cut"),
+                egui::Event::Paste(text) if !text_focus && self.commit() => {
+                    self.execute(
+                        "edit.paste",
+                        ParamValues::new()
+                            .with("text", ParamValue::Text(text))
+                            .with("useInternal", ParamValue::Logical(false)),
+                    );
+                    self.sync_editor();
+                    self.grid.reveal = true;
+                }
+                _ => {}
+            }
+        }
+    }
+    pub fn show(&mut self, ui: &mut egui::Ui) {
+        self.keyboard(ui);
+        egui::Panel::top("title-and-commands")
+            .frame(
+                egui::Frame::NONE
+                    .fill(theme::BACKGROUND)
+                    .inner_margin(egui::Margin::symmetric(8, 4)),
+            )
+            .show(ui, |ui| {
+                let filename = self
+                    .session
+                    .active_document()
+                    .and_then(|d| d.file())
+                    .and_then(|f| f.path.as_ref())
+                    .and_then(|p| p.file_name())
+                    .map(|n| n.to_string_lossy().into_owned())
+                    .unwrap_or_else(|| self.catalogue.translate(t!("Workbook")).to_owned());
+                let modified = self
+                    .session
+                    .active_document()
+                    .is_some_and(|d| d.is_modified());
+                let window_title = t!(
+                    &self.catalogue,
+                    "{filename}{mark} - VietCell",
+                    filename = filename.as_str(),
+                    mark = if modified { " *" } else { "" }
+                )
+                .text;
+                if self.window_title != window_title {
+                    ui.ctx()
+                        .send_viewport_cmd(egui::ViewportCommand::Title(window_title.clone()));
+                    self.window_title = window_title;
+                }
+                let current = state(&self.session);
+                ui.horizontal(|ui| {
+                    ui.set_min_height(34.0);
+                    ui.label(
+                        RichText::new("VietCell")
+                            .size(18.0)
+                            .color(theme::APP_TINT)
+                            .family(egui::FontFamily::Name("Semibold".into())),
+                    );
+                    ui.separator();
+                    let name_width = (ui.available_width() - 260.0).clamp(80.0, 320.0);
+                    ui.add_sized(
+                        [name_width, 26.0],
+                        egui::Label::new(RichText::new(&filename).size(13.0)).truncate(),
+                    )
+                    .on_hover_text(&filename);
+                    if modified {
+                        let (dot, response) =
+                            ui.allocate_exact_size(egui::vec2(8.0, 16.0), egui::Sense::hover());
+                        ui.painter()
+                            .circle_filled(dot.center(), 3.0, theme::APP_TINT);
+                        response.on_hover_text(t!(&self.catalogue, "Unsaved changes"));
+                    }
+                    if self
+                        .session
+                        .active_document()
+                        .and_then(|d| d.content().as_any().downcast_ref::<Workbook>())
+                        .is_some_and(|b| b.manual_calculation)
+                    {
+                        ui.label(
+                            RichText::new(t!(&self.catalogue, "Manual calculation"))
+                                .size(11.0)
+                                .color(theme::MUTED_TEXT),
+                        )
+                        .on_hover_text(t!(
+                            &self.catalogue,
+                            "Manual calculation: press F9 to refresh results"
+                        ));
+                    }
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        ui.spacing_mut().item_spacing.x = 3.0;
+                        for binding in bindings::BINDINGS
+                            .iter()
+                            .filter(|b| b.kind == PathKind::Toolbar)
+                            .rev()
+                        {
+                            let enabled = self
+                                .session
+                                .registry()
+                                .find(binding.command)
+                                .is_some_and(|s| (s.enabled)(current).is_yes());
+                            let icon = match binding.command {
+                                "history.undo" => crate::gridcraft::icons::Icon::Undo,
+                                "history.redo" => crate::gridcraft::icons::Icon::Redo,
+                                "document.close" => crate::gridcraft::icons::Icon::Close,
+                                _ => crate::gridcraft::icons::Icon::Sheet,
+                            };
+                            if ui
+                                .add_enabled_ui(enabled, |ui| {
+                                    crate::gridcraft::widgets::icon_button(
+                                        ui,
+                                        icon,
+                                        self.catalogue.translate(binding.label),
+                                        false,
+                                    )
+                                })
+                                .inner
+                                .clicked()
+                            {
+                                self.invoke_control(binding.command);
+                            }
+                        }
+                        if ui
+                            .add_enabled_ui(current.has_document, |ui| {
+                                crate::gridcraft::widgets::icon_button(
+                                    ui,
+                                    crate::gridcraft::icons::Icon::Save,
+                                    t!(&self.catalogue, "Quick save"),
+                                    false,
+                                )
+                            })
+                            .inner
+                            .clicked()
+                        {
+                            self.invoke_control("file.save");
+                        }
+                    });
+                });
+                if let Some(action) =
+                    ribbon::show(ui, &mut self.ribbon, &self.session, &self.catalogue)
+                {
+                    match action {
+                        ribbon::Action::Run(command) => self.invoke_control(command),
+                        ribbon::Action::Configure(command) => {
+                            if self.commit() {
+                                if command.starts_with("file.") {
+                                    self.invoke_file(command);
+                                } else {
+                                    self.sheet_dialog = sheet_tabs::Dialog::new(
+                                        command,
+                                        &self.session,
+                                        &self.catalogue,
+                                    );
+                                }
+                            }
+                        }
+                    }
+                }
+                ui.add_space(4.0);
+                if let Some((_, cell)) = self.active() {
+                    let address = cell.to_string();
+                    ui.horizontal(|ui| {
+                        ui.add_sized(
+                            [70.0, 28.0],
+                            egui::Label::new(
+                                RichText::new(address).color(theme::APP_TINT).strong(),
+                            ),
+                        );
+                        ui.separator();
+                        if crate::gridcraft::widgets::icon_button(
+                            ui,
+                            crate::gridcraft::icons::Icon::Function,
+                            t!(&self.catalogue, "Insert function from formula bar"),
+                            false,
+                        )
+                        .clicked()
+                        {
+                            self.invoke_control("formula.insertFunction");
+                        }
+                        let response = ui.add_sized(
+                            [ui.available_width(), 28.0],
+                            egui::TextEdit::singleline(&mut self.editor.draft)
+                                .hint_text(t!(&self.catalogue, "Enter a value or formula"))
+                                .id(Id::unique(editor::BAR_ID)),
+                        );
+                        response.widget_info(|| {
+                            egui::WidgetInfo::text_edit(
+                                true,
+                                "",
+                                &self.editor.draft,
+                                self.catalogue.translate(bindings::label("cell.set")),
+                            )
+                        });
+                        if response.changed() {
+                            self.editor.surface = Some(Surface::Bar);
+                            self.editor.dirty = true;
+                        }
+                        if response.has_focus()
+                            && ui.input(|i| i.key_pressed(Key::Enter))
+                            && self.commit()
+                        {
+                            response.surrender_focus();
+                        }
+                        if response.has_focus() && ui.input(|i| i.key_pressed(Key::Escape)) {
+                            self.sync_editor();
+                            response.surrender_focus();
+                        }
+                    });
+                }
+                ui.add_space(2.0);
+            });
+        egui::Panel::bottom("status")
+            .frame(
+                egui::Frame::NONE
+                    .fill(theme::BACKGROUND)
+                    .inner_margin(egui::Margin::symmetric(8, 4)),
+            )
+            .show(ui, |ui| {
+                if self.session.active_document().is_some() {
+                    if let Some(action) = sheet_tabs::draw(ui, &self.session, &self.catalogue)
+                        && self.commit()
+                    {
+                        match action {
+                            sheet_tabs::Action::Activate(command, name) => {
+                                self.execute(
+                                    command,
+                                    ParamValues::new().with("sheet", ParamValue::Text(name)),
+                                );
+                                self.sync_editor();
+                                self.grid.reveal = true;
+                            }
+                            sheet_tabs::Action::Configure(command) => {
+                                self.sheet_dialog = sheet_tabs::Dialog::new(
+                                    command,
+                                    &self.session,
+                                    &self.catalogue,
+                                );
+                            }
+                        }
+                    }
+                    ui.separator();
+                }
+                status::draw(ui, self.last.as_ref(), self.bound_message, &self.catalogue);
+            });
+        egui::CentralPanel::default()
+            .frame(egui::Frame::NONE.fill(theme::CARD))
+            .show(ui, |ui| {
+                let action = if let Some(view) = grid_view(&self.session) {
+                    grid::draw(ui, view, &mut self.editor, &mut self.grid, &self.catalogue)
+                } else {
+                    ui.centered_and_justified(|ui| {
+                        ui.label(t!(&self.catalogue, "Create a workbook to begin"));
+                    });
+                    None
+                };
+                match action {
+                    Some(grid::Action::Select(cell)) => self.select(cell),
+                    Some(grid::Action::Extend(cell)) => self.extend(cell),
+                    Some(grid::Action::Edit(cell)) => {
+                        self.select(cell);
+                        self.editor.surface = Some(Surface::Cell);
+                        self.editor.request_focus = true;
+                    }
+                    Some(grid::Action::Commit) => {
+                        self.commit();
+                    }
+                    Some(grid::Action::Cancel) => self.sync_editor(),
+                    None => {}
+                }
+            });
+        let dialog_action = self
+            .sheet_dialog
+            .as_mut()
+            .and_then(|dialog| dialog.show(ui.ctx(), &self.session, &self.catalogue));
+        match dialog_action {
+            Some(sheet_tabs::DialogAction::Cancel) => {
+                self.sheet_dialog = None;
+            }
+            Some(sheet_tabs::DialogAction::Apply(params)) => {
+                if let Some(command) = self.sheet_dialog.as_ref().map(|d| d.command) {
+                    match params {
+                        Ok(params) => {
+                            if self.execute(command, params) {
+                                self.sheet_dialog = None;
+                                self.sync_editor();
+                                self.grid.reveal = true;
+                            }
+                        }
+                        Err(error) => {
+                            self.last = Some(CommandOutcome::parameter_error(error));
+                        }
+                    }
+                }
+            }
+            None => {}
+        }
+        if self.confirm_close {
+            egui::Modal::new(Id::unique("close-confirmation")).show(ui.ctx(), |ui| {
+                ui.label(t!(&self.catalogue, "Discard unsaved changes?"));
+                ui.horizontal(|ui| {
+                    if ui.button(t!(&self.catalogue, "Discard changes")).clicked() {
+                        self.execute(
+                            "document.close",
+                            ParamValues::new()
+                                .with("decision", ParamValue::Choice("discard".to_owned())),
+                        );
+                        self.confirm_close = false;
+                        self.sync_editor();
+                    }
+                    if ui.button(t!(&self.catalogue, "Cancel")).clicked() {
+                        self.confirm_close = false;
+                    }
+                });
+            });
+        }
+        if self.conversion.is_some() {
+            egui::Modal::new(Id::unique("file-conversion")).show(ui.ctx(),|ui|{
+                ui.set_max_width(480.0);
+                ui.label(t!(&self.catalogue,"Saving edits will keep cell values and basic formatting only. Confirm conversion or save the original unchanged."));
+                ui.horizontal(|ui|{
+                    if ui.button(t!(&self.catalogue,"Save converted workbook")).clicked()
+                        && let Some(conversion)=self.conversion.take(){
+                            self.execute(conversion.command,ParamValues::new().with("path",ParamValue::Text(conversion.path.display().to_string())).with("allowConversion",ParamValue::Logical(true)));
+                            self.sync_editor();
+                    }
+                    if ui.button(t!(&self.catalogue,"Cancel")).clicked()||ui.input(|i|i.key_pressed(Key::Escape)){self.conversion=None;}
+                });
+            });
+        }
+        self.show_file_dialogs(ui);
+        if let Some(text) = self.clipboard_output.take() {
+            ui.ctx().copy_text(text);
+        }
+        if std::mem::take(&mut self.request_paste) {
+            ui.ctx()
+                .send_viewport_cmd(egui::ViewportCommand::RequestPaste);
+        }
+    }
+}
+impl Shell {
+    fn show_file_dialogs(&mut self, ui: &egui::Ui) {
+        if let Some(mut locale) = self.settings_locale {
+            let modal = egui::Modal::new(Id::unique("spreadsheet-settings")).show(ui.ctx(), |ui| {
+                ui.heading(t!(&self.catalogue, "Spreadsheet settings"));
+                ui.label(t!(
+                    &self.catalogue,
+                    "Number and date display for this session"
+                ));
+                ui.radio_value(
+                    &mut locale,
+                    "vi-VN",
+                    t!(&self.catalogue, "Vietnamese (Vietnam)"),
+                );
+                ui.radio_value(
+                    &mut locale,
+                    "en-US",
+                    t!(&self.catalogue, "English (United States)"),
+                );
+                self.settings_locale = Some(locale);
+                ui.horizontal(|ui| {
+                    if ui.button(t!(&self.catalogue, "Apply")).clicked()
+                        && self.execute(
+                            "data.setLocale",
+                            ParamValues::new().with("locale", ParamValue::Text(locale.to_owned())),
+                        )
+                    {
+                        self.settings_locale = None;
+                    }
+                    if ui.button(t!(&self.catalogue, "Cancel")).clicked() {
+                        self.settings_locale = None;
+                    }
+                });
+            });
+            if modal.should_close() {
+                self.settings_locale = None;
+            }
+        }
+        if let Some(import) = self.text_import.as_mut() {
+            match import.show(ui.ctx(), &self.catalogue) {
+                Some(crate::files::ImportAction::Apply(params)) => {
+                    if self.execute("file.open", params) {
+                        self.text_import = None;
+                        self.sync_editor();
+                        self.grid.reveal = true;
+                    }
+                }
+                Some(crate::files::ImportAction::Cancel) => self.text_import = None,
+                None => {}
+            }
+        }
+        if self.template.is_some() {
+            egui::Modal::new(Id::unique("template-gallery")).show(ui.ctx(), |ui| {
+                ui.heading(t!(&self.catalogue, "New from template"));
+                let mut kind = self.template.unwrap_or("gradebook");
+                ui.radio_value(&mut kind, "gradebook", t!(&self.catalogue, "Gradebook"));
+                ui.radio_value(&mut kind, "classList", t!(&self.catalogue, "Class list"));
+                self.template = Some(kind);
+                ui.horizontal(|ui| {
+                    if ui
+                        .button(t!(&self.catalogue, "Create from template"))
+                        .clicked()
+                        && self.execute(
+                            "file.fromTemplate",
+                            ParamValues::new()
+                                .with("template", ParamValue::Choice(kind.to_owned())),
+                        )
+                    {
+                        self.template = None;
+                        self.sync_editor();
+                    }
+                    if ui.button(t!(&self.catalogue, "Cancel")).clicked()
+                        || ui.input(|i| i.key_pressed(Key::Escape))
+                    {
+                        self.template = None;
+                    }
+                });
+            });
+        }
+    }
+}
+impl eframe::App for Shell {
+    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        self.show(ui);
+    }
+}
+
+fn active(session: &Session) -> Option<(&Sheet, CellAddr)> {
+    let doc = session.active_document()?;
+    let book = doc.content().as_any().downcast_ref::<Workbook>()?;
+    Some((
+        book.sheet_named(&doc.selection().sheet)?,
+        doc.selection().active_cell,
+    ))
+}
+fn grid_view(session: &Session) -> Option<grid::View<'_>> {
+    let doc = session.active_document()?;
+    let book = doc.content().as_any().downcast_ref::<Workbook>()?;
+    Some(grid::View {
+        sheet: book.sheet_named(&doc.selection().sheet)?,
+        selection: doc.selection(),
+        styles: &book.styles,
+        theme: &book.theme,
+        date_system: doc.date_system(),
+        locale: session.locale().map(|selection| &selection.locale),
+    })
+}
+fn state(session: &Session) -> State {
+    session
+        .active_document()
+        .map_or(State::default(), |d| State {
+            has_document: true,
+            modified: d.is_modified(),
+            can_undo: d.history().can_undo(),
+            can_redo: d.history().can_redo(),
+            selected_cells: d.selection().selected_cells(),
+        })
+}

@@ -1,0 +1,309 @@
+use vietcell_i18n::t;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PathKind {
+    Toolbar,
+    Editor,
+    Grid,
+    SheetMenu,
+    SheetTab,
+    FileMenu,
+    Ribbon,
+}
+#[derive(Clone, Copy, Debug)]
+pub struct Binding {
+    pub command: &'static str,
+    pub label: &'static str,
+    pub kind: PathKind,
+}
+pub const BINDINGS: &[Binding] = &[
+    Binding {
+        command: "formula.defineName",
+        label: t!("Defined names"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "formula.deleteName",
+        label: t!("Delete defined name"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "formula.calculationMode",
+        label: t!("Calculation mode"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.autoSum",
+        label: t!("Auto sum"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "formula.insertFunction",
+        label: t!("Insert function"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "formula.recalculate",
+        label: t!("Recalculate workbook"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "edit.copy",
+        label: t!("Copy"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "edit.cut",
+        label: t!("Cut"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "edit.paste",
+        label: t!("Paste"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "edit.find",
+        label: t!("Find"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "edit.formatPainter",
+        label: t!("Copy formatting"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.clearFormat",
+        label: t!("Clear formatting"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.fillRight",
+        label: t!("Fill right"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "insert.hyperlink",
+        label: t!("Link"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "insert.symbol",
+        label: t!("Insert symbol"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.numberFormat",
+        label: t!("Custom format"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "data.setLocale",
+        label: t!("Spreadsheet settings"),
+        kind: PathKind::FileMenu,
+    },
+    Binding {
+        command: "insert.removeHyperlink",
+        label: t!("Remove link"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "file.fromTemplate",
+        label: t!("New from template"),
+        kind: PathKind::FileMenu,
+    },
+    Binding {
+        command: "home.bold",
+        label: t!("Bold"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.italic",
+        label: t!("Italic"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.underline",
+        label: t!("Underline"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.alignLeft",
+        label: t!("Align left"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.alignCenter",
+        label: t!("Align centre"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.alignRight",
+        label: t!("Align right"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.wrapText",
+        label: t!("Wrap text"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.fillColor",
+        label: t!("Fill colour"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.fontColor",
+        label: t!("Font colour"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.fontName",
+        label: t!("Font name"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.fontSize",
+        label: t!("Font size"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.borders",
+        label: t!("Borders"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.currency",
+        label: t!("Currency"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.percent",
+        label: t!("Percent"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.decimalIncrease",
+        label: t!("More decimals"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.decimalDecrease",
+        label: t!("Fewer decimals"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.clear",
+        label: t!("Clear"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.fillDown",
+        label: t!("Fill down"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "file.open",
+        label: t!("Open workbook"),
+        kind: PathKind::FileMenu,
+    },
+    Binding {
+        command: "file.save",
+        label: t!("Save workbook"),
+        kind: PathKind::FileMenu,
+    },
+    Binding {
+        command: "file.saveAs",
+        label: t!("Save workbook as"),
+        kind: PathKind::FileMenu,
+    },
+    Binding {
+        command: "file.exportCsv",
+        label: t!("Export CSV or TSV"),
+        kind: PathKind::FileMenu,
+    },
+    Binding {
+        command: "file.exportOds",
+        label: t!("Export active sheet as ODS"),
+        kind: PathKind::FileMenu,
+    },
+    Binding {
+        command: "sheet.activate",
+        label: t!("Select sheet"),
+        kind: PathKind::SheetTab,
+    },
+    Binding {
+        command: "sheet.add",
+        label: t!("Insert sheet"),
+        kind: PathKind::SheetMenu,
+    },
+    Binding {
+        command: "sheet.rename",
+        label: t!("Rename sheet"),
+        kind: PathKind::SheetMenu,
+    },
+    Binding {
+        command: "sheet.move",
+        label: t!("Move sheet"),
+        kind: PathKind::SheetMenu,
+    },
+    Binding {
+        command: "sheet.copy",
+        label: t!("Copy sheet"),
+        kind: PathKind::SheetMenu,
+    },
+    Binding {
+        command: "sheet.delete",
+        label: t!("Delete sheet"),
+        kind: PathKind::SheetMenu,
+    },
+    Binding {
+        command: "sheet.visibility",
+        label: t!("Sheet visibility"),
+        kind: PathKind::SheetMenu,
+    },
+    Binding {
+        command: "sheet.tabColour",
+        label: t!("Tab colour"),
+        kind: PathKind::SheetMenu,
+    },
+    Binding {
+        command: "file.new",
+        label: t!("New workbook"),
+        kind: PathKind::Toolbar,
+    },
+    Binding {
+        command: "history.undo",
+        label: t!("Undo"),
+        kind: PathKind::Toolbar,
+    },
+    Binding {
+        command: "history.redo",
+        label: t!("Redo"),
+        kind: PathKind::Toolbar,
+    },
+    Binding {
+        command: "document.close",
+        label: t!("Close document"),
+        kind: PathKind::Toolbar,
+    },
+    Binding {
+        command: "cell.set",
+        label: t!("Cell input"),
+        kind: PathKind::Editor,
+    },
+    Binding {
+        command: "selection.set",
+        label: t!("Select cell"),
+        kind: PathKind::Grid,
+    },
+];
+pub fn label(command: &str) -> &'static str {
+    BINDINGS
+        .iter()
+        .find(|b| b.command == command)
+        .map_or(command_fallback(), |b| b.label)
+}
+fn command_fallback() -> &'static str {
+    t!("Command")
+}

@@ -1,0 +1,19 @@
+{
+  "source": "https://github.com/google/fonts/tree/beb9d301cb48781efa4443109be639bd0615ab8c/ofl/bevietnampro",
+  "licence": "OFL-1.1",
+  "modified": false,
+  "files": {
+    "BeVietnamPro-Regular.ttf": {
+      "sha256": "cd1ef6e9d7db28ad5cdb88a65ccbe693870e60d340b791f349d248342b4fe4c3",
+      "bytes": 132948
+    },
+    "BeVietnamPro-SemiBold.ttf": {
+      "sha256": "bd8e27eb02720b9d91e59e4f10a90878643219f25ce6a8d9a4f06a8a88d3bb71",
+      "bytes": 136736
+    },
+    "OFL.txt": {
+      "sha256": "6b7f8f73609a25ea78c891e34cf37b06f8a676b7ea986e941e43b009110f2a85",
+      "bytes": 4397
+    }
+  }
+}

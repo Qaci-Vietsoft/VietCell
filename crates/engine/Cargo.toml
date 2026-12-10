@@ -12,5 +12,13 @@ repository.workspace = true
 workspace = true
 
 [dependencies]
+gridcraft-calc = { git = "https://github.com/storytold/gridcraft", rev = "0f2589bfef85b5a6abb4feef6ec3ce2831215e40" }
+gridcraft-core = { git = "https://github.com/storytold/gridcraft", rev = "0f2589bfef85b5a6abb4feef6ec3ce2831215e40" }
+gridcraft-formula = { git = "https://github.com/storytold/gridcraft", rev = "0f2589bfef85b5a6abb4feef6ec3ce2831215e40" }
+gridcraft-functions = { git = "https://github.com/storytold/gridcraft", rev = "0f2589bfef85b5a6abb4feef6ec3ce2831215e40" }
+gridcraft-model = { git = "https://github.com/storytold/gridcraft", rev = "0f2589bfef85b5a6abb4feef6ec3ce2831215e40" }
 vietcell-core = { path = "../core" }
 vietcell-i18n = { path = "../i18n" }
+vietcell-model = { path = "../model" }
+vietcell-io = { path = "../io" }
+vietcell-numfmt = { path = "../numfmt" }

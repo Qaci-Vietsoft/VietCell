@@ -1,0 +1,55 @@
+# Commands with no path from a surface, each with the reason there is none.
+#
+# `cargo xtask reachability` compares the command registry, the interface's binding table and
+# this file. A command that neither surface reaches and that has no entry here fails the check.
+# An entry is not an excuse: it is a claim that the absence is deliberate, and it has to say why
+# in words a reviewer can disagree with.
+#
+# An entry comes in two shapes, and they are opposites:
+#
+#   no `until`       the absence is the decision; a control would be the wrong thing to build.
+#   `until = "..."`  the path is owed, and this names the change that owes it.
+#
+# Without the second shape the two are one number, and a growing backlog reads as a growing set
+# of settled decisions. A record waiting on a change that does not exist fails the check,
+# because a path owed by nobody is not owed; so does one waiting on a change already archived,
+# because that path is overdue.
+#
+# The command line and the agent interface reach the whole registry by construction -- they take
+# an identifier -- so the surface named here is always `interface` until another surface exists
+# that can be selective.
+
+[[absent]]
+command = "history.groupBegin"
+surface = "interface"
+reason = """
+An undo group is opened by whatever is performing a multi-step edit, not by a person. A control
+for it would let someone open a group and walk away, leaving every later edit inside a group
+nothing will close.
+"""
+
+[[absent]]
+command = "history.groupEnd"
+surface = "interface"
+reason = """
+The closing half of the same pair. It is reachable from a script and from an agent, which is
+where a multi-step edit is composed.
+"""
+
+[[absent]]
+command = "history.groupRollback"
+surface = "interface"
+reason = """
+Abandoning a group is the failure path of a composite edit, taken by the code that opened the
+group when a later step fails. A person undoes with undo.
+"""
+
+[[absent]]
+command = "automate.stopAction"
+surface = "interface"
+reason = """
+There is nothing to stop yet: no action runs long enough to need interrupting until automation
+can run one. The control belongs with the change that introduces long-running actions,
+automation-cli-mcp-and-sandbox, and should arrive with it rather than ahead of it.
+"""
+until = "automation-cli-mcp-and-sandbox"

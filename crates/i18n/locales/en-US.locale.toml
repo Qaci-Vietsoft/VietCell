@@ -1,0 +1,62 @@
+# The en-US conventions, which are also the documented default when no locale is selected and
+# the operating system reports one VietCell does not ship.
+#
+# It exists mainly so the conventions are never hard-coded: a formatter that reads every
+# separator from a locale cannot quietly assume the one its author grew up with, and comparing
+# these two files is how a test shows that.
+
+decimal_separator = "."
+grouping_separator = ","
+group_sizes = [3]
+
+list_separator = ","
+
+currency_symbol = "$"
+currency_position = "leading"
+currency_spacing = ""
+currency_code = "USD"
+currency_decimals = 2
+
+date_order = "month-day-year"
+short_date = "m/d/yyyy"
+long_date = "dddd, mmmm d, yyyy"
+short_time = "h:mm AM/PM"
+long_time = "h:mm:ss AM/PM"
+clock = "12-hour"
+
+first_weekday = "sunday"
+
+months = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+]
+months_short = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+]
+
+# Monday first, like every locale here: the order of this list is the order of the days, and
+# `first_weekday` says where a calendar starts drawing them. Keeping one order everywhere means
+# a weekday index means the same thing whichever locale is loaded.
+weekdays = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+]
+weekdays_short = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+
+meridiem = ["AM", "PM"]

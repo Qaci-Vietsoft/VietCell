@@ -183,3 +183,14 @@ crate lands once the interface is stable, with the no-fork check from its first 
   form satisfies the spec, and a hand-built one is an additive change under the same constraint.
 - The documented announcement-coalescing interval. Deferrable: the spec requires a documented,
   tested rule, not a particular interval; it needs measurement with a real screen reader.
+
+## Implemented reuse checkpoint
+
+The operator requested direct reuse of portable GridCraft UI code to accelerate the demo.
+`crates/ui/src/gridcraft` ports its icon renderer, five ribbon widget/layout functions, ribbon
+card/tabs and per-tab overflow arrows from revision 0f2589bfef85b5a6abb4feef6ec3ce2831215e40.
+The MIT licence option is used with full notices in third_party/gridcraft. VietCell supplies
+its own command dispatch, catalogue, theme tokens, font family aliases and document state.
+No internal craft-* dependency or brand asset is imported. Unimplemented command controls
+are disabled. The full ribbon/overflow task acceptance criteria remain open until every
+planned command, minimum-width layout and keyboard path is implemented and verified.

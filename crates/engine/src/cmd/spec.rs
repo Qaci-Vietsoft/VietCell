@@ -365,6 +365,15 @@ impl Enabled {
 /// arrive: every method here is a capability some command needed, which is the opposite of an
 /// interface assembled in advance against guesses.
 pub trait Workspace {
+    fn clipboard(&self) -> Option<&std::sync::Arc<crate::cmd::clipboard::Clipboard>> {
+        None
+    }
+    fn command_set_clipboard(
+        &mut self,
+        _clipboard: std::sync::Arc<crate::cmd::clipboard::Clipboard>,
+    ) -> Result<(), &'static str> {
+        Err(t!("The clipboard is unavailable"))
+    }
     /// The facts an enablement predicate reads.
     fn state(&self) -> State;
 
@@ -381,6 +390,24 @@ pub trait Workspace {
     }
     fn date_system(&self) -> Option<vietcell_core::serial::DateSystem> {
         None
+    }
+    fn file(&self) -> Option<&crate::session::FileInfo> {
+        None
+    }
+    fn locale(&self) -> Option<&crate::locale::Selection> {
+        None
+    }
+    fn command_set_locale(
+        &mut self,
+        _selection: crate::locale::Selection,
+    ) -> Result<(), &'static str> {
+        Err(t!("The locale cannot be changed here"))
+    }
+    fn history_group_depth(&self) -> usize {
+        0
+    }
+    fn command_set_file(&mut self, _file: crate::session::FileInfo) -> Result<(), &'static str> {
+        Err(t!("No workbook is open"))
     }
     fn command_set_selection(
         &mut self,

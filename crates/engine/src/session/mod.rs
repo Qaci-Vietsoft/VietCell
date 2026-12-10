@@ -64,9 +64,20 @@ pub struct Document {
     pub(crate) selection: Selection,
     pub(crate) history: History,
     pub(crate) date_system: DateSystem,
+    pub(crate) file: Option<FileInfo>,
+}
+
+#[derive(Clone, Debug)]
+pub struct FileInfo {
+    pub path: Option<std::path::PathBuf>,
+    pub original: Option<Arc<[u8]>>,
+    pub requires_conversion: bool,
 }
 
 impl Document {
+    pub fn file(&self) -> Option<&FileInfo> {
+        self.file.as_ref()
+    }
     pub fn content(&self) -> &dyn Content {
         self.content.as_ref()
     }
@@ -96,10 +107,15 @@ impl Document {
 
 #[derive(Clone, Debug, Default)]
 pub(crate) struct SessionState {
+    pub clipboard: Option<Arc<crate::cmd::clipboard::Clipboard>>,
     pub documents: BTreeMap<DocumentId, Document>,
     pub active: Option<DocumentId>,
     pub next_id: u64,
     pub recorded: Vec<RecordedCommand>,
+    /// The active locale, or `None` until one is chosen. Session state rather than document
+    /// state: a person works in one set of conventions whichever workbook is in front of them,
+    /// and the locale a workbook was authored in is a separate thing the file carries.
+    pub locale: Option<crate::locale::Selection>,
 }
 
 /// Registry and state are private. A caller can inspect them but changes use `execute`.
@@ -111,17 +127,35 @@ pub struct Session {
 }
 
 impl Session {
+    /// A read-only snapshot of the last copied cell block.
+    pub fn clipboard(&self) -> Option<&crate::cmd::clipboard::Clipboard> {
+        self.state.clipboard.as_deref()
+    }
     pub fn new(mut registry: Registry) -> Result<Self, crate::cmd::RegistryError> {
         registry.register_all(crate::cmd::automate::commands()?)?;
+        let mut state = SessionState::default();
+        // A session always has an active locale: every display path needs one, and leaving it
+        // unset would make "no locale yet" a state every caller had to handle. A packaging
+        // defect that stops the shipped locale loading leaves it `None` rather than failing
+        // the session, and then values show as stored.
+        let reported = crate::locale::system_tag();
+        state.locale = crate::locale::select(None, reported.as_deref()).ok();
         Ok(Self {
             registry,
-            state: SessionState::default(),
+            state,
             budget: HistoryBudget::default(),
         })
     }
     pub fn with_history_budget(mut self, budget: HistoryBudget) -> Self {
         self.budget = budget;
         self
+    }
+    /// The active locale, if one has been chosen.
+    ///
+    /// Carries the substitution with it, so a client reading this after a fallback sees that
+    /// one happened rather than only its result.
+    pub fn locale(&self) -> Option<&crate::locale::Selection> {
+        self.state.locale.as_ref()
     }
     pub fn registry(&self) -> &Registry {
         &self.registry

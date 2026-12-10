@@ -1,0 +1,797 @@
+//! Filesystem transactions belong here; codecs only receive bytes.
+use super::*;
+use crate::session::{FileInfo, Selection};
+use std::{
+    fs::{self, OpenOptions},
+    io::{Read, Write},
+    path::{Path, PathBuf},
+    sync::{
+        Arc,
+        atomic::{AtomicU64, Ordering},
+    },
+};
+use vietcell_core::addr::CellAddr;
+use vietcell_i18n::t;
+use vietcell_io::{FileCell, FileSheet, FileWorkbook, SheetState, spreadsheet, text};
+use vietcell_model::{
+    Workbook,
+    cells::{Cell, CellContent},
+    sheet::visibility::Visibility,
+};
+const _: &[&str] = &[
+    t!(
+        "ODS import keeps values and saved formula results. Save as XLSX to keep your edits. Source formatting, visibility and objects are omitted."
+    ),
+    t!("Some ODS cells have no readable value. Displayed text is kept when available."),
+    t!(
+        "Only cell values and basic formatting are imported. Keep the original file for full fidelity."
+    ),
+    t!("This workbook contains objects that cannot be edited in this build."),
+    t!("Imported formulas initially show their saved results. Recalculate to refresh them."),
+];
+
+fn failure(error: impl std::fmt::Display) -> Outcome {
+    Outcome::failed_with(
+        t!("File operation failed: {detail}"),
+        [("detail", error.to_string())],
+    )
+}
+fn io_failure(error: vietcell_io::Error) -> Outcome {
+    match error {
+        vietcell_io::Error::Encrypted => {
+            Outcome::failed(t!("Password-protected files are not supported"))
+        }
+        vietcell_io::Error::Limit(limit) => Outcome::failed_with(
+            t!("The file exceeds the supported limit: {limit}"),
+            [("limit", limit.to_owned())],
+        ),
+        vietcell_io::Error::Unsupported(format) => Outcome::failed_with(
+            t!("This file format is not supported yet: {format}"),
+            [("format", format)],
+        ),
+        vietcell_io::Error::InvalidEncoding => {
+            Outcome::failed(t!("The file could not be decoded with this encoding"))
+        }
+        error => failure(error),
+    }
+}
+pub fn export_book(
+    book: &Workbook,
+    date_system: vietcell_core::serial::DateSystem,
+) -> FileWorkbook {
+    FileWorkbook {
+        names: book
+            .names
+            .iter()
+            .map(|n| vietcell_io::FileDefinedName {
+                name: n.name.clone(),
+                scope: n
+                    .scope
+                    .and_then(|id| book.sheets().iter().position(|s| s.id() == id)),
+                formula: crate::xlsx_formula::text_to_file(&n.formula),
+                comment: n.comment.clone(),
+                hidden: n.hidden,
+            })
+            .collect(),
+        manual_calculation: book.manual_calculation,
+        date_system,
+        theme: book.theme.clone(),
+        styles: book.styles.clone(),
+        sheets: book.sheets().iter().map(export_sheet).collect(),
+    }
+}
+fn export_sheet(s: &vietcell_model::sheet::Sheet) -> FileSheet {
+    FileSheet {
+        name: s.name().to_owned(),
+        state: match s.visibility() {
+            Visibility::Visible => SheetState::Visible,
+            Visibility::Hidden => SheetState::Hidden,
+            Visibility::VeryHidden => SheetState::VeryHidden,
+        },
+        tab_colour: s.tab_colour,
+        cells: s
+            .cells
+            .iter()
+            .map(|(address, c)| FileCell {
+                address,
+                value: c.content.value().clone(),
+                array_range: s.spill_ranges.get(&address).copied(),
+                formula: match &c.content {
+                    CellContent::Formula { source, .. } => {
+                        Some(crate::xlsx_formula::text_to_file(source))
+                    }
+                    _ => None,
+                },
+                style: c.style,
+                hyperlink: s.hyperlinks.get(&address).cloned(),
+            })
+            .collect(),
+    }
+}
+/// ODS permits names that XLSX cannot represent. Reserve all usable originals before
+/// allocating replacements, so a later sheet never loses a valid name to a generated one.
+fn prepare_ods_names(input: &mut vietcell_io::ReadResult) {
+    use std::collections::HashSet;
+    let mut reserved: HashSet<_> = input
+        .workbook
+        .sheets
+        .iter()
+        .map(|s| s.name.to_lowercase())
+        .collect();
+    let mut seen = HashSet::new();
+    let mut next = 1;
+    for sheet in &mut input.workbook.sheets {
+        if vietcell_model::sheet::name::validate(&sheet.name).is_ok()
+            && seen.insert(sheet.name.to_lowercase())
+        {
+            continue;
+        }
+        let name = loop {
+            let candidate = format!("Trang {next}");
+            next += 1;
+            if reserved.insert(candidate.to_lowercase()) {
+                break candidate;
+            }
+        };
+        input.warnings.push(vietcell_io::Warning {
+            detail_key: t!("Sheet name changed to fit XLSX naming rules"),
+            location: format!("{} → {name}", sheet.name),
+        });
+        sheet.name = name;
+    }
+}
+fn import_book(input: FileWorkbook) -> Result<(Workbook, Selection), String> {
+    if input.sheets.is_empty() || !input.sheets.iter().any(|s| s.state == SheetState::Visible) {
+        return Err(t!("No visible worksheet is available").to_owned());
+    }
+    let mut book = Workbook::default();
+    let mut ids = Vec::new();
+    for (at, sheet) in input.sheets.iter().enumerate() {
+        let id = if at == 0 {
+            let id = book
+                .sheets()
+                .first()
+                .ok_or(t!("No worksheet is available"))?
+                .id();
+            book.rename_sheet(id, &sheet.name)
+                .map_err(|e| e.to_string())?;
+            id
+        } else {
+            book.add_sheet(&sheet.name).map_err(|e| e.to_string())?
+        };
+        ids.push(id);
+        let out = book.sheet_mut(id).ok_or(t!("No worksheet is available"))?;
+        out.tab_colour = sheet.tab_colour;
+        let cells = sheet
+            .cells
+            .iter()
+            .map(|c| {
+                (
+                    c.address,
+                    Cell {
+                        style: c.style,
+                        attributes: c.hyperlink.as_ref().map(|_| {
+                            vietcell_model::cells::CellAttributes {
+                                hyperlink: Some(
+                                    (u64::from(c.address.row()) << 16)
+                                        | u64::from(c.address.column()),
+                                ),
+                                ..Default::default()
+                            }
+                        }),
+                        content: match &c.formula {
+                            Some(source) => CellContent::Formula {
+                                source: crate::xlsx_formula::from_file(source),
+                                cached: c.value.clone(),
+                                dirty: input.manual_calculation,
+                            },
+                            None => CellContent::Value(c.value.clone()),
+                        },
+                    },
+                )
+            })
+            .collect::<Vec<_>>();
+        let ranges: std::collections::BTreeMap<_, _> = sheet
+            .cells
+            .iter()
+            .filter_map(|c| c.array_range.map(|r| (c.address, r)))
+            .collect();
+        let cells = cells
+            .into_iter()
+            .map(|(address, mut cell)| {
+                if matches!(cell.content, CellContent::Value(_))
+                    && let Some((&anchor, _)) = ranges
+                        .iter()
+                        .find(|(anchor, r)| **anchor != address && r.contains(address))
+                {
+                    cell.content = CellContent::Spill {
+                        anchor,
+                        value: cell.cached_value().clone(),
+                    };
+                }
+                (address, cell)
+            })
+            .collect::<Vec<_>>();
+        out.spill_ranges = ranges;
+        out.cells.write_batch(cells).map_err(|e| e.to_string())?;
+        out.hyperlinks = sheet
+            .cells
+            .iter()
+            .filter_map(|c| c.hyperlink.as_ref().map(|url| (c.address, url.clone())))
+            .collect();
+    }
+    let selected = input
+        .sheets
+        .iter()
+        .find(|s| s.state == SheetState::Visible)
+        .ok_or(t!("No visible worksheet is available"))?;
+    let selection = Selection::new(
+        &selected.name,
+        CellAddr::new(1, 1).map_err(|e| e.to_string())?,
+    );
+    for (sheet, id) in input.sheets.iter().zip(ids) {
+        let state = match sheet.state {
+            SheetState::Visible => Visibility::Visible,
+            SheetState::Hidden => Visibility::Hidden,
+            SheetState::VeryHidden => Visibility::VeryHidden,
+        };
+        book.set_visibility(id, state).map_err(|e| e.to_string())?;
+    }
+    book.styles = input.styles;
+    book.theme = input.theme;
+    book.manual_calculation = input.manual_calculation;
+    for n in input.names {
+        let scope = n
+            .scope
+            .map(|index| {
+                book.sheets()
+                    .get(index)
+                    .map(|s| s.id())
+                    .ok_or(t!("The defined name scope is invalid"))
+            })
+            .transpose()?;
+        book.names.push(vietcell_model::workbook::DefinedName {
+            name: n.name,
+            scope,
+            formula: crate::xlsx_formula::from_file(&n.formula),
+            comment: n.comment,
+            hidden: n.hidden,
+        });
+    }
+    Ok((book, selection))
+}
+fn read_file(path: &Path) -> std::io::Result<Vec<u8>> {
+    let file = fs::File::open(path)?;
+    if file.metadata()?.len() > vietcell_io::MAX_FILE_BYTES as u64 {
+        return Err(std::io::Error::other("128 MiB input limit"));
+    }
+    let mut bytes = Vec::new();
+    file.take(vietcell_io::MAX_FILE_BYTES as u64 + 1)
+        .read_to_end(&mut bytes)?;
+    if bytes.len() > vietcell_io::MAX_FILE_BYTES {
+        return Err(std::io::Error::other("128 MiB input limit"));
+    }
+    Ok(bytes)
+}
+fn parse_columns(text: &str) -> Result<Vec<usize>, &'static str> {
+    if text.trim().is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut columns = Vec::new();
+    for item in text.split(',') {
+        let column = item
+            .trim()
+            .parse::<usize>()
+            .map_err(|_| t!("Text columns must be comma-separated column numbers"))?;
+        if !(1..=16384).contains(&column) {
+            return Err(t!("Text columns must be comma-separated column numbers"));
+        }
+        columns.push(column);
+    }
+    columns.sort_unstable();
+    columns.dedup();
+    Ok(columns)
+}
+pub struct TextPreview {
+    pub rows: Vec<Vec<String>>,
+    pub columns: usize,
+    pub row_count: usize,
+    pub encoding: &'static str,
+    pub separator: u8,
+}
+/// Read-only preview. Path access stays in the engine; committing still uses `file.open`.
+pub fn preview_text(values: &ParamValues) -> Result<TextPreview, String> {
+    let p = values.validate(OPEN).map_err(|e| e.to_string())?;
+    let path = p.text("path").map_err(|e| e.to_string())?;
+    let bytes = read_file(Path::new(path.value())).map_err(|e| e.to_string())?;
+    let encoding = match p.choice("encoding").map(|p| p.value()) {
+        Ok("utf16le") => text::Encoding::Utf16Le,
+        Ok("utf16be") => text::Encoding::Utf16Be,
+        Ok("windows1258") => text::Encoding::Windows1258,
+        Ok("utf8") => text::Encoding::Utf8,
+        _ => text::Encoding::Auto,
+    };
+    let delimiter = match p.choice("delimiter").map(|p| p.value()) {
+        Ok("comma") => Some(b','),
+        Ok("semicolon") => Some(b';'),
+        Ok("tab") => Some(b'\t'),
+        _ => None,
+    };
+    let options = text::TextOptions {
+        encoding,
+        delimiter,
+        all_text: p.logical("allText").is_ok_and(|b| b.value()),
+        text_columns: parse_columns(p.text("textColumns").map(|p| p.value()).unwrap_or_default())
+            .map_err(str::to_owned)?,
+    };
+    let (read, encoding, separator) = text::read(&bytes, &options).map_err(|e| e.to_string())?;
+    let sheet = read
+        .workbook
+        .sheets
+        .first()
+        .ok_or(t!("No worksheet is available"))?;
+    let columns = sheet
+        .cells
+        .iter()
+        .map(|c| c.address.column() as usize)
+        .max()
+        .unwrap_or(0);
+    let row_count = sheet
+        .cells
+        .iter()
+        .map(|c| c.address.row() as usize)
+        .max()
+        .unwrap_or(0);
+    let mut rows = vec![vec![String::new(); columns.min(16)]; row_count.min(10)];
+    // A preview is drawn before the file is opened, so there is no document and no user
+    // setting to read. The documented default is used through the one function that decides
+    // defaults, rather than naming a locale here.
+    let chosen = crate::locale::select(None, None).ok();
+    let borrowed = chosen
+        .as_ref()
+        .map(|selection| vietcell_model::display::Borrowed::new(&selection.locale));
+    let conventions = borrowed.as_ref().map(|b| b.conventions());
+    for cell in &sheet.cells {
+        if let Some(field) = rows
+            .get_mut(cell.address.row() as usize - 1)
+            .and_then(|r| r.get_mut(cell.address.column() as usize - 1))
+        {
+            *field = match &conventions {
+                Some(conventions) => vietcell_model::display::value(
+                    &cell.value,
+                    read.workbook.styles.get(cell.style).num_fmt.as_str(),
+                    read.workbook.date_system,
+                    conventions,
+                ),
+                None => vietcell_model::display::plain(&cell.value),
+            };
+            if field.chars().count() > 256 {
+                *field = field.chars().take(256).collect::<String>() + "…";
+            }
+        }
+    }
+    Ok(TextPreview {
+        rows,
+        columns,
+        row_count,
+        encoding: encoding.label(),
+        separator,
+    })
+}
+fn open(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
+    let path = match p.text("path") {
+        Ok(p) => PathBuf::from(p.value()),
+        Err(e) => return failure(e),
+    };
+    let bytes = match read_file(&path) {
+        Ok(b) => b,
+        Err(e) => return failure(e),
+    };
+    let is_package = bytes.starts_with(b"PK\x03\x04");
+    if bytes.starts_with(b"%PDF-") {
+        return io_failure(vietcell_io::Error::Unsupported("PDF import".to_owned()));
+    }
+    if bytes.starts_with(&[0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]) {
+        let encrypted = "EncryptedPackage"
+            .encode_utf16()
+            .flat_map(u16::to_le_bytes)
+            .collect::<Vec<_>>();
+        return if bytes.windows(encrypted.len()).any(|b| b == encrypted) {
+            io_failure(vietcell_io::Error::Encrypted)
+        } else {
+            io_failure(vietcell_io::Error::Unsupported("xls".to_owned()))
+        };
+    }
+    let encoding = match p.choice("encoding").map(|p| p.value()) {
+        Ok("utf16le") => text::Encoding::Utf16Le,
+        Ok("utf16be") => text::Encoding::Utf16Be,
+        Ok("windows1258") => text::Encoding::Windows1258,
+        Ok("utf8") => text::Encoding::Utf8,
+        _ => text::Encoding::Auto,
+    };
+    let delimiter = match p.choice("delimiter").map(|p| p.value()) {
+        Ok("comma") => Some(b','),
+        Ok("semicolon") => Some(b';'),
+        Ok("tab") => Some(b'\t'),
+        _ => None,
+    };
+    let text_columns =
+        match parse_columns(p.text("textColumns").map(|p| p.value()).unwrap_or_default()) {
+            Ok(c) => c,
+            Err(e) => return Outcome::failed(e),
+        };
+    let result = if is_package {
+        vietcell_io::read_package(&bytes)
+    } else {
+        text::read(
+            &bytes,
+            &text::TextOptions {
+                encoding,
+                delimiter,
+                all_text: p.logical("allText").is_ok_and(|b| b.value()),
+                text_columns,
+            },
+        )
+        .map(|r| r.0)
+    };
+    let mut input = match result {
+        Ok(r) => r,
+        Err(e) => return io_failure(e),
+    };
+    let extension = path
+        .extension()
+        .and_then(|e| e.to_str())
+        .unwrap_or_default();
+    let is_xlsx = input.format == "xlsx";
+    if (is_package && !extension.eq_ignore_ascii_case(input.format))
+        || (!is_package
+            && !matches!(
+                extension.to_ascii_lowercase().as_str(),
+                "csv" | "tsv" | "txt"
+            ))
+    {
+        input.warnings.push(vietcell_io::Warning {
+            location: path.display().to_string(),
+            detail_key: t!("The file content differs from its extension"),
+        });
+    }
+    let system = input.workbook.date_system;
+    if input.format == "ods" {
+        prepare_ods_names(&mut input);
+    }
+    let (book, selection) = match import_book(input.workbook) {
+        Ok(r) => r,
+        Err(e) => return failure(e),
+    };
+    if let Err(e) = w.command_open_document(Arc::new(book), selection, system) {
+        return failure(e);
+    }
+    if let Err(e) = w.command_set_file(FileInfo {
+        path: if is_xlsx { Some(path) } else { None },
+        original: if is_xlsx {
+            Some(Arc::from(bytes))
+        } else {
+            None
+        },
+        requires_conversion: is_xlsx,
+    }) {
+        return failure(e);
+    }
+    Outcome::done_with(
+        input
+            .warnings
+            .into_iter()
+            .map(|warning| outcome::Warning::about(warning.detail_key, warning.location))
+            .collect(),
+    )
+}
+static TEMP_ID: AtomicU64 = AtomicU64::new(0);
+struct Temporary(PathBuf);
+impl Drop for Temporary {
+    fn drop(&mut self) {
+        let _ = fs::remove_file(&self.0);
+    }
+}
+/// The destination changes only after the complete temporary file is synced and re-read.
+pub fn atomic_write(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    let parent = path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    let name = path
+        .file_name()
+        .ok_or_else(|| std::io::Error::other("missing file name"))?;
+    let mut temporary = None;
+    for _ in 0..32 {
+        let id = TEMP_ID.fetch_add(1, Ordering::Relaxed);
+        let candidate = parent.join(format!(
+            ".{}.{}.{}.tmp",
+            name.to_string_lossy(),
+            std::process::id(),
+            id
+        ));
+        match OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&candidate)
+        {
+            Ok(file) => {
+                temporary = Some((Temporary(candidate), file));
+                break;
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
+            Err(e) => return Err(e),
+        }
+    }
+    let (temporary, mut file) =
+        temporary.ok_or_else(|| std::io::Error::other("temporary file collision"))?;
+    file.write_all(bytes)?;
+    file.sync_all()?;
+    drop(file);
+    if fs::read(&temporary.0)? != bytes {
+        return Err(std::io::Error::other("saved bytes failed verification"));
+    }
+    fs::rename(&temporary.0, path)?;
+    Ok(())
+}
+fn save(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
+    if w.history_group_depth() > 0 {
+        return Outcome::failed(t!("Finish or roll back the undo group before saving"));
+    }
+    let supplied = p.text("path").map(|p| p.value()).unwrap_or_default();
+    let path = if supplied.is_empty() {
+        match w.file().and_then(|f| f.path.clone()) {
+            Some(p) => p,
+            None => return Outcome::failed(t!("Choose a file name before saving")),
+        }
+    } else {
+        PathBuf::from(supplied)
+    };
+    if !path
+        .extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| e.eq_ignore_ascii_case("xlsx"))
+    {
+        return Outcome::failed(t!("Save uses the .xlsx format. Use Export for CSV or TSV."));
+    }
+    let changed = w.state().modified;
+    let info = w.file().cloned();
+    let allow = p.logical("allowConversion").is_ok_and(|b| b.value());
+    if changed && info.as_ref().is_some_and(|f| f.requires_conversion) && !allow {
+        return Outcome::failed(t!(
+            "Saving edits will keep cell values and basic formatting only. Confirm conversion or save the original unchanged."
+        ));
+    }
+    let original = if !changed {
+        info.as_ref().and_then(|f| f.original.clone())
+    } else {
+        None
+    };
+    let bytes = match original {
+        Some(bytes) => bytes,
+        None => {
+            let Some(book) = w
+                .content()
+                .and_then(|c| c.as_any().downcast_ref::<Workbook>())
+            else {
+                return Outcome::failed(t!("No workbook is open"));
+            };
+            match spreadsheet::write(&export_book(book, w.date_system().unwrap_or_default())) {
+                Ok(b) => Arc::from(b),
+                Err(e) => return io_failure(e),
+            }
+        }
+    };
+    if let Err(e) = spreadsheet::read(&bytes) {
+        return io_failure(e);
+    }
+    if let Err(e) = atomic_write(&path, &bytes) {
+        return failure(e);
+    }
+    if let Err(e) = w.command_set_file(FileInfo {
+        path: Some(path),
+        original: Some(bytes),
+        requires_conversion: !changed && info.is_some_and(|f| f.requires_conversion),
+    }) {
+        return failure(e);
+    }
+    match w.command_mark_saved() {
+        Ok(()) => {
+            if changed && allow {
+                Outcome::done_with(vec![outcome::Warning::about(
+                    t!("The saved workbook contains cell values and basic formatting only"),
+                    String::new(),
+                )])
+            } else {
+                Outcome::Done
+            }
+        }
+        Err(e) => failure(e),
+    }
+}
+fn active_file_sheet(w: &dyn Workspace) -> Result<FileSheet, Outcome> {
+    let book = w
+        .content()
+        .and_then(|c| c.as_any().downcast_ref::<Workbook>())
+        .ok_or_else(|| Outcome::failed(t!("No workbook is open")))?;
+    w.selection()
+        .and_then(|s| book.sheet_named(&s.sheet))
+        .map(export_sheet)
+        .ok_or_else(|| Outcome::failed(t!("No worksheet is available")))
+}
+fn export_ods(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
+    let path = match p.text("path") {
+        Ok(p) => Path::new(p.value()),
+        Err(e) => return failure(e),
+    };
+    if !path
+        .extension()
+        .and_then(|v| v.to_str())
+        .is_some_and(|v| v.eq_ignore_ascii_case("ods"))
+    {
+        return Outcome::failed(t!("Choose an .ods file for OpenDocument export"));
+    }
+    let sheet = match active_file_sheet(w) {
+        Ok(sheet) => sheet,
+        Err(e) => return e,
+    };
+    let bytes = match vietcell_io::ods::write_values(&sheet) {
+        Ok(bytes) => bytes,
+        Err(e) => return io_failure(e),
+    };
+    if let Err(e) = atomic_write(path, &bytes) {
+        return failure(e);
+    }
+    Outcome::done_with(vec![outcome::Warning::about(
+        t!(
+            "ODS export includes active-sheet values only. Dates are serial numbers and errors are text. Formulas, formatting and other sheets are omitted."
+        ),
+        sheet.name,
+    )])
+}
+fn export_text(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
+    let path = match p.text("path") {
+        Ok(p) => PathBuf::from(p.value()),
+        Err(e) => return failure(e),
+    };
+    if !path
+        .extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| matches!(e.to_ascii_lowercase().as_str(), "csv" | "tsv"))
+    {
+        return Outcome::failed(t!("Choose a .csv or .tsv file for text export"));
+    }
+    let sheet = match active_file_sheet(w) {
+        Ok(sheet) => sheet,
+        Err(e) => return e,
+    };
+    let delimiter = if path
+        .extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| e.eq_ignore_ascii_case("tsv"))
+    {
+        b'\t'
+    } else {
+        b';'
+    };
+    let bytes = match text::write(&sheet, delimiter, true) {
+        Ok(bytes) => bytes,
+        Err(e) => return io_failure(e),
+    };
+    if let Err(e) = atomic_write(&path, &bytes) {
+        return failure(e);
+    }
+    Outcome::done_with(vec![outcome::Warning::about(
+        t!(
+            "Text export contains the active sheet's values only; formatting and formulas are omitted"
+        ),
+        sheet.name.clone(),
+    )])
+}
+const OPEN: &[ParamSpec] = &[
+    ParamSpec::required("path", ParamKind::Text, t!("File path")),
+    ParamSpec::choice(
+        "encoding",
+        t!("Text encoding"),
+        &["auto", "utf8", "utf16le", "utf16be", "windows1258"],
+        Some("auto"),
+    ),
+    ParamSpec::choice(
+        "delimiter",
+        t!("Column separator"),
+        &["auto", "comma", "semicolon", "tab"],
+        Some("auto"),
+    ),
+    ParamSpec::optional(
+        "allText",
+        ParamKind::Logical,
+        t!("Import every column as text"),
+        "false",
+    ),
+    ParamSpec::optional(
+        "textColumns",
+        ParamKind::Text,
+        t!("Columns imported as text"),
+        "",
+    ),
+];
+const SAVE: &[ParamSpec] = &[
+    ParamSpec::optional("path", ParamKind::Text, t!("File path"), ""),
+    ParamSpec::optional(
+        "allowConversion",
+        ParamKind::Logical,
+        t!("Confirm conversion of unsupported content"),
+        "false",
+    ),
+];
+const SAVE_AS: &[ParamSpec] = &[
+    ParamSpec::required("path", ParamKind::Text, t!("File path")),
+    ParamSpec::optional(
+        "allowConversion",
+        ParamKind::Logical,
+        t!("Confirm conversion of unsupported content"),
+        "false",
+    ),
+];
+const EXPORT: &[ParamSpec] = &[ParamSpec::required(
+    "path",
+    ParamKind::Text,
+    t!("File path"),
+)];
+pub fn register(registry: &mut Registry) -> Result<(), RegistryError> {
+    type Entry = (
+        &'static str,
+        &'static str,
+        &'static [ParamSpec],
+        spec::RunFn,
+        spec::EnablementFn,
+    );
+    let entries: [Entry; 5] = [
+        (
+            "file.exportOds",
+            t!("Export active sheet as ODS"),
+            EXPORT,
+            export_ods,
+            spec::needs_document,
+        ),
+        ("file.open", t!("Open workbook"), OPEN, open, spec::always),
+        (
+            "file.save",
+            t!("Save workbook"),
+            SAVE,
+            save,
+            spec::needs_document,
+        ),
+        (
+            "file.saveAs",
+            t!("Save workbook as"),
+            SAVE_AS,
+            save,
+            spec::needs_document,
+        ),
+        (
+            "file.exportCsv",
+            t!("Export CSV or TSV"),
+            EXPORT,
+            export_text,
+            spec::needs_document,
+        ),
+    ];
+    for (id, label, params, run, enabled) in entries {
+        registry.register(CommandSpec {
+            id: CommandId::new(id).map_err(|e| RegistryError::InvalidAlias {
+                reason: e.to_string(),
+            })?,
+            label,
+            description: label,
+            menu: None,
+            shortcut: None,
+            params,
+            enabled,
+            undo: Undo::ViewOnly,
+            recording: Recording::Recordable,
+            run,
+        })?;
+    }
+    Ok(())
+}

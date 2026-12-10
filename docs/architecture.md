@@ -160,7 +160,7 @@ recordable:
   fiction.
 - A recorded licence that no longer matches what the crate declares fails, so a relicence cannot
   pass unnoticed.
-- Every licence must be satisfiable from the `permitted` list in
+- Every licence must be satisfiable from the `permitted-shipping` or `permitted-development` list in
   [`licences.toml`](../licences.toml).
 
 Licence expressions are **evaluated as SPDX defines them**, not compared as strings. `OR` lets
@@ -193,3 +193,77 @@ The individual checks, when you want one:
 CI runs `cargo xtask ci --no-skips` on an Ubuntu and a Windows runner. Two platforms because the
 checks walk directories and normalise path separators, while the project is developed on Windows
 and CI would otherwise only ever run on Linux.
+
+## Reachability
+
+Every command the registry holds must be reachable from a surface, or carry a recorded reason it
+is not. A command the interface cannot reach is not a smaller feature: it is a feature a person
+cannot use, while the registry, the command line and the agent all report it as present.
+
+The command line and the agent interface reach the whole registry by construction, because they
+take an identifier. Only the interface needs a binding, so only the interface can be short of
+one, and `interface` is the only surface a record names today.
+
+`cargo xtask reachability` compares three things that can each be right while the others are
+wrong:
+
+- the registry, read by opening a session, because a session registers its own history and
+  document-lifecycle commands on top of the workbook ones;
+- the binding table at `crates/ui/src/commands/bindings.rs`, read from its source so that a label
+  written inline can be told from one that went through the translation system;
+- the recorded absences at `reachability.toml`, each naming a command, a surface and a reason.
+
+It reports four statuses: **reachable and demonstrated**, **bound but undemonstrated**,
+**absent by design**, and **absent pending a named change**. An absence without `until` is a
+design decision; an absence with `until` names the OpenSpec change that owes the interface path.
+The report lists these pending paths by owner instead of counting them as settled decisions.
+The check reads `openspec/changes` and its archive to reject an unknown or archived owner.
+Archive names with a `YYYY-MM-DD-` prefix are matched to the original change name. A demonstration is a test named `reaches_<command>`
+in `crates/ui/tests/it/reachability.rs`, found by that convention so there is no second table to
+keep in step with the first; it activates the control a person would use and asserts the document
+changed through the session rather than on screen.
+
+The check fails on: a command with no path and no record, naming the command and the surface; a
+command both bound and recorded absent, which means one of the two is stale; a record for a
+command the registry no longer holds; a record with an empty reason; a pending absence naming
+an unknown or archived change; a label written inline
+instead of as a translation key; a path reachable only by typing an identifier, which a person
+who does not know the identifier cannot find; and a binding with no demonstration. A documented
+keyboard shortcut does count as a path, and its kind is reported.
+
+The toolbar is built from the table rather than written alongside it, so removing an entry
+removes the control. A demonstration finds its control by the control's translated name, so
+renaming a control fails its test rather than silently unbinding the command.
+
+## Interface dependency policy
+
+The runnable shell uses published egui, eframe and egui_kittest, pinned at 0.37.0
+in the workspace manifest. The table extras of the same family are intended but not
+declared yet: a crate declared before anything uses it fails `cargo clippy -D
+warnings` as an unused dependency, so they arrive with the task that first draws a
+table. Toolkit dependencies are confined to layer 6 and above. eframe enables accesskit (assistive technology), clipboard, wgpu (one
+surface backend across desktop and web), x11 and wayland. The development-only
+harness enables wgpu and snapshot. Default fonts are disabled: the interface embeds
+its own Vietnamese font. Dependency optimisation belongs in the repository profile.
+
+The reference project GridCraft (https://github.com/storytold/gridcraft, MIT OR
+Apache-2.0) informed the initial published-crate choices. At the operator's request, its icon
+renderer, ribbon widgets and ribbon layout are now reused under MIT in
+`crates/ui/src/gridcraft`, adapted to VietCell commands, translations, tokens and fonts.
+`ATTRIBUTION.md` and `third_party/gridcraft` retain the source revision and full licence. Its internal craft-*
+libraries are not reused, including craft-ui, craft-theme, craft-window, craft-host,
+craft-behavior, craft-keymap, craft-update, craft-print and craft-web-api. More such
+internal libraries exist in the current reference; none are accepted implicitly.
+
+`licences.toml` separates shipping and development lists. Normal and build edges
+from product workspace crates form the conservative shipping closure. Repository
+xtask and dev-dependencies form the development closure. A dependency present in
+both uses the shipping policy. MPL-2.0 is accepted only for development tools;
+modifications to those tools remain subject to their terms. `assets` reports a
+changed closure instead of automatically updating the record. After reviewing a
+change, run `python tools/update-attribution.py --write` to regenerate the table;
+new direct dependencies require an explicit `--reason NAME=TEXT`.
+
+The evaluator deliberately accepts legacy slash-OR syntax between recognised
+licence identifiers, such as `MIT/Apache-2.0`. It leaves custom identifiers containing
+a slash intact. SPDX AND/OR precedence and exception handling remain the same.

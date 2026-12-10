@@ -152,6 +152,35 @@ const ALPHABET: [&str; 33] = [
 /// How many tone levels a vowel has: ngang, huyền, hỏi, ngã, sắc, nặng.
 pub const TONE_LEVELS: usize = 6;
 
+/// Case-fold text for interactive search, optionally ignoring Vietnamese accents.
+/// This search key is separate from spreadsheet comparison and lookup equality.
+pub fn search_key(text: &str, ignore_accents: bool) -> String {
+    let mut result = String::with_capacity(text.len());
+    for c in text.chars().flat_map(char::to_lowercase) {
+        if !ignore_accents {
+            result.push(c);
+            continue;
+        }
+        if is_combining_mark(c) {
+            continue;
+        }
+        let base = ALPHABET
+            .iter()
+            .find(|forms| forms.contains(c))
+            .and_then(|forms| forms.chars().next())
+            .unwrap_or(c);
+        result.push(match base {
+            'ă' | 'â' => 'a',
+            'đ' => 'd',
+            'ê' => 'e',
+            'ô' | 'ơ' => 'o',
+            'ư' => 'u',
+            other => other,
+        });
+    }
+    result
+}
+
 /// Where a character sorts: its class, then its letter, then its tone, then its case.
 ///
 /// `class` separates three groups so they cannot interleave: everything that is not a letter

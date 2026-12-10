@@ -1,6 +1,25 @@
 {
   "source": "PIC feature list, 2026-12-10",
   "scope": "All supplied CEL items; source claims are not implementation claims",
+  "delivery_policy": {
+    "confirmed_on": "2026-12-10",
+    "active_phase": "MVP",
+    "phase_order": [
+      "MVP",
+      "Beta",
+      "GA"
+    ],
+    "phase_priorities": {
+      "MVP": "Must",
+      "Beta": "Should",
+      "GA": "Could"
+    },
+    "beta_entry_rule": "Implement and validate every MVP row with recorded evidence before starting Beta/Should features; partial rows remain outstanding.",
+    "dependency_rule": "Shared prerequisites needed by the active phase may be implemented earlier without promoting unrelated later-phase features.",
+    "ga_entry_rule": "After every Beta/Should row is implemented and validated with recorded evidence, continue to GA/Could; partial rows remain outstanding.",
+    "reuse_policy": "Before each feature implementation, inspect pinned GridCraft backend, UI, codecs and tests. Reuse all compatible commercially permitted components, preserve required notices and provenance, and validate integration in VietCell. Source presence is not implementation evidence.",
+    "ga_source_review": "docs/reference/gridcraft-ga-candidates.json"
+  },
   "features": [
     {
       "id": "CEL-01.1",
@@ -10,8 +29,16 @@
       "source_marker": "C+M",
       "release": "MVP",
       "priority": "Must",
-      "status": "planned",
-      "evidence": []
+      "status": "partial",
+      "evidence": [
+        "crates/io/src/spreadsheet.rs",
+        "crates/engine/src/cmd/file.rs",
+        "crates/ui/tests/it/files.rs",
+        "crates/engine/src/cmd/templates.rs",
+        "crates/io/src/ods.rs",
+        "crates/io/tests/exchange.rs"
+      ],
+      "implementation_note": "File opens XLSX/ODS, saves XLSX, creates classroom templates and exports active-sheet ODS/CSV/TSV values. ODS conversion reports losses. XLS, XLSB input and PDF remain pending."
     },
     {
       "id": "CEL-01.2",
@@ -21,8 +48,13 @@
       "source_marker": "M",
       "release": "MVP",
       "priority": "Must",
-      "status": "planned",
-      "evidence": []
+      "status": "partial",
+      "evidence": [
+        "crates/io/src/text.rs",
+        "crates/io/tests/exchange.rs",
+        "crates/ui/src/files.rs"
+      ],
+      "implementation_note": "UTF-8, UTF-16LE/BE and Windows-1258 import, delimiter detection, GUI preview and text-column overrides work. Leading-zero and long identifiers are preserved. TCVN3/VNI and confidence scoring remain pending."
     },
     {
       "id": "CEL-01.3",
@@ -43,8 +75,12 @@
       "source_marker": "M",
       "release": "MVP",
       "priority": "Must",
-      "status": "planned",
-      "evidence": []
+      "status": "partial",
+      "evidence": [
+        "crates/engine/src/cmd/data_locale.rs",
+        "crates/ui/tests/it/files.rs"
+      ],
+      "implementation_note": "File settings choose vi-VN or en-US number and date display for the session. Version history, timezone and calculation controls remain pending."
     },
     {
       "id": "CEL-02.1",
@@ -54,8 +90,16 @@
       "source_marker": "C",
       "release": "MVP",
       "priority": "Must",
-      "status": "planned",
-      "evidence": []
+      "status": "partial",
+      "evidence": [
+        "crates/engine/src/cmd/home.rs",
+        "crates/ui/tests/it/home.rs",
+        "crates/engine/src/cmd/clipboard.rs",
+        "crates/engine/tests/clipboard.rs",
+        "crates/ui/tests/it/clipboard.rs",
+        "crates/engine/tests/formulas.rs"
+      ],
+      "implementation_note": "Copy/Paste preserve values, styles, links and formulas with relative/mixed-reference adjustment; complete dynamic arrays recreate their children. Cut clears non-formula sources with undo. Format Painter works. Cutting formulas, HTML clipboard and cross-date-system paste remain pending."
     },
     {
       "id": "CEL-02.2",
@@ -65,8 +109,13 @@
       "source_marker": "C",
       "release": "MVP",
       "priority": "Must",
-      "status": "planned",
-      "evidence": []
+      "status": "partial",
+      "evidence": [
+        "crates/engine/src/cmd/home.rs",
+        "crates/ui/src/grid.rs",
+        "crates/ui/tests/it/home.rs"
+      ],
+      "implementation_note": "Basic fonts, bold/italic/underline, alignment, wrap, colours and all-cell borders work with undo and XLSX export. Merge, rotation UI, complete border choices and automatic row sizing remain pending."
     },
     {
       "id": "CEL-02.3",
@@ -76,8 +125,14 @@
       "source_marker": "C+V",
       "release": "MVP",
       "priority": "Must",
-      "status": "planned",
-      "evidence": []
+      "status": "partial",
+      "evidence": [
+        "crates/engine/src/cmd/home.rs",
+        "crates/model/src/display.rs",
+        "crates/numfmt/src/format.rs",
+        "crates/ui/tests/it/home.rs"
+      ],
+      "implementation_note": "Currency, percent, Vietnamese date display and user-entered Excel format codes run through the format interpreter. Unsupported format constructs and full Excel visual fidelity remain outside the verified scope."
     },
     {
       "id": "CEL-02.4",
@@ -98,8 +153,13 @@
       "source_marker": "C",
       "release": "MVP",
       "priority": "Must",
-      "status": "planned",
-      "evidence": []
+      "status": "partial",
+      "evidence": [
+        "crates/engine/src/cmd/sheet.rs",
+        "crates/ui/src/sheet_tabs.rs",
+        "crates/ui/tests/it/reachability.rs"
+      ],
+      "implementation_note": "Sheet operations are available in UI and CLI; row/column operations remain pending."
     },
     {
       "id": "CEL-02.6",
@@ -109,8 +169,16 @@
       "source_marker": "C+V",
       "release": "MVP",
       "priority": "Must",
-      "status": "planned",
-      "evidence": []
+      "status": "partial",
+      "evidence": [
+        "crates/engine/src/cmd/home.rs",
+        "crates/engine/tests/home.rs",
+        "crates/engine/src/cmd/workbook.rs",
+        "crates/ui/tests/it/home.rs",
+        "crates/engine/src/cmd/formula.rs",
+        "crates/engine/tests/formulas.rs"
+      ],
+      "implementation_note": "Fill down/right adjusts formula references; AutoSum inserts totals without overwriting content. Clear and active-sheet Find next work; search optionally ignores Vietnamese accents. Sort/filter, Find by formula and workbook-wide search remain pending."
     },
     {
       "id": "CEL-02.7",
@@ -197,8 +265,13 @@
       "source_marker": "C",
       "release": "MVP",
       "priority": "Must",
-      "status": "planned",
-      "evidence": []
+      "status": "partial",
+      "evidence": [
+        "crates/engine/src/cmd/insert.rs",
+        "crates/engine/tests/insert.rs",
+        "crates/ui/tests/it/insert.rs"
+      ],
+      "implementation_note": "Cell web/email links, display text, removal, Ctrl+click activation, undo, sheet copy and XLSX exchange work. Comments and notes remain pending."
     },
     {
       "id": "CEL-03.8",
@@ -208,8 +281,12 @@
       "source_marker": "C?",
       "release": "MVP",
       "priority": "Must",
-      "status": "planned",
-      "evidence": []
+      "status": "partial",
+      "evidence": [
+        "crates/engine/src/cmd/insert.rs",
+        "crates/ui/tests/it/insert.rs"
+      ],
+      "implementation_note": "The Insert gallery appends one symbol to an empty or text cell with undo. Header/footer and equation insertion remain pending."
     },
     {
       "id": "CEL-04.1",
@@ -252,8 +329,15 @@
       "source_marker": "C+V",
       "release": "MVP",
       "priority": "Must",
-      "status": "planned",
-      "evidence": []
+      "status": "partial",
+      "evidence": [
+        "crates/engine/src/calculation.rs",
+        "crates/engine/src/cmd/formula.rs",
+        "crates/engine/tests/formulas.rs",
+        "crates/ui/tests/it/home.rs",
+        "docs/formulas.md"
+      ],
+      "implementation_note": "Pinned MIT calculation backend loads 516 function names into the searchable library. Tests exercise arithmetic, lazy IF/IFERROR, SUM, ROUND, PMT, LET, inline LAMBDA, SEQUENCE, spill references, nesting rejection, reference adjustment and XLSX array round trips. Vietnamese argument/decimal syntax works. Full per-function conformance, Vietnamese descriptions and broader performance/fuzz acceptance remain pending."
     },
     {
       "id": "CEL-06.2",
@@ -274,8 +358,15 @@
       "source_marker": "C",
       "release": "MVP",
       "priority": "Must",
-      "status": "planned",
-      "evidence": []
+      "status": "partial",
+      "evidence": [
+        "crates/engine/src/cmd/names.rs",
+        "crates/engine/tests/formulas.rs",
+        "crates/io/src/array_metadata.rs",
+        "crates/ui/tests/it/home.rs",
+        "docs/formulas.md"
+      ],
+      "implementation_note": "Defined-name manager creates, lists, updates and deletes workbook/sheet-scoped ranges, constants, formulas and named LAMBDA definitions. Local names shadow global names, follow sheet order/copy/delete and survive XLSX with comments/hidden flags. Reference rewriting on name rename, rescoping, Create from Selection labels and relative-definition editing remain pending."
     },
     {
       "id": "CEL-06.4",
@@ -296,8 +387,13 @@
       "source_marker": "C",
       "release": "MVP",
       "priority": "Must",
-      "status": "planned",
-      "evidence": []
+      "status": "partial",
+      "evidence": [
+        "crates/engine/src/cmd/formula.rs",
+        "crates/engine/tests/formulas.rs",
+        "crates/ui/tests/it/home.rs"
+      ],
+      "implementation_note": "Automatic and manual modes work through the command registry and Formulas ribbon. Manual mode retains caches, marks stale results and refreshes with F9; XLSX preserves the mode. Iterative-calculation settings and convergence behavior remain pending."
     },
     {
       "id": "CEL-07.1",

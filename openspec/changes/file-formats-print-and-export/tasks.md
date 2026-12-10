@@ -56,9 +56,12 @@
   `crates/io/src/pkg/write.rs`, printing formulas through the interchange dialect; verify a
   workbook exercising every property round-trips with no structural difference and that formulas
   entered under vi-VN are stored with interchange separators.
-- [ ] 3.2 Implement deterministic output — sorted iteration, fixed archive entry order, fixed
+- [x] 3.2 Implement deterministic output — sorted iteration, fixed archive entry order, fixed
   compression settings, no implicit timestamps — in `crates/io/src/pkg/write/order.rs`; verify
   saving an unchanged workbook twice produces byte-identical files.
+      Implemented by `crates/io/src/spreadsheet.rs`; verified by
+      `xlsx_is_deterministic_and_independent_reader_sees_values_formulas_styles_and_errors`
+      and `open_edit_save_undo_and_conversion_keep_original_bytes_until_explicitly_converted`.
 - [ ] 3.3 Implement retained-part write-back and the drop-with-loss-warning rule; verify a
   retained part is written verbatim when still consistent, and that an edit making it inconsistent
   produces a save warning naming the dropped part.

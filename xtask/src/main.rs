@@ -6,9 +6,11 @@
 mod assets;
 mod boundary;
 mod ci;
+mod glyphs;
 mod i18n;
 mod layers;
 mod lints;
+mod reachability;
 
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -21,6 +23,7 @@ subcommands:
   assets    check asset and dependency provenance against ATTRIBUTION.md
   lints     check that no guarded lint is silenced instead of fixed
   boundary  reject document-mutation capabilities outside registered command modules
+  reachability  every registered command has an interface path or a recorded reason it has none
   i18n-report   translation coverage; --keys prints declared keys as JSON
   ci        run every check; add --no-skips to fail on a check that did not run
 
@@ -39,9 +42,18 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         "layers" => report("layers", layers::run(&repo_root().join("layers.toml"))),
-        "assets" => report("assets", assets::run(&repo_root())),
+        "assets" => report(
+            "assets",
+            if std::env::args().any(|a| a == "--dependencies") {
+                assets::print_dependencies()
+            } else {
+                assets::run(&repo_root())
+            },
+        ),
         "lints" => report("lints", lints::run(&repo_root())),
+        "glyphs" => report("glyphs", glyphs::run(&repo_root())),
         "boundary" => report("boundary", boundary::run(&repo_root())),
+        "reachability" => report("reachability", reachability::run(&repo_root())),
         "i18n-report" => report(
             "i18n-report",
             if std::env::args().any(|a| a == "--keys") {

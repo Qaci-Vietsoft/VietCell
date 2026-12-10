@@ -10,11 +10,21 @@
 //! knowing about the others.
 
 pub mod automate;
+pub mod clipboard;
 pub(crate) mod context;
+pub mod data_locale;
+pub mod file;
+pub mod formula;
+pub mod home;
+pub mod insert;
+pub mod names;
 pub mod outcome;
 pub mod params;
 pub mod registry;
+pub mod sheet;
 pub mod spec;
+pub mod templates;
+pub mod workbook;
 
 pub use outcome::{CommandOutcome, Outcome, UiRequest};
 pub use params::{AppliedDefault, Param, ParamError, ParamValue, ParamValues, ValidatedParams};

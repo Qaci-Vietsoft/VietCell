@@ -1,0 +1,347 @@
+//! Calculation adapter over the pinned MIT GridCraft parser, functions and evaluator.
+use gridcraft_core::{CellRef, Value as GValue};
+use gridcraft_model::{Cell as GCell, Formula, Sheet as GSheet, Workbook as GBook};
+use std::sync::Arc;
+use vietcell_core::{
+    addr::{CellAddr, RangeAddr},
+    serial::DateSystem,
+    value::{CellError, Value},
+};
+use vietcell_i18n::t;
+use vietcell_model::{Workbook, cells::CellContent};
+
+pub const MAX_FORMULAS: usize = 10_000;
+pub const MAX_SPILLED_CELLS: usize = 100_000;
+pub struct FunctionInfo {
+    pub name: &'static str,
+    pub signature: &'static str,
+}
+pub fn functions() -> &'static [FunctionInfo] {
+    static FUNCTIONS: std::sync::OnceLock<Vec<FunctionInfo>> = std::sync::OnceLock::new();
+    FUNCTIONS.get_or_init(|| {
+        let mut entries: std::collections::BTreeMap<_, _> = gridcraft_functions::all()
+            .iter()
+            .map(|f| (f.name, f.signature))
+            .collect();
+        for &name in gridcraft_calc::SPECIAL_FUNCTIONS {
+            entries.entry(name).or_insert("");
+        }
+        entries
+            .into_iter()
+            .map(|(name, signature)| FunctionInfo { name, signature })
+            .collect()
+    })
+}
+
+pub fn parse_entry(source: &str, vietnamese: bool) -> Result<String, String> {
+    if source.chars().count() > gridcraft_formula::MAX_FORMULA_LEN || source.contains('\0') {
+        return Err(t!("Formula length exceeds 8192 characters or contains NUL").into());
+    }
+    let locale = if vietnamese {
+        gridcraft_formula::FormulaLocale::Pl
+    } else {
+        gridcraft_formula::FormulaLocale::En
+    };
+    // Use the comma-decimal/semicolon lexer, without translating function names.
+    let tokens = gridcraft_formula::lexer::tokenize_locale(source, locale)
+        .map_err(|e| format!("{} {}", t!("Invalid formula at position"), e.pos))?;
+    let expr = gridcraft_formula::parse_tokens(tokens)
+        .map_err(|e| format!("{} {}", t!("Invalid formula at position"), e.pos))?;
+    Ok(gridcraft_formula::print(&expr))
+}
+pub fn display_formula(source: &str, vietnamese: bool) -> String {
+    if !vietnamese {
+        return format!("={source}");
+    }
+    let Ok(tokens) = gridcraft_formula::lexer::tokenize(source) else {
+        return format!("={source}");
+    };
+    let mut out = String::from("=");
+    let mut end = 0;
+    for token in tokens {
+        out.push_str(source.get(end..token.start).unwrap_or_default());
+        let text = source.get(token.start..token.end).unwrap_or_default();
+        use gridcraft_formula::lexer::Tok;
+        match token.tok {
+            Tok::Number(_) => out.push_str(&text.replace('.', ",")),
+            Tok::Comma => out.push(';'),
+            Tok::Semicolon => out.push('\\'),
+            _ => out.push_str(text),
+        }
+        end = token.end;
+    }
+    out.push_str(source.get(end..).unwrap_or_default());
+    out
+}
+fn into_grid(value: &Value) -> GValue {
+    match value {
+        Value::Blank => GValue::Empty,
+        Value::Number(n) => GValue::Number(*n),
+        Value::Text(s) => GValue::text(s.as_str()),
+        Value::Logical(b) => GValue::Bool(*b),
+        Value::Error(e) => GValue::Error(
+            gridcraft_core::CellError::parse(e.interchange_text())
+                .unwrap_or(gridcraft_core::CellError::Value),
+        ),
+    }
+}
+fn from_grid(value: &GValue) -> Value {
+    match value {
+        GValue::Empty => Value::Blank,
+        GValue::Number(n) if n.is_finite() => Value::Number(*n),
+        GValue::Number(_) => Value::Error(CellError::InvalidNumber),
+        GValue::Text(s) => Value::text(s.as_ref()),
+        GValue::Bool(b) => Value::Logical(*b),
+        GValue::Error(gridcraft_core::CellError::Circ) => Value::Error(CellError::Uncomputable),
+        GValue::Error(e) => Value::Error(CellError::read_interchange_text(e.as_str()).error()),
+        GValue::Array(a) => a.data.first().map_or(Value::Blank, from_grid),
+    }
+}
+fn address(c: CellRef) -> Result<CellAddr, String> {
+    CellAddr::new(c.row + 1, c.col + 1).map_err(|e| e.to_string())
+}
+pub fn recalculate(
+    before: &Workbook,
+    book: &mut Workbook,
+    system: DateSystem,
+    force: bool,
+) -> Result<Vec<crate::cmd::outcome::Warning>, String> {
+    // Child cells are derived content. A write may remove their anchor, but cannot
+    // independently edit a child while its anchor formula remains.
+    for old in before.sheets() {
+        let Some(sheet) = book.sheet(old.id()) else {
+            continue;
+        };
+        for (at, cell) in old.cells.iter() {
+            if let CellContent::Spill { anchor, .. } = cell.content
+                && matches!(sheet.cells.get(anchor).content, CellContent::Formula { .. })
+                && sheet.cells.get(at).content != cell.content
+            {
+                return Err(t!("Edit the array formula anchor to change spilled cells").into());
+            }
+        }
+    }
+    let order: Vec<_> = before
+        .sheets()
+        .iter()
+        .map(|s| s.name().to_owned())
+        .collect();
+    let changes: Vec<_> = before
+        .sheets()
+        .iter()
+        .filter_map(|old| match book.sheet(old.id()) {
+            Some(new) if old.name() != new.name() => {
+                Some((old.name().to_owned(), Some(new.name().to_owned())))
+            }
+            None => Some((old.name().to_owned(), None)),
+            _ => None,
+        })
+        .collect();
+    if !changes.is_empty() {
+        for name in &mut book.names {
+            if let Ok(mut expr) = gridcraft_formula::parse_name(&name.formula) {
+                for (old, new) in &changes {
+                    expr = if let Some(new) = new {
+                        gridcraft_formula::adjust::rename_sheet(expr, old, new)
+                    } else {
+                        gridcraft_formula::adjust::delete_sheet(expr, old, &order)
+                    };
+                }
+                name.formula = gridcraft_formula::print(&expr);
+            }
+        }
+        let ids: Vec<_> = book.sheets().iter().map(|s| s.id()).collect();
+        for id in ids {
+            let sheet = book.sheet_mut(id).ok_or(t!("No worksheet is available"))?;
+            let mut updates = Vec::new();
+            for (at, cell) in sheet.cells.iter() {
+                if let CellContent::Formula { source, cached, .. } = &cell.content
+                    && let Ok(mut expr) = gridcraft_formula::parse(source)
+                {
+                    for (old, new) in &changes {
+                        expr = if let Some(new) = new {
+                            gridcraft_formula::adjust::rename_sheet(expr, old, new)
+                        } else {
+                            gridcraft_formula::adjust::delete_sheet(expr, old, &order)
+                        };
+                    }
+                    let mut cell = cell.try_clone().map_err(|e| e.to_string())?;
+                    cell.content = CellContent::Formula {
+                        source: gridcraft_formula::print(&expr),
+                        cached: cached.clone(),
+                        dirty: true,
+                    };
+                    updates.push((at, cell));
+                }
+            }
+            sheet
+                .cells
+                .write_batch(updates)
+                .map_err(|e| e.to_string())?;
+        }
+    }
+    if book.manual_calculation && !force {
+        let ids: Vec<_> = book.sheets().iter().map(|s| s.id()).collect();
+        for id in ids {
+            let sheet = book.sheet_mut(id).ok_or(t!("No worksheet is available"))?;
+            let mut updates = Vec::new();
+            for (at, cell) in sheet.cells.iter() {
+                let content = match &cell.content {
+                    CellContent::Formula { source, cached, .. } => Some(CellContent::Formula {
+                        source: source.clone(),
+                        cached: cached.clone(),
+                        dirty: true,
+                    }),
+                    CellContent::Spill { anchor, .. }
+                        if !matches!(
+                            sheet.cells.get(*anchor).content,
+                            CellContent::Formula { .. }
+                        ) =>
+                    {
+                        Some(CellContent::default())
+                    }
+                    _ => None,
+                };
+                if let Some(content) = content {
+                    let mut cell = cell.try_clone().map_err(|e| e.to_string())?;
+                    cell.content = content;
+                    updates.push((at, cell));
+                }
+            }
+            sheet
+                .cells
+                .write_batch(updates)
+                .map_err(|e| e.to_string())?;
+            sheet.spill_ranges.retain(|at, _| {
+                matches!(sheet.cells.get(*at).content, CellContent::Formula { .. })
+            });
+        }
+        return Ok(vec![crate::cmd::outcome::Warning::plain(t!(
+            "Manual calculation: press F9 to refresh results"
+        ))]);
+    }
+    let mut shadow = GBook::new();
+    shadow.sheets.clear();
+    shadow.date_system = if system == DateSystem::Y1904 {
+        gridcraft_core::DateSystem::D1904
+    } else {
+        gridcraft_core::DateSystem::D1900
+    };
+    let mut formulas = 0usize;
+    for sheet in book.sheets() {
+        let mut target = GSheet::new(sheet.name());
+        for (at, cell) in sheet.cells.iter() {
+            if matches!(cell.content, CellContent::Spill { .. }) {
+                continue;
+            }
+            let mut output = GCell::value(into_grid(cell.cached_value()));
+            if let CellContent::Formula { source, .. } = &cell.content {
+                formulas += 1;
+                if formulas > MAX_FORMULAS {
+                    return Err(t!("Calculation exceeds 10000 formula cells").into());
+                }
+                output.formula = Some(Arc::new(Formula::new(source)));
+            }
+            target.set_cell(CellRef::new(at.row() - 1, at.column() - 1), output);
+        }
+        shadow.sheets.push(Arc::new(target));
+    }
+    shadow.names = book
+        .names
+        .iter()
+        .map(|n| gridcraft_model::DefinedName {
+            name: n.name.clone(),
+            scope: n
+                .scope
+                .and_then(|id| book.sheets().iter().position(|s| s.id() == id)),
+            formula: n.formula.clone(),
+            comment: n.comment.clone(),
+            hidden: n.hidden,
+        })
+        .collect();
+    // The upstream evaluator bounds recursion and work. A dedicated stack keeps its
+    // deepest supported formula independent of the caller's GUI or test thread stack.
+    let (shadow, circular) = std::thread::Builder::new()
+        .name("vietcell-calculate".into())
+        .stack_size(32 * 1024 * 1024)
+        .spawn(move || {
+            let mut calc = gridcraft_calc::Calc::new();
+            calc.recalc_all(&mut shadow);
+            (shadow, calc.circular)
+        })
+        .map_err(|e| e.to_string())?
+        .join()
+        .map_err(|_| t!("Calculation could not finish").to_owned())?;
+    let mut spilled = 0usize;
+    let ids: Vec<_> = book.sheets().iter().map(|s| s.id()).collect();
+    for (id, result) in ids.into_iter().zip(shadow.sheets.iter()) {
+        let sheet = book.sheet_mut(id).ok_or(t!("No worksheet is available"))?;
+        let mut updates = Vec::new();
+        for (at, cell) in sheet.cells.iter() {
+            let content = match &cell.content {
+                CellContent::Spill { .. } => Some(CellContent::default()),
+                CellContent::Formula { source, .. } => Some(CellContent::Formula {
+                    source: source.clone(),
+                    cached: from_grid(&result.value(CellRef::new(at.row() - 1, at.column() - 1))),
+                    dirty: false,
+                }),
+                _ => None,
+            };
+            if let Some(content) = content {
+                let mut cell = cell.try_clone().map_err(|e| e.to_string())?;
+                cell.content = content;
+                updates.push((at, cell));
+            }
+        }
+        sheet
+            .cells
+            .write_batch(updates)
+            .map_err(|e| e.to_string())?;
+        sheet.spill_ranges.clear();
+        for (anchor, range) in &result.spill_ranges {
+            let anchor = address(*anchor)?;
+            sheet.spill_ranges.insert(
+                anchor,
+                RangeAddr::new(address(range.start)?, address(range.end)?),
+            );
+        }
+        let mut updates = Vec::new();
+        for (at, value) in &result.spill {
+            spilled += 1;
+            if spilled > MAX_SPILLED_CELLS {
+                return Err(t!("Calculation exceeds 100000 spilled cells").into());
+            }
+            let at = address(*at)?;
+            let Some((&anchor, _)) = sheet
+                .spill_ranges
+                .iter()
+                .find(|(_, range)| range.contains(at))
+            else {
+                continue;
+            };
+            let mut cell = sheet.cells.get(at).try_clone().map_err(|e| e.to_string())?;
+            cell.content = CellContent::Spill {
+                anchor,
+                value: from_grid(value),
+            };
+            updates.push((at, cell));
+        }
+        sheet
+            .cells
+            .write_batch(updates)
+            .map_err(|e| e.to_string())?;
+    }
+    Ok(circular
+        .into_iter()
+        .map(|(sheet, at)| {
+            crate::cmd::outcome::Warning::about(
+                t!("Circular reference"),
+                format!(
+                    "{}!{}",
+                    book.sheets().get(sheet).map_or("", |s| s.name()),
+                    at.a1()
+                ),
+            )
+        })
+        .collect())
+}

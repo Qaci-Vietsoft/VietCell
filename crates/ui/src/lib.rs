@@ -1,0 +1,12 @@
+//! Native and headless-testable interface. All document actions dispatch engine commands.
+pub mod commands;
+pub mod editor;
+pub mod files;
+pub mod fonts;
+pub mod glyphs;
+pub mod grid;
+pub mod gridcraft;
+pub mod sheet_tabs;
+pub mod shell;
+pub mod theme;
+pub use shell::Shell;

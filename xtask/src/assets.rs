@@ -7,6 +7,8 @@
 //! Licence expressions are evaluated rather than string-matched. `Unlicense OR MIT` is
 //! satisfiable from MIT alone, while `(MIT OR Apache-2.0) AND Unicode-3.0` needs Unicode-3.0
 //! permitted as well, and no amount of comparing whole strings gets that right.
+//! Legacy Cargo syntax (`MIT/Apache-2.0`) is deliberately accepted as OR, but only between
+//! recognised licence identifiers. A slash in a custom identifier is kept verbatim.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
@@ -36,7 +38,7 @@ impl Error {
 
 /// An SPDX licence expression, far enough parsed to answer one question: can it be satisfied
 /// using only permitted licences?
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Expr {
     /// A licence identifier, including any `WITH <exception>` suffix, which SPDX treats as part
     /// of the identity rather than a separate term.
@@ -60,6 +62,40 @@ impl Expr {
             )));
         }
         Ok(expr)
+    }
+
+    /// A canonical form, for comparing two expressions by meaning rather than by spelling.
+    ///
+    /// `AND` and `OR` are both commutative and associative, so nested nodes of the same kind
+    /// flatten and operands sort. That makes cargo's pre-SPDX `MIT/Apache-2.0` compare equal to
+    /// `MIT OR Apache-2.0`, and `Apache-2.0 OR MIT` equal to both. It is deliberately not a full
+    /// SPDX equivalence: it does not distribute `AND` over `OR`, so it can report two
+    /// expressions as different that a complete decision procedure would call equal. It never
+    /// reports two different licences as the same, which is the direction that would matter.
+    pub fn canonical(&self) -> Self {
+        let (parts, conjunction) = match self {
+            Self::Id(id) => return Self::Id(id.clone()),
+            Self::All(parts) => (parts, true),
+            Self::Any(parts) => (parts, false),
+        };
+        let mut flat: Vec<Self> = Vec::new();
+        for part in parts {
+            match part.canonical() {
+                Self::All(inner) if conjunction => flat.extend(inner),
+                Self::Any(inner) if !conjunction => flat.extend(inner),
+                other => flat.push(other),
+            }
+        }
+        flat.sort();
+        flat.dedup();
+        if let [only] = flat.as_slice() {
+            return only.clone();
+        }
+        if conjunction {
+            Self::All(flat)
+        } else {
+            Self::Any(flat)
+        }
     }
 
     /// Whether this expression can be satisfied from `permitted` alone.
@@ -118,7 +154,56 @@ fn tokenize(text: &str) -> Vec<String> {
     if !current.is_empty() {
         tokens.push(current);
     }
-    tokens
+    let mut expanded = Vec::new();
+    for (at, token) in tokens.iter().enumerate() {
+        let parts: Vec<_> = token.split('/').collect();
+        if parts.len() > 1 && parts.iter().all(|id| legacy_identifier(id)) {
+            for (index, part) in parts.iter().enumerate() {
+                if index > 0 {
+                    expanded.push("OR".to_owned());
+                }
+                expanded.push((*part).to_owned());
+            }
+        } else if token == "/"
+            && at
+                .checked_sub(1)
+                .and_then(|i| tokens.get(i))
+                .is_some_and(|id| legacy_identifier(id))
+            && tokens.get(at + 1).is_some_and(|id| legacy_identifier(id))
+        {
+            expanded.push("OR".to_owned());
+        } else {
+            expanded.push(token.clone());
+        }
+    }
+    expanded
+}
+
+fn legacy_identifier(id: &str) -> bool {
+    matches!(
+        id,
+        "MIT"
+            | "Apache-2.0"
+            | "Unlicense"
+            | "BSD-2-Clause"
+            | "BSD-3-Clause"
+            | "ISC"
+            | "Zlib"
+            | "BSL-1.0"
+            | "0BSD"
+            | "CC0-1.0"
+            | "MPL-2.0"
+            | "EPL-2.0"
+            | "GPL-2.0"
+            | "GPL-3.0"
+            | "LGPL-2.1"
+            | "LGPL-3.0"
+            | "AGPL-3.0"
+            | "GPL-2.0-only"
+            | "GPL-3.0-only"
+            | "GPL-2.0-or-later"
+            | "GPL-3.0-or-later"
+    )
 }
 
 fn parse_or(tokens: &[String], at: &mut usize) -> Result<Expr, Error> {
@@ -199,7 +284,10 @@ fn parse_atom(tokens: &[String], at: &mut usize) -> Result<Expr, Error> {
 /// `licences.toml`.
 #[derive(Debug, serde::Deserialize)]
 pub struct Policy {
+    #[serde(rename = "permitted-shipping")]
     pub permitted: BTreeSet<String>,
+    #[serde(rename = "permitted-development")]
+    pub development: BTreeSet<String>,
     #[serde(rename = "assets-dir")]
     pub assets_dir: String,
     #[serde(rename = "attribution-file")]
@@ -215,6 +303,21 @@ pub struct Dependency {
     /// Whether a workspace crate depends on it directly. Direct dependencies must carry a
     /// recorded reason; transitive ones arrive as a consequence and only need listing.
     pub direct: bool,
+    pub closure: Closure,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Closure {
+    Shipping,
+    Development,
+}
+impl Closure {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Shipping => "shipping",
+            Self::Development => "development",
+        }
+    }
 }
 
 /// What `ATTRIBUTION.md` records.
@@ -224,8 +327,10 @@ pub struct Attribution {
     pub dependencies: BTreeMap<String, String>,
     /// Crate names whose row carries a non-empty reason.
     pub with_reason: BTreeSet<String>,
+    pub development: BTreeSet<String>,
     /// Asset paths, relative to the repository root, with the origin recorded for each.
     pub assets: BTreeMap<String, String>,
+    pub asset_licences: BTreeMap<String, String>,
 }
 
 /// Something the check found wrong.
@@ -236,6 +341,10 @@ pub enum Violation {
     },
     AssetWithoutOrigin {
         path: String,
+    },
+    AssetLicenceNotPermitted {
+        path: String,
+        licence: String,
     },
     StaleAssetRecord {
         path: String,
@@ -256,6 +365,12 @@ pub enum Violation {
         name: String,
         licence: String,
         offending: Vec<String>,
+        closure: Closure,
+    },
+    ClosureMismatch {
+        name: String,
+        recorded: Closure,
+        actual: Closure,
     },
     MissingLicenceField {
         name: String,
@@ -273,6 +388,10 @@ pub enum Violation {
 impl fmt::Display for Violation {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::AssetLicenceNotPermitted { path, licence } => write!(
+                f,
+                "asset `{path}` declares `{licence}`, which the shipping policy does not permit"
+            ),
             Self::UnrecordedAsset { path } => write!(
                 f,
                 "asset `{path}` has no row in the attribution file; \
@@ -309,11 +428,23 @@ impl fmt::Display for Violation {
                 name,
                 licence,
                 offending,
+                closure,
             } => write!(
                 f,
                 "dependency `{name}` declares `{licence}`, which licences.toml does not permit \
-                 ({}); it may not be added",
+                 in the {} closure ({}); it may not be added",
+                closure.label(),
                 offending.join(", "),
+            ),
+            Self::ClosureMismatch {
+                name,
+                recorded,
+                actual,
+            } => write!(
+                f,
+                "dependency `{name}` moved from {} to {} closure; review and update attribution",
+                recorded.label(),
+                actual.label()
             ),
             Self::MissingLicenceField { name } => write!(
                 f,
@@ -359,6 +490,20 @@ pub fn check(
             }
             Some(_) => {}
         }
+        let licence = recorded.asset_licences.get(path);
+        let is_font = [".ttf", ".otf", ".woff", ".woff2"]
+            .iter()
+            .any(|suffix| path.ends_with(suffix));
+        if (is_font || licence.is_some())
+            && !licence.is_some_and(|text| {
+                Expr::parse(text).is_ok_and(|expr| expr.satisfied_by(&policy.permitted))
+            })
+        {
+            found.push(Violation::AssetLicenceNotPermitted {
+                path: path.clone(),
+                licence: licence.cloned().unwrap_or_default(),
+            });
+        }
     }
 
     let present: BTreeSet<&str> = assets.iter().map(String::as_str).collect();
@@ -369,6 +514,10 @@ pub fn check(
     }
 
     for dependency in dependencies {
+        let permitted = match dependency.closure {
+            Closure::Shipping => &policy.permitted,
+            Closure::Development => &policy.development,
+        };
         let Some(licence) = dependency.licence.as_deref() else {
             found.push(Violation::MissingLicenceField {
                 name: dependency.name.clone(),
@@ -383,13 +532,29 @@ pub fn check(
                 reason: error.to_string(),
             }),
             Ok(expr) => {
-                if !expr.satisfied_by(&policy.permitted) {
+                if !expr.satisfied_by(permitted) {
                     found.push(Violation::LicenceNotPermitted {
                         name: dependency.name.clone(),
                         licence: licence.to_owned(),
-                        offending: expr.offending(&policy.permitted),
+                        offending: expr.offending(permitted),
+                        closure: dependency.closure,
                     });
                 }
+            }
+        }
+
+        if recorded.dependencies.contains_key(&dependency.name) {
+            let recorded_closure = if recorded.development.contains(&dependency.name) {
+                Closure::Development
+            } else {
+                Closure::Shipping
+            };
+            if recorded_closure != dependency.closure {
+                found.push(Violation::ClosureMismatch {
+                    name: dependency.name.clone(),
+                    recorded: recorded_closure,
+                    actual: dependency.closure,
+                });
             }
         }
 
@@ -478,10 +643,15 @@ pub fn parse_attribution(text: &str) -> Attribution {
                     out.with_reason.insert(first.clone());
                 }
                 out.dependencies.insert(first.clone(), licence);
+                if cells.get(3).is_some_and(|scope| scope == "development") {
+                    out.development.insert(first.clone());
+                }
             }
             Section::Assets => {
                 let origin = cells.get(1).cloned().unwrap_or_default();
                 out.assets.insert(first.clone(), origin);
+                out.asset_licences
+                    .insert(first.clone(), cells.get(2).cloned().unwrap_or_default());
             }
             Section::None => {}
         }
@@ -540,6 +710,19 @@ fn dependencies() -> Result<Vec<Dependency>, Error> {
     parse_dependencies(&metadata)
 }
 
+/// Machine-readable input for the explicit attribution regeneration tool. This never edits
+/// policy or provenance: normal `assets` always reports changed classifications as violations.
+pub fn print_dependencies() -> Result<usize, Error> {
+    let rows: Vec<_> = dependencies()?.into_iter().map(|d| serde_json::json!({
+        "name": d.name, "licence": d.licence, "direct": d.direct, "closure": d.closure.label()
+    })).collect();
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&rows).map_err(|e| Error::new(e.to_string()))?
+    );
+    Ok(0)
+}
+
 /// Pull the external packages and their licences out of `cargo metadata` output.
 fn parse_dependencies(metadata: &serde_json::Value) -> Result<Vec<Dependency>, Error> {
     let packages = metadata
@@ -553,6 +736,25 @@ fn parse_dependencies(metadata: &serde_json::Value) -> Result<Vec<Dependency>, E
         .iter()
         .filter_map(|id| id.as_str())
         .collect();
+
+    let nodes = metadata
+        .get("resolve")
+        .and_then(|r| r.get("nodes"))
+        .and_then(|n| n.as_array())
+        .ok_or_else(|| Error::new("cargo metadata has no resolved dependency graph"))?;
+    let graph: BTreeMap<&str, &serde_json::Value> = nodes
+        .iter()
+        .filter_map(|n| n.get("id").and_then(|v| v.as_str()).map(|id| (id, n)))
+        .collect();
+    // xtask is a repository tool, never a product root. Every other workspace member is
+    // conservatively treated as shipping; build dependencies count as shipping inputs too.
+    let roots = packages
+        .iter()
+        .filter(|p| p.get("name").and_then(|v| v.as_str()) != Some("xtask"))
+        .filter_map(|p| p.get("id").and_then(|v| v.as_str()))
+        .filter(|id| members.contains(id));
+    let shipping = dependency_closure(&graph, roots, false);
+    let all = dependency_closure(&graph, members.iter().copied(), true);
 
     // Names a workspace crate lists itself, which is what "direct" means here.
     let mut direct: BTreeSet<&str> = BTreeSet::new();
@@ -579,6 +781,9 @@ fn parse_dependencies(metadata: &serde_json::Value) -> Result<Vec<Dependency>, E
         if members.contains(id) {
             continue;
         }
+        if !all.contains(id) {
+            continue;
+        }
         let Some(name) = package.get("name").and_then(|v| v.as_str()) else {
             continue;
         };
@@ -586,16 +791,115 @@ fn parse_dependencies(metadata: &serde_json::Value) -> Result<Vec<Dependency>, E
             .get("license")
             .and_then(|v| v.as_str())
             .map(str::to_owned);
-        out.push(Dependency {
-            name: name.to_owned(),
-            licence,
-            direct: direct.contains(name),
-        });
+        let version = package
+            .get("version")
+            .and_then(|v| v.as_str())
+            .unwrap_or_default()
+            .to_owned();
+        out.push((
+            version,
+            Dependency {
+                name: name.to_owned(),
+                licence,
+                direct: direct.contains(name),
+                closure: if shipping.contains(id) {
+                    Closure::Shipping
+                } else {
+                    Closure::Development
+                },
+            },
+        ));
     }
 
-    out.sort_by(|a, b| a.name.cmp(&b.name));
-    out.dedup_by(|a, b| a.name == b.name);
+    /// Whether two declared licences mean the same thing.
+    ///
+    /// A crate resolving at two versions must not be reported as a licence change merely because the
+    /// two versions spell one licence differently. `bitflags` does exactly that: 1.x declares cargo's
+    /// pre-SPDX `MIT/Apache-2.0`, 2.x the SPDX `MIT OR Apache-2.0`.
+    fn same_licence(a: Option<&str>, b: Option<&str>) -> bool {
+        match (a, b) {
+            (None, None) => true,
+            (Some(a), Some(b)) if a == b => true,
+            (Some(a), Some(b)) => match (Expr::parse(a), Expr::parse(b)) {
+                (Ok(a), Ok(b)) => a.canonical() == b.canonical(),
+                // An unreadable expression is a violation reported on its own row. Here, two
+                // spellings we cannot parse count as the same only when textually equal, which the
+                // arm above already settled.
+                _ => false,
+            },
+            _ => false,
+        }
+    }
+
+    // A package may resolve at more than one version. Collapsing those to one row by name is
+    // right only while every version declares the same licence; where they genuinely differ, one
+    // row could record only one of the two, which is how a licence change hides. So such a crate
+    // gets a `name@version` row per version, and the rest keep their bare-name row.
+    //
+    // The closure stays platform-independent on purpose. `ATTRIBUTION.md` is one committed file
+    // and CI checks it on both ubuntu and windows, so a per-platform closure would make the file
+    // correct on one runner and stale on the other.
+    let mut grouped: BTreeMap<String, Vec<(String, Dependency)>> = BTreeMap::new();
+    for row in out {
+        grouped.entry(row.1.name.clone()).or_default().push(row);
+    }
+    let mut out = Vec::new();
+    for (name, mut rows) in grouped {
+        // Shipping before development, so the stronger closure survives a collapse.
+        rows.sort_by(|a, b| a.1.closure.cmp(&b.1.closure).then(a.0.cmp(&b.0)));
+        // `same_licence` is an equivalence, so agreeing adjacent pairs prove the whole group agrees.
+        let one_licence = rows.windows(2).all(|pair| match pair {
+            [a, b] => same_licence(a.1.licence.as_deref(), b.1.licence.as_deref()),
+            _ => true,
+        });
+        if one_licence {
+            out.extend(rows.into_iter().next().map(|(_, row)| row));
+            continue;
+        }
+        let mut seen = BTreeSet::new();
+        for (version, mut row) in rows {
+            if !seen.insert(version.clone()) {
+                continue;
+            }
+            row.name = format!("{name}@{version}");
+            out.push(row);
+        }
+    }
+    out.sort_by(|a, b| a.name.cmp(&b.name).then(a.closure.cmp(&b.closure)));
     Ok(out)
+}
+
+fn dependency_closure<'a>(
+    graph: &BTreeMap<&'a str, &'a serde_json::Value>,
+    roots: impl Iterator<Item = &'a str>,
+    include_dev: bool,
+) -> BTreeSet<&'a str> {
+    let mut reached = BTreeSet::new();
+    let mut pending: Vec<_> = roots.collect();
+    while let Some(id) = pending.pop() {
+        if !reached.insert(id) {
+            continue;
+        }
+        let edges = graph
+            .get(id)
+            .and_then(|n| n.get("deps"))
+            .and_then(|d| d.as_array());
+        for edge in edges.into_iter().flatten() {
+            let active = include_dev
+                || edge
+                    .get("dep_kinds")
+                    .and_then(|k| k.as_array())
+                    .is_some_and(|kinds| {
+                        kinds
+                            .iter()
+                            .any(|k| k.get("kind").and_then(|k| k.as_str()) != Some("dev"))
+                    });
+            if active && let Some(next) = edge.get("pkg").and_then(|p| p.as_str()) {
+                pending.push(next);
+            }
+        }
+    }
+    reached
 }
 
 /// Run the check against the repository. Returns the number of violations.
@@ -619,11 +923,18 @@ pub fn run(root: &Path) -> Result<usize, Error> {
     let deps = dependencies()?;
 
     println!(
-        "assets: {} file(s) under {}/, {} dependenc(ies), {} permitted licence(s)",
+        "assets: {} file(s) under {}/, {} dependencies ({} shipping, {} development), {} shipping / {} development permitted licences",
         assets.len(),
         policy.assets_dir,
         deps.len(),
+        deps.iter()
+            .filter(|d| d.closure == Closure::Shipping)
+            .count(),
+        deps.iter()
+            .filter(|d| d.closure == Closure::Development)
+            .count(),
         policy.permitted.len(),
+        policy.development.len(),
     );
 
     let violations = check(&policy, &recorded, &assets, &deps);
@@ -662,6 +973,7 @@ mod tests {
     fn policy() -> Policy {
         Policy {
             permitted: permitted(),
+            development: permitted(),
             assets_dir: "assets".to_owned(),
             attribution_file: "ATTRIBUTION.md".to_owned(),
         }
@@ -672,6 +984,7 @@ mod tests {
             name: name.to_owned(),
             licence: Some(licence.to_owned()),
             direct: false,
+            closure: Closure::Shipping,
         }
     }
 
@@ -680,6 +993,88 @@ mod tests {
             Ok(expr) => expr.satisfied_by(&permitted()),
             Err(e) => unreachable!("`{expression}` must parse: {e}"),
         }
+    }
+
+    #[test]
+    fn legacy_slash_is_or_only_between_recognised_licences() {
+        for expression in [
+            "MIT/Apache-2.0",
+            "Apache-2.0/MIT",
+            "Unlicense/MIT",
+            "MIT / Apache-2.0",
+            "GPL-3.0/MIT",
+        ] {
+            assert!(satisfied(expression), "{expression}");
+        }
+        assert!(!satisfied("MPL-2.0/EPL-2.0"));
+        assert_eq!(
+            Expr::parse("LicenseRef-company/path").unwrap(),
+            Expr::Id("LicenseRef-company/path".to_owned())
+        );
+    }
+
+    #[test]
+    fn development_only_is_distinct_and_shipping_takes_precedence() {
+        for normal_edge in [false, true] {
+            let mut edges = vec![serde_json::json!({"pkg":"diff", "dep_kinds":[{"kind":"dev"}]})];
+            if normal_edge {
+                edges.push(serde_json::json!({"pkg":"diff", "dep_kinds":[{"kind":null}]}));
+            }
+            let metadata = serde_json::json!({
+                "packages":[
+                    {"id":"app", "name":"app", "dependencies":[{"name":"diff"}]},
+                    {"id":"diff", "name":"diff", "license":"MPL-2.0"}
+                ], "workspace_members":["app"],
+                "resolve":{"nodes":[{"id":"app", "deps":edges}]}
+            });
+            let deps = parse_dependencies(&metadata).unwrap();
+            assert_eq!(deps.len(), 1);
+            assert_eq!(
+                deps[0].closure,
+                if normal_edge {
+                    Closure::Shipping
+                } else {
+                    Closure::Development
+                }
+            );
+            let mut policy = policy();
+            policy.development.insert("MPL-2.0".to_owned());
+            let mut recorded = Attribution::default();
+            recorded
+                .dependencies
+                .insert("diff".to_owned(), "MPL-2.0".to_owned());
+            recorded.with_reason.insert("diff".to_owned());
+            recorded.development.insert("diff".to_owned());
+            let violations = check(&policy, &recorded, &[], &deps);
+            if normal_edge {
+                assert!(violations.iter().any(|v| matches!(
+                    v,
+                    Violation::LicenceNotPermitted {
+                        closure: Closure::Shipping,
+                        ..
+                    }
+                )));
+                assert!(
+                    violations
+                        .iter()
+                        .any(|v| matches!(v, Violation::ClosureMismatch { .. }))
+                );
+            } else {
+                assert!(violations.is_empty(), "{violations:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn repository_policy_has_two_lists_and_attribution_retains_scope() {
+        let policy: Policy = toml::from_str(include_str!("../../licences.toml")).unwrap();
+        assert!(!policy.permitted.contains("MPL-2.0"));
+        assert!(policy.development.contains("MPL-2.0"));
+        assert!(policy.permitted.is_subset(&policy.development));
+        let recorded = parse_attribution(
+            "## Dependencies\n| `diff` | MPL-2.0 | image comparisons | development |\n",
+        );
+        assert!(recorded.development.contains("diff"));
     }
 
     #[test]
@@ -846,6 +1241,7 @@ mod tests {
                 name: "copyleft-thing".to_owned(),
                 licence: "GPL-3.0".to_owned(),
                 offending: vec!["GPL-3.0".to_owned()],
+                closure: Closure::Shipping,
             }],
             "recording it in the attribution file does not make it permitted",
         );
@@ -913,6 +1309,7 @@ mod tests {
                 name: "mystery".to_owned(),
                 licence: None,
                 direct: false,
+                closure: Closure::Shipping,
             }],
         );
         assert!(
@@ -933,6 +1330,7 @@ mod tests {
             name: "toml".to_owned(),
             licence: Some("MIT".to_owned()),
             direct: true,
+            closure: Closure::Shipping,
         };
 
         let graph = std::slice::from_ref(&direct);
@@ -1045,7 +1443,10 @@ mod tests {
                 {"id": "id-n", "name": "nolicence", "dependencies": []}
               ],
               "workspace_members": ["id-x"],
-              "resolve": {"nodes": []}
+              "resolve": {"nodes": [
+                {"id":"id-x","deps":[{"pkg":"id-t","dep_kinds":[{"kind":null}]},{"pkg":"id-n","dep_kinds":[{"kind":null}]}]},
+                {"id":"id-t","deps":[{"pkg":"id-w","dep_kinds":[{"kind":null}]}]}
+              ]}
             }"#,
         )
         .expect("the fixture is valid JSON");

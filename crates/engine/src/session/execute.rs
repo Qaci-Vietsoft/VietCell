@@ -75,7 +75,7 @@ impl Session {
             }
         };
         let before = self.state.clone();
-        let outcome = (spec.run)(
+        let mut outcome = (spec.run)(
             &mut Context {
                 state: &mut self.state,
                 target,
@@ -83,9 +83,61 @@ impl Session {
             },
             &valid,
         );
+        if outcome.is_complete()
+            && spec.undo == Undo::Undoable
+            && spec.id.as_str() != "formula.recalculate"
+        {
+            let mut warnings = outcome.warnings().to_vec();
+            for (id, old) in &before.documents {
+                let Some(doc) = self.state.documents.get_mut(id) else {
+                    continue;
+                };
+                if old.content.same_content(doc.content.as_ref()) {
+                    continue;
+                }
+                let Some(previous) = old
+                    .content
+                    .as_any()
+                    .downcast_ref::<vietcell_model::Workbook>()
+                else {
+                    continue;
+                };
+                let system = doc.date_system;
+                let Some(book) = crate::session::content::make_mut(&mut doc.content)
+                    .and_then(|c| c.as_any_mut().downcast_mut::<vietcell_model::Workbook>())
+                else {
+                    continue;
+                };
+                let has_calculation = !book.names.is_empty()
+                    || book.sheets().iter().any(|s| {
+                        !s.spill_ranges.is_empty()
+                            || s.cells.iter().any(|(_, c)| {
+                                matches!(
+                                    c.content,
+                                    vietcell_model::cells::CellContent::Formula { .. }
+                                        | vietcell_model::cells::CellContent::Spill { .. }
+                                )
+                            })
+                    });
+                if has_calculation {
+                    match crate::calculation::recalculate(previous, book, system, false) {
+                        Ok(found) => warnings.extend(found),
+                        Err(error) => {
+                            outcome = Outcome::failed(error);
+                            break;
+                        }
+                    }
+                }
+            }
+            if outcome.is_complete() {
+                outcome = Outcome::done_with(warnings);
+            }
+        }
         if matches!(
             outcome,
-            Outcome::Failed { .. } | Outcome::Unsupported { .. }
+            Outcome::Failed { .. }
+                | Outcome::FailedWithContext { .. }
+                | Outcome::Unsupported { .. }
         ) {
             self.state = before;
             self.rollback_failed_group(target);

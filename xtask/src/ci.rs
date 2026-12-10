@@ -210,10 +210,15 @@ pub fn run_all(root: &Path) -> Vec<Report> {
         inner_check("layers", || crate::layers::run(&root.join("layers.toml"))),
     );
     add("assets", inner_check("assets", || crate::assets::run(root)));
+    add("glyphs", inner_check("glyphs", || crate::glyphs::run(root)));
     add("lints", inner_check("lints", || crate::lints::run(root)));
     add(
         "boundary",
         inner_check("boundary", || crate::boundary::run(root)),
+    );
+    add(
+        "reachability",
+        inner_check("reachability", || crate::reachability::run(root)),
     );
     add(
         "i18n-report",

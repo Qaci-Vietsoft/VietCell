@@ -16,6 +16,9 @@ mod commands;
 mod documented;
 
 #[cfg(test)]
+mod viewport;
+
+#[cfg(test)]
 mod drawn;
 
 #[cfg(test)]

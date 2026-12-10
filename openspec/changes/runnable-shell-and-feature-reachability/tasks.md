@@ -92,7 +92,7 @@ is not done, however it looks on screen.
   drawing one workbook, satisfying the subset of `ui/application-shell`'s "Every control runs a
   registered command and nothing else"; verify a test asserts the shell holds no path that
   mutates the document other than through `Session::execute`.
-- [ ] 4.2 Implement the grid in `crates/ui/src/grid.rs` drawing only the visible window over the
+- [x] 4.2 Implement the grid in `crates/ui/src/grid.rs` drawing only the visible window over the
   cell store, satisfying the subset of `ui/grid-view`'s "Only the visible window is rendered";
   verify a test on a sheet with a value at the last cell reports the number of cells read for one
   frame as proportional to the viewport, not to the sheet.

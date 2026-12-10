@@ -33,6 +33,10 @@ contributor knows they are their responsibility rather than assuming the suite c
   characters and commits them through the command layer with `DISPLAY` and `WAYLAND_DISPLAY`
   absent from the environment. The check runs in a child process, because removing a variable
   in-process is `unsafe` in this edition and the workspace forbids that.
+- `one_frame_reads_cells_in_proportion_to_the_viewport_not_the_sheet` — a value in the sheet's
+  last cell does not change how many cells one frame reads, and one frame reads a millionth of
+  the sheet or less. Stated as a relation between two runs rather than as a number we chose, so
+  it does not break when the window size or a row height changes.
 
 ## Asserted on the interface source
 

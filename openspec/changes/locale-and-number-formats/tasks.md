@@ -47,8 +47,29 @@
   `crates/numfmt/src/parse/datetime.rs`; verify the same letter resolves to minutes after an hour
   pattern and to a month after a day pattern, and that a text value under a date code is not
   converted.
-- [ ] 2.5 Implement bracketed elapsed-time patterns in `crates/numfmt/src/parse/elapsed.rs`;
+- [x] 2.5 Implement bracketed elapsed-time patterns in `crates/numfmt/src/parse/elapsed.rs`;
   verify a 30-hour serial shows 30 under an elapsed pattern and 6 under an ordinary one.
+Three things group 2 settled that are not yet cross-checked anywhere, recorded here rather
+than left implicit:
+
+- **No `Moment` can be built yet.** `crates/numfmt` is layer 0, so it cannot reach
+  `vietcell-core`, where `serial::split(serial, system)` turns a serial into a `NaiveDate` and
+  a `NaiveTime`. The adapter from those to `datetime::Moment` has to live in a crate above
+  both, which is `vietcell-model` or higher, and it lands with task 3.1. Until it does,
+  nothing downstream can call `datetime::render`.
+- **The Monday-first weekday convention is declared, not verified.** `Moment.weekday` documents
+  `0 = Monday`, and `chrono`'s `Weekday::num_days_from_monday()` is the matching source, so the
+  adapter above has exactly one correct spelling. The tests here pass the weekday in as input,
+  so they would pass under a Sunday-first convention too; `ddd` and `dddd` would then render one
+  day out with nothing to catch it. The cross-check belongs with the adapter and with task 1.3.
+- **Elapsed and ordinary patterns take different inputs, on purpose.** `elapsed::render` takes a
+  serial because `[h]` over thirty hours is 30, which `Moment.hour` (6) cannot express;
+  `datetime::render` takes a decomposed `Moment`. Composition in task 3.1 dispatches on
+  `elapsed::is_elapsed` first and `datetime::is_temporal` second.
+
+A limitation for task 2.7 to remove: `scale::render` emits the whole digit block at the first
+placeholder, so a code with digits on both sides of literal text renders them together.
+
 - [ ] 2.6 Implement fraction and scientific forms in `crates/numfmt/src/parse/forms.rs`; verify a
   two-digit denominator limit picks the nearest fraction under 100 and that a scientific code
   requiring a sign shows the exponent sign and digit count it specifies.

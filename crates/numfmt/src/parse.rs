@@ -8,6 +8,7 @@ use std::fmt;
 
 pub mod datetime;
 pub mod digits;
+pub mod elapsed;
 pub mod scale;
 
 pub use datetime::{Field, Moment, Names};

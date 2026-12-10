@@ -19,6 +19,10 @@
   `crates/model/src/cells/used_range.rs`; verify the used range shrinks after clearing the
   bottom rows, extends to a far styled cell, iteration skips blanks, and two saves of an
   unchanged workbook are byte-identical.
+      Left open deliberately: the first three clauses are covered by
+      `crates/model/tests/cell_storage.rs`, but "two saves are byte-identical" needs a save
+      path, which `file-formats-print-and-export` introduces. Ticking this now would report a
+      clause nobody checked as checked.
 - [x] 1.6 Implement the out-of-memory failure path in `crates/model/src/cells/alloc.rs`
   returning an error rather than aborting; verify a constrained-memory test reports a named
   out-of-memory failure with the document unchanged and the session usable.
@@ -28,7 +32,7 @@
 
 ## 2. Workbook structure
 
-- [ ] 2.1 Implement the workbook and sheet collection with ordering in
+- [x] 2.1 Implement the workbook and sheet collection with ordering in
   `crates/model/src/workbook.rs` and sheet-name validation in
   `crates/model/src/sheet/name.rs`; verify a Vietnamese 31-character name whose UTF-8 exceeds 31
   bytes is accepted, a case-differing duplicate is rejected naming the conflict, and a reserved

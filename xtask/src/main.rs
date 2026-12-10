@@ -6,6 +6,7 @@
 mod assets;
 mod boundary;
 mod ci;
+mod glyphs;
 mod i18n;
 mod layers;
 mod lints;
@@ -39,8 +40,16 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         "layers" => report("layers", layers::run(&repo_root().join("layers.toml"))),
-        "assets" => report("assets", assets::run(&repo_root())),
+        "assets" => report(
+            "assets",
+            if std::env::args().any(|a| a == "--dependencies") {
+                assets::print_dependencies()
+            } else {
+                assets::run(&repo_root())
+            },
+        ),
         "lints" => report("lints", lints::run(&repo_root())),
+        "glyphs" => report("glyphs", glyphs::run(&repo_root())),
         "boundary" => report("boundary", boundary::run(&repo_root())),
         "i18n-report" => report(
             "i18n-report",

@@ -6,50 +6,53 @@ for cell storage. The rest of `workbook-model-and-editing` is not required.
 
 ## 1. Licence policy, before any of the tree is added
 
-- [ ] 1.1 Teach the licence-expression evaluator in `xtask/src/assets.rs` the pre-SPDX form where
+- [x] 1.1 Teach the licence-expression evaluator in `xtask/src/assets.rs` the pre-SPDX form where
   `/` between licence identifiers means OR, documenting in the module that it is legacy syntax
   accepted deliberately; verify `MIT/Apache-2.0`, `Apache-2.0/MIT`, `Unlicense/MIT` and
   `MIT / Apache-2.0` all satisfy the permitted list, that `GPL-3.0/MIT` still satisfies it
   because the MIT half does, that `MPL-2.0/EPL-2.0` does not, and that a slash inside an
   identifier is not mistaken for the operator.
-- [ ] 1.2 Split the permitted list in `licences.toml` into one for dependencies that ship and one
+- [x] 1.2 Split the permitted list in `licences.toml` into one for dependencies that ship and one
   for development-only dependencies, with MPL-2.0 permitted only in the second, and record why
   the distinction exists; verify the file parses and both lists are read.
-- [ ] 1.3 Compute the shipping and development dependency closures in `xtask/src/assets.rs`,
+- [x] 1.3 Compute the shipping and development dependency closures in `xtask/src/assets.rs`,
   resolving each dependency against the list for the closure it is in, and report which closure
   a rejected dependency was found in; verify a fixture graph where one crate is reachable only
   through a dev-dependency is checked against the development list, that the same crate reachable
   normally is checked against the shipping list and fails, and that a crate in both closures is
   held to the shipping list.
-- [ ] 1.4 Extend the attribution file's dependency table with a column saying whether each entry
+- [x] 1.4 Extend the attribution file's dependency table with a column saying whether each entry
   ships or is development-only, and regenerate it; verify `cargo xtask assets` passes and that a
   dependency whose closure changed between runs is reported rather than silently re-filed.
-- [ ] 1.5 Record in `docs/architecture.md` the licence policy, the two lists, the legacy-syntax
+- [x] 1.5 Record in `docs/architecture.md` the licence policy, the two lists, the legacy-syntax
   acceptance, and that the reference project was read for its published-crate choices only, with
   no code, asset or interface wording taken; verify the provenance claim names the project, its
   licence and what was taken.
 
 ## 2. The toolkit binding and the fonts
 
-- [ ] 2.1 Declare the interface crates in the workspace manifest, pinned and with
+- [x] 2.1 Declare the interface crates in the workspace manifest, pinned and with
   `default-features = false`: the immediate-mode toolkit and its application framework at one
   version, the table extras, and the interface test harness as a development dependency with its
   surface and comparison features; verify `cargo tree` reports exactly one version of the
   toolkit crate and that `cargo xtask assets` passes with the new tree recorded.
-- [ ] 2.2 Set the development build profile so the interface is usable — dependency crates
+      Note: the table extras are not declared yet. Declaring a crate before anything uses it
+      makes `cargo clippy -D warnings` fail on an unused dependency, so they are added by the
+      task that first draws a table. Both of 2.1's verification clauses are met without them.
+- [x] 2.2 Set the development build profile so the interface is usable — dependency crates
   optimised, our own crates lightly optimised, debug information off for dependencies — with a
   comment in `Cargo.toml` saying why; verify a debug build of the application starts and that the
   settings are in the repository rather than in a contributor's environment.
-- [ ] 2.3 Create `crates/ui` (`vietcell-ui`, layer 6) depending on the toolkit and on
+- [x] 2.3 Create `crates/ui` (`vietcell-ui`, layer 6) depending on the toolkit and on
   `vietcell-engine`; verify `cargo xtask layers` passes, and that building the engine and
   everything below it alone resolves no toolkit, windowing or graphics-surface crate.
-- [ ] 2.4 Turn the framework's bundled-font feature off and install VietCell's own font
+- [x] 2.4 Turn the framework's bundled-font feature off and install VietCell's own font
   definitions in `crates/ui/src/fonts.rs`, embedding one interface family that covers Vietnamese
   including vowels carrying both a diacritic and a tone mark, with its licence added to the
   permitted list if it is not already there and its conditions recorded in `ATTRIBUTION.md`;
   verify the bundled-font feature is absent from the resolved tree and that `cargo xtask assets`
   passes with the font recorded.
-- [ ] 2.5 Add a glyph-coverage check to `xtask` reading the embedded interface font and a fixture
+- [x] 2.5 Add a glyph-coverage check to `xtask` reading the embedded interface font and a fixture
   of Vietnamese text covering every vowel-and-tone combination; verify the check fails when a
   combination has no glyph, names the missing character by code point, and passes for the chosen
   font.

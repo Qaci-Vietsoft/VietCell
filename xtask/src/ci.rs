@@ -210,6 +210,7 @@ pub fn run_all(root: &Path) -> Vec<Report> {
         inner_check("layers", || crate::layers::run(&root.join("layers.toml"))),
     );
     add("assets", inner_check("assets", || crate::assets::run(root)));
+    add("glyphs", inner_check("glyphs", || crate::glyphs::run(root)));
     add("lints", inner_check("lints", || crate::lints::run(root)));
     add(
         "boundary",

@@ -1,0 +1,344 @@
+pub mod history;
+pub mod status;
+use crate::{
+    commands::bindings::{self, PathKind},
+    editor::{self, Editor, Surface},
+    fonts,
+    grid::{self, GridState},
+    theme,
+};
+use egui::{Id, Key, RichText};
+use vietcell_core::addr::CellAddr;
+use vietcell_engine::{
+    Session,
+    cmd::{self, CommandOutcome, ParamValue, ParamValues, State},
+};
+use vietcell_i18n::{Catalogue, t};
+use vietcell_model::{Workbook, sheet::Sheet};
+
+pub struct Shell {
+    session: Session,
+    catalogue: Catalogue,
+    editor: Editor,
+    grid: GridState,
+    last: Option<CommandOutcome>,
+    bound_message: bool,
+    confirm_close: bool,
+}
+impl Shell {
+    pub fn new(ctx: &egui::Context) -> Result<Self, Box<dyn std::error::Error + Send + Sync>> {
+        fonts::install(ctx);
+        theme::install(ctx);
+        let mut session = Session::new(cmd::workbook::registry()?)?;
+        session.execute("file.new", ParamValues::new());
+        Ok(Self::from_session(session, Catalogue::vietnamese()?))
+    }
+    pub fn from_session(session: Session, catalogue: Catalogue) -> Self {
+        let mut shell = Self {
+            session,
+            catalogue,
+            editor: Editor::default(),
+            grid: GridState::default(),
+            last: None,
+            bound_message: false,
+            confirm_close: false,
+        };
+        shell.sync_editor();
+        shell
+    }
+    pub fn session(&self) -> &Session {
+        &self.session
+    }
+    pub fn grid_state(&self) -> &GridState {
+        &self.grid
+    }
+    pub fn last_outcome(&self) -> Option<&CommandOutcome> {
+        self.last.as_ref()
+    }
+    fn active(&self) -> Option<(&Sheet, CellAddr)> {
+        active(&self.session)
+    }
+    fn sync_editor(&mut self) {
+        self.editor.draft = self.active().map_or_else(String::new, |(sheet, cell)| {
+            editor::input_text(sheet.cells.get(cell))
+        });
+        self.editor.dirty = false;
+        self.editor.surface = None;
+        self.editor.request_focus = false;
+    }
+    fn execute(&mut self, id: &str, params: ParamValues) -> bool {
+        let outcome = self.session.execute(id, params);
+        let success = outcome.outcome.is_complete();
+        self.last = Some(outcome);
+        self.bound_message = false;
+        success
+    }
+    fn commit(&mut self) -> bool {
+        if !self.editor.dirty {
+            self.editor.surface = None;
+            return true;
+        }
+        let Some((_, cell)) = self.active() else {
+            return false;
+        };
+        let params = ParamValues::new()
+            .with("cell", ParamValue::Cell(cell))
+            .with("text", ParamValue::Text(self.editor.draft.clone()));
+        if self.execute("cell.set", params) {
+            self.sync_editor();
+            true
+        } else {
+            false
+        }
+    }
+    fn select(&mut self, cell: CellAddr) {
+        if !self.commit() {
+            return;
+        }
+        if self.execute(
+            "selection.set",
+            ParamValues::new().with("cell", ParamValue::Cell(cell)),
+        ) {
+            self.sync_editor();
+            self.grid.reveal = true;
+        }
+    }
+    fn invoke_control(&mut self, command: &str) {
+        if !self.commit() {
+            return;
+        }
+        if command == "document.close"
+            && self
+                .session
+                .active_document()
+                .is_some_and(|d| d.is_modified())
+        {
+            self.confirm_close = true;
+            return;
+        }
+        self.execute(command, ParamValues::new());
+        self.sync_editor();
+        self.grid.reveal = true;
+    }
+    fn keyboard(&mut self, ui: &egui::Ui) {
+        let text_focus = ui.memory(|m| {
+            m.has_focus(Id::unique(editor::BAR_ID)) || m.has_focus(Id::unique(editor::CELL_ID))
+        });
+        let events = ui.input(|i| i.events.clone());
+        for event in events {
+            match event {
+                egui::Event::Key {
+                    key,
+                    pressed: true,
+                    modifiers,
+                    ..
+                } => {
+                    if text_focus {
+                        continue;
+                    }
+                    if let Some(command) = history::shortcut(key, modifiers) {
+                        self.invoke_control(command);
+                        continue;
+                    }
+                    if modifiers.command && key == Key::N {
+                        self.invoke_control("file.new");
+                        continue;
+                    }
+                    if key == Key::F2 || key == Key::Enter {
+                        self.editor.surface = Some(Surface::Cell);
+                        self.editor.request_focus = true;
+                        continue;
+                    }
+                    if key == Key::Delete || key == Key::Backspace {
+                        self.editor.draft.clear();
+                        self.editor.dirty = true;
+                        self.commit();
+                        continue;
+                    }
+                    if let Some((sheet, cell)) = self.active()
+                        && let Some(next) = grid::selection::movement(
+                            cell,
+                            key,
+                            modifiers.command,
+                            self.grid.visible_rows,
+                            sheet.cells.used_range(),
+                        )
+                    {
+                        if next == cell {
+                            self.bound_message = true;
+                        } else {
+                            self.select(next);
+                        }
+                    }
+                }
+                egui::Event::Text(text) if !text_focus => {
+                    self.editor.draft = text;
+                    self.editor.dirty = true;
+                    self.editor.surface = Some(Surface::Cell);
+                    self.editor.request_focus = true;
+                }
+                _ => {}
+            }
+        }
+    }
+    pub fn show(&mut self, ui: &mut egui::Ui) {
+        self.keyboard(ui);
+        egui::Panel::top("title-and-commands").show(ui, |ui| {
+            ui.add_space(10.0);
+            ui.horizontal(|ui| {
+                ui.label(
+                    RichText::new("VietCell")
+                        .size(24.0)
+                        .color(theme::APP_TINT)
+                        .family(egui::FontFamily::Name("Semibold".into())),
+                );
+                ui.separator();
+                ui.label(t!(&self.catalogue, "Workbook"));
+                if self
+                    .session
+                    .active_document()
+                    .is_some_and(|d| d.is_modified())
+                {
+                    ui.colored_label(theme::MUTED_TEXT, t!(&self.catalogue, "Unsaved changes"));
+                }
+            });
+            ui.add_space(8.0);
+            let state = state(&self.session);
+            ui.horizontal(|ui| {
+                for binding in bindings::BINDINGS
+                    .iter()
+                    .filter(|b| b.kind == PathKind::Toolbar)
+                {
+                    let enabled = self
+                        .session
+                        .registry()
+                        .specs()
+                        .find(|s| s.id.as_str() == binding.command)
+                        .is_some_and(|s| (s.enabled)(state).is_yes());
+                    let label = self.catalogue.translate(binding.label);
+                    if ui.add_enabled(enabled, egui::Button::new(label)).clicked() {
+                        self.invoke_control(binding.command);
+                    }
+                }
+            });
+            ui.add_space(8.0);
+            if let Some((_, cell)) = self.active() {
+                let address = cell.to_string();
+                ui.horizontal(|ui| {
+                    ui.add_sized(
+                        [76.0, 28.0],
+                        egui::Label::new(RichText::new(address).color(theme::PRIMARY)),
+                    );
+                    let label = ui.label(self.catalogue.translate(bindings::label("cell.set")));
+                    let response = ui
+                        .add_sized(
+                            [ui.available_width(), 28.0],
+                            egui::TextEdit::singleline(&mut self.editor.draft)
+                                .id(Id::unique(editor::BAR_ID)),
+                        )
+                        .labelled_by(label.id);
+                    if response.changed() {
+                        self.editor.surface = Some(Surface::Bar);
+                        self.editor.dirty = true;
+                    }
+                    if response.has_focus()
+                        && ui.input(|i| i.key_pressed(Key::Enter))
+                        && self.commit()
+                    {
+                        response.surrender_focus();
+                    }
+                    if response.has_focus() && ui.input(|i| i.key_pressed(Key::Escape)) {
+                        self.sync_editor();
+                        response.surrender_focus();
+                    }
+                });
+            }
+            ui.add_space(6.0);
+        });
+        egui::Panel::bottom("status").show(ui, |ui| {
+            if let Some((sheet, _)) = self.active() {
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new(sheet.name()).color(theme::PRIMARY));
+                });
+                ui.separator();
+            }
+            status::draw(ui, self.last.as_ref(), self.bound_message, &self.catalogue);
+        });
+        egui::CentralPanel::default()
+            .frame(egui::Frame::NONE.fill(theme::CARD))
+            .show(ui, |ui| {
+                let action = if let Some((sheet, cell)) = active(&self.session) {
+                    grid::draw(
+                        ui,
+                        sheet,
+                        cell,
+                        &mut self.editor,
+                        &mut self.grid,
+                        &self.catalogue,
+                    )
+                } else {
+                    ui.centered_and_justified(|ui| {
+                        ui.label(t!(&self.catalogue, "Create a workbook to begin"));
+                    });
+                    None
+                };
+                match action {
+                    Some(grid::Action::Select(cell)) => self.select(cell),
+                    Some(grid::Action::Edit(cell)) => {
+                        self.select(cell);
+                        self.editor.surface = Some(Surface::Cell);
+                        self.editor.request_focus = true;
+                    }
+                    Some(grid::Action::Commit) => {
+                        self.commit();
+                    }
+                    Some(grid::Action::Cancel) => self.sync_editor(),
+                    None => {}
+                }
+            });
+        if self.confirm_close {
+            egui::Modal::new(Id::unique("close-confirmation")).show(ui.ctx(), |ui| {
+                ui.label(t!(&self.catalogue, "Discard unsaved changes?"));
+                ui.horizontal(|ui| {
+                    if ui.button(t!(&self.catalogue, "Discard changes")).clicked() {
+                        self.execute(
+                            "document.close",
+                            ParamValues::new()
+                                .with("decision", ParamValue::Choice("discard".to_owned())),
+                        );
+                        self.confirm_close = false;
+                        self.sync_editor();
+                    }
+                    if ui.button(t!(&self.catalogue, "Cancel")).clicked() {
+                        self.confirm_close = false;
+                    }
+                });
+            });
+        }
+    }
+}
+impl eframe::App for Shell {
+    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        self.show(ui);
+    }
+}
+
+fn active(session: &Session) -> Option<(&Sheet, CellAddr)> {
+    let doc = session.active_document()?;
+    let book = doc.content().as_any().downcast_ref::<Workbook>()?;
+    Some((
+        book.sheet_named(&doc.selection().sheet)?,
+        doc.selection().active_cell,
+    ))
+}
+fn state(session: &Session) -> State {
+    session
+        .active_document()
+        .map_or(State::default(), |d| State {
+            has_document: true,
+            modified: d.is_modified(),
+            can_undo: d.history().can_undo(),
+            can_redo: d.history().can_redo(),
+            selected_cells: d.selection().selected_cells(),
+        })
+}

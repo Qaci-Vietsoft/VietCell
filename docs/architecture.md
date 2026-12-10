@@ -160,7 +160,7 @@ recordable:
   fiction.
 - A recorded licence that no longer matches what the crate declares fails, so a relicence cannot
   pass unnoticed.
-- Every licence must be satisfiable from the `permitted` list in
+- Every licence must be satisfiable from the `permitted-shipping` or `permitted-development` list in
   [`licences.toml`](../licences.toml).
 
 Licence expressions are **evaluated as SPDX defines them**, not compared as strings. `OR` lets
@@ -193,3 +193,32 @@ The individual checks, when you want one:
 CI runs `cargo xtask ci --no-skips` on an Ubuntu and a Windows runner. Two platforms because the
 checks walk directories and normalise path separators, while the project is developed on Windows
 and CI would otherwise only ever run on Linux.
+
+## Interface dependency policy
+
+The runnable shell uses published egui, eframe, egui_extras and egui_kittest, pinned
+at 0.37.0 in the workspace manifest. Toolkit dependencies are confined to layer 6
+and above. eframe enables accesskit (assistive technology), clipboard, wgpu (one
+surface backend across desktop and web), x11 and wayland. The development-only
+harness enables wgpu and snapshot. Default fonts are disabled: the interface embeds
+its own Vietnamese font. Dependency optimisation belongs in the repository profile.
+
+The reference project GridCraft (https://github.com/storytold/gridcraft, MIT OR
+Apache-2.0) was read to inform these published-crate choices. No code, assets or
+interface wording were copied for this toolkit integration. Its internal craft-*
+libraries are not reused, including craft-ui, craft-theme, craft-window, craft-host,
+craft-behavior, craft-keymap, craft-update, craft-print and craft-web-api. More such
+internal libraries exist in the current reference; none are accepted implicitly.
+
+`licences.toml` separates shipping and development lists. Normal and build edges
+from product workspace crates form the conservative shipping closure. Repository
+xtask and dev-dependencies form the development closure. A dependency present in
+both uses the shipping policy. MPL-2.0 is accepted only for development tools;
+modifications to those tools remain subject to their terms. `assets` reports a
+changed closure instead of automatically updating the record. After reviewing a
+change, run `python tools/update-attribution.py --write` to regenerate the table;
+new direct dependencies require an explicit `--reason NAME=TEXT`.
+
+The evaluator deliberately accepts legacy slash-OR syntax between recognised
+licence identifiers, such as `MIT/Apache-2.0`. It leaves custom identifiers containing
+a slash intact. SPDX AND/OR precedence and exception handling remain the same.

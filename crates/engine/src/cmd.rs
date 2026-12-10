@@ -15,6 +15,7 @@ pub mod outcome;
 pub mod params;
 pub mod registry;
 pub mod spec;
+pub mod workbook;
 
 pub use outcome::{CommandOutcome, Outcome, UiRequest};
 pub use params::{AppliedDefault, Param, ParamError, ParamValue, ParamValues, ValidatedParams};

@@ -34,6 +34,8 @@ Imported workbooks warn about partial fidelity and cached formulas. Saving an un
 retains its original bytes; saving edits requires explicit conversion confirmation. The File ribbon also creates gradebook and class-list templates and previews CSV with encoding, separator and text-column overrides. See
 [file formats](file-formats.md) for supported data, limits and remaining codecs.
 
+Identifier and phone columns formatted as text preserve leading zeroes during entry and XLSX exchange.
+
 File also imports ODS sheets and exports active-sheet values to ODS. File settings switch
 number and date display between Vietnamese and US English for the current session.
 
@@ -63,7 +65,7 @@ characters, including the entire Vietnamese precomposed block and decomposed mar
 
 `cargo xtask ci --no-skips` checks formatting, clippy, tests, layers, provenance, glyphs,
 guarded lints, command boundaries, feature reachability and translations. The full Windows
-run passes all ten checks (717 tests including doctests). UI tests drive controls through AccessKit and compare two drawings;
+run passes all ten checks (718 tests including doctests). UI tests drive controls through AccessKit and compare two drawings;
 engine tests cover selection consistency, undo and translated failures.
 
 The foundation checklist is 44/44 and the initial runnable-shell checklist is 39/39. The

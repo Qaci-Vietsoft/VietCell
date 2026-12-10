@@ -55,17 +55,6 @@ fn set(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         date_system: w.date_system().unwrap_or_default(),
         ..EntryConventions::VIETNAMESE
     };
-    let entry = typed_input::resolve(text, conventions);
-    // Formula storage/evaluation is owned by the formula change. Refuse it explicitly until
-    // that engine exists instead of storing a convincing-looking, unevaluated result.
-    let (value, hint) = match entry {
-        TypedEntry::Value { value, hint } => (value, hint),
-        TypedEntry::Formula { .. } => {
-            return Outcome::Unsupported {
-                what: t!("formula calculation"),
-            };
-        }
-    };
     let Some(book) = w
         .command_content_mut()
         .and_then(|c| c.as_any_mut().downcast_mut::<Workbook>())
@@ -76,6 +65,28 @@ fn set(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         return Outcome::failed(t!("No worksheet is available"));
     };
     use vietcell_core::{style::NumFmt, typed_input::FormatHint};
+    let original_style = book
+        .sheet(sheet_id)
+        .map(|s| s.cells.get(cell).style)
+        .unwrap_or_default();
+    let entry = if book.styles.get(original_style).num_fmt.as_str() == "@" && !text.is_empty() {
+        TypedEntry::Value {
+            value: vietcell_core::value::Value::text(text.strip_prefix('\'').unwrap_or(text)),
+            hint: FormatHint::General,
+        }
+    } else {
+        typed_input::resolve(text, conventions)
+    };
+    // Formula storage/evaluation is owned by the formula change. Refuse it explicitly until
+    // that engine exists instead of storing a convincing-looking, unevaluated result.
+    let (value, hint) = match entry {
+        TypedEntry::Value { value, hint } => (value, hint),
+        TypedEntry::Formula { .. } => {
+            return Outcome::Unsupported {
+                what: t!("formula calculation"),
+            };
+        }
+    };
     let format = match hint {
         FormatHint::Date(_) => Some("dd/mm/yyyy"),
         FormatHint::DateTime(_) => Some("dd/mm/yyyy hh:mm:ss"),
@@ -83,10 +94,6 @@ fn set(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         FormatHint::Percent => Some("0.00%"),
         _ => None,
     };
-    let original_style = book
-        .sheet(sheet_id)
-        .map(|s| s.cells.get(cell).style)
-        .unwrap_or_default();
     let resolved_style = format.map_or(original_style, |format| {
         book.styles
             .derive(original_style, |style| style.num_fmt = NumFmt::new(format))

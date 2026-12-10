@@ -204,3 +204,59 @@ fn invalid_number_format_does_not_change_style_or_history() {
     assert_eq!(book(&s), &before);
     assert_eq!(s.active_document().unwrap().history().undo_len(), undo);
 }
+#[test]
+fn text_formatted_cells_preserve_identifiers_dates_and_formula_like_input() {
+    let mut s = session();
+    s.execute(
+        "file.fromTemplate",
+        ParamValues::new().with("template", ParamValue::Choice("classList".into())),
+    );
+    for input in [
+        "00123",
+        "0123456789",
+        "10/12/2026",
+        "=1+2",
+        "TRUE",
+        "'00123",
+        "",
+    ] {
+        assert!(
+            s.execute(
+                "cell.set",
+                ParamValues::new()
+                    .with("cell", ParamValue::Cell("B2".parse().unwrap()))
+                    .with("text", ParamValue::Text(input.into()))
+            )
+            .outcome
+            .is_complete()
+        );
+        let value = book(&s).sheets()[0]
+            .cells
+            .get("B2".parse().unwrap())
+            .cached_value();
+        let expected = if input.is_empty() {
+            Value::Blank
+        } else {
+            Value::text(input.strip_prefix('\'').unwrap_or(input))
+        };
+        assert_eq!(value, &expected);
+        let file = cmd::file::export_book(book(&s), Default::default());
+        let read = vietcell_io::spreadsheet::read(&vietcell_io::spreadsheet::write(&file).unwrap())
+            .unwrap();
+        let back = read.workbook.sheets[0]
+            .cells
+            .iter()
+            .find(|c| c.address == "B2".parse().unwrap())
+            .unwrap();
+        assert_eq!(back.value, expected);
+        assert!(back.formula.is_none());
+    }
+    s.execute("history.undo", ParamValues::new());
+    assert_eq!(
+        book(&s).sheets()[0]
+            .cells
+            .get("B2".parse().unwrap())
+            .cached_value(),
+        &Value::text("00123")
+    );
+}

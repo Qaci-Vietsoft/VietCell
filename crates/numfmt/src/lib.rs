@@ -9,6 +9,7 @@
 //! person reads belongs to a layer that has a catalogue.
 
 pub mod format;
+pub mod general;
 pub mod parse;
 
 pub use format::{Conventions, Format, Formatted, Subject, format, format_unconstrained};

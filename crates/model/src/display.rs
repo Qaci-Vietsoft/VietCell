@@ -95,10 +95,10 @@ pub fn value(
     system: DateSystem,
     conventions: &Conventions<'_>,
 ) -> String {
-    if is_general(code) {
-        return general(value, conventions);
-    }
     let subject = subject(value, system);
+    if is_general(code) {
+        return vietcell_numfmt::general::render(subject, conventions, None);
+    }
     let Ok(format) = Format::parse(code) else {
         return plain(value);
     };
@@ -116,10 +116,10 @@ pub fn value_in_column(
     conventions: &Conventions<'_>,
     width: usize,
 ) -> String {
-    if is_general(code) {
-        return general(value, conventions);
-    }
     let subject = subject(value, system);
+    if is_general(code) {
+        return vietcell_numfmt::general::render(subject, conventions, Some(width));
+    }
     let Ok(format) = Format::parse(code) else {
         return plain(value);
     };
@@ -153,26 +153,6 @@ fn subject<'a>(value: &'a Value, system: DateSystem) -> Subject<'a> {
 /// `@` asks for text, which for a number means the same thing here.
 fn is_general(code: &str) -> bool {
     code.is_empty() || code.eq_ignore_ascii_case("General") || code == "@"
-}
-
-/// A value with no format code: the digits it has, in the locale's separators.
-///
-/// The scientific switch and the column-overflow marker that the General format also owes are
-/// task 3.2 and are not here yet. This renders every value, which is what the display path
-/// needs; it does not yet narrow one to fit.
-fn general(value: &Value, conventions: &Conventions<'_>) -> String {
-    match value {
-        Value::Number(number) if number.is_finite() => {
-            let text = format!("{number}");
-            match text.split_once('.') {
-                Some((integer, fraction)) => {
-                    format!("{integer}{}{fraction}", conventions.decimal)
-                }
-                None => text,
-            }
-        }
-        other => plain(other),
-    }
 }
 
 /// What to show when the format code cannot be read, or when no locale is active.

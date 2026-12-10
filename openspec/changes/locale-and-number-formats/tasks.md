@@ -130,10 +130,21 @@ Three defects were found writing it, each by a test of the clause rather than by
 - A section of literal text only, such as a condition's `"cao"`, had the number appended to it.
   A section with no placeholder shows its words and nothing else.
 
-- [ ] 3.2 Implement the General format, including the fixed-to-scientific switch and the
+- [x] 3.2 Implement the General format, including the fixed-to-scientific switch and the
   width-overflow marker, in `crates/numfmt/src/general.rs`; verify a very large number in a
   narrow column shows scientific, a date too wide shows the overflow marker and recovers on
   widening, and a fractional number under vi-VN uses a comma.
+
+  The overflow marker is a run of `#` the width of the column, which only `general.rs` builds
+  but `format.rs`'s own render path also reaches for: the scenario names a *date* too wide for
+  its column, and a date is laid out by an ordinary code, not by General. So `format()` marks
+  any `Subject::Number` whose rendered text overflows its column, whichever format code put it
+  there, and `general::render` reuses the same marker when even its scientific fallback does
+  not fit. Text and blanks are never marked -- a real grid lets text run over into the next
+  cell rather than cutting it, and marking it here would be inventing behaviour this format
+  does not have. `vietcell-model::display::value`/`value_in_column` now call
+  `vietcell_numfmt::general::render` directly instead of the placeholder decimal-only
+  rendering they carried before this task landed.
 - [ ] 3.3 Implement format-code interning and the parse cache in
   `crates/numfmt/src/cache.rs`; verify a benchmark in `crates/numfmt/benches` shows formatting
   ten thousand cells sharing one code parses that code once.

@@ -73,6 +73,7 @@ pub struct Dialog {
     pub command: &'static str,
     label: &'static str,
     fields: Vec<Field>,
+    function_filter: String,
 }
 struct Field {
     spec: ParamSpec,
@@ -98,6 +99,12 @@ impl Dialog {
             .iter()
             .map(|spec| {
                 let value = match spec.name {
+                    "mode" if command == "formula.calculationMode" => if book.manual_calculation {
+                        "manual"
+                    } else {
+                        "automatic"
+                    }
+                    .into(),
                     "code" if command == "home.numberFormat" => book
                         .styles
                         .get(current.cells.get(document.selection().active_cell).style)
@@ -130,6 +137,7 @@ impl Dialog {
             command,
             label: spec.label,
             fields,
+            function_filter: String::new(),
         })
     }
     pub fn show(
@@ -145,6 +153,31 @@ impl Dialog {
         let modal = egui::Modal::new(Id::unique("sheet-dialog")).show(ctx, |ui| {
             ui.set_min_width(360.0);
             ui.heading(cat.translate(self.label));
+            if self.command == "formula.insertFunction" {
+                ui.collapsing(t!(cat, "Function library"), |ui| {
+                    let label = ui.label(t!(cat, "Search functions"));
+                    ui.text_edit_singleline(&mut self.function_filter)
+                        .labelled_by(label.id);
+                    let filter = self.function_filter.to_ascii_uppercase();
+                    egui::ScrollArea::vertical()
+                        .max_height(180.0)
+                        .show(ui, |ui| {
+                            for function in vietcell_engine::calculation::functions()
+                                .iter()
+                                .filter(|f| f.name.contains(&filter))
+                            {
+                                ui.horizontal(|ui| {
+                                    if ui.button(function.name).clicked()
+                                        && let Some(field) = self.fields.first_mut()
+                                    {
+                                        field.value = format!("{}()", function.name);
+                                    }
+                                    ui.label(function.signature);
+                                });
+                            }
+                        });
+                });
+            }
             for field in &mut self.fields {
                 let label = ui.label(cat.translate(field.spec.label));
                 if self.command == "insert.symbol" {
@@ -229,6 +262,8 @@ fn choice_label<'a>(cat: &'a Catalogue, value: &'a str) -> &'a str {
     match value {
         "visible" => t!(cat, "Visible"),
         "hidden" => t!(cat, "Hidden"),
+        "manual" => t!(cat, "Manual calculation"),
+        "automatic" => t!(cat, "Automatic calculation"),
         _ => value,
     }
 }

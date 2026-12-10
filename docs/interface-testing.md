@@ -72,7 +72,7 @@ prose and not a control: there is no widget name to ask for.
   says what, translated.
 - `a_completed_command_is_the_only_thing_that_reads_as_success` — a completed command does carry
   that wording, so the two comparisons above are comparing against something real.
-- `an_unsupported_edit_reaches_the_status_area_from_a_real_command` — typing a formula is
+- `an_invalid_formula_reaches_the_status_area_from_a_real_command` — typing a formula is
   declined by the registry rather than silently accepted, so the path is exercised end to end and
   not only through a constructed outcome.
 
@@ -188,6 +188,11 @@ that the matching cell becomes active while its content is retained.
 `reaches_edit_copy`, `reaches_edit_cut` and `reaches_edit_paste` drive the Home controls,
 clipboard host events and undo. The headless paste test supplies the native event that follows
 the viewport clipboard request.
+
+`reaches_home_auto_sum`, `reaches_formula_insert_function` and
+`reaches_formula_recalculate` drive formula controls, verify calculated values and undo.
+
+`reaches_formula_calculation_mode` selects manual calculation in the formula controls.
 
 ## Checked by hand
 

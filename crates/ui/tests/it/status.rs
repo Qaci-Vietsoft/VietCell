@@ -81,7 +81,7 @@ fn a_partial_outcome_says_what_was_not_done_and_does_not_read_as_success() {
 #[test]
 fn an_unsupported_outcome_says_so_and_does_not_read_as_success() {
     let text = status_text(Outcome::Unsupported {
-        what: "formula calculation",
+        what: "cutting formula cells",
     });
     assert!(
         text.contains("Chưa hỗ trợ"),
@@ -107,16 +107,15 @@ fn a_completed_command_is_the_only_thing_that_reads_as_success() {
 }
 
 #[test]
-fn an_unsupported_edit_reaches_the_status_area_from_a_real_command() {
+fn an_invalid_formula_reaches_the_status_area_from_a_real_command() {
     let mut harness = harness();
-    // The registry declines a formula, and declining is not failing.
-    type_and_commit(&mut harness, "=SUM(A1)");
+    type_and_commit(&mut harness, "=SUM(");
     let outcome = match harness.state().last_outcome() {
         Some(outcome) => outcome.outcome.clone(),
         None => unreachable!("the shell records the outcome of what it executed"),
     };
     assert!(
-        matches!(outcome, Outcome::Unsupported { .. }),
-        "typing a formula should be declined rather than silently accepted: {outcome:?}",
+        matches!(outcome, Outcome::Failed { .. }),
+        "an invalid formula must report failure: {outcome:?}",
     );
 }

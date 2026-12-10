@@ -50,8 +50,8 @@ mod tests {
         session.execute("history.redo", ParamValues::new());
         assert_eq!(book(&session), &written);
         assert!(matches!(
-            session.execute("cell.set", edit("=SUM(A1)")).outcome,
-            Outcome::Unsupported { .. }
+            session.execute("cell.set", edit("=SUM(")).outcome,
+            Outcome::Failed { .. }
         ));
         assert_eq!(book(&session), &written);
         session.execute(

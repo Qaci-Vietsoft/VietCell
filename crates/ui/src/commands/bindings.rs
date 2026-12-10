@@ -18,6 +18,26 @@ pub struct Binding {
 }
 pub const BINDINGS: &[Binding] = &[
     Binding {
+        command: "formula.calculationMode",
+        label: t!("Calculation mode"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.autoSum",
+        label: t!("Auto sum"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "formula.insertFunction",
+        label: t!("Insert function"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "formula.recalculate",
+        label: t!("Recalculate workbook"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
         command: "edit.copy",
         label: t!("Copy"),
         kind: PathKind::Ribbon,

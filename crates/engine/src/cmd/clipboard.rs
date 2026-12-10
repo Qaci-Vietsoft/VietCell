@@ -16,6 +16,8 @@ use vietcell_model::{
 
 #[derive(Clone, Debug)]
 struct CopiedCell {
+    address: CellAddr,
+    formula: Option<String>,
     value: Value,
     style: StyleId,
     hyperlink: Option<String>,
@@ -129,6 +131,10 @@ fn copy_block(w: &mut dyn Workspace, cut: bool) -> Outcome {
             bytes = bytes
                 .saturating_add(text.len())
                 .saturating_add(hyperlink.map_or(0, String::len))
+                .saturating_add(match &cell.content {
+                    CellContent::Formula { source, .. } => source.len(),
+                    _ => 0,
+                })
                 .saturating_add(match value {
                     Value::Text(s) => s.len(),
                     _ => 0,
@@ -140,7 +146,17 @@ fn copy_block(w: &mut dyn Workspace, cut: bool) -> Outcome {
                 styles.intern(copied_style(book.styles.get(cell.style), &book.theme))
             });
             cells.push(CopiedCell {
-                value: value.clone(),
+                address,
+                formula: match &cell.content {
+                    CellContent::Formula { source, .. } => Some(source.clone()),
+                    _ => None,
+                },
+                value: match cell.content {
+                    // The copied anchor recreates its children when calculated. Keep
+                    // the OS text cache, but do not paste children as obstructions.
+                    CellContent::Spill { anchor, .. } if range.contains(anchor) => Value::Blank,
+                    _ => value.clone(),
+                },
                 style,
                 hyperlink: hyperlink.cloned(),
             });
@@ -194,13 +210,7 @@ fn copy_block(w: &mut dyn Workspace, cut: bool) -> Outcome {
     if let Err(e) = w.command_set_clipboard(clipboard) {
         return Outcome::failed(e);
     }
-    if formulas {
-        Outcome::done_with(vec![outcome::Warning::plain(t!(
-            "Copied formulas will paste as saved values"
-        ))])
-    } else {
-        Outcome::Done
-    }
+    Outcome::Done
 }
 fn copy(w: &mut dyn Workspace, _: &ValidatedParams) -> Outcome {
     copy_block(w, false)
@@ -289,6 +299,22 @@ fn paste(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
                     return Outcome::failed(t!("Clipboard content is invalid"));
                 };
                 cell.content = CellContent::Value(source.value.clone());
+                if let Some(formula) = &source.formula {
+                    let expr = match gridcraft_formula::parse(formula) {
+                        Ok(e) => e,
+                        Err(e) => return Outcome::failed(e.to_string()),
+                    };
+                    let adjusted = gridcraft_formula::adjust::shift_relative(
+                        expr,
+                        i64::from(address.row()) - i64::from(source.address.row()),
+                        i64::from(address.column()) - i64::from(source.address.column()),
+                    );
+                    cell.content = CellContent::Formula {
+                        source: gridcraft_formula::print(&adjusted),
+                        cached: source.value.clone(),
+                        dirty: true,
+                    };
+                }
                 cell.style = *mapped
                     .entry(source.style)
                     .or_insert_with(|| book.styles.intern(clip.styles.get(source.style).clone()));

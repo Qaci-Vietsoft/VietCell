@@ -26,11 +26,16 @@ Direct dependencies:
 | `egui` | MIT OR Apache-2.0 | the interface toolkit; immediate-mode drawing suits a grid that virtualises a million rows, and change 17 records the comparison that chose it | shipping |
 | `egui_kittest` | MIT OR Apache-2.0 | drives the interface headlessly in tests, so interface behaviour is checked without a person at the screen | development |
 | `encoding_rs` | (Apache-2.0 OR MIT) AND BSD-3-Clause | UTF-8, UTF-16 and Windows-1258 decoding | shipping |
+| `gridcraft-calc` | MIT OR Apache-2.0 | pinned MIT calculation and dynamic-array evaluator | shipping |
+| `gridcraft-core` | MIT OR Apache-2.0 | typed calculation values for the backend adapter | shipping |
+| `gridcraft-formula` | MIT OR Apache-2.0 | bounded parser, canonical printer and relative-reference adjustment | shipping |
+| `gridcraft-functions` | MIT OR Apache-2.0 | worksheet function catalogue and implementations | shipping |
+| `gridcraft-model` | MIT OR Apache-2.0 | isolated calculation workbook assembled from VietCell cells | shipping |
 | `quick-xml` | MIT | streaming XML checks and escaped package rewriting | shipping |
 | `rfd` | MIT | native open and save path dialogs with an injectable test seam | shipping |
 | `rust_xlsxwriter` | MIT OR Apache-2.0 | deterministic XLSX writer for commercial spreadsheet interchange | shipping |
 | `serde` | MIT OR Apache-2.0 | derives the deserializers for those two policy files | shipping |
-| `serde_json` | MIT OR Apache-2.0 | reads cargo metadata output, which is how the checks see the real dependency graph | development |
+| `serde_json` | MIT OR Apache-2.0 | reads cargo metadata output, which is how the checks see the real dependency graph | shipping |
 | `toml` | MIT OR Apache-2.0 | reads layers.toml and licences.toml, the two declared policies the checks enforce | shipping |
 | `ttf-parser` | MIT OR Apache-2.0 | reads glyph coverage out of the bundled interface font, so `cargo xtask glyphs` can prove every character the fixtures use actually renders | development |
 | `zip` | MIT | bounded package inspection and deterministic XML part rewriting | shipping |
@@ -50,6 +55,7 @@ Transitive dependencies:
 | `adler2` | 0BSD OR MIT OR Apache-2.0 |  | shipping |
 | `aes` | MIT OR Apache-2.0 |  | shipping |
 | `ahash` | MIT OR Apache-2.0 |  | shipping |
+| `aho-corasick` | Unlicense OR MIT |  | shipping |
 | `allocator-api2` | MIT OR Apache-2.0 |  | shipping |
 | `android-activity` | MIT OR Apache-2.0 |  | shipping |
 | `android-properties` | MIT |  | shipping |
@@ -150,6 +156,7 @@ Transitive dependencies:
 | `euclid` | MIT OR Apache-2.0 |  | shipping |
 | `event-listener` | Apache-2.0 OR MIT |  | shipping |
 | `event-listener-strategy` | Apache-2.0 OR MIT |  | shipping |
+| `fancy-regex` | MIT |  | shipping |
 | `fast-float2` | MIT OR Apache-2.0 |  | shipping |
 | `fastrand` | Apache-2.0 OR MIT |  | shipping |
 | `fax` | MIT |  | shipping |
@@ -182,6 +189,8 @@ Transitive dependencies:
 | `glutin_glx_sys` | Apache-2.0 |  | shipping |
 | `glutin_wgl_sys` | Apache-2.0 |  | shipping |
 | `gpu-allocator` | MIT OR Apache-2.0 |  | shipping |
+| `gridcraft-math` | MIT OR Apache-2.0 |  | shipping |
+| `gridcraft-numfmt` | MIT OR Apache-2.0 |  | shipping |
 | `guillotiere` | MIT/Apache-2.0 |  | shipping |
 | `half` | MIT OR Apache-2.0 |  | shipping |
 | `harfrust` | MIT |  | shipping |
@@ -190,6 +199,8 @@ Transitive dependencies:
 | `hex` | MIT OR Apache-2.0 |  | shipping |
 | `hmac` | MIT OR Apache-2.0 |  | shipping |
 | `hybrid-array` | MIT OR Apache-2.0 |  | shipping |
+| `iana-time-zone` | MIT OR Apache-2.0 |  | shipping |
+| `iana-time-zone-haiku` | MIT OR Apache-2.0 |  | shipping |
 | `image` | MIT OR Apache-2.0 |  | shipping |
 | `indexmap` | Apache-2.0 OR MIT |  | shipping |
 | `inout` | MIT OR Apache-2.0 |  | shipping |
@@ -294,13 +305,24 @@ Transitive dependencies:
 | `quick-error` | MIT/Apache-2.0 |  | shipping |
 | `quote` | MIT OR Apache-2.0 |  | shipping |
 | `r-efi` | MIT OR Apache-2.0 OR LGPL-2.1-or-later |  | shipping |
+| `rand` | MIT OR Apache-2.0 |  | shipping |
+| `rand_core` | MIT OR Apache-2.0 |  | shipping |
 | `range-alloc` | MIT OR Apache-2.0 |  | shipping |
+| `ratex-font` | MIT |  | shipping |
+| `ratex-layout` | MIT |  | shipping |
+| `ratex-lexer` | MIT |  | shipping |
+| `ratex-parser` | MIT |  | shipping |
+| `ratex-types` | MIT |  | shipping |
 | `raw-window-handle` | MIT OR Apache-2.0 OR Zlib |  | shipping |
 | `raw-window-metal` | MIT OR Apache-2.0 |  | shipping |
 | `rayon` | MIT OR Apache-2.0 |  | development |
 | `rayon-core` | MIT OR Apache-2.0 |  | development |
 | `read-fonts` | MIT OR Apache-2.0 |  | shipping |
 | `redox_syscall` | MIT |  | shipping |
+| `regex` | MIT OR Apache-2.0 |  | shipping |
+| `regex-automata` | MIT OR Apache-2.0 |  | shipping |
+| `regex-lite` | MIT OR Apache-2.0 |  | shipping |
+| `regex-syntax` | MIT OR Apache-2.0 |  | shipping |
 | `renderdoc-sys` | MIT OR Apache-2.0 |  | shipping |
 | `rustc-hash` | Apache-2.0/MIT |  | shipping |
 | `rustc_version` | MIT OR Apache-2.0 |  | shipping |
@@ -340,6 +362,7 @@ Transitive dependencies:
 | `thiserror` | MIT OR Apache-2.0 |  | shipping |
 | `thiserror-impl` | MIT OR Apache-2.0 |  | shipping |
 | `tiff` | MIT |  | shipping |
+| `tinyvec` | Zlib OR Apache-2.0 OR MIT |  | shipping |
 | `tokio` | MIT |  | shipping |
 | `toml_datetime` | MIT OR Apache-2.0 |  | shipping |
 | `toml_edit` | MIT OR Apache-2.0 |  | shipping |
@@ -355,6 +378,7 @@ Transitive dependencies:
 | `uds_windows` | MIT |  | shipping |
 | `unicode-general-category` | Apache-2.0 |  | shipping |
 | `unicode-ident` | (MIT OR Apache-2.0) AND Unicode-3.0 |  | shipping |
+| `unicode-normalization` | (MIT OR Apache-2.0) AND Unicode-3.0 |  | shipping |
 | `unicode-properties` | (MIT OR Apache-2.0) AND Unicode-3.0 |  | shipping |
 | `unicode-segmentation` | MIT OR Apache-2.0 |  | shipping |
 | `unicode-width` | MIT OR Apache-2.0 |  | shipping |
@@ -437,7 +461,7 @@ Transitive dependencies:
 | `zeroize` | Apache-2.0 OR MIT |  | shipping |
 | `zeroize_derive` | Apache-2.0 OR MIT |  | shipping |
 | `zlib-rs` | Zlib |  | shipping |
-| `zmij` | MIT |  | development |
+| `zmij` | MIT |  | shipping |
 | `zopfli` | Apache-2.0 |  | shipping |
 | `zune-core` | MIT OR Apache-2.0 OR Zlib |  | shipping |
 | `zune-jpeg` | MIT OR Apache-2.0 OR Zlib |  | shipping |
@@ -472,7 +496,8 @@ are added. This reference review does not grant an asset licence or approve a re
 
 GridCraft (https://github.com/storytold/gridcraft, MIT OR Apache-2.0) informed the
 choice of published egui-family crates in the initial integration. The later reuse below
-was explicitly requested by the operator. No craft-* library is reused.
+was explicitly requested by the operator. The shipping ODS and calculation dependencies
+are recorded below; GridCraft's application, brand assets and updater are not imported.
 
 ## Reused GridCraft source
 
@@ -496,3 +521,20 @@ fonts or update service is copied. The ODS reader depends on the MIT-licensed cr
 from [craft-libs revision 8fa4db6](https://github.com/storytold/craft-libs/tree/8fa4db64a9bb943520259ea95331a303ba788f21).
 Its MIT notice is in `third_party/craft-libs/LICENSE-MIT`. Workbook and session state
 remain VietCell types; borrowed controls dispatch `Session::execute`.
+
+## Reused calculation backend
+
+The five direct `gridcraft-*` dependencies above and their `gridcraft-math` and
+`gridcraft-numfmt` dependencies are pinned to the same revision
+`0f2589bfef85b5a6abb4feef6ec3ce2831215e40` under the MIT option. `Cargo.lock` records
+the complete resolved dependency graph. VietCell adapts the parser, function registry,
+reference adjuster and evaluator through `crates/engine/src/calculation.rs`. Its model,
+commands, history and interface remain VietCell code. GridCraft UI, file services,
+automation, updater and branding are not dependencies of this calculation integration.
+
+`third_party/gridcraft/NOTICE-upstream` preserves the upstream notices, including the
+CLDR-derived locale data and formula aliases used by the parser dependency. This full
+upstream notice also describes material outside the selected backend; retaining it does
+not mean those assets are bundled by VietCell. The backend's `ratex-*` MIT dependencies
+contain generated KaTeX font metrics; the applicable KaTeX MIT notice is retained in
+`third_party/ratex/LICENSE-KaTeX`. No KaTeX font file is copied into VietCell's assets.

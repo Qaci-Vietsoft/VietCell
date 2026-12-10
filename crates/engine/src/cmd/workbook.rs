@@ -43,7 +43,7 @@ fn new(w: &mut dyn Workspace, _: &ValidatedParams) -> Outcome {
         Err(reason) => Outcome::failed(reason),
     }
 }
-fn set(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
+pub(crate) fn set(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let (cell, text) = match (p.cell("cell"), p.text("text")) {
         (Ok(cell), Ok(text)) => (cell.value(), text.value()),
         _ => return Outcome::failed(t!("The cell edit parameters are invalid")),
@@ -51,6 +51,7 @@ fn set(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let Some(selection) = w.selection().cloned() else {
         return Outcome::failed(t!("No workbook is open"));
     };
+    let vietnamese = w.locale().is_none_or(|l| l.tag() == "vi-VN");
     let conventions = EntryConventions {
         date_system: w.date_system().unwrap_or_default(),
         ..EntryConventions::VIETNAMESE
@@ -77,14 +78,21 @@ fn set(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     } else {
         typed_input::resolve(text, conventions)
     };
-    // Formula storage/evaluation is owned by the formula change. Refuse it explicitly until
-    // that engine exists instead of storing a convincing-looking, unevaluated result.
-    let (value, hint) = match entry {
-        TypedEntry::Value { value, hint } => (value, hint),
-        TypedEntry::Formula { .. } => {
-            return Outcome::Unsupported {
-                what: t!("formula calculation"),
+    let (content, hint) = match entry {
+        TypedEntry::Value { value, hint } => (CellContent::Value(value), hint),
+        TypedEntry::Formula { source } => {
+            let source = match crate::calculation::parse_entry(&source, vietnamese) {
+                Ok(source) => source,
+                Err(e) => return Outcome::failed(e),
             };
+            (
+                CellContent::Formula {
+                    source,
+                    cached: vietcell_core::value::Value::Blank,
+                    dirty: true,
+                },
+                FormatHint::General,
+            )
         }
     };
     let format = match hint {
@@ -105,7 +113,7 @@ fn set(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         Ok(c) => c,
         Err(e) => return Outcome::failed(e.to_string()),
     };
-    updated.content = CellContent::Value(value);
+    updated.content = content;
     updated.style = resolved_style;
     match sheet.cells.set(cell, updated) {
         Ok(_) => Outcome::Done,
@@ -144,7 +152,7 @@ fn select(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         Err(e) => Outcome::failed(e),
     }
 }
-const EDIT_PARAMS: &[ParamSpec] = &[
+pub(crate) const EDIT_PARAMS: &[ParamSpec] = &[
     ParamSpec::required("cell", ParamKind::Cell, t!("Cell address")),
     ParamSpec::required("text", ParamKind::Text, t!("Cell input")),
 ];
@@ -278,5 +286,6 @@ pub fn registry() -> Result<Registry, RegistryError> {
     super::templates::register(&mut registry)?;
     super::insert::register(&mut registry)?;
     super::clipboard::register(&mut registry)?;
+    super::formula::register(&mut registry)?;
     Ok(registry)
 }

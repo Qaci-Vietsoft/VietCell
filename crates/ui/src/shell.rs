@@ -142,7 +142,15 @@ impl Shell {
     }
     fn sync_editor(&mut self) {
         self.editor.draft = self.active().map_or_else(String::new, |(sheet, cell)| {
-            editor::input_text(sheet.cells.get(cell))
+            match &sheet.cells.get(cell).content {
+                vietcell_model::cells::CellContent::Formula { source, .. } => {
+                    vietcell_engine::calculation::display_formula(
+                        source,
+                        self.session.locale().is_none_or(|l| l.tag() == "vi-VN"),
+                    )
+                }
+                _ => editor::input_text(sheet.cells.get(cell)),
+            }
         });
         self.editor.dirty = false;
         self.editor.surface = None;
@@ -295,6 +303,10 @@ impl Shell {
                         });
                         continue;
                     }
+                    if key == Key::F9 {
+                        self.invoke_control("formula.recalculate");
+                        continue;
+                    }
                     if text_focus {
                         continue;
                     }
@@ -394,6 +406,27 @@ impl Shell {
                     .is_some_and(|d| d.is_modified())
                 {
                     ui.colored_label(theme::MUTED_TEXT, t!(&self.catalogue, "Unsaved changes"));
+                }
+                if self
+                    .session
+                    .active_document()
+                    .and_then(|d| d.content().as_any().downcast_ref::<Workbook>())
+                    .is_some_and(|book| {
+                        book.manual_calculation
+                            && book.sheets().iter().any(|s| {
+                                s.cells.iter().any(|(_, c)| {
+                                    matches!(
+                                        c.content,
+                                        vietcell_model::cells::CellContent::Formula {
+                                            dirty: true,
+                                            ..
+                                        }
+                                    )
+                                })
+                            })
+                    })
+                {
+                    ui.label(t!(&self.catalogue, "Results need recalculation (F9)"));
                 }
             });
             ui.add_space(8.0);

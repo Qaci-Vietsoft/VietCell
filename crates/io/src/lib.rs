@@ -1,5 +1,6 @@
 //! Byte-oriented spreadsheet codecs; filesystem access belongs to the engine layer.
 
+mod array_metadata;
 pub mod ods;
 pub mod package;
 pub mod spreadsheet;
@@ -16,6 +17,7 @@ pub struct FileCell {
     pub address: CellAddr,
     pub value: Value,
     pub formula: Option<String>,
+    pub array_range: Option<vietcell_core::addr::RangeAddr>,
     pub style: StyleId,
     pub hyperlink: Option<String>,
 }
@@ -35,6 +37,7 @@ pub struct FileSheet {
 }
 #[derive(Clone, Debug, PartialEq)]
 pub struct FileWorkbook {
+    pub manual_calculation: bool,
     pub sheets: Vec<FileSheet>,
     pub date_system: DateSystem,
     pub theme: Theme,

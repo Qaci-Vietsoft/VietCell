@@ -15,6 +15,8 @@ pub struct Sheet {
     pub cells: SheetCells,
     pub tab_colour: Option<[u8; 3]>,
     pub hyperlinks: std::collections::BTreeMap<vietcell_core::addr::CellAddr, String>,
+    pub spill_ranges:
+        std::collections::BTreeMap<vietcell_core::addr::CellAddr, vietcell_core::addr::RangeAddr>,
 }
 impl Sheet {
     pub fn id(&self) -> SheetId {
@@ -34,6 +36,7 @@ impl Sheet {
             cells: SheetCells::default(),
             tab_colour: None,
             hyperlinks: Default::default(),
+            spill_ranges: Default::default(),
         }
     }
 }

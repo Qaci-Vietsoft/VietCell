@@ -178,6 +178,7 @@ pub(crate) fn read_archive(
 ) -> Result<ReadResult, Error> {
     let info = crate::package::inspect_xml(archive)?;
     let mut book: calamine::Xlsx<_> = calamine::Xlsx::new(Cursor::new(bytes)).map_err(corrupt)?;
+    let array_ranges = crate::array_metadata::read(bytes)?;
     let metadata = book.sheets_metadata().to_vec();
     let mut styles = StyleTable::default();
     let mut sheets = Vec::new();
@@ -207,6 +208,7 @@ pub(crate) fn read_archive(
                     address,
                     value: value(data),
                     formula: None,
+                    array_range: None,
                     style,
                     hyperlink: None,
                 },
@@ -223,6 +225,7 @@ pub(crate) fn read_archive(
                     address,
                     value: Value::Blank,
                     formula: None,
+                    array_range: None,
                     style: StyleId::DEFAULT,
                     hyperlink: None,
                 })
@@ -241,6 +244,7 @@ pub(crate) fn read_archive(
                         address,
                         value: Value::Blank,
                         formula: None,
+                        array_range: None,
                         style,
                         hyperlink: None,
                     },
@@ -265,10 +269,24 @@ pub(crate) fn read_archive(
                         address,
                         value: Value::Blank,
                         formula: None,
+                        array_range: None,
                         style: StyleId::DEFAULT,
                         hyperlink: None,
                     })
                     .hyperlink = Some(target);
+            }
+        }
+        if let Some(ranges) = array_ranges.get(&meta.name) {
+            for cell in cells.values_mut() {
+                cell.array_range = ranges.get(&cell.address).copied();
+                // Calamine expands an array formula into its cached result cells.
+                // Only the anchor owns the formula in the VietCell model.
+                if ranges
+                    .iter()
+                    .any(|(anchor, range)| *anchor != cell.address && range.contains(cell.address))
+                {
+                    cell.formula = None;
+                }
             }
         }
         count = count
@@ -306,11 +324,12 @@ pub(crate) fn read_archive(
     {
         warnings.push(Warning {
             location: String::new(),
-            detail_key: "Formula results are cached values and are not recalculated in this build.",
+            detail_key: "Imported formulas initially show their saved results. Recalculate to refresh them.",
         });
     }
     Ok(ReadResult {
         workbook: FileWorkbook {
+            manual_calculation: info.manual_calculation,
             sheets,
             date_system: if info.date_1904 {
                 DateSystem::Y1904
@@ -495,6 +514,9 @@ pub fn write(book: &FileWorkbook) -> Result<Vec<u8>, Error> {
         return Err(Error::Corrupt("a visible sheet is required".to_owned()));
     }
     let mut writer = Workbook::new();
+    if book.manual_calculation {
+        writer.set_calculation_mode(rust_xlsxwriter::CalculationMode::Manual);
+    }
     writer.set_properties(
         &DocProperties::new()
             .set_creation_datetime(&ExcelDateTime::from_ymd(2000, 1, 1).map_err(corrupt)?),
@@ -539,19 +561,27 @@ pub fn write(book: &FileWorkbook) -> Result<Vec<u8>, Error> {
                 .map_err(corrupt)?;
             }
             if let Some(source) = &cell.formula {
-                out.write_formula_with_format(
-                    row,
-                    col,
-                    Formula::new(source).set_result(match &cell.value {
-                        Value::Number(n) => n.to_string(),
-                        Value::Text(s) => s.clone(),
-                        Value::Logical(b) => if *b { "1" } else { "0" }.to_owned(),
-                        Value::Error(e) => e.interchange_text().to_owned(),
-                        Value::Blank => String::new(),
-                    }),
-                    f,
-                )
-                .map_err(corrupt)?;
+                let formula = Formula::new(source).set_result(match &cell.value {
+                    Value::Number(n) => n.to_string(),
+                    Value::Text(s) => s.clone(),
+                    Value::Logical(b) => if *b { "TRUE" } else { "FALSE" }.to_owned(),
+                    Value::Error(e) => e.interchange_text().to_owned(),
+                    Value::Blank => String::new(),
+                });
+                if let Some(range) = cell.array_range {
+                    out.write_dynamic_array_formula_with_format(
+                        row,
+                        col,
+                        range.bottom_row() - 1,
+                        (range.right_column() - 1) as u16,
+                        formula,
+                        f,
+                    )
+                    .map_err(corrupt)?;
+                } else {
+                    out.write_formula_with_format(row, col, formula, f)
+                        .map_err(corrupt)?;
+                }
             } else {
                 match &cell.value {
                     Value::Blank => {

@@ -8,7 +8,9 @@ with Vietnamese numeric input, navigate, undo/redo, and add, rename, copy, move,
 delete and colour sheet tabs. These use the same registered engine commands.
 The File ribbon creates classroom templates, opens/saves XLSX, previews CSV/TSV and exchanges
 ODS values. Home applies custom number formats and Insert provides cell links and symbols.
-File settings switch the display locale. Formula calculation remains pending. The 48 requested CEL rows
+File settings switch the display locale. Formulas now calculate with automatic/manual modes,
+F9, dynamic arrays, relative fill/copy, AutoSum and a searchable function library. See
+[formula support](docs/formulas.md) for verified examples and limits. The 48 requested CEL rows
 remain the full scope; this runnable shell is an early milestone, not feature parity.
 See [demo progress](docs/demo-progress.md) for verified behaviour and remaining work.
 

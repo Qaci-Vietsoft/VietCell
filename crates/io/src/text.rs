@@ -288,6 +288,7 @@ pub fn read(bytes: &[u8], options: &TextOptions) -> Result<(ReadResult, Encoding
                     .map_err(|e| Error::Corrupt(e.to_string()))?,
                 value: entry,
                 formula: None,
+                array_range: None,
                 style: styles.intern(style),
                 hyperlink: None,
             });
@@ -296,6 +297,7 @@ pub fn read(bytes: &[u8], options: &TextOptions) -> Result<(ReadResult, Encoding
     Ok((
         ReadResult {
             workbook: FileWorkbook {
+                manual_calculation: false,
                 sheets: vec![FileSheet {
                     name: "Trang 1".to_owned(),
                     cells,

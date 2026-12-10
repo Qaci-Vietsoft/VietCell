@@ -16,8 +16,11 @@ text. Other sheets, links and styles are omitted. Export leaves the workbook's s
 XLSX exchanges cell values, cached formulas, web/email hyperlinks, basic font/fill/alignment/borders and number-format
 codes, sheet names and visibility, and 1900/1904 date systems. This is a partial importer:
 dimensions, panes, theme identity, names, tables, charts and other workbook objects are not
-modelled yet. Imported formula results are displayed from their caches; editing does not
-recalculate them. Advanced imported number-format codes remain stored for export; only the
+modelled yet. Imported formula results initially display their saved caches. F9 refreshes
+them; edits refresh them in automatic mode. Manual mode retains caches until F9 and is
+preserved in XLSX. Dynamic-array anchors and extents are exchanged with their cached
+children. See [formula support](formulas.md) for calculation limits and unsupported metadata.
+Advanced imported number-format codes remain stored for export; only the
 supported format sections, separators, dates, times, percentages and literals are interpreted
 using the session locale. Home accepts custom codes up to 255 characters. Font names are stored and exported;
 the grid currently uses the bundled Be Vietnam Pro faces as its rendering fallback.

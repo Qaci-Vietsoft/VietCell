@@ -225,6 +225,7 @@ pub(crate) fn read(bytes: &[u8]) -> Result<ReadResult, Error> {
                 value,
                 style,
                 formula: None,
+                array_range: None,
                 hyperlink: None,
             });
         }
@@ -240,6 +241,7 @@ pub(crate) fn read(bytes: &[u8]) -> Result<ReadResult, Error> {
     }
     Ok(ReadResult {
         workbook: FileWorkbook {
+            manual_calculation: false,
             sheets,
             date_system: DateSystem::Y1900,
             styles,

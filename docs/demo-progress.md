@@ -21,7 +21,7 @@ the visibility dialog; very hidden sheets remain accessible through the headless
 Renaming, hiding or deleting the active sheet updates selection in the same undo step.
 Duplicate and invalid names produce Vietnamese errors that retain the conflicting user data.
 
-All these actions use `Session::execute`. Fifty-four commands are registered; fifty have
+All these actions use `Session::execute`. Fifty-eight commands are registered; fifty-four have
 interface bindings exercised by headless tests. Three history-group controls are absent from
 the interface by design; the stop-action control is pending the automation change. The CLI
 invokes the registry generically. A network MCP transport is still pending.
@@ -41,13 +41,15 @@ Home Copy/Cut/Paste and native Ctrl+C/X/V events support one rectangular block, 
 sheets and workbooks. Overlapping pastes use the copied snapshot. Cut copies and clears the
 source immediately, and undo restores it. External tab-separated text preserves blank rows,
 quoted tabs/newlines and leading-zero identifiers. A paste is one undo step.
-Formula copies paste cached values with a warning. Cutting formula cells is refused.
-HTML clipboard styles, relative formula movement and cross-date-system paste remain pending.
+Formula copies preserve formulas and adjust relative references, including mixed `$` anchors.
+Copying a complete dynamic array recreates its children. Cutting formula cells is refused.
+HTML clipboard styles, cut/move reference rewriting and cross-date-system paste remain pending.
 
 
 Home also copies formatting from a named source cell onto the selection, clears formatting
 while retaining values, and fills values and styles to the right. These edits support undo.
-Formula-relative fill remains pending.
+Formula fill down/right adjusts relative references. Home AutoSum inserts a total below a
+selection or sums contiguous numeric cells above the active cell, without overwriting data.
 
 Home → Find and Ctrl+F search stored cell values on the active sheet. Search ignores case,
 optionally ignores Vietnamese accents, advances in row/column order and wraps at the end.
@@ -67,13 +69,32 @@ conditional formatting and tables remain outstanding. Insert creates and removes
 Third-party source and dependency provenance is maintained in `ATTRIBUTION.md` and the
 corresponding `third_party` licences. The demo interface is branded VietCell.
 
+## Calculation milestone
+
+Selected MIT calculation crates now provide real formula entry and recalculation. The
+searchable Insert Function library loads 516 distinct names and available signatures.
+Verified examples include SUM, lazy IF, IFERROR, LET, inline LAMBDA, ROUND, PMT and SEQUENCE.
+Vietnamese formulas use comma decimals and semicolon arguments; English formulas use dot
+decimals and comma arguments. Storage stays canonical across locale changes.
+
+Dynamic arrays protect their children, report blocked spills, resize with inputs, and
+preserve anchor/extents/caches through XLSX. Sheet rename/delete rewrites references and
+undo restores the initiating edit together with dependent results. Automatic mode refreshes
+after edits; manual mode retains caches and shows a stale-result notice until F9. XLSX
+preserves that calculation mode. See [formula support](formulas.md) for limits and gaps.
+
 ## Demo sequence
 
 1. In File, create a gradebook from the template. Enter a student's name and `8,75` as a grade.
 2. Select the grade range and choose Home → Tùy chỉnh. Apply `0.00" điểm"` to display `8,75 điểm`.
 3. In File settings switch to US English to show `8.75 điểm`, then switch back to Vietnamese.
 4. In a text cell enter `Diện tích m`, then choose Insert → Chèn ký hiệu → ² and apply. Undo and redo.
-5. Save as XLSX, export the active sheet as ODS and reopen the ODS. The grade is still numeric.
+5. In an empty area enter two grades, then `=SUM(A1:A2;1,5)` with the appropriate grade
+   addresses. Edit a grade and show that the total changes; undo restores both.
+6. In an empty column enter `=SEQUENCE(3)`. In Formulas open Insert function and search SUM.
+7. Select manual calculation, change an input, then press F9 to refresh the total.
+8. Save as XLSX and reopen to inspect formula results. Export the active sheet as ODS and
+   reopen it to inspect the exported values; ODS export does not retain formulas.
 
 The menu and parameter controls are keyboard operable; Escape cancels a sheet dialog.
 The interface embeds Be Vietnam Pro with its OFL licence. Glyph checks cover 154 distinct
@@ -83,15 +104,19 @@ characters, including the entire Vietnamese precomposed block and decomposed mar
 
 `cargo xtask ci --no-skips` checks formatting, clippy, tests, layers, provenance, glyphs,
 guarded lints, command boundaries, feature reachability and translations. The full Windows
-run passes all ten checks (735 tests including doctests). UI tests drive controls through AccessKit and compare two drawings;
+run passes all ten checks (752 tests including doctests). UI tests drive controls through AccessKit and compare two drawings;
 engine tests cover selection consistency, undo and translated failures.
 
 The foundation checklist is 44/44 and the initial runnable-shell checklist is 39/39. The
 workbook-model checklist is 8/57 because its broader acceptance criteria still include
-defined names, complete styles, column widths and formula evaluation that have not landed.
+defined names, complete styles and column widths that have not landed. Formula integration
+is a partial implementation of the separate formula-engine change; broad acceptance tasks
+are not marked complete merely because the loaded backend exposes those functions.
 
-CEL-01.1, CEL-01.2, CEL-01.4, CEL-02.2, CEL-02.3, CEL-02.5, CEL-02.6, CEL-03.7 and CEL-03.8 are partial, with
+CEL-01.1, CEL-01.2, CEL-01.4, CEL-02.1, CEL-02.2, CEL-02.3, CEL-02.5, CEL-02.6, CEL-03.7,
+CEL-03.8, CEL-06.1 and CEL-06.5 are partial, with
 source/test evidence in the scope JSON. XLS/XLSB, full ODS fidelity, legacy Vietnamese encodings,
-advanced CSV typing, row/column operations, calculation/functions, advanced formatting, advanced Insert features,
-printing/PDF, AI and collaboration remain outstanding. Formula input currently reports
-unsupported instead of displaying an invented result. The full 48-row feature set is not complete.
+advanced CSV typing, row/column operations, full formula conformance and Vietnamese function
+descriptions, iterative calculation, names, Vietnamese-specific functions, advanced formatting,
+advanced Insert features, printing/PDF, AI and collaboration remain outstanding. The full
+48-row feature set is not complete.

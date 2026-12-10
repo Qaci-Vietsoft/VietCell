@@ -29,5 +29,6 @@ pub fn input_text(cell: &Cell) -> String {
         CellContent::Formula { source, .. } => format!("={source}"),
         CellContent::Value(Value::Text(s)) => format!("'{s}"),
         CellContent::Value(v) => value_text(v),
+        CellContent::Spill { value, .. } => value_text(value),
     }
 }

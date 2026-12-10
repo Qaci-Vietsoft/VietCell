@@ -1,0 +1,378 @@
+#![cfg(test)]
+use vietcell_core::{
+    addr::CellAddr,
+    value::{CellError, Value},
+};
+use vietcell_engine::{
+    Session,
+    cmd::{self, ParamValue, ParamValues},
+};
+use vietcell_model::{Workbook, cells::CellContent};
+fn session() -> Session {
+    let mut s = Session::new(cmd::workbook::registry().unwrap()).unwrap();
+    s.execute("file.new", ParamValues::new());
+    s
+}
+fn set(s: &mut Session, at: &str, input: &str) {
+    let result = s.execute(
+        "cell.set",
+        ParamValues::new()
+            .with("cell", ParamValue::Cell(at.parse().unwrap()))
+            .with("text", ParamValue::Text(input.into())),
+    );
+    assert!(result.outcome.is_complete(), "{result:?}");
+}
+fn book(s: &Session) -> &Workbook {
+    s.active_document()
+        .unwrap()
+        .content()
+        .as_any()
+        .downcast_ref::<Workbook>()
+        .unwrap()
+}
+fn value(s: &Session, at: &str) -> Value {
+    book(s).sheets()[0]
+        .cells
+        .get(at.parse().unwrap())
+        .cached_value()
+        .clone()
+}
+fn source(s: &Session, at: &str) -> String {
+    match &book(s).sheets()[0].cells.get(at.parse().unwrap()).content {
+        CellContent::Formula { source, .. } => source.clone(),
+        other => panic!("{other:?}"),
+    }
+}
+fn select(s: &mut Session, range: &str) {
+    s.execute(
+        "selection.set",
+        ParamValues::new()
+            .with(
+                "cell",
+                ParamValue::Cell(range.split(':').next().unwrap().parse().unwrap()),
+            )
+            .with("range", ParamValue::Text(range.into())),
+    );
+}
+#[test]
+fn vietnamese_formulas_recalculate_dependencies_and_undo_as_one_edit() {
+    let mut s = session();
+    set(&mut s, "A1", "8,75");
+    set(&mut s, "A2", "9,25");
+    set(&mut s, "B1", "=SUM(A1:A2;1,5)");
+    set(&mut s, "C1", "=B1*2");
+    assert_eq!(source(&s, "B1"), "SUM(A1:A2,1.5)");
+    assert_eq!(value(&s, "B1"), Value::Number(19.5));
+    assert_eq!(value(&s, "C1"), Value::Number(39.0));
+    set(&mut s, "A1", "10");
+    assert_eq!(value(&s, "C1"), Value::Number(41.5));
+    s.execute("history.undo", ParamValues::new());
+    assert_eq!(value(&s, "A1"), Value::Number(8.75));
+    assert_eq!(value(&s, "C1"), Value::Number(39.0));
+    assert_eq!(
+        vietcell_engine::calculation::display_formula(&source(&s, "B1"), true),
+        "=SUM(A1:A2;1,5)"
+    );
+}
+#[test]
+fn function_library_handles_lazy_if_let_lambda_errors_and_financial_functions() {
+    let mut s = session();
+    for (input, expected) in [
+        ("=IF(TRUE;42;1/0)", Value::Number(42.0)),
+        ("=LET(x;3;x*4)", Value::Number(12.0)),
+        ("=LAMBDA(x;x+1)(4)", Value::Number(5.0)),
+        ("=IFERROR(1/0;99)", Value::Number(99.0)),
+        ("=ROUND(1,255;2)", Value::Number(1.26)),
+        ("=1/0", Value::Error(CellError::DivisionByZero)),
+        (
+            "=UNDEFINED_FUNCTION(1)",
+            Value::Error(CellError::UnknownName),
+        ),
+    ] {
+        set(&mut s, "A1", input);
+        assert_eq!(value(&s, "A1"), expected, "{input}");
+    }
+    set(&mut s, "A1", "=PMT(0,01;12;1000)");
+    assert!(matches!(value(&s,"A1"), Value::Number(n) if (n + 88.8487886783).abs() < 1e-8));
+    assert!(vietcell_engine::calculation::functions().len() >= 505);
+    println!(
+        "function catalogue {}",
+        vietcell_engine::calculation::functions().len()
+    );
+}
+#[test]
+fn arrays_spill_resize_protect_children_and_clear_with_the_anchor() {
+    let mut s = session();
+    set(&mut s, "B1", "3");
+    set(&mut s, "A1", "=SEQUENCE(B1)");
+    assert_eq!(value(&s, "A3"), Value::Number(3.0));
+    let before = book(&s).clone();
+    let failed = s.execute(
+        "cell.set",
+        ParamValues::new()
+            .with("cell", ParamValue::Cell("A2".parse().unwrap()))
+            .with("text", ParamValue::Text("99".into())),
+    );
+    assert!(!failed.outcome.is_complete());
+    assert_eq!(book(&s), &before);
+    set(&mut s, "B1", "2");
+    assert_eq!(value(&s, "A3"), Value::Blank);
+    set(&mut s, "A1", "");
+    assert_eq!(value(&s, "A2"), Value::Blank);
+    assert!(book(&s).sheets()[0].spill_ranges.is_empty());
+    s.execute("history.undo", ParamValues::new());
+    assert_eq!(value(&s, "A2"), Value::Number(2.0));
+}
+#[test]
+fn blocked_arrays_preserve_obstructions_and_unblock_after_clear() {
+    let mut s = session();
+    set(&mut s, "A2", "99");
+    set(&mut s, "A1", "=SEQUENCE(3)");
+    assert_eq!(value(&s, "A1"), Value::Error(CellError::BlockedSpill));
+    assert_eq!(value(&s, "A2"), Value::Number(99.0));
+    set(&mut s, "A2", "");
+    assert_eq!(value(&s, "A3"), Value::Number(3.0));
+}
+#[test]
+fn copying_a_complete_dynamic_array_recreates_its_children() {
+    let mut s = session();
+    set(&mut s, "A1", "=SEQUENCE(3)");
+    select(&mut s, "A1:A3");
+    assert!(
+        s.execute("edit.copy", ParamValues::new())
+            .outcome
+            .is_complete()
+    );
+    select(&mut s, "C1");
+    assert!(
+        s.execute("edit.paste", ParamValues::new())
+            .outcome
+            .is_complete()
+    );
+    assert_eq!(source(&s, "C1"), "SEQUENCE(3)");
+    assert_eq!(value(&s, "C3"), Value::Number(3.0));
+    s.execute("history.undo", ParamValues::new());
+    assert_eq!(value(&s, "C3"), Value::Blank);
+    assert_eq!(value(&s, "A3"), Value::Number(3.0));
+}
+#[test]
+fn fill_and_copy_adjust_mixed_references() {
+    let mut s = session();
+    set(&mut s, "A1", "2");
+    set(&mut s, "A2", "3");
+    set(&mut s, "B1", "=A1*$A$1");
+    select(&mut s, "B1:B2");
+    assert!(
+        s.execute("home.fillDown", ParamValues::new())
+            .outcome
+            .is_complete()
+    );
+    assert_eq!(source(&s, "B2"), "A2*$A$1");
+    assert_eq!(value(&s, "B2"), Value::Number(6.0));
+    select(&mut s, "B1");
+    s.execute("edit.copy", ParamValues::new());
+    select(&mut s, "C2");
+    assert!(
+        s.execute("edit.paste", ParamValues::new())
+            .outcome
+            .is_complete()
+    );
+    assert_eq!(source(&s, "C2"), "B2*$A$1");
+    assert_eq!(value(&s, "C2"), Value::Number(12.0));
+}
+#[test]
+fn autosum_places_total_below_selection_and_can_be_undone() {
+    let mut s = session();
+    set(&mut s, "A1", "8,75");
+    set(&mut s, "A2", "9,25");
+    select(&mut s, "A1:A2");
+    assert!(
+        s.execute("home.autoSum", ParamValues::new())
+            .outcome
+            .is_complete()
+    );
+    assert_eq!(value(&s, "A3"), Value::Number(18.0));
+    assert_eq!(
+        s.active_document().unwrap().selection().active_cell,
+        "A3".parse::<CellAddr>().unwrap()
+    );
+    s.execute("history.undo", ParamValues::new());
+    assert_eq!(value(&s, "A3"), Value::Blank);
+}
+#[test]
+fn syntax_errors_and_hostile_nesting_leave_the_previous_cell_and_history_intact() {
+    let mut s = session();
+    set(&mut s, "A1", "7");
+    let before = book(&s).clone();
+    for input in [
+        "=SUM(".into(),
+        format!("={}1{}", "(".repeat(1000), ")".repeat(1000)),
+        format!("={}1", "-".repeat(9000)),
+    ] {
+        let result = s.execute(
+            "cell.set",
+            ParamValues::new()
+                .with("cell", ParamValue::Cell("A1".parse().unwrap()))
+                .with("text", ParamValue::Text(input)),
+        );
+        assert!(!result.outcome.is_complete());
+        assert_eq!(book(&s), &before);
+    }
+}
+#[test]
+fn renamed_and_deleted_sheets_rewrite_formula_references_and_undo_restores_them() {
+    let mut s = session();
+    set(&mut s, "A1", "5");
+    s.execute(
+        "sheet.add",
+        ParamValues::new().with("name", ParamValue::Text("Tổng".into())),
+    );
+    set(&mut s, "A1", "='Trang 1'!A1*2");
+    s.execute(
+        "sheet.rename",
+        ParamValues::new()
+            .with("sheet", ParamValue::Text("Trang 1".into()))
+            .with("name", ParamValue::Text("Lớp 12".into())),
+    );
+    let sheet = book(&s).sheet_named("Tổng").unwrap();
+    assert_eq!(
+        sheet.cells.get("A1".parse().unwrap()).cached_value(),
+        &Value::Number(10.0)
+    );
+    assert!(
+        matches!(&sheet.cells.get("A1".parse().unwrap()).content,CellContent::Formula{source,..} if source.contains("Lớp 12"))
+    );
+    s.execute(
+        "sheet.delete",
+        ParamValues::new().with("sheet", ParamValue::Text("Lớp 12".into())),
+    );
+    assert_eq!(
+        book(&s)
+            .sheet_named("Tổng")
+            .unwrap()
+            .cells
+            .get("A1".parse().unwrap())
+            .cached_value(),
+        &Value::Error(CellError::BrokenReference)
+    );
+    s.execute("history.undo", ParamValues::new());
+    assert_eq!(
+        book(&s)
+            .sheet_named("Tổng")
+            .unwrap()
+            .cells
+            .get("A1".parse().unwrap())
+            .cached_value(),
+        &Value::Number(10.0)
+    );
+}
+#[test]
+fn formulas_and_arrays_survive_xlsx_save_open_and_recalculation() {
+    let mut s = session();
+    set(&mut s, "A1", "=SEQUENCE(3)");
+    set(&mut s, "B1", "=SUM(A1#)");
+    set(&mut s, "C1", "=TRUE");
+    let path = std::env::temp_dir().join(format!(
+        "vietcell-formulas-{}-{}.xlsx",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    let p = || ParamValues::new().with("path", ParamValue::Text(path.display().to_string()));
+    assert!(s.execute("file.saveAs", p()).outcome.is_complete());
+    let bytes = std::fs::read(&path).unwrap();
+    let read = vietcell_io::spreadsheet::read(&bytes).unwrap();
+    assert_eq!(
+        read.workbook.sheets[0]
+            .cells
+            .iter()
+            .find(|c| c.address == "A1".parse().unwrap())
+            .unwrap()
+            .array_range
+            .unwrap()
+            .to_string(),
+        "A1:A3"
+    );
+    let opened = s.execute("file.open", p());
+    std::fs::remove_file(path).unwrap();
+    assert!(opened.outcome.is_complete(), "{opened:?}");
+    assert_eq!(value(&s, "A3"), Value::Number(3.0));
+    assert!(matches!(
+        book(&s).sheets()[0]
+            .cells
+            .get("A2".parse().unwrap())
+            .content,
+        CellContent::Spill { .. }
+    ));
+    assert!(
+        s.execute("formula.recalculate", ParamValues::new())
+            .outcome
+            .is_complete()
+    );
+    assert_eq!(value(&s, "B1"), Value::Number(6.0));
+    assert_eq!(value(&s, "C1"), Value::Logical(true));
+}
+#[test]
+fn english_and_vietnamese_entry_share_canonical_storage() {
+    let mut s = session();
+    set(&mut s, "A1", "=SUM(1,5;2,5)");
+    assert_eq!(value(&s, "A1"), Value::Number(4.0));
+    s.execute(
+        "data.setLocale",
+        ParamValues::new().with("locale", ParamValue::Text("en-US".into())),
+    );
+    set(&mut s, "B1", "=SUM(1.5,2.5)");
+    assert_eq!(value(&s, "B1"), Value::Number(4.0));
+    assert_eq!(source(&s, "A1"), source(&s, "B1"));
+}
+#[test]
+fn manual_mode_marks_stale_results_and_f9_refreshes_without_changing_the_mode() {
+    let mut s = session();
+    set(&mut s, "A1", "2");
+    set(&mut s, "B1", "=A1*2");
+    assert!(
+        s.execute(
+            "formula.calculationMode",
+            ParamValues::new().with("mode", ParamValue::Choice("manual".into()))
+        )
+        .outcome
+        .is_complete()
+    );
+    set(&mut s, "A1", "5");
+    assert_eq!(value(&s, "B1"), Value::Number(4.0));
+    assert!(matches!(
+        book(&s).sheets()[0]
+            .cells
+            .get("B1".parse().unwrap())
+            .content,
+        CellContent::Formula { dirty: true, .. }
+    ));
+    assert!(
+        s.execute("formula.recalculate", ParamValues::new())
+            .outcome
+            .is_complete()
+    );
+    assert_eq!(value(&s, "B1"), Value::Number(10.0));
+    assert!(book(&s).manual_calculation);
+    let bytes =
+        vietcell_io::spreadsheet::write(&cmd::file::export_book(book(&s), Default::default()))
+            .unwrap();
+    assert!(
+        vietcell_io::spreadsheet::read(&bytes)
+            .unwrap()
+            .workbook
+            .manual_calculation
+    );
+    assert!(
+        s.execute(
+            "formula.calculationMode",
+            ParamValues::new().with("mode", ParamValue::Choice("automatic".into()))
+        )
+        .outcome
+        .is_complete()
+    );
+    set(&mut s, "A1", "6");
+    assert_eq!(value(&s, "B1"), Value::Number(12.0));
+}

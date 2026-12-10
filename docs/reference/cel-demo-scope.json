@@ -77,9 +77,10 @@
         "crates/ui/tests/it/home.rs",
         "crates/engine/src/cmd/clipboard.rs",
         "crates/engine/tests/clipboard.rs",
-        "crates/ui/tests/it/clipboard.rs"
+        "crates/ui/tests/it/clipboard.rs",
+        "crates/engine/tests/formulas.rs"
       ],
-      "implementation_note": "Copy, immediate Cut and Paste work for one bounded block with values/styles/links, tab-separated external text and undo. Format Painter copies styles. Formula copies paste cached values with a warning. Relative formula movement, HTML clipboard and cross-date-system paste remain pending."
+      "implementation_note": "Copy/Paste preserve values, styles, links and formulas with relative/mixed-reference adjustment; complete dynamic arrays recreate their children. Cut clears non-formula sources with undo. Format Painter works. Cutting formulas, HTML clipboard and cross-date-system paste remain pending."
     },
     {
       "id": "CEL-02.2",
@@ -154,9 +155,11 @@
         "crates/engine/src/cmd/home.rs",
         "crates/engine/tests/home.rs",
         "crates/engine/src/cmd/workbook.rs",
-        "crates/ui/tests/it/home.rs"
+        "crates/ui/tests/it/home.rs",
+        "crates/engine/src/cmd/formula.rs",
+        "crates/engine/tests/formulas.rs"
       ],
-      "implementation_note": "Fill down/right, clear contents/formatting and active-sheet Find next work with undo or selection-only history. Search optionally ignores Vietnamese accents and wraps in row order. Formula-relative fill, AutoSum and sorting/filtering remain pending."
+      "implementation_note": "Fill down/right adjusts formula references; AutoSum inserts totals without overwriting content. Clear and active-sheet Find next work; search optionally ignores Vietnamese accents. Sort/filter, Find by formula and workbook-wide search remain pending."
     },
     {
       "id": "CEL-02.7",
@@ -307,8 +310,15 @@
       "source_marker": "C+V",
       "release": "MVP",
       "priority": "Must",
-      "status": "planned",
-      "evidence": []
+      "status": "partial",
+      "evidence": [
+        "crates/engine/src/calculation.rs",
+        "crates/engine/src/cmd/formula.rs",
+        "crates/engine/tests/formulas.rs",
+        "crates/ui/tests/it/home.rs",
+        "docs/formulas.md"
+      ],
+      "implementation_note": "Pinned MIT calculation backend loads 516 function names into the searchable library. Tests exercise arithmetic, lazy IF/IFERROR, SUM, ROUND, PMT, LET, inline LAMBDA, SEQUENCE, spill references, nesting rejection, reference adjustment and XLSX array round trips. Vietnamese argument/decimal syntax works. Full per-function conformance, Vietnamese descriptions and broader performance/fuzz acceptance remain pending."
     },
     {
       "id": "CEL-06.2",
@@ -351,8 +361,13 @@
       "source_marker": "C",
       "release": "MVP",
       "priority": "Must",
-      "status": "planned",
-      "evidence": []
+      "status": "partial",
+      "evidence": [
+        "crates/engine/src/cmd/formula.rs",
+        "crates/engine/tests/formulas.rs",
+        "crates/ui/tests/it/home.rs"
+      ],
+      "implementation_note": "Automatic and manual modes work through the command registry and Formulas ribbon. Manual mode retains caches, marks stale results and refreshes with F9; XLSX preserves the mode. Iterative-calculation settings and convergence behavior remain pending."
     },
     {
       "id": "CEL-07.1",

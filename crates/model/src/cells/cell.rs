@@ -21,6 +21,10 @@ impl CellAttributes {
 #[derive(Clone, Debug, PartialEq)]
 pub enum CellContent {
     Value(Value),
+    Spill {
+        anchor: vietcell_core::addr::CellAddr,
+        value: Value,
+    },
     Formula {
         source: String,
         cached: Value,
@@ -35,7 +39,9 @@ impl Default for CellContent {
 impl CellContent {
     pub fn value(&self) -> &Value {
         match self {
-            Self::Value(value) | Self::Formula { cached: value, .. } => value,
+            Self::Value(value)
+            | Self::Spill { value, .. }
+            | Self::Formula { cached: value, .. } => value,
         }
     }
     fn dynamic_bytes(&self) -> usize {
@@ -60,6 +66,10 @@ impl CellContent {
         }
         Ok(match self {
             Self::Value(v) => Self::Value(value(v)?),
+            Self::Spill { anchor, value: v } => Self::Spill {
+                anchor: *anchor,
+                value: value(v)?,
+            },
             Self::Formula {
                 source,
                 cached,

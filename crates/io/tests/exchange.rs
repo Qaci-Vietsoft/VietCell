@@ -32,11 +32,13 @@ fn sample(system: DateSystem) -> FileWorkbook {
         address: a.parse::<CellAddr>().unwrap(),
         value: v,
         formula: f,
+        array_range: None,
         style: id,
         hyperlink: None,
     })
     .collect();
     FileWorkbook {
+        manual_calculation: false,
         sheets: vec![FileSheet {
             name: "Báo cáo".to_owned(),
             cells,

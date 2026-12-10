@@ -11,6 +11,7 @@ pub struct Workbook {
     next_id: u64,
     pub styles: vietcell_core::style::StyleTable,
     pub theme: vietcell_core::style::Theme,
+    pub manual_calculation: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -46,6 +47,7 @@ impl Default for Workbook {
             next_id: 1,
             styles: Default::default(),
             theme: Default::default(),
+            manual_calculation: false,
         }
     }
 }
@@ -83,6 +85,15 @@ impl Workbook {
                     n.saturating_add(std::mem::size_of::<(vietcell_core::addr::CellAddr, String)>())
                         .saturating_add(url.len())
                 }))
+                .saturating_add(
+                    s.spill_ranges
+                        .len()
+                        .saturating_mul(std::mem::size_of::<(
+                            vietcell_core::addr::CellAddr,
+                            vietcell_core::addr::RangeAddr,
+                        )>())
+                        .saturating_mul(2),
+                )
             },
         )
     }

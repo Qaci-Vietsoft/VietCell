@@ -9,6 +9,7 @@ pub const MAX_UNCOMPRESSED: u64 = 512 * 1024 * 1024;
 pub const MAX_COMPRESSION_RATIO: u64 = 500;
 pub const MAX_XML_DEPTH: usize = 128;
 pub struct PackageInfo {
+    pub manual_calculation: bool,
     pub date_1904: bool,
     pub has_unmodelled_parts: bool,
 }
@@ -53,6 +54,7 @@ pub(crate) fn inspect_xml(
     mut archive: zip::ZipArchive<Cursor<&[u8]>>,
 ) -> Result<PackageInfo, Error> {
     let mut info = PackageInfo {
+        manual_calculation: false,
         date_1904: false,
         has_unmodelled_parts: false,
     };
@@ -105,6 +107,14 @@ pub(crate) fn inspect_xml(
             }
             match event {
                 Event::Start(ref tag) | Event::Empty(ref tag) => {
+                    if tag.local_name().as_ref() == "calcPr" {
+                        for attr in tag.attributes().with_checks(true) {
+                            let a = attr.map_err(|e| Error::Corrupt(e.to_string()))?;
+                            if a.key.local_name().as_ref() == "calcMode" {
+                                info.manual_calculation = a.value.as_ref() == "manual";
+                            }
+                        }
+                    }
                     if matches!(
                         tag.local_name().as_ref(),
                         "conditionalFormatting"

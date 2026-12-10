@@ -203,6 +203,65 @@ fn reaches_edit_find() {
     assert_eq!(value_at(h.state(), "B2"), Value::text("Nguyễn Thị Tú"));
 }
 #[test]
+fn reaches_home_auto_sum() {
+    let mut h = harness();
+    h.key_press(egui::Key::ArrowDown);
+    h.run();
+    click(&mut h, "Auto sum");
+    assert_eq!(value_at(h.state(), "A2"), Value::Number(8.75));
+    click(&mut h, "Undo");
+    assert_eq!(value_at(h.state(), "A2"), Value::Blank);
+}
+#[test]
+fn reaches_formula_insert_function() {
+    let mut h = harness();
+    h.get_by_role_and_label(egui::Role::Tab, &label("Formulas"))
+        .click();
+    h.run();
+    click(&mut h, "Insert function");
+    click(&mut h, "Function library");
+    h.get_by_role_and_label(egui::Role::TextInput, &label("Search functions"))
+        .click();
+    h.run();
+    h.get_by_role_and_label(egui::Role::TextInput, &label("Search functions"))
+        .type_text("SUM");
+    h.run();
+    click(&mut h, "SUM");
+    field(&mut h, "Formula using the current locale", "SUM(1,5;2,5)");
+    assert_eq!(value_at(h.state(), "A1"), Value::Number(4.0));
+}
+#[test]
+fn reaches_formula_recalculate() {
+    let mut h = harness();
+    crate::support::type_and_commit(&mut h, "=SUM(1;2)");
+    h.get_by_role_and_label(egui::Role::Tab, &label("Formulas"))
+        .click();
+    h.run();
+    click(&mut h, "Recalculate workbook");
+    assert_eq!(value_at(h.state(), "A1"), Value::Number(3.0));
+}
+#[test]
+fn reaches_formula_calculation_mode() {
+    let mut h = harness();
+    h.get_by_role_and_label(egui::Role::Tab, &label("Formulas"))
+        .click();
+    h.run();
+    click(&mut h, "Calculation mode");
+    h.get_by_role_and_label(egui::Role::ComboBox, &label("Calculation mode"))
+        .click();
+    h.run();
+    click(&mut h, "Manual calculation");
+    click(&mut h, "Apply");
+    let doc = h.state().session().active_document().unwrap();
+    assert!(
+        doc.content()
+            .as_any()
+            .downcast_ref::<Workbook>()
+            .unwrap()
+            .manual_calculation
+    );
+}
+#[test]
 fn reaches_home_decimal_increase() {
     let mut h = harness();
     click(&mut h, "More decimals");

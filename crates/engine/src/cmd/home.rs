@@ -152,17 +152,36 @@ fn apply(w: &mut dyn Workspace, p: &ValidatedParams, edit: Edit) -> Outcome {
             }) else {
                 return Outcome::failed(t!("The cell edit parameters are invalid"));
             };
+            let source_address = source;
             let source = sheet.cells.get(source);
-            if matches!(source.content, CellContent::Formula { .. }) {
-                return Outcome::Unsupported {
-                    what: t!("relative formula fill"),
-                };
-            }
+            let formula = match &source.content {
+                CellContent::Formula { source: text, .. } => {
+                    let expr = match gridcraft_formula::parse(text) {
+                        Ok(e) => e,
+                        Err(e) => return Outcome::failed(e.to_string()),
+                    };
+                    Some(gridcraft_formula::print(
+                        &gridcraft_formula::adjust::shift_relative(
+                            expr,
+                            i64::from(address.row()) - i64::from(source_address.row()),
+                            i64::from(address.column()) - i64::from(source_address.column()),
+                        ),
+                    ))
+                }
+                _ => None,
+            };
             let copied = match source.try_clone() {
                 Ok(c) => c,
                 Err(e) => return Outcome::failed(e.to_string()),
             };
             cell.content = copied.content;
+            if let Some(source) = formula {
+                cell.content = CellContent::Formula {
+                    source,
+                    cached: vietcell_core::value::Value::Blank,
+                    dirty: true,
+                };
+            }
             cell.style = copied.style;
         } else {
             let style = if let Some(id) = mapped.get(&cell.style) {

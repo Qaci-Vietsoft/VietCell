@@ -233,8 +233,14 @@ const PAGE: &[Control] = &[
 ];
 const FORMULAS: &[Control] = &[
     control!(
+        t!("Calculation"),
+        "formula.calculationMode",
+        t!("Calculation mode"),
+        Calc
+    ),
+    control!(
         t!("Functions"),
-        "formulas.insertFunction",
+        "formula.insertFunction",
         t!("Insert function"),
         Function,
         large
@@ -249,8 +255,8 @@ const FORMULAS: &[Control] = &[
     ),
     control!(
         t!("Calculation"),
-        "formulas.calculate",
-        t!("Calculate"),
+        "formula.recalculate",
+        t!("Recalculate workbook"),
         Calc,
         large
     ),

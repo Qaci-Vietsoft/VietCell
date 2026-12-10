@@ -204,7 +204,7 @@ fn copying_between_workbooks_remaps_styles_and_text_columns_override_inference()
     assert_eq!(value(&s, "A1"), Value::text("10/12/2026"));
 }
 #[test]
-fn formula_copy_reports_cached_values_and_cut_preserves_the_formula() {
+fn formula_copy_preserves_formula_and_cut_preserves_the_source() {
     let mut s = session();
     paste(&mut s, "2");
     let mut file = cmd::file::export_book(book(&s), Default::default());
@@ -227,7 +227,6 @@ fn formula_copy_reports_cached_values_and_cut_preserves_the_formula() {
     assert!(opened.outcome.is_complete());
     let copied = s.execute("edit.copy", ParamValues::new()).outcome;
     assert!(copied.is_complete());
-    assert!(!copied.warnings().is_empty());
     let before = book(&s).clone();
     assert!(
         !s.execute("edit.cut", ParamValues::new())
@@ -247,6 +246,6 @@ fn formula_copy_reports_cached_values_and_cut_preserves_the_formula() {
             .cells
             .get("B1".parse().unwrap())
             .content,
-        vietcell_model::cells::CellContent::Value(_)
+        vietcell_model::cells::CellContent::Formula { .. }
     ));
 }

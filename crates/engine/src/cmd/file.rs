@@ -27,7 +27,7 @@ const _: &[&str] = &[
         "Only cell values and basic formatting are imported. Keep the original file for full fidelity."
     ),
     t!("This workbook contains objects that cannot be edited in this build."),
-    t!("Formula results are cached values and are not recalculated in this build."),
+    t!("Imported formulas initially show their saved results. Recalculate to refresh them."),
 ];
 
 fn failure(error: impl std::fmt::Display) -> Outcome {
@@ -60,6 +60,7 @@ pub fn export_book(
     date_system: vietcell_core::serial::DateSystem,
 ) -> FileWorkbook {
     FileWorkbook {
+        manual_calculation: book.manual_calculation,
         date_system,
         theme: book.theme.clone(),
         styles: book.styles.clone(),
@@ -81,6 +82,7 @@ fn export_sheet(s: &vietcell_model::sheet::Sheet) -> FileSheet {
             .map(|(address, c)| FileCell {
                 address,
                 value: c.content.value().clone(),
+                array_range: s.spill_ranges.get(&address).copied(),
                 formula: match &c.content {
                     CellContent::Formula { source, .. } => Some(source.clone()),
                     _ => None,
@@ -166,7 +168,7 @@ fn import_book(input: FileWorkbook) -> Result<(Workbook, Selection), String> {
                             Some(source) => CellContent::Formula {
                                 source: source.clone(),
                                 cached: c.value.clone(),
-                                dirty: false,
+                                dirty: input.manual_calculation,
                             },
                             None => CellContent::Value(c.value.clone()),
                         },
@@ -174,6 +176,28 @@ fn import_book(input: FileWorkbook) -> Result<(Workbook, Selection), String> {
                 )
             })
             .collect::<Vec<_>>();
+        let ranges: std::collections::BTreeMap<_, _> = sheet
+            .cells
+            .iter()
+            .filter_map(|c| c.array_range.map(|r| (c.address, r)))
+            .collect();
+        let cells = cells
+            .into_iter()
+            .map(|(address, mut cell)| {
+                if matches!(cell.content, CellContent::Value(_))
+                    && let Some((&anchor, _)) = ranges
+                        .iter()
+                        .find(|(anchor, r)| **anchor != address && r.contains(address))
+                {
+                    cell.content = CellContent::Spill {
+                        anchor,
+                        value: cell.cached_value().clone(),
+                    };
+                }
+                (address, cell)
+            })
+            .collect::<Vec<_>>();
+        out.spill_ranges = ranges;
         out.cells.write_batch(cells).map_err(|e| e.to_string())?;
         out.hyperlinks = sheet
             .cells
@@ -200,6 +224,7 @@ fn import_book(input: FileWorkbook) -> Result<(Workbook, Selection), String> {
     }
     book.styles = input.styles;
     book.theme = input.theme;
+    book.manual_calculation = input.manual_calculation;
     Ok((book, selection))
 }
 fn read_file(path: &Path) -> std::io::Result<Vec<u8>> {

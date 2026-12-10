@@ -191,3 +191,16 @@ fn vietnamese_date_time_and_percent_entry_apply_display_formats_without_losing_f
         assert!(style.font.bold);
     }
 }
+#[test]
+fn invalid_number_format_does_not_change_style_or_history() {
+    let mut s = session();
+    select(&mut s, "A1:B2");
+    let before = book(&s).clone();
+    let undo = s.active_document().unwrap().history().undo_len();
+    for code in ["[Mauve]0.0", "0;0;0;@;0", &"0".repeat(256)] {
+        let params = ParamValues::new().with("code", ParamValue::Text(code.to_owned()));
+        assert!(!s.execute("home.numberFormat", params).outcome.is_complete());
+    }
+    assert_eq!(book(&s), &before);
+    assert_eq!(s.active_document().unwrap().history().undo_len(), undo);
+}

@@ -31,6 +31,7 @@ pub struct Shell {
     conversion: Option<crate::files::Conversion>,
     text_import: Option<crate::files::Import>,
     template: Option<&'static str>,
+    settings_locale: Option<&'static str>,
 }
 impl Shell {
     pub fn new(ctx: &egui::Context) -> Result<Self, Box<dyn std::error::Error + Send + Sync>> {
@@ -55,6 +56,7 @@ impl Shell {
             conversion: None,
             text_import: None,
             template: None,
+            settings_locale: None,
         };
         shell.sync_editor();
         shell
@@ -71,6 +73,7 @@ impl Shell {
         let purpose = match command {
             "file.open" => Purpose::Open,
             "file.exportCsv" => Purpose::ExportText,
+            "file.exportOds" => Purpose::ExportOds,
             _ => Purpose::Save,
         };
         let existing = if command == "file.save" {
@@ -95,10 +98,11 @@ impl Shell {
             return;
         }
         if purpose != Purpose::Open && path.extension().is_none() {
-            path.set_extension(if purpose == Purpose::Save {
-                "xlsx"
-            } else {
-                "csv"
+            path.set_extension(match purpose {
+                Purpose::Save => "xlsx",
+                Purpose::ExportOds => "ods",
+                Purpose::ExportText => "csv",
+                Purpose::Open => return,
             });
         }
         let conversion = purpose == Purpose::Save
@@ -205,9 +209,19 @@ impl Shell {
             self.template = Some("gradebook");
             return;
         }
+        if command == "data.setLocale" {
+            self.settings_locale = Some(
+                if self.session.locale().is_some_and(|s| s.tag() == "en-US") {
+                    "en-US"
+                } else {
+                    "vi-VN"
+                },
+            );
+            return;
+        }
         if matches!(
             command,
-            "file.open" | "file.save" | "file.saveAs" | "file.exportCsv"
+            "file.open" | "file.save" | "file.saveAs" | "file.exportCsv" | "file.exportOds"
         ) {
             self.invoke_file(command);
             return;
@@ -537,6 +551,42 @@ impl Shell {
 }
 impl Shell {
     fn show_file_dialogs(&mut self, ui: &egui::Ui) {
+        if let Some(mut locale) = self.settings_locale {
+            let modal = egui::Modal::new(Id::unique("spreadsheet-settings")).show(ui.ctx(), |ui| {
+                ui.heading(t!(&self.catalogue, "Spreadsheet settings"));
+                ui.label(t!(
+                    &self.catalogue,
+                    "Number and date display for this session"
+                ));
+                ui.radio_value(
+                    &mut locale,
+                    "vi-VN",
+                    t!(&self.catalogue, "Vietnamese (Vietnam)"),
+                );
+                ui.radio_value(
+                    &mut locale,
+                    "en-US",
+                    t!(&self.catalogue, "English (United States)"),
+                );
+                self.settings_locale = Some(locale);
+                ui.horizontal(|ui| {
+                    if ui.button(t!(&self.catalogue, "Apply")).clicked()
+                        && self.execute(
+                            "data.setLocale",
+                            ParamValues::new().with("locale", ParamValue::Text(locale.to_owned())),
+                        )
+                    {
+                        self.settings_locale = None;
+                    }
+                    if ui.button(t!(&self.catalogue, "Cancel")).clicked() {
+                        self.settings_locale = None;
+                    }
+                });
+            });
+            if modal.should_close() {
+                self.settings_locale = None;
+            }
+        }
         if let Some(import) = self.text_import.as_mut() {
             match import.show(ui.ctx(), &self.catalogue) {
                 Some(crate::files::ImportAction::Apply(params)) => {

@@ -3,6 +3,7 @@
   "revision": "0f2589bfef85b5a6abb4feef6ec3ce2831215e40",
   "licence_choice": "MIT",
   "files": {
+    "crates/xlsx/src/ods.rs": "e6295b411b4c4bcc0eb3c6feb3ee780aa3bc73fcf7376f62b4b0e4cd7c651494",
     "crates/ui-egui/src/icons.rs": "cd278a4c5244833ea1ab2b72c82c0546bed7a6c33b5c8c338ba02d7f8b8bf861",
     "crates/ui-egui/src/widgets.rs": "9f44a05b6650dbe869b25af30e92160dd8097328510e14acc38733434cc898fd",
     "crates/ui-egui/src/ribbon.rs": "366f30e0d47ac80aca32d866854727dd7a0f7fadaeb59175ded1c2354ca5e2c6",
@@ -17,6 +18,7 @@
     "crates/model/src/style.rs": "7ff116c4a1df49ffac680f2f15dbc0c62d4a3963a15760a64ad589bb4221e78c"
   },
   "adaptations": [
+    "ODS mimetype detection, typed import and number formats adapted to the VietCell file model; Insert symbol choices adapted to the Vietnamese gallery",
     "VietCell theme/font aliases and translated caller text",
     "Icon colour literal moved to palette; insertable icon gallery omitted",
     "Ribbon host dispatches only registered VietCell commands; unavailable commands disabled",

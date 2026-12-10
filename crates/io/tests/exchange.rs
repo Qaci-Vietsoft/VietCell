@@ -198,6 +198,65 @@ fn delimited_line_limit_counts_utf8_bytes_before_creating_cells() {
         Err(Error::Limit("4 MiB delimited line"))
     ));
 }
+#[test]
+fn ods_import_reads_external_dates_repeats_and_formula_caches() {
+    let bytes = craft_ods::testing::spreadsheet(r#"<table:table table:name="Điểm"><table:table-row><table:table-cell office:value-type="string"><text:p>0019</text:p></table:table-cell><table:table-cell office:value-type="date" office:date-value="2026-12-18"/><table:table-cell table:formula="of:=1+2" office:value-type="float" office:value="3" table:number-columns-repeated="2"/><table:table-cell table:formula="of:=1+2"/></table:table-row></table:table><table:table table:name="Lớp"><table:table-row><table:table-cell office:value-type="boolean" office:boolean-value="true"/></table:table-row></table:table>"#).unwrap();
+    let read = vietcell_io::read_package(&bytes).unwrap();
+    assert_eq!(read.format, "ods");
+    assert_eq!(read.workbook.sheets.len(), 2);
+    let [id, date, first, second, missing] = read.workbook.sheets[0].cells.as_slice() else {
+        panic!("five imported cells expected");
+    };
+    assert_eq!(id.value, Value::text("0019"));
+    assert_eq!(date.value, Value::Number(46374.0));
+    assert_eq!(
+        read.workbook.styles.get(date.style).num_fmt.as_str(),
+        "dd/mm/yyyy"
+    );
+    assert_eq!(first.value, Value::Number(3.0));
+    assert_eq!(second.value, Value::Number(3.0));
+    assert!(second.formula.is_none());
+    assert_eq!(missing.value, Value::Error(CellError::NotAvailable));
+    assert_eq!(read.workbook.sheets[1].cells[0].value, Value::Logical(true));
+    assert!(read.warnings.iter().any(|w| w.location == "Điểm"));
+}
+#[test]
+fn ods_export_is_sparse_and_an_independent_reader_sees_typed_values() {
+    let mut sheet = sample(DateSystem::Y1900).sheets.remove(0);
+    let text = "  Họ & tên <Lớp>\t12\n =A1  ";
+    sheet.cells[0].value = Value::text(text);
+    sheet.cells[4].value = Value::Logical(true);
+    let bytes = vietcell_io::ods::write_values(&sheet).unwrap();
+    assert_eq!(bytes, vietcell_io::ods::write_values(&sheet).unwrap());
+    let mut odb = calamine::Ods::new(Cursor::new(&bytes)).unwrap();
+    let values = odb.worksheet_range("Báo cáo").unwrap();
+    assert_eq!(
+        values.get_value((0, 0)),
+        Some(&calamine::Data::String(text.into()))
+    );
+    assert_eq!(
+        values.get_value((1, 1)),
+        Some(&calamine::Data::Float(12500.5))
+    );
+    assert_eq!(
+        values.get_value((2, 2)),
+        Some(&calamine::Data::String("#DIV/0!".into()))
+    );
+    assert_eq!(
+        values.get_value((3, 3)),
+        Some(&calamine::Data::Float(25001.0))
+    );
+    assert_eq!(values.get_value((4, 4)), Some(&calamine::Data::Bool(true)));
+    sheet.cells.truncate(1);
+    sheet.cells[0].address = "XFD1048576".parse().unwrap();
+    let bytes = vietcell_io::ods::write_values(&sheet).unwrap();
+    assert!(bytes.len() < 4000);
+    let back = vietcell_io::read_package(&bytes).unwrap();
+    assert_eq!(
+        back.workbook.sheets[0].cells[0].address,
+        sheet.cells[0].address
+    );
+}
 
 #[test]
 fn hyperlinks_do_not_convert_numeric_boolean_error_or_formula_cells_to_text() {

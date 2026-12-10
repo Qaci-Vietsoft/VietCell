@@ -170,6 +170,14 @@ Home controls are exercised against document styles, values and undo: `reaches_h
 `reaches_insert_hyperlink` and `reaches_insert_remove_hyperlink` exercise link creation,
 undo and removal through the Insert ribbon, checking document links and Vietnamese display text.
 
+`reaches_file_export_ods` exports Vietnamese text, opens the ODS through File, edits it and
+saves as XLSX, then checks the original ODS bytes. `reaches_home_number_format` changes
+the display code and undoes it. `reaches_insert_symbol` chooses a gallery character,
+appends it to text and undoes the insertion.
+
+`reaches_data_set_locale` switches number and date display between English and Vietnamese
+in File settings, preserving cell values and undo history.
+
 ## Checked by hand
 
 

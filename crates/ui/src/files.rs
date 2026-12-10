@@ -6,6 +6,7 @@ pub enum Purpose {
     Open,
     Save,
     ExportText,
+    ExportOds,
 }
 pub trait FilePicker {
     fn choose(&mut self, purpose: Purpose, catalogue: &Catalogue) -> Option<PathBuf>;
@@ -19,7 +20,7 @@ impl FilePicker for NativePicker {
                 .set_title(catalogue.translate(t!("Open workbook")))
                 .add_filter(
                     catalogue.translate(t!("Spreadsheet files")),
-                    &["xlsx", "csv", "tsv", "txt"],
+                    &["xlsx", "ods", "csv", "tsv", "txt"],
                 )
                 .add_filter(catalogue.translate(t!("All files")), &["*"])
                 .pick_file(),
@@ -33,6 +34,11 @@ impl FilePicker for NativePicker {
                 .add_filter("CSV", &["csv"])
                 .add_filter("TSV", &["tsv"])
                 .set_file_name("VietCell.csv")
+                .save_file(),
+            Purpose::ExportOds => dialog
+                .set_title(catalogue.translate(t!("Export active sheet as ODS")))
+                .add_filter("OpenDocument", &["ods"])
+                .set_file_name("VietCell.ods")
                 .save_file(),
         }
     }

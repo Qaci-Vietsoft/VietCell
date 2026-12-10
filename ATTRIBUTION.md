@@ -20,6 +20,7 @@ Direct dependencies:
 |---|---|---|---|
 | `calamine` | MIT | bounded independent XLSX reader for values, formulas and basic cell styles | shipping |
 | `chrono` | MIT OR Apache-2.0 | calendar arithmetic for date serials; the specification requires a date library rather than hand-rolled month and leap-year tables | shipping |
+| `craft-ods` | MIT OR Apache-2.0 | bounded OpenDocument reader for typed values, repeated cells and formula caches | shipping |
 | `csv` | Unlicense/MIT | quoted delimited text reader and writer | shipping |
 | `eframe` | MIT OR Apache-2.0 | egui's native shell: the window, the event loop and the accessibility bridge | shipping |
 | `egui` | MIT OR Apache-2.0 | the interface toolkit; immediate-mode drawing suits a grid that virtualises a million rows, and change 17 records the comparison that chose it | shipping |
@@ -47,6 +48,7 @@ Transitive dependencies:
 | `accesskit_windows` | MIT OR Apache-2.0 |  | shipping |
 | `accesskit_winit` | Apache-2.0 |  | shipping |
 | `adler2` | 0BSD OR MIT OR Apache-2.0 |  | shipping |
+| `aes` | MIT OR Apache-2.0 |  | shipping |
 | `ahash` | MIT OR Apache-2.0 |  | shipping |
 | `allocator-api2` | MIT OR Apache-2.0 |  | shipping |
 | `android-activity` | MIT OR Apache-2.0 |  | shipping |
@@ -73,9 +75,11 @@ Transitive dependencies:
 | `atspi-common` | Apache-2.0 OR MIT |  | shipping |
 | `atspi-proxies` | Apache-2.0 OR MIT |  | shipping |
 | `autocfg` | Apache-2.0 OR MIT |  | shipping |
+| `base64` | MIT OR Apache-2.0 |  | shipping |
 | `bit-set` | Apache-2.0 OR MIT |  | shipping |
 | `bit-vec` | Apache-2.0 OR MIT |  | shipping |
 | `bitflags` | MIT/Apache-2.0 |  | shipping |
+| `block-buffer` | MIT OR Apache-2.0 |  | shipping |
 | `block2` | MIT |  | shipping |
 | `blocking` | Apache-2.0 OR MIT |  | shipping |
 | `bumpalo` | MIT OR Apache-2.0 |  | shipping |
@@ -91,27 +95,39 @@ Transitive dependencies:
 | `cfg-if` | MIT OR Apache-2.0 |  | shipping |
 | `cfg_aliases` | MIT |  | shipping |
 | `cgl` | MIT / Apache-2.0 |  | shipping |
+| `cipher` | MIT OR Apache-2.0 |  | shipping |
 | `clipboard-win` | BSL-1.0 |  | shipping |
+| `cmov` | Apache-2.0 OR MIT |  | shipping |
 | `codepage` | Apache-2.0 OR MIT |  | shipping |
 | `codespan-reporting` | Apache-2.0 |  | shipping |
 | `color` | Apache-2.0 OR MIT |  | shipping |
 | `colored` | MPL-2.0 |  | development |
 | `combine` | MIT |  | shipping |
 | `concurrent-queue` | Apache-2.0 OR MIT |  | shipping |
+| `const-oid` | Apache-2.0 OR MIT |  | shipping |
 | `constant_time_eq` | CC0-1.0 OR MIT-0 OR Apache-2.0 |  | shipping |
 | `core-foundation` | MIT OR Apache-2.0 |  | shipping |
 | `core-foundation-sys` | MIT OR Apache-2.0 |  | shipping |
 | `core-graphics` | MIT OR Apache-2.0 |  | shipping |
 | `core-graphics-types` | MIT OR Apache-2.0 |  | shipping |
+| `cpubits` | MIT OR Apache-2.0 |  | shipping |
+| `cpufeatures` | MIT OR Apache-2.0 |  | shipping |
+| `craft-odf` | MIT OR Apache-2.0 |  | shipping |
+| `craft-sheet` | MIT OR Apache-2.0 |  | shipping |
+| `craft-xml` | MIT OR Apache-2.0 |  | shipping |
+| `craft-zip` | MIT OR Apache-2.0 |  | shipping |
 | `crc32fast` | MIT OR Apache-2.0 |  | shipping |
 | `crossbeam-deque` | MIT OR Apache-2.0 |  | development |
 | `crossbeam-epoch` | MIT OR Apache-2.0 |  | development |
 | `crossbeam-utils` | MIT OR Apache-2.0 |  | shipping |
 | `crunchy` | MIT |  | shipping |
+| `crypto-common` | MIT OR Apache-2.0 |  | shipping |
 | `csv-core` | Unlicense/MIT |  | shipping |
+| `ctutils` | Apache-2.0 OR MIT |  | shipping |
 | `cursor-icon` | MIT OR Apache-2.0 OR Zlib |  | shipping |
 | `debug_unsafe` | MIT OR Apache-2.0 |  | shipping |
 | `dify` | MIT |  | development |
+| `digest` | MIT OR Apache-2.0 |  | shipping |
 | `dispatch` | MIT |  | shipping |
 | `dispatch2` | Zlib OR Apache-2.0 OR MIT |  | shipping |
 | `dlib` | MIT |  | shipping |
@@ -172,8 +188,11 @@ Transitive dependencies:
 | `hashbrown` | MIT OR Apache-2.0 |  | shipping |
 | `hermit-abi` | MIT OR Apache-2.0 |  | shipping |
 | `hex` | MIT OR Apache-2.0 |  | shipping |
+| `hmac` | MIT OR Apache-2.0 |  | shipping |
+| `hybrid-array` | MIT OR Apache-2.0 |  | shipping |
 | `image` | MIT OR Apache-2.0 |  | shipping |
 | `indexmap` | Apache-2.0 OR MIT |  | shipping |
+| `inout` | MIT OR Apache-2.0 |  | shipping |
 | `is-docker` | MIT |  | development |
 | `is-wsl` | MIT |  | development |
 | `itertools` | MIT OR Apache-2.0 |  | shipping |
@@ -298,6 +317,8 @@ Transitive dependencies:
 | `serde_derive` | MIT OR Apache-2.0 |  | shipping |
 | `serde_repr` | MIT OR Apache-2.0 |  | shipping |
 | `serde_spanned` | MIT OR Apache-2.0 |  | shipping |
+| `sha1` | MIT OR Apache-2.0 |  | shipping |
+| `sha2` | MIT OR Apache-2.0 |  | shipping |
 | `shlex` | MIT OR Apache-2.0 |  | shipping |
 | `signal-hook-registry` | MIT OR Apache-2.0 |  | shipping |
 | `simd-adler32` | MIT |  | shipping |
@@ -330,6 +351,7 @@ Transitive dependencies:
 | `tree_magic_mini` | MIT |  | shipping |
 | `type-map` | MIT/Apache-2.0 |  | shipping |
 | `typed-path` | MIT OR Apache-2.0 |  | shipping |
+| `typenum` | MIT OR Apache-2.0 |  | shipping |
 | `uds_windows` | MIT |  | shipping |
 | `unicode-general-category` | Apache-2.0 |  | shipping |
 | `unicode-ident` | (MIT OR Apache-2.0) AND Unicode-3.0 |  | shipping |
@@ -341,6 +363,7 @@ Transitive dependencies:
 | `vello_cpu` | Apache-2.0 OR MIT |  | shipping |
 | `version_check` | MIT/Apache-2.0 |  | shipping |
 | `walkdir` | Unlicense/MIT |  | shipping |
+| `wasip2` | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |  | shipping |
 | `wasm-bindgen` | MIT OR Apache-2.0 |  | shipping |
 | `wasm-bindgen-futures` | MIT OR Apache-2.0 |  | shipping |
 | `wasm-bindgen-macro` | MIT OR Apache-2.0 |  | shipping |
@@ -393,6 +416,7 @@ Transitive dependencies:
 | `windows_x86_64_msvc` | MIT OR Apache-2.0 |  | shipping |
 | `winit` | Apache-2.0 |  | shipping |
 | `winnow` | MIT |  | shipping |
+| `wit-bindgen` | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |  | shipping |
 | `wl-clipboard-rs` | MIT OR Apache-2.0 |  | shipping |
 | `x11-dl` | MIT |  | shipping |
 | `x11rb` | MIT OR Apache-2.0 |  | shipping |
@@ -464,7 +488,11 @@ hashes and adaptations are recorded in `third_party/gridcraft/sources.json`.
 | `crates/ui/src/gridcraft/widgets.rs` | `crates/ui-egui/src/widgets.rs` | five ribbon button/layout functions; translated labels supplied by VietCell |
 | `crates/ui/src/gridcraft/ribbon.rs` | `crates/ui-egui/src/ribbon.rs` and ribbon modules | tab/card/scroll layout and grouping, adapted to registered VietCell commands and parameter dialogs |
 | `crates/core/src/style.rs` | `crates/model/src/style.rs` | shared style vocabulary and style interning, adapted to VietCell's core constants and retained-size accounting |
+| `crates/io/src/ods.rs` | `crates/xlsx/src/ods.rs` | exact mimetype check, value conversion and typed cell formats adapted to the VietCell byte codec |
+| `crates/ui/src/gridcraft/widgets.rs` (symbol choices) | `crates/ui-egui/src/ribbon/insert.rs` | gallery adapted to an editable Vietnamese symbol dialog |
 
 The compatibility theme is VietCell code. No GridCraft brand assets, application icon,
-fonts, update service or internal craft-* dependency is copied. Workbook and session state
+fonts or update service is copied. The ODS reader depends on the MIT-licensed craft-ods
+from [craft-libs revision 8fa4db6](https://github.com/storytold/craft-libs/tree/8fa4db64a9bb943520259ea95331a303ba788f21).
+Its MIT notice is in `third_party/craft-libs/LICENSE-MIT`. Workbook and session state
 remain VietCell types; borrowed controls dispatch `Session::execute`.

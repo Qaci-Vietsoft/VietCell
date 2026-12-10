@@ -98,6 +98,12 @@ impl Dialog {
             .iter()
             .map(|spec| {
                 let value = match spec.name {
+                    "code" if command == "home.numberFormat" => book
+                        .styles
+                        .get(current.cells.get(document.selection().active_cell).style)
+                        .num_fmt
+                        .as_str()
+                        .to_owned(),
                     "sheet" => current.name().to_owned(),
                     "name" if command == "sheet.rename" => current.name().to_owned(),
                     "name" => next_name.clone(),
@@ -141,6 +147,9 @@ impl Dialog {
             ui.heading(cat.translate(self.label));
             for field in &mut self.fields {
                 let label = ui.label(cat.translate(field.spec.label));
+                if self.command == "insert.symbol" {
+                    crate::gridcraft::widgets::symbol_choices(ui, &mut field.value);
+                }
                 if field.spec.name == "sheet" {
                     egui::ComboBox::from_id_salt((self.command, field.spec.name))
                         .selected_text(&field.value)

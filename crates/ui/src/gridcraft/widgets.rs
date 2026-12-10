@@ -15,6 +15,22 @@ fn tip_text(_: &Ui, tip: &str) -> String {
     tip.to_owned()
 }
 const BIG_ARROW: f32 = 10.0;
+/// Common symbols from the Insert gallery. The editable field accepts other Unicode symbols.
+pub fn symbol_choices(ui: &mut Ui, selected: &mut String) {
+    ui.horizontal_wrapped(|ui| {
+        for ch in [
+            "₫", "€", "£", "¥", "©", "®", "™", "±", "≠", "≤", "≥", "÷", "×", "∞", "µ", "α", "β",
+            "π", "Σ", "Ω", "°", "•", "…", "→", "←", "↑", "↓", "½", "¼", "²", "³",
+        ] {
+            if !ui.fonts_mut(|fonts| fonts.has_glyphs(&egui::FontId::proportional(14.0), ch)) {
+                continue;
+            }
+            if ui.selectable_label(selected == ch, ch).clicked() {
+                *selected = ch.to_owned();
+            }
+        }
+    });
+}
 pub fn big_button(ui: &mut Ui, icon: Icon, label: &str, tip: &str, dropdown: bool) -> Response {
     let t = Tokens::get(ui.ctx());
     let label = tr(ui, label);

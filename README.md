@@ -6,8 +6,9 @@ documented behaviour as its parity goal, with Vietnamese (vi-VN) as a first-clas
 **A minimal native spreadsheet and CLI are runnable.** You can create workbooks, edit cells
 with Vietnamese numeric input, navigate, undo/redo, and add, rename, copy, move, hide/show,
 delete and colour sheet tabs. These use the same registered engine commands.
-XLSX open/save, CSV/TSV exchange and basic Home formatting also work, with explicit warnings
-for partial import fidelity. Formula calculation remains pending. The 48 requested CEL rows
+The File ribbon creates classroom templates, opens/saves XLSX, previews CSV/TSV and exchanges
+ODS values. Home applies custom number formats and Insert provides cell links and symbols.
+File settings switch the display locale. Formula calculation remains pending. The 48 requested CEL rows
 remain the full scope; this runnable shell is an early milestone, not feature parity.
 See [demo progress](docs/demo-progress.md) for verified behaviour and remaining work.
 

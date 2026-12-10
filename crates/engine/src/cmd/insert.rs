@@ -108,7 +108,59 @@ fn remove(w: &mut dyn Workspace, _: &ValidatedParams) -> Outcome {
     sheet.hyperlinks.remove(&address);
     Outcome::Done
 }
+fn symbol(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
+    let input = p.text("symbol").map(|v| v.value()).unwrap_or_default();
+    let mut chars = input.chars();
+    let Some(ch) = chars
+        .next()
+        .filter(|ch| !ch.is_control() && !ch.is_whitespace())
+    else {
+        return Outcome::failed(t!("Choose a single printable symbol"));
+    };
+    if chars.next().is_some() {
+        return Outcome::failed(t!("Choose a single printable symbol"));
+    }
+    let Some(selection) = w.selection().cloned() else {
+        return Outcome::failed(t!("No worksheet is available"));
+    };
+    let Some(book) = w
+        .command_content_mut()
+        .and_then(|content| content.as_any_mut().downcast_mut::<Workbook>())
+    else {
+        return Outcome::failed(t!("No workbook is open"));
+    };
+    let Some(id) = book.sheet_named(&selection.sheet).map(|s| s.id()) else {
+        return Outcome::failed(t!("No worksheet is available"));
+    };
+    let Some(sheet) = book.sheet_mut(id) else {
+        return Outcome::failed(t!("No worksheet is available"));
+    };
+    let address = selection.active_cell;
+    let mut cell = match sheet.cells.get(address).try_clone() {
+        Ok(cell) => cell,
+        Err(e) => return Outcome::failed(e.to_string()),
+    };
+    match &mut cell.content {
+        CellContent::Value(Value::Blank) => {
+            cell.content = CellContent::Value(Value::text(ch.to_string()))
+        }
+        CellContent::Value(Value::Text(s)) if s.chars().count() < 32767 => s.push(ch),
+        CellContent::Value(Value::Text(_)) => {
+            return Outcome::failed(t!("Cell text is limited to 32767 characters"));
+        }
+        _ => return Outcome::failed(t!("Select an empty or text cell to insert a symbol")),
+    }
+    match sheet.cells.set(address, cell) {
+        Ok(_) => Outcome::Done,
+        Err(e) => Outcome::failed(e.to_string()),
+    }
+}
 pub fn register(registry: &mut Registry) -> Result<(), RegistryError> {
+    const SYMBOL: &[ParamSpec] = &[ParamSpec::required(
+        "symbol",
+        ParamKind::Text,
+        t!("Symbol character"),
+    )];
     const PARAMS: &[ParamSpec] = &[
         ParamSpec::required("url", ParamKind::Text, t!("Link address")),
         ParamSpec::optional("label", ParamKind::Text, t!("Link text"), ""),
@@ -119,7 +171,8 @@ pub fn register(registry: &mut Registry) -> Result<(), RegistryError> {
         &'static [ParamSpec],
         spec::RunFn,
     );
-    let entries: [Entry; 2] = [
+    let entries: [Entry; 3] = [
+        ("insert.symbol", t!("Insert symbol"), SYMBOL, symbol),
         ("insert.hyperlink", t!("Link"), PARAMS, hyperlink),
         ("insert.removeHyperlink", t!("Remove link"), &[], remove),
     ];

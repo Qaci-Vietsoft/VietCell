@@ -23,6 +23,21 @@ pub const BINDINGS: &[Binding] = &[
         kind: PathKind::Ribbon,
     },
     Binding {
+        command: "insert.symbol",
+        label: t!("Insert symbol"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.numberFormat",
+        label: t!("Custom format"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "data.setLocale",
+        label: t!("Spreadsheet settings"),
+        kind: PathKind::FileMenu,
+    },
+    Binding {
         command: "insert.removeHyperlink",
         label: t!("Remove link"),
         kind: PathKind::Ribbon,
@@ -140,6 +155,11 @@ pub const BINDINGS: &[Binding] = &[
     Binding {
         command: "file.exportCsv",
         label: t!("Export CSV or TSV"),
+        kind: PathKind::FileMenu,
+    },
+    Binding {
+        command: "file.exportOds",
+        label: t!("Export active sheet as ODS"),
         kind: PathKind::FileMenu,
     },
     Binding {

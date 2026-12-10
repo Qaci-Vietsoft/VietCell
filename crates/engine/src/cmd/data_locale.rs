@@ -22,7 +22,7 @@ fn set_locale(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     };
     if locale::definition(&tag).is_none() {
         return Outcome::failed_with(
-            "VietCell has no definition for the locale {locale}",
+            t!("VietCell has no definition for the locale {locale}"),
             [("locale", tag)],
         );
     }

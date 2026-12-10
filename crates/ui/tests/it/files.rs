@@ -107,6 +107,70 @@ fn reaches_file_export_csv() {
     assert!(h.state().session().active_document().unwrap().is_modified());
 }
 #[test]
+fn reaches_file_export_ods() {
+    let dir = Directory::new();
+    let target = dir.0.join("Bảng điểm.ods");
+    let xlsx = dir.0.join("Bảng điểm.xlsx");
+    let shell = shell_with("A1", "Trần Thị Tú").with_file_picker(Picker(VecDeque::from([
+        (Purpose::ExportOds, Some(target.with_extension(""))),
+        (Purpose::Open, Some(target.clone())),
+        (Purpose::Save, Some(xlsx.clone())),
+        (Purpose::Open, Some(xlsx)),
+    ])));
+    let mut h = harness_over(shell);
+    h.set_size(egui::vec2(1650.0, 900.0));
+    h.run();
+    h.get_by_label(&label("File")).click();
+    h.run();
+    h.get_by_label(&label("Export active sheet as ODS")).click();
+    h.run();
+    let original = std::fs::read(&target).unwrap();
+    assert!(h.state().session().active_document().unwrap().is_modified());
+    h.get_by_label(&label("Open file")).click();
+    h.run();
+    assert_eq!(value_at(h.state(), "A1"), Value::text("Trần Thị Tú"));
+    type_and_commit(&mut h, "Lớp 12");
+    h.get_by_label(&label("Save file")).click();
+    h.run();
+    h.get_by_label(&label("Open file")).click();
+    h.run();
+    assert_eq!(value_at(h.state(), "A1"), Value::text("Lớp 12"));
+    assert_eq!(std::fs::read(&target).unwrap(), original);
+}
+#[test]
+fn reaches_data_set_locale() {
+    let mut h = harness_over(shell_with("A1", "1250,25"));
+    h.set_size(egui::vec2(1650.0, 900.0));
+    h.run();
+    h.get_by_label(&label("File")).click();
+    h.run();
+    let undo = h
+        .state()
+        .session()
+        .active_document()
+        .unwrap()
+        .history()
+        .undo_len();
+    for (key, tag) in [
+        ("English (United States)", "en-US"),
+        ("Vietnamese (Vietnam)", "vi-VN"),
+    ] {
+        h.get_by_label(&label("Spreadsheet settings")).click();
+        h.run();
+        h.get_by_label(&label(key)).click();
+        h.run();
+        h.get_by_label(&label("Apply")).click();
+        h.run();
+        let session = h.state().session();
+        assert_eq!(session.locale().unwrap().tag(), tag);
+        assert_eq!(
+            session.active_document().unwrap().history().undo_len(),
+            undo
+        );
+        assert_eq!(value_at(h.state(), "A1"), Value::Number(1250.25));
+    }
+}
+#[test]
 fn cancelling_native_path_selection_keeps_changes_and_creates_no_file() {
     let shell =
         shell_with("A1", "7,5").with_file_picker(Picker(VecDeque::from([(Purpose::Save, None)])));

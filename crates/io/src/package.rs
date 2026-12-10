@@ -12,7 +12,7 @@ pub struct PackageInfo {
     pub date_1904: bool,
     pub has_unmodelled_parts: bool,
 }
-pub fn inspect(bytes: &[u8]) -> Result<PackageInfo, Error> {
+pub(crate) fn bounded_archive(bytes: &[u8]) -> Result<zip::ZipArchive<Cursor<&[u8]>>, Error> {
     if bytes.len() > MAX_FILE_BYTES {
         return Err(Error::Limit("128 MiB input"));
     }
@@ -26,6 +26,9 @@ pub fn inspect(bytes: &[u8]) -> Result<PackageInfo, Error> {
         let file = archive
             .by_index(at)
             .map_err(|e| Error::Corrupt(e.to_string()))?;
+        if file.size() > 64 * 1024 * 1024 {
+            return Err(Error::Limit("64 MiB archive part"));
+        }
         total = total
             .checked_add(file.size())
             .ok_or(Error::Limit("uncompressed archive size"))?;
@@ -41,6 +44,14 @@ pub fn inspect(bytes: &[u8]) -> Result<PackageInfo, Error> {
             return Err(Error::Limit("compression ratio 500"));
         }
     }
+    Ok(archive)
+}
+pub fn inspect(bytes: &[u8]) -> Result<PackageInfo, Error> {
+    inspect_xml(bounded_archive(bytes)?)
+}
+pub(crate) fn inspect_xml(
+    mut archive: zip::ZipArchive<Cursor<&[u8]>>,
+) -> Result<PackageInfo, Error> {
     let mut info = PackageInfo {
         date_1904: false,
         has_unmodelled_parts: false,
@@ -53,9 +64,6 @@ pub fn inspect(bytes: &[u8]) -> Result<PackageInfo, Error> {
             .name()
             .map_err(|e| Error::Corrupt(e.to_string()))?
             .into_owned();
-        if file.size() > 64 * 1024 * 1024 {
-            return Err(Error::Limit("64 MiB archive part"));
-        }
         if name.contains("/charts/")
             || name.contains("/drawings/")
             || name.contains("vbaProject")

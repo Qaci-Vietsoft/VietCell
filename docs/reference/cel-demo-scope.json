@@ -15,9 +15,11 @@
         "crates/io/src/spreadsheet.rs",
         "crates/engine/src/cmd/file.rs",
         "crates/ui/tests/it/files.rs",
-        "crates/engine/src/cmd/templates.rs"
+        "crates/engine/src/cmd/templates.rs",
+        "crates/io/src/ods.rs",
+        "crates/io/tests/exchange.rs"
       ],
-      "implementation_note": "XLSX open/save/save-as, gradebook/class-list templates, safe overwrite and CSV/TSV export work. XLS/ODS/PDF and XLSB import remain pending."
+      "implementation_note": "File opens XLSX/ODS, saves XLSX, creates classroom templates and exports active-sheet ODS/CSV/TSV values. ODS conversion reports losses. XLS, XLSB input and PDF remain pending."
     },
     {
       "id": "CEL-01.2",
@@ -54,8 +56,12 @@
       "source_marker": "M",
       "release": "MVP",
       "priority": "Must",
-      "status": "planned",
-      "evidence": []
+      "status": "partial",
+      "evidence": [
+        "crates/engine/src/cmd/data_locale.rs",
+        "crates/ui/tests/it/files.rs"
+      ],
+      "implementation_note": "File settings choose vi-VN or en-US number and date display for the session. Version history, timezone and calculation controls remain pending."
     },
     {
       "id": "CEL-02.1",
@@ -94,10 +100,12 @@
       "priority": "Must",
       "status": "partial",
       "evidence": [
-        "crates/core/src/display.rs",
-        "crates/engine/src/cmd/home.rs"
+        "crates/engine/src/cmd/home.rs",
+        "crates/model/src/display.rs",
+        "crates/numfmt/src/format.rs",
+        "crates/ui/tests/it/home.rs"
       ],
-      "implementation_note": "Currency, percent, decimal precision and typed date formats work. Full Excel custom-format interpretation remains pending."
+      "implementation_note": "Currency, percent, Vietnamese date display and user-entered Excel format codes run through the format interpreter. Unsupported format constructs and full Excel visual fidelity remain outside the verified scope."
     },
     {
       "id": "CEL-02.4",
@@ -242,8 +250,12 @@
       "source_marker": "C?",
       "release": "MVP",
       "priority": "Must",
-      "status": "planned",
-      "evidence": []
+      "status": "partial",
+      "evidence": [
+        "crates/engine/src/cmd/insert.rs",
+        "crates/ui/tests/it/insert.rs"
+      ],
+      "implementation_note": "The Insert gallery appends one symbol to an empty or text cell with undo. Header/footer and equation insertion remain pending."
     },
     {
       "id": "CEL-04.1",

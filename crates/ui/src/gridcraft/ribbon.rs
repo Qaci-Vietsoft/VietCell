@@ -115,6 +115,12 @@ const HOME: &[Control] = &[
     control!(t!("Number"), "home.percent", t!("Percent"), Percent),
     control!(
         t!("Number"),
+        "home.numberFormat",
+        t!("Custom format"),
+        Format
+    ),
+    control!(
+        t!("Number"),
         "home.decimalIncrease",
         t!("More decimals"),
         DecInc
@@ -194,6 +200,7 @@ const INSERT: &[Control] = &[
     ),
     control!(t!("Text"), "insert.textBox", t!("Text box"), TextBox),
     control!(t!("Text"), "insert.equation", t!("Equation"), Equation),
+    control!(t!("Text"), "insert.symbol", t!("Insert symbol"), Symbol),
     control!(t!("Controls"), "insert.checkbox", t!("Checkbox"), Check),
 ];
 const DRAW: &[Control] = &[
@@ -498,7 +505,13 @@ pub fn show(
                         ("file.open", t!("Open file"), Icon::Folder),
                         ("file.save", t!("Save file"), Icon::Save),
                         ("file.saveAs", t!("Save workbook as"), Icon::Save),
+                        ("data.setLocale", t!("Spreadsheet settings"), Icon::Format),
                         ("file.exportCsv", t!("Export CSV or TSV"), Icon::Paper),
+                        (
+                            "file.exportOds",
+                            t!("Export active sheet as ODS"),
+                            Icon::Sheet,
+                        ),
                     ] {
                         let enabled = session
                             .registry()

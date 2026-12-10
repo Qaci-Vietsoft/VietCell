@@ -1,5 +1,6 @@
 //! Byte-oriented spreadsheet codecs; filesystem access belongs to the engine layer.
 
+pub mod ods;
 pub mod package;
 pub mod spreadsheet;
 pub mod text;
@@ -74,3 +75,13 @@ pub struct ReadResult {
 }
 pub const MAX_FILE_BYTES: usize = 128 * 1024 * 1024;
 pub const MAX_CELLS: usize = 2_000_000;
+
+/// Detect ZIP workbook content after checking package sizes, including renamed files.
+pub fn read_package(bytes: &[u8]) -> Result<ReadResult, Error> {
+    let mut archive = package::bounded_archive(bytes)?;
+    if ods::has_mimetype(&mut archive) {
+        ods::read(bytes)
+    } else {
+        spreadsheet::read_archive(bytes, archive)
+    }
+}

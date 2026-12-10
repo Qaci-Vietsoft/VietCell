@@ -20,6 +20,10 @@ use vietcell_model::{
 };
 const _: &[&str] = &[
     t!(
+        "ODS import keeps values and saved formula results. Save as XLSX to keep your edits. Source formatting, visibility and objects are omitted."
+    ),
+    t!("Some ODS cells have no readable value. Displayed text is kept when available."),
+    t!(
         "Only cell values and basic formatting are imported. Keep the original file for full fidelity."
     ),
     t!("This workbook contains objects that cannot be edited in this build."),
@@ -59,33 +63,64 @@ pub fn export_book(
         date_system,
         theme: book.theme.clone(),
         styles: book.styles.clone(),
-        sheets: book
-            .sheets()
+        sheets: book.sheets().iter().map(export_sheet).collect(),
+    }
+}
+fn export_sheet(s: &vietcell_model::sheet::Sheet) -> FileSheet {
+    FileSheet {
+        name: s.name().to_owned(),
+        state: match s.visibility() {
+            Visibility::Visible => SheetState::Visible,
+            Visibility::Hidden => SheetState::Hidden,
+            Visibility::VeryHidden => SheetState::VeryHidden,
+        },
+        tab_colour: s.tab_colour,
+        cells: s
+            .cells
             .iter()
-            .map(|s| FileSheet {
-                name: s.name().to_owned(),
-                state: match s.visibility() {
-                    Visibility::Visible => SheetState::Visible,
-                    Visibility::Hidden => SheetState::Hidden,
-                    Visibility::VeryHidden => SheetState::VeryHidden,
+            .map(|(address, c)| FileCell {
+                address,
+                value: c.content.value().clone(),
+                formula: match &c.content {
+                    CellContent::Formula { source, .. } => Some(source.clone()),
+                    _ => None,
                 },
-                tab_colour: s.tab_colour,
-                cells: s
-                    .cells
-                    .iter()
-                    .map(|(address, c)| FileCell {
-                        address,
-                        value: c.content.value().clone(),
-                        formula: match &c.content {
-                            CellContent::Formula { source, .. } => Some(source.clone()),
-                            _ => None,
-                        },
-                        style: c.style,
-                        hyperlink: s.hyperlinks.get(&address).cloned(),
-                    })
-                    .collect(),
+                style: c.style,
+                hyperlink: s.hyperlinks.get(&address).cloned(),
             })
             .collect(),
+    }
+}
+/// ODS permits names that XLSX cannot represent. Reserve all usable originals before
+/// allocating replacements, so a later sheet never loses a valid name to a generated one.
+fn prepare_ods_names(input: &mut vietcell_io::ReadResult) {
+    use std::collections::HashSet;
+    let mut reserved: HashSet<_> = input
+        .workbook
+        .sheets
+        .iter()
+        .map(|s| s.name.to_lowercase())
+        .collect();
+    let mut seen = HashSet::new();
+    let mut next = 1;
+    for sheet in &mut input.workbook.sheets {
+        if vietcell_model::sheet::name::validate(&sheet.name).is_ok()
+            && seen.insert(sheet.name.to_lowercase())
+        {
+            continue;
+        }
+        let name = loop {
+            let candidate = format!("Trang {next}");
+            next += 1;
+            if reserved.insert(candidate.to_lowercase()) {
+                break candidate;
+            }
+        };
+        input.warnings.push(vietcell_io::Warning {
+            detail_key: t!("Sheet name changed to fit XLSX naming rules"),
+            location: format!("{} → {name}", sheet.name),
+        });
+        sheet.name = name;
     }
 }
 fn import_book(input: FileWorkbook) -> Result<(Workbook, Selection), String> {
@@ -328,7 +363,7 @@ fn open(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
             Err(e) => return Outcome::failed(e),
         };
     let result = if is_package {
-        spreadsheet::read(&bytes)
+        vietcell_io::read_package(&bytes)
     } else {
         text::read(
             &bytes,
@@ -349,7 +384,8 @@ fn open(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         .extension()
         .and_then(|e| e.to_str())
         .unwrap_or_default();
-    if (is_package && !extension.eq_ignore_ascii_case("xlsx"))
+    let is_xlsx = input.format == "xlsx";
+    if (is_package && !extension.eq_ignore_ascii_case(input.format))
         || (!is_package
             && !matches!(
                 extension.to_ascii_lowercase().as_str(),
@@ -362,6 +398,9 @@ fn open(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         });
     }
     let system = input.workbook.date_system;
+    if input.format == "ods" {
+        prepare_ods_names(&mut input);
+    }
     let (book, selection) = match import_book(input.workbook) {
         Ok(r) => r,
         Err(e) => return failure(e),
@@ -370,13 +409,13 @@ fn open(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         return failure(e);
     }
     if let Err(e) = w.command_set_file(FileInfo {
-        path: if is_package { Some(path) } else { None },
-        original: if is_package {
+        path: if is_xlsx { Some(path) } else { None },
+        original: if is_xlsx {
             Some(Arc::from(bytes))
         } else {
             None
         },
-        requires_conversion: is_package,
+        requires_conversion: is_xlsx,
     }) {
         return failure(e);
     }
@@ -512,6 +551,46 @@ fn save(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         Err(e) => failure(e),
     }
 }
+fn active_file_sheet(w: &dyn Workspace) -> Result<FileSheet, Outcome> {
+    let book = w
+        .content()
+        .and_then(|c| c.as_any().downcast_ref::<Workbook>())
+        .ok_or_else(|| Outcome::failed(t!("No workbook is open")))?;
+    w.selection()
+        .and_then(|s| book.sheet_named(&s.sheet))
+        .map(export_sheet)
+        .ok_or_else(|| Outcome::failed(t!("No worksheet is available")))
+}
+fn export_ods(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
+    let path = match p.text("path") {
+        Ok(p) => Path::new(p.value()),
+        Err(e) => return failure(e),
+    };
+    if !path
+        .extension()
+        .and_then(|v| v.to_str())
+        .is_some_and(|v| v.eq_ignore_ascii_case("ods"))
+    {
+        return Outcome::failed(t!("Choose an .ods file for OpenDocument export"));
+    }
+    let sheet = match active_file_sheet(w) {
+        Ok(sheet) => sheet,
+        Err(e) => return e,
+    };
+    let bytes = match vietcell_io::ods::write_values(&sheet) {
+        Ok(bytes) => bytes,
+        Err(e) => return io_failure(e),
+    };
+    if let Err(e) = atomic_write(path, &bytes) {
+        return failure(e);
+    }
+    Outcome::done_with(vec![outcome::Warning::about(
+        t!(
+            "ODS export includes active-sheet values only. Dates are serial numbers and errors are text. Formulas, formatting and other sheets are omitted."
+        ),
+        sheet.name,
+    )])
+}
 fn export_text(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let path = match p.text("path") {
         Ok(p) => PathBuf::from(p.value()),
@@ -524,18 +603,9 @@ fn export_text(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     {
         return Outcome::failed(t!("Choose a .csv or .tsv file for text export"));
     }
-    let Some(book) = w
-        .content()
-        .and_then(|c| c.as_any().downcast_ref::<Workbook>())
-    else {
-        return Outcome::failed(t!("No workbook is open"));
-    };
-    let Some(selection) = w.selection() else {
-        return Outcome::failed(t!("No worksheet is available"));
-    };
-    let input = export_book(book, w.date_system().unwrap_or_default());
-    let Some(sheet) = input.sheets.iter().find(|s| s.name == selection.sheet) else {
-        return Outcome::failed(t!("No worksheet is available"));
+    let sheet = match active_file_sheet(w) {
+        Ok(sheet) => sheet,
+        Err(e) => return e,
     };
     let delimiter = if path
         .extension()
@@ -546,7 +616,7 @@ fn export_text(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     } else {
         b';'
     };
-    let bytes = match text::write(sheet, delimiter, true) {
+    let bytes = match text::write(&sheet, delimiter, true) {
         Ok(bytes) => bytes,
         Err(e) => return io_failure(e),
     };
@@ -618,7 +688,14 @@ pub fn register(registry: &mut Registry) -> Result<(), RegistryError> {
         spec::RunFn,
         spec::EnablementFn,
     );
-    let entries: [Entry; 4] = [
+    let entries: [Entry; 5] = [
+        (
+            "file.exportOds",
+            t!("Export active sheet as ODS"),
+            EXPORT,
+            export_ods,
+            spec::needs_document,
+        ),
         ("file.open", t!("Open workbook"), OPEN, open, spec::always),
         (
             "file.save",

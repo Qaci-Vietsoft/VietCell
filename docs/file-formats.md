@@ -3,14 +3,23 @@
 File access lives in engine commands; `vietcell-io` accepts and returns byte buffers only.
 `file.open` detects ZIP packages and delimited text by content. A differing extension is a
 translated warning. OLE encryption is distinguished from unsupported legacy XLS; corrupt
-packages fail without opening a document. XLS, XLSB and ODS codecs remain pending.
+packages fail without opening a document. XLS and XLSB codecs remain pending.
+
+File opens OpenDocument spreadsheets by checking the ZIP mimetype. Each table becomes a
+sheet. Text, numbers, dates, durations, percentages, booleans and cached formula values
+are imported. The importer reports conversion loss, including sheet visibility, formatting
+and embedded objects. It renames incompatible tab names with a warning. Save opens an XLSX
+destination picker. Export active sheet as ODS writes text, numbers and booleans in ODF 1.3.
+Dates export as serial numbers, formula cells export their saved results and errors export as
+text. Other sheets, links and styles are omitted. Export leaves the workbook's save state intact.
 
 XLSX exchanges cell values, cached formulas, web/email hyperlinks, basic font/fill/alignment/borders and number-format
 codes, sheet names and visibility, and 1900/1904 date systems. This is a partial importer:
 dimensions, panes, theme identity, names, tables, charts and other workbook objects are not
 modelled yet. Imported formula results are displayed from their caches; editing does not
 recalculate them. Advanced imported number-format codes remain stored for export; only the
-initial Home formats have a Vietnamese display renderer. Font names are stored and exported;
+supported format sections, separators, dates, times, percentages and literals are interpreted
+using the session locale. Home accepts custom codes up to 255 characters. Font names are stored and exported;
 the grid currently uses the bundled Be Vietnam Pro faces as its rendering fallback.
 
 An unchanged imported XLSX saves its original bytes, preserving every package part. Saving

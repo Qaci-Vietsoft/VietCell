@@ -170,7 +170,13 @@ fn value(input: &Data) -> Value {
     }
 }
 pub fn read(bytes: &[u8]) -> Result<ReadResult, Error> {
-    let info = crate::package::inspect(bytes)?;
+    read_archive(bytes, crate::package::bounded_archive(bytes)?)
+}
+pub(crate) fn read_archive(
+    bytes: &[u8],
+    archive: zip::ZipArchive<Cursor<&[u8]>>,
+) -> Result<ReadResult, Error> {
+    let info = crate::package::inspect_xml(archive)?;
     let mut book: calamine::Xlsx<_> = calamine::Xlsx::new(Cursor::new(bytes)).map_err(corrupt)?;
     let metadata = book.sheets_metadata().to_vec();
     let mut styles = StyleTable::default();

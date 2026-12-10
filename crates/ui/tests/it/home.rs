@@ -134,6 +134,16 @@ fn reaches_home_percent() {
     assert_eq!(style(&h).num_fmt.as_str(), "0.00%");
 }
 #[test]
+fn reaches_home_number_format() {
+    let mut h = harness();
+    click(&mut h, "Custom format");
+    field(&mut h, "Number format code", "0.000");
+    assert_eq!(style(&h).num_fmt.as_str(), "0.000");
+    assert_eq!(value_at(h.state(), "A1"), Value::Number(8.75));
+    click(&mut h, "Undo");
+    assert_ne!(style(&h).num_fmt.as_str(), "0.000");
+}
+#[test]
 fn reaches_home_decimal_increase() {
     let mut h = harness();
     click(&mut h, "More decimals");

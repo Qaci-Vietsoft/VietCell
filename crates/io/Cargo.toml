@@ -10,6 +10,7 @@ repository.workspace = true
 workspace = true
 
 [dependencies]
+craft-ods = { git = "https://github.com/storytold/craft-libs", rev = "8fa4db64a9bb943520259ea95331a303ba788f21" }
 vietcell-core = { path = "../core" }
 calamine = { version = "=0.40.0", default-features = false }
 rust_xlsxwriter = { version = "=0.105.0", default-features = false }

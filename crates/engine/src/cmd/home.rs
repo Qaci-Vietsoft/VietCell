@@ -17,6 +17,7 @@ enum Edit {
     Borders,
     Currency,
     Percent,
+    NumberFormat,
     Decimals(i8),
     Clear,
     FillDown,
@@ -77,6 +78,16 @@ fn apply(w: &mut dyn Workspace, p: &ValidatedParams, edit: Edit) -> Outcome {
     let font = p.text("font").map(|v| v.value()).unwrap_or_default();
     if matches!(edit, Edit::FontName) && (font.trim().is_empty() || font.chars().count() > 128) {
         return Outcome::failed(t!("Enter a font name with at most 128 characters"));
+    }
+    let code = p.text("code").map(|p| p.value()).unwrap_or_default();
+    if matches!(edit, Edit::NumberFormat)
+        && (code.chars().count() > 255
+            || code.chars().any(char::is_control)
+            || vietcell_numfmt::Format::parse(code).is_err())
+    {
+        return Outcome::failed(t!(
+            "Enter a valid number format code of up to 255 characters"
+        ));
     }
     let Some(book) = w
         .command_content_mut()
@@ -167,6 +178,7 @@ fn apply(w: &mut dyn Workspace, p: &ValidatedParams, edit: Edit) -> Outcome {
                     }
                     Edit::Currency => style.num_fmt = NumFmt::new("#,##0\" ₫\""),
                     Edit::Percent => style.num_fmt = NumFmt::new("0.00%"),
+                    Edit::NumberFormat => style.num_fmt = NumFmt::new(code),
                     Edit::Decimals(delta) => {
                         let code = style.num_fmt.as_str();
                         let decimals = code.split_once('.').map_or(0, |(_, tail)| {
@@ -229,6 +241,7 @@ edit_fn!(font_size, Edit::FontSize);
 edit_fn!(borders, Edit::Borders);
 edit_fn!(currency, Edit::Currency);
 edit_fn!(percent, Edit::Percent);
+edit_fn!(number_format, Edit::NumberFormat);
 edit_fn!(more, Edit::Decimals(1));
 edit_fn!(fewer, Edit::Decimals(-1));
 edit_fn!(clear, Edit::Clear);
@@ -248,6 +261,11 @@ const SIZE: &[ParamSpec] = &[ParamSpec::required(
     ParamKind::Number,
     t!("Font size in points"),
 )];
+const FORMAT_CODE: &[ParamSpec] = &[ParamSpec::required(
+    "code",
+    ParamKind::Text,
+    t!("Number format code"),
+)];
 pub fn register(registry: &mut Registry) -> Result<(), RegistryError> {
     type Entry = (
         &'static str,
@@ -255,7 +273,7 @@ pub fn register(registry: &mut Registry) -> Result<(), RegistryError> {
         &'static [ParamSpec],
         spec::RunFn,
     );
-    let entries: [Entry; 18] = [
+    let entries: [Entry; 19] = [
         ("home.bold", t!("Bold"), &[], bold),
         ("home.italic", t!("Italic"), &[], italic),
         ("home.underline", t!("Underline"), &[], underline),
@@ -270,6 +288,12 @@ pub fn register(registry: &mut Registry) -> Result<(), RegistryError> {
         ("home.borders", t!("Borders"), &[], borders),
         ("home.currency", t!("Currency"), &[], currency),
         ("home.percent", t!("Percent"), &[], percent),
+        (
+            "home.numberFormat",
+            t!("Custom number format"),
+            FORMAT_CODE,
+            number_format,
+        ),
         ("home.decimalIncrease", t!("More decimals"), &[], more),
         ("home.decimalDecrease", t!("Fewer decimals"), &[], fewer),
         ("home.clear", t!("Clear"), &[], clear),

@@ -21,7 +21,7 @@ the visibility dialog; very hidden sheets remain accessible through the headless
 Renaming, hiding or deleting the active sheet updates selection in the same undo step.
 Duplicate and invalid names produce Vietnamese errors that retain the conflicting user data.
 
-All these actions use `Session::execute`. Forty-three commands are registered; thirty-nine have
+All these actions use `Session::execute`. Forty-seven commands are registered; forty-three have
 interface bindings exercised by headless tests. Three history-group controls are absent from
 the interface by design; the stop-action control is pending the automation change. The CLI
 invokes the registry generically. A network MCP transport is still pending.
@@ -34,25 +34,26 @@ Imported workbooks warn about partial fidelity and cached formulas. Saving an un
 retains its original bytes; saving edits requires explicit conversion confirmation. The File ribbon also creates gradebook and class-list templates and previews CSV with encoding, separator and text-column overrides. See
 [file formats](file-formats.md) for supported data, limits and remaining codecs.
 
-Home now applies eighteen commands over a cell or Shift-selected rectangle: font family/size,
+File also imports ODS sheets and exports active-sheet values to ODS. File settings switch
+number and date display between Vietnamese and US English for the current session.
+
+Home now applies nineteen commands over a cell or Shift-selected rectangle: font family/size,
 bold/italic/underline, left/centre/right alignment, wrap, font/fill colours, all-cell borders,
-currency, percent, decimal precision, clear contents and value fill-down. Undo/redo includes
+currency, percent, decimal precision, custom number formats, clear contents and value fill-down. Undo/redo includes
 styles; basic formatting renders in the viewport and is written to XLSX. Font rendering uses
 the bundled face as a fallback. Wrap does not yet resize rows automatically. Merge, rotation,
-clipboard/format painter, conditional formatting, tables and full custom number formats remain
-outstanding. Insert now creates and removes web/email hyperlinks at the active cell, including display text, Ctrl+click activation, undo and XLSX read/write. Notes, comments and other Insert features remain pending.
+clipboard/format painter, conditional formatting and tables remain outstanding. Insert creates and removes web/email hyperlinks and appends symbols to empty or text cells. Both operations support undo and XLSX exchange. Notes, comments and charts remain pending.
 
 Third-party source and dependency provenance is maintained in `ATTRIBUTION.md` and the
 corresponding `third_party` licences. The demo interface is branded VietCell.
 
 ## Demo sequence
 
-1. Open a Vietnamese CSV using File, or enter `1.234,5` in A1 and text in B1.
-2. Hold Shift and use arrows or click another cell to select a rectangle.
-3. Apply bold, a fill colour, borders and currency; undo and redo the formatting.
-4. Add, rename and copy a sheet; hide/show it and change its tab colour.
-5. Save as XLSX, open the saved file, and export the active sheet as CSV or TSV.
-6. Edit an imported XLSX and show the conversion confirmation before saving.
+1. In File, create a gradebook from the template. Enter a student's name and `8,75` as a grade.
+2. Select the grade range and choose Home → Tùy chỉnh. Apply `0.00" điểm"` to display `8,75 điểm`.
+3. In File settings switch to US English to show `8.75 điểm`, then switch back to Vietnamese.
+4. In a text cell enter `Diện tích m`, then choose Insert → Chèn ký hiệu → ² and apply. Undo and redo.
+5. Save as XLSX, export the active sheet as ODS and reopen the ODS. The grade is still numeric.
 
 The menu and parameter controls are keyboard operable; Escape cancels a sheet dialog.
 The interface embeds Be Vietnam Pro with its OFL licence. Glyph checks cover 154 distinct
@@ -62,15 +63,15 @@ characters, including the entire Vietnamese precomposed block and decomposed mar
 
 `cargo xtask ci --no-skips` checks formatting, clippy, tests, layers, provenance, glyphs,
 guarded lints, command boundaries, feature reachability and translations. The full Windows
-run passes all ten checks (579 tests including doctests). UI tests drive controls through AccessKit and compare two drawings;
+run passes all ten checks (717 tests including doctests). UI tests drive controls through AccessKit and compare two drawings;
 engine tests cover selection consistency, undo and translated failures.
 
 The foundation checklist is 44/44 and the initial runnable-shell checklist is 39/39. The
 workbook-model checklist is 8/57 because its broader acceptance criteria still include
 defined names, complete styles, column widths and formula evaluation that have not landed.
 
-CEL-01.1, CEL-01.2, CEL-02.2, CEL-02.3, CEL-02.5, CEL-02.6 and CEL-03.7 are partial, with
-source/test evidence in the scope JSON. XLS/ODS/XLSB, legacy Vietnamese encodings,
+CEL-01.1, CEL-01.2, CEL-01.4, CEL-02.2, CEL-02.3, CEL-02.5, CEL-02.6, CEL-03.7 and CEL-03.8 are partial, with
+source/test evidence in the scope JSON. XLS/XLSB, full ODS fidelity, legacy Vietnamese encodings,
 advanced CSV typing, row/column operations, calculation/functions, advanced formatting, advanced Insert features,
 printing/PDF, AI and collaboration remain outstanding. Formula input currently reports
 unsupported instead of displaying an invented result. The full 48-row feature set is not complete.

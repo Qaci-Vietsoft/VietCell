@@ -67,3 +67,22 @@ fn reaches_insert_remove_hyperlink() {
     assert_eq!(count(&h), 0);
     assert_eq!(value_at(h.state(), "A1"), Value::text("Bảng điểm"));
 }
+#[test]
+fn reaches_insert_symbol() {
+    let mut h = crate::support::harness_over(crate::support::shell_with("A1", "Diện tích m"));
+    h.set_size(egui::vec2(1920.0, 900.0));
+    h.run();
+    h.get_by_role_and_label(egui::Role::Tab, &label("Insert"))
+        .click();
+    h.run();
+    h.get_by_label(&label("Insert symbol")).click();
+    h.run();
+    h.get_by_label("²").click();
+    h.run();
+    h.get_by_label(&label("Apply")).click();
+    h.run();
+    assert_eq!(value_at(h.state(), "A1"), Value::text("Diện tích m²"));
+    h.get_by_label(&label("Undo")).click();
+    h.run();
+    assert_eq!(value_at(h.state(), "A1"), Value::text("Diện tích m"));
+}

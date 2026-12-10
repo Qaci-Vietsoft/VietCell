@@ -114,7 +114,7 @@ is not done, however it looks on screen.
   its contrast requirement for the pairs used; verify a test asserts no colour literal outside
   the token module and that every foreground-on-background pair the shell draws meets 4.5:1 for
   text and 3:1 for glyphs.
-- [ ] 4.7 Implement the status area in `crates/ui/src/shell/status.rs` reporting a command's
+- [x] 4.7 Implement the status area in `crates/ui/src/shell/status.rs` reporting a command's
   outcome, satisfying the subset of `ui/application-shell`'s "The shell reports outcomes,
   including partial and unsupported ones"; verify a command returning `Partial` shows what was
   not done, one returning `Unsupported` says so, and a test asserts neither renders with the

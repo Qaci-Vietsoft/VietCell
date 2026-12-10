@@ -19,6 +19,9 @@ mod editing;
 mod history;
 
 #[cfg(test)]
+mod status;
+
+#[cfg(test)]
 mod documented;
 
 #[cfg(test)]

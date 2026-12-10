@@ -25,7 +25,7 @@
 "Parameter {name} has an unknown choice: {value}" = "Tham số {name} có lựa chọn không hợp lệ: {value}"
 "Parameter {name} requires {expected}; received {found}" = "Tham số {name} cần kiểu {expected}; đã nhận kiểu {found}"
 "Parameter {name}: {reason}" = "Tham số {name}: {reason}"
-"Partially completed: {done}. Not completed: {not_done}" = "Đã hoàn tất một phần: {done}. Chưa hoàn tất: {not_done}"
+"Partially completed: {done}. Not completed: {not_done}" = "Chỉ hoàn tất một phần: {done}. Chưa hoàn tất: {not_done}"
 "Redo" = "Làm lại"
 "Roll back undo group" = "Khôi phục nhóm hoàn tác"
 "Select a cell or range first" = "Chọn một ô hoặc vùng trước"

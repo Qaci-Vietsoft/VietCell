@@ -60,6 +60,22 @@ contributor knows they are their responsibility rather than assuming the suite c
 - `undo_is_reachable_by_a_control_as_well_as_by_the_keyboard` — clicking the control named
   "Hoàn tác" does what the shortcut does, so neither path is the only way in.
 
+## Asserted on the status area
+
+Read from the drawn text rather than from the accessibility tree, because the status area is
+prose and not a control: there is no widget name to ask for.
+
+- `a_partial_outcome_says_what_was_not_done_and_does_not_read_as_success` — the text names both
+  the part that was done and the part that was not, and contains none of the wording a completed
+  command gets.
+- `an_unsupported_outcome_says_so_and_does_not_read_as_success` — it says it is not supported and
+  says what, translated.
+- `a_completed_command_is_the_only_thing_that_reads_as_success` — a completed command does carry
+  that wording, so the two comparisons above are comparing against something real.
+- `an_unsupported_edit_reaches_the_status_area_from_a_real_command` — typing a formula is
+  declined by the registry rather than silently accepted, so the path is exercised end to end and
+  not only through a constructed outcome.
+
 ## Asserted on the interface source
 
 Some rules are about what the code may contain rather than about what it does, and reading the

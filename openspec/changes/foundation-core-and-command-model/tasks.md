@@ -109,7 +109,7 @@
 - [x] 4.1 Create `crates/i18n` (`vietcell-i18n`) with the `t!` macro and a catalogue loader
   keyed on English source text, falling back to the key on a miss; verify a missing translation
   returns the English text and that lookup never returns an empty string or an identifier.
-- [ ] 4.2 Implement named placeholder substitution in `crates/i18n/src/format.rs`; verify a
+- [x] 4.2 Implement named placeholder substitution in `crates/i18n/src/format.rs`; verify a
   translation may reorder `{count}` and `{sheet}` relative to English, and that a translation
   naming an undefined placeholder is reported and falls back to English for that string.
 - [ ] 4.3 Add the Vietnamese catalogue at `crates/i18n/locales/vi-VN.toml` covering every key

@@ -27,6 +27,10 @@
 //! `vietcell-core` is layer 0 too and therefore unreachable from here; the two are siblings, not
 //! a stack.
 
+pub mod format;
+
+pub use format::{Arguments, FormatError, Formatted};
+
 use std::collections::BTreeMap;
 use std::fmt;
 
@@ -204,6 +208,38 @@ impl Catalogue {
         }
     }
 
+    /// The text to show for a string that substitutes values.
+    ///
+    /// The translation is used when it can be filled in. When it names a value the English
+    /// source does not define -- a translator's typo -- the English source is filled in instead
+    /// and the problem is reported in the result, so the interface keeps working while the
+    /// repository check still fails on it.
+    pub fn translate_formatted(&self, english: &str, arguments: &Arguments) -> Formatted {
+        format::fill(english, self.translate(english), arguments)
+    }
+
+    /// The placeholders a translation uses that the English source does not define.
+    ///
+    /// What the repository check reads. Empty means the translation is fillable; `None` means
+    /// there is no translation to check.
+    ///
+    /// # Errors
+    ///
+    /// A [`FormatError`] when either template is malformed, which is itself a catalogue defect.
+    pub fn undefined_placeholders(
+        &self,
+        english: &str,
+    ) -> Result<Option<Vec<String>>, FormatError> {
+        if !self.has(english) {
+            return Ok(None);
+        }
+        let defined = format::placeholders(english)?;
+        let used = format::placeholders(self.translate(english))?;
+        Ok(Some(
+            used.into_iter().filter(|n| !defined.contains(n)).collect(),
+        ))
+    }
+
     /// Which of `keys` this catalogue translates and which it does not.
     ///
     /// The source-language catalogue covers everything by definition: its keys are its text.
@@ -292,18 +328,39 @@ fn looks_like_identifier(key: &str) -> bool {
 /// The key is the English source text and must be a literal, so the source scan that builds the
 /// catalogue of translatable strings can find it.
 ///
+/// The plain form borrows, so a label costs no allocation. The substituting form returns a
+/// [`Formatted`], whose `text` is what to show and whose `rejected` is the diagnostic a report
+/// wants; `Display` gives just the text.
+///
 /// ```
 /// use vietcell_i18n::{Catalogue, t};
 ///
-/// let catalogue = Catalogue::load("vi-VN", r#""Sheet" = "Trang tính""#).expect("a catalogue");
+/// let catalogue = Catalogue::load(
+///     "vi-VN",
+///     r#"
+/// "Sheet" = "Trang tính"
+/// "Deleted {count} rows from {sheet}" = "Khỏi {sheet} đã xoá {count} dòng"
+/// "#,
+/// )
+/// .expect("a catalogue");
+///
 /// assert_eq!(t!(catalogue, "Sheet"), "Trang tính");
 /// assert_eq!(t!(catalogue, "Untranslated"), "Untranslated");
+///
+/// // The Vietnamese translation puts the sheet first. The code does not care.
+/// let message = t!(catalogue, "Deleted {count} rows from {sheet}", count = 3, sheet = "Báo cáo");
+/// assert_eq!(message.text, "Khỏi Báo cáo đã xoá 3 dòng");
 /// ```
 #[macro_export]
 macro_rules! t {
     ($catalogue:expr, $english:literal) => {
         $crate::Catalogue::translate(&$catalogue, $english)
     };
+    ($catalogue:expr, $english:literal, $($name:ident = $value:expr),+ $(,)?) => {{
+        let arguments = $crate::Arguments::new()
+            $(.with(stringify!($name), $value))+;
+        $crate::Catalogue::translate_formatted(&$catalogue, $english, &arguments)
+    }};
 }
 
 #[cfg(test)]

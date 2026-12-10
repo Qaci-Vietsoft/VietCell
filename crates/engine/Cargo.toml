@@ -1,0 +1,16 @@
+[package]
+name = "vietcell-engine"
+version = "0.1.0"
+description = "The session: documents, the command registry, history. Every state change goes through a command."
+publish = false
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+vietcell-core = { path = "../core" }
+vietcell-i18n = { path = "../i18n" }

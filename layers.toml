@@ -1,0 +1,115 @@
+# VietCell's layer graph, declared rather than inferred.
+#
+# A crate may depend only on crates in strictly LOWER layers. `cargo xtask layers` checks this
+# file against the workspace manifests and fails on a same-layer edge, an upward edge, a
+# workspace crate with no assignment here, and any path from a crate below `ui-layer` to a crate
+# on the forbidden list.
+#
+# Levels are sparse on purpose: the gap at 4 leaves room to split layer 3 or 5 later without
+# renumbering everything above it.
+#
+# Crates listed here need not exist yet. The specification plans sixteen changes and each one
+# creates its crates when its turn comes, so this file is the whole intended architecture and
+# the check tolerates an entry whose crate is not in the workspace. The reverse is an error: a
+# workspace crate missing from this file fails the check.
+
+# The user-interface layer. No crate BELOW this level may reach a forbidden crate, which is what
+# keeps the engine usable headless and the interface replaceable.
+ui-layer = 6
+
+# Repository tooling. At or above `ui-layer` by number, but it presents nothing to a user: its
+# output goes to a contributor's terminal. Declared so the translation check can tell a label
+# from a diagnostic, instead of flagging every message xtask prints.
+tooling-layer = 8
+
+[[layer]]
+level = 0
+purpose = "Vocabulary and self-contained formats. Depends on nothing else in VietCell."
+crates = [
+  "vietcell-core",    # addresses, values, errors, date serials
+  "vietcell-i18n",    # translation system and locale catalogues
+  "vietcell-numfmt",  # number-format codes: parsing and formatting
+  "vietcell-pdf",     # PDF object writer and content streams
+]
+
+[[layer]]
+level = 1
+purpose = "Language and text processing over the layer-0 vocabulary."
+crates = [
+  "vietcell-formula",    # tokenizer and parser
+  "vietcell-functions",  # the function library
+  "vietcell-spell",      # Vietnamese spelling and tone-mark checking
+  "vietcell-python",     # sandboxed Python host for the formula language
+]
+
+[[layer]]
+level = 2
+purpose = "The document: what is stored, how it recalculates, how it is read and written."
+crates = [
+  "vietcell-model",  # workbook, sheets, cell storage, styles, tables
+  "vietcell-calc",   # dependency graph and evaluation
+  "vietcell-io",     # file formats, import and export, print layout
+]
+
+[[layer]]
+level = 3
+purpose = "Toolkit-free drawing: geometry and primitives, no surface and no window."
+crates = [
+  "vietcell-chart",  # chart layout and sparklines, emitting drawing primitives
+]
+
+[[layer]]
+level = 5
+purpose = "The session: documents, the command registry, history, and assistance over them."
+crates = [
+  "vietcell-engine",  # Session::execute, the command registry, undo history
+  "vietcell-assist",  # the assistant, which drives the engine through commands only
+]
+
+[[layer]]
+level = 6
+purpose = "Interfaces a person or an agent drives. The first level allowed a GUI toolkit."
+crates = [
+  "vietcell-ui",     # application shell, ribbon, grid, dialogs
+  "vietcell-agent",  # the agent interface and the control channel
+]
+
+[[layer]]
+level = 7
+purpose = "Binaries. Each wires one interface to the engine and owns its platform concerns."
+crates = [
+  "vietcell",      # apps/vietcell, the desktop application
+  "vietcell-cli",  # apps/vietcell-cli, headless and the agent entry point
+  "vietcell-web",  # apps/vietcell-web, the browser build
+]
+
+[[layer]]
+level = 8
+purpose = "Repository tooling. Not shipped, not depended on by any product crate."
+crates = [
+  "xtask",  # the checks in this file, provenance, translation coverage, ci
+]
+
+# Crates no layer below `ui-layer` may reach, directly or transitively. The specification states
+# these as categories rather than names so the toolkit stays a later decision; these are the
+# names in each category. Add a name here when a new one appears, never an exception below.
+[forbidden]
+
+gui-toolkit = [
+  "egui", "eframe", "iced", "slint", "druid", "gtk", "gtk4", "qt_widgets", "fltk",
+  "conrod_core", "xilem", "masonry", "cacao", "windows-ui",
+]
+
+windowing = [
+  "winit", "sdl2", "glfw", "tao", "wry", "raw-window-handle", "glutin",
+  "web-sys-window", "windows-sys-window",
+]
+
+graphics-surface = [
+  "wgpu", "glium", "glow", "ash", "metal", "vulkano", "softbuffer", "pixels",
+  "skia-safe", "cairo-rs",
+]
+
+native-dialog = [
+  "rfd", "native-dialog", "nfd", "tinyfiledialogs", "msgbox",
+]

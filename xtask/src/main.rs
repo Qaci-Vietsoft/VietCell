@@ -1,0 +1,73 @@
+//! Repository tasks: the checks that enforce what the specifications require.
+//!
+//! `ci` is the single command that runs every check; until a check exists it is reported as
+//! skipped, never as passed.
+
+mod assets;
+mod ci;
+mod i18n;
+mod layers;
+mod lints;
+
+use std::path::PathBuf;
+use std::process::ExitCode;
+
+const USAGE: &str = "\
+usage: cargo xtask <subcommand>
+
+subcommands:
+  layers    check the workspace against layers.toml
+  assets    check asset and dependency provenance against ATTRIBUTION.md
+  lints     check that no guarded lint is silenced instead of fixed
+  i18n-report   translation coverage, and hard-coded user-facing strings
+  ci        run every check; add --no-skips to fail on a check that did not run
+
+Run `cargo xtask` with no argument to see this message.
+";
+
+fn main() -> ExitCode {
+    let Some(subcommand) = std::env::args().nth(1) else {
+        print!("{USAGE}");
+        return ExitCode::SUCCESS;
+    };
+
+    match subcommand.as_str() {
+        "help" | "--help" | "-h" => {
+            print!("{USAGE}");
+            ExitCode::SUCCESS
+        }
+        "layers" => report("layers", layers::run(&repo_root().join("layers.toml"))),
+        "assets" => report("assets", assets::run(&repo_root())),
+        "lints" => report("lints", lints::run(&repo_root())),
+        "i18n-report" => report("i18n-report", i18n::run(&repo_root())),
+        "ci" => {
+            let no_skips = std::env::args().any(|a| a == "--no-skips");
+            report("ci", ci::run(&repo_root(), no_skips))
+        }
+        other => {
+            eprintln!("xtask: unknown subcommand `{other}`");
+            eprint!("{USAGE}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+/// Turn a check's outcome into an exit code. A check that could not run is a failure, never a
+/// silent pass.
+fn report<E: std::fmt::Display>(name: &str, outcome: Result<usize, E>) -> ExitCode {
+    match outcome {
+        Ok(0) => ExitCode::SUCCESS,
+        Ok(_) => ExitCode::FAILURE,
+        Err(error) => {
+            eprintln!("xtask {name}: {error}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+/// The repository root, which is xtask's parent directory. Derived from the manifest location
+/// rather than the working directory, so a subcommand behaves the same from anywhere.
+fn repo_root() -> PathBuf {
+    let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    manifest.parent().map_or(manifest.clone(), PathBuf::from)
+}

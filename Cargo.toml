@@ -1,0 +1,42 @@
+# VietCell workspace root.
+#
+# The lints here are the enforced half of platform/layering-and-build-constraints: they make
+# the no-unsafe and no-panic rules compile-time facts rather than review habits. See
+# docs/architecture.md for the layer table and the rules behind these settings.
+
+[workspace]
+resolver = "3"
+members = ["crates/core", "crates/engine", "crates/i18n", "xtask"]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.100"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/Qaci-Vietsoft/VietCell"
+
+# Declared here so a crate cannot pin a different version of something another crate already
+# uses, and so the provenance check sees one entry per dependency rather than several.
+[workspace.dependencies]
+# Default features, which is where `from_str` lives. Reading a catalogue or a policy file into a
+# map is the only thing VietCell asks of this crate, and that is the serde integration.
+toml = "1"
+
+# `forbid`, not `deny`: forbid also rejects a local `allow(unsafe_code)`, which is what the
+# "exemption attribute fails the build" scenario requires. VietCell declares no exempt module.
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+# Panicking constructs are denied, not merely warned. Tests are exempted through clippy.toml
+# rather than through `allow` attributes, so the suppression check can treat every such
+# attribute in the sources as a violation.
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+
+# The never-crash guard wraps command execution in `catch_unwind`, which only works while
+# panics unwind. Aborting on panic would turn a recoverable command failure into a lost
+# document.
+[profile.release]
+panic = "unwind"

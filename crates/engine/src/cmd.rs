@@ -1,0 +1,23 @@
+//! Commands: the only way engine state changes.
+//!
+//! A command is a declaration, not a function with a comment. [`spec::CommandSpec`] states its
+//! identifier, the English text of its label, where it appears, its keyboard shortcut, the
+//! parameters it takes, when it can run, whether it is undoable, whether it is recordable, and
+//! what it does. [`registry::Registry`] holds them and can be listed.
+//!
+//! Everything about a command that an interface, the command line or an agent needs is therefore
+//! *data*, which is what makes all three able to reach the same behaviour without any of them
+//! knowing about the others.
+
+pub mod outcome;
+pub mod params;
+pub mod registry;
+pub mod spec;
+
+pub use outcome::Outcome;
+pub use params::{ParamValue, ParamValues};
+pub use registry::{Registry, RegistryError};
+pub use spec::{
+    CommandId, CommandSpec, Enabled, IdError, MenuPath, ParamKind, ParamSpec, Recording, Shortcut,
+    State, Undo, Workspace,
+};

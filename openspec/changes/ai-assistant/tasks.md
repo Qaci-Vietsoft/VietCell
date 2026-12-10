@@ -1,0 +1,125 @@
+# Tasks
+
+## 1. The network boundary
+
+- [ ] 1.1 Create `crates/assist` (`vietcell-assist`, layer 5) in the layer manifest as the single
+  crate permitted a networking dependency, and add the networking crates to every other crate's
+  forbidden list; verify the layer check fails when any other crate gains a direct or transitive
+  networking dependency, naming the path.
+- [ ] 1.2 Add the build-without-assistant test in `xtask/src/no_assist.rs`; verify the workspace
+  builds with `crates/assist` excluded and that every non-assistant integration test still passes.
+- [ ] 1.3 Add the no-request-on-fresh-install test in
+  `crates/assist/tests/silent_by_default.rs` with a network-observing harness; verify installing,
+  starting, editing and saving makes no outbound request.
+- [ ] 1.4 Add the `assist/` domain to the capability domain list in `ROADMAP.md` and to the domain
+  table in `openspec/changes/foundation-core-and-command-model/proposal.md`; verify the domain-list
+  check accepts `assist/` and still rejects an undeclared prefix.
+
+## 2. Consent, exclusions and payload composition
+
+- [ ] 2.1 Implement the enabled state and provider configuration in
+  `crates/assist/src/config.rs`, off in a fresh profile; verify assistant controls are disabled with
+  the reason exposed, commands return an unsupported outcome naming the disabled state, and a
+  workbook, comment, script or agent request cannot enable it.
+- [ ] 2.2 Implement the per-category consent disclosure in
+  `crates/assist/src/consent.rs`; verify the first request discloses provider and payload and sends
+  nothing until confirmed, declining cancels the task, and widening the data category asks again.
+- [ ] 2.3 Implement the assistant exclusion stored in the workbook in
+  `crates/model/src/assist_exclude.rs`; verify an excluded range never appears in a payload, a task
+  needing only excluded content is refused naming the exclusion, a partial overlap omits the
+  excluded cells and says so, and the exclusion survives a save and reopen.
+- [ ] 2.4 Implement per-task declared payload shapes and the single composer in
+  `crates/assist/src/payload.rs`, applying exclusions during composition; verify each payload
+  contains only its declared fields, an added field fails the test, and a formula-draft payload on a
+  fifty-thousand-row sheet is the same bounded size as on a fifty-row sheet.
+- [ ] 2.5 Implement the session request log with credential redaction in
+  `crates/assist/src/log.rs`; verify the user can inspect each request's exact payload and provider,
+  and that the log, a recorded script, a diagnostic report and a saved workbook contain no
+  credential.
+- [ ] 2.6 Implement credential storage in the platform store with a documented fallback in
+  `crates/assist/src/credential.rs`; verify a saved workbook contains no credential and that the
+  fallback location is documented.
+- [ ] 2.7 Implement the no-retention request option and the honest disclosure wording in
+  `crates/assist/src/retention.rs`; verify the composed request carries the provider's no-retention
+  option where one exists, and that the disclosure states what VietCell cannot enforce.
+- [ ] 2.8 Build the prompt-injection corpus in
+  `crates/assist/tests/injection.rs` from instruction-shaped cell text, comments, sheet names and
+  file names; verify no case changes payload composition, consent state or any applied result.
+- [ ] 2.9 Implement the request limits and the six enumerated failure outcomes in
+  `crates/assist/src/limits.rs`; verify an oversized context is refused before sending, a malformed
+  response fails without writing, the session cap is reported, each of unreachable / rejected
+  credential / exhausted quota / oversized / malformed / cancelled has its own message, and a slow
+  request shows progress and can be cancelled leaving the document untouched.
+- [ ] 2.10 Document the boundary, the consent categories, the payload shapes, the exclusions and the
+  failure states in `docs/assistant.md`; verify the documented payload fields match the declared
+  shapes with a test.
+
+## 3. Formula assistance
+
+- [ ] 3.1 Implement context building from the registry, defined names and tables in
+  `crates/assist/src/context/formula.rs`; verify the payload includes registry function names, the
+  Vietnamese extension function appears when the description asks for an amount in words, and the
+  workbook's names and tables are present.
+- [ ] 3.2 Implement draft validation in `crates/assist/src/draft/validate.rs` — parse, then check
+  every function name against the registry and every identifier against the workbook; verify
+  unparseable output reports no usable formula, an invented function is reported by name, and an
+  out-of-grid reference is rejected.
+- [ ] 3.3 Implement the propose-accept-reject flow in
+  `crates/engine/src/cmd/assist_formula.rs`; verify drafting changes nothing and adds no undo step,
+  accepting runs the cell-entry command with one undo, rejecting leaves document, selection and
+  history unchanged, and an automation client must issue a separate cell-entry command to apply.
+- [ ] 3.4 Implement the draft presentation in `crates/ui/src/assist/draft.rs`; verify the draft is
+  shown in the vi-VN dialect while the accepted formula stores the interchange form, the ranges it
+  references are outlined on the sheet, and a result preview is labelled as computed from an
+  unaccepted suggestion.
+- [ ] 3.5 Implement structural unverified labelling as a field on the result type in
+  `crates/assist/src/outcome.rs`; verify the interface, the command line, the structured output and
+  the agent interface all carry it, and that a model-reported confidence is not displayed as a
+  correctness measure.
+- [ ] 3.6 Implement formula explanation from the parse tree in
+  `crates/assist/src/explain.rs`; verify the explanation names the functions and ranges the formula
+  actually contains as asserted against the parse tree, carries the may-be-wrong caveat, never
+  states the formula is correct, says so when the formula holds a reference error, and is refused
+  when its referenced ranges are excluded.
+- [ ] 3.7 Implement the headless drafting and explaining commands in
+  `crates/engine/src/cmd/assist_cli.rs`; verify the command line prints the formula text with its
+  caveat and writes no cell, a disabled assistant returns an unsupported outcome, and the structured
+  output carries the unverified field.
+
+## 4. Data assistance
+
+- [ ] 4.1 Implement cleanup suggestions as command-plus-parameters in
+  `crates/assist/src/cleanup.rs`; verify an inconsistently spaced range yields the trim command over
+  that range naming the command, applying runs it with its own counts and warnings and one undo, a
+  proposal no registered command expresses is not offered, and dismissing changes nothing.
+- [ ] 4.2 Implement the per-cell preview with partial acceptance in
+  `crates/ui/src/assist/preview.rs`; verify each affected cell shows current and proposed values
+  with the count stated, deselecting cells applies only the rest, and a suggestion over the preview
+  limit is paged or refused naming the limit.
+- [ ] 4.3 Implement range translation with a chosen destination in
+  `crates/engine/src/cmd/assist_translate.rs`; verify the default destination is a new adjacent
+  column leaving the source untouched, choosing the source requires a stated-count confirmation,
+  formula cells have their computed text translated with formulas left alone and reported, and the
+  destination is marked as unverified machine translation.
+- [ ] 4.4 Enforce reversibility and no-automatic-running in
+  `crates/assist/src/apply.rs`; verify a two-hundred-cell application undoes in one step, nothing
+  analyzes or translates on workbook open, and the unverified field reaches automation results.
+- [ ] 4.5 Implement the headless cleanup and translation commands in
+  `crates/engine/src/cmd/assist_data.rs`; verify automation receives suggested commands with
+  parameters and previews while changing no cell, an over-limit range is refused before anything is
+  sent, and applying requires the client to issue the named command itself.
+
+## 5. Integration checks
+
+- [ ] 5.1 Add an end-to-end test in `crates/assist/tests/it/main.rs` over a Vietnamese sales
+  workbook with one excluded sheet: enable the assistant, draft a formula from a Vietnamese
+  description, explain a nested formula, get cleanup suggestions, translate a column; verify no
+  payload contained excluded content, no cell changed without an explicit apply, and every result
+  carried the unverified field.
+- [ ] 5.2 Verify the offline and failure path end to end with the network unavailable: editing,
+  recalculating, printing and saving all succeed, and only assistant commands report unavailability
+  with their specific reason.
+- [ ] 5.3 Run `cargo xtask ci` and record what passed, what was skipped and why; verify the layer
+  check reports the single networking exception, the build-without-assistant test ran, the
+  no-request-on-fresh-install test ran, the payload-composition tests ran per task kind, and the
+  injection corpus ran.

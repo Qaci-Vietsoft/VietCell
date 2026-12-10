@@ -1,0 +1,5 @@
+# `cargo xtask <subcommand>` runs the repository tasks. The alias exists so the checks are
+# invoked the same way everywhere -- locally, in `cargo xtask ci`, and in continuous
+# integration -- without anyone needing to know where the tool lives.
+[alias]
+xtask = "run --quiet --package xtask --"

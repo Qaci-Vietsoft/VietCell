@@ -66,7 +66,7 @@ for cell storage. The rest of `workbook-model-and-editing` is not required.
 
 ## 3. The interface test harness, before there is interface to test
 
-- [ ] 3.1 Add the harness wiring in `crates/ui/tests/it/main.rs` so a test can construct the
+- [x] 3.1 Add the harness wiring in `crates/ui/tests/it/main.rs` so a test can construct the
   interface, send keyboard and pointer input, and read what was drawn with no display present;
   verify a test that types into a cell and reads the result passes with the display unset.
 - [ ] 3.2 Add accessibility-tree assertions in `crates/ui/tests/it/accessibility.rs` reading each

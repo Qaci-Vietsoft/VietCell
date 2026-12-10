@@ -44,3 +44,127 @@ pub fn install(ctx: &egui::Context) {
             .insert(TextStyle::Monospace, FontId::monospace(14.0));
     });
 }
+
+/// Every colour the shell draws as text or as a glyph.
+pub const FOREGROUNDS: [(&str, Color32); 7] = [
+    ("TEXT", TEXT),
+    ("MUTED_TEXT", MUTED_TEXT),
+    ("PRIMARY", PRIMARY),
+    ("APP_TINT", APP_TINT),
+    ("ERROR", ERROR),
+    ("WARNING", WARNING),
+    ("SUCCESS", SUCCESS),
+];
+
+/// Every colour a foreground is drawn on.
+pub const BACKGROUNDS: [(&str, Color32); 3] =
+    [("BACKGROUND", BACKGROUND), ("CARD", CARD), ("MUTED", MUTED)];
+
+/// Relative luminance, as WCAG 2.1 defines it.
+fn luminance(colour: Color32) -> f64 {
+    let channel = |value: u8| {
+        let value = f64::from(value) / 255.0;
+        if value <= 0.03928 {
+            value / 12.92
+        } else {
+            ((value + 0.055) / 1.055).powf(2.4)
+        }
+    };
+    0.2126 * channel(colour.r()) + 0.7152 * channel(colour.g()) + 0.0722 * channel(colour.b())
+}
+
+/// The contrast ratio between two colours, as WCAG 2.1 defines it: 1.0 for two identical
+/// colours, 21.0 for black on white.
+pub fn contrast(a: Color32, b: Color32) -> f64 {
+    let (first, second) = (luminance(a), luminance(b));
+    let (lighter, darker) = if first >= second {
+        (first, second)
+    } else {
+        (second, first)
+    };
+    (lighter + 0.05) / (darker + 0.05)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Colour constants that are neither a foreground nor a background, with the reason. A
+    /// constant absent from here and from the two lists fails
+    /// `every_colour_token_is_covered_by_a_contrast_check`.
+    const NOT_A_TEXT_PAIR: [&str; 1] = [
+        // A 1px divider between blocks, not an input boundary and never a glyph. The shared
+        // design system records it at 1.32:1 against the card and says so; relying on it for a
+        // control boundary is what the note there warns against.
+        "BORDER",
+    ];
+
+    #[test]
+    fn the_contrast_formula_matches_its_two_fixed_points() {
+        let black = Color32::from_rgb(0, 0, 0);
+        let white = Color32::from_rgb(255, 255, 255);
+        assert!(
+            (contrast(black, white) - 21.0).abs() < 0.01,
+            "black on white is 21:1, got {}",
+            contrast(black, white),
+        );
+        assert!(
+            (contrast(TEXT, TEXT) - 1.0).abs() < 0.001,
+            "a colour on itself is 1:1",
+        );
+        assert!(
+            (contrast(black, white) - contrast(white, black)).abs() < 0.001,
+            "the ratio does not depend on which way round the pair is given",
+        );
+    }
+
+    #[test]
+    fn every_foreground_on_every_background_is_legible() {
+        let mut checked = 0usize;
+        for (fg_name, fg) in FOREGROUNDS {
+            for (bg_name, bg) in BACKGROUNDS {
+                let ratio = contrast(fg, bg);
+                assert!(
+                    ratio >= 4.5,
+                    "{fg_name} on {bg_name} is {ratio:.2}:1, below the 4.5:1 text requirement",
+                );
+                assert!(
+                    ratio >= 3.0,
+                    "{fg_name} on {bg_name} is {ratio:.2}:1, below the 3:1 glyph requirement",
+                );
+                checked += 1;
+            }
+        }
+        assert_eq!(checked, 21, "every pair of the two lists was checked");
+    }
+
+    #[test]
+    fn every_colour_token_is_covered_by_a_contrast_check() {
+        const SOURCE: &str = include_str!("theme.rs");
+        let declared: Vec<&str> = SOURCE
+            .lines()
+            .filter_map(|line| line.trim().strip_prefix("pub const "))
+            .filter(|rest| rest.contains(": Color32"))
+            .filter_map(|rest| rest.split(':').next())
+            .collect();
+        assert!(
+            declared.len() >= 11,
+            "the extractor found {} colour tokens, fewer than exist, so this check would pass \
+             without covering them",
+            declared.len(),
+        );
+        let uncovered: Vec<&&str> = declared
+            .iter()
+            .filter(|name| {
+                !FOREGROUNDS.iter().any(|(listed, _)| listed == *name)
+                    && !BACKGROUNDS.iter().any(|(listed, _)| listed == *name)
+                    && !NOT_A_TEXT_PAIR.contains(name)
+            })
+            .collect();
+        assert!(
+            uncovered.is_empty(),
+            "these colour tokens are in neither contrast list nor recorded as not being a text \
+             pair, so nothing checks they are legible: {uncovered:?}",
+        );
+    }
+}

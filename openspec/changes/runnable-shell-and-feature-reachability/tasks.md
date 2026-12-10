@@ -109,7 +109,7 @@ is not done, however it looks on screen.
 - [x] 4.5 Implement undo and redo as interface paths to the existing history commands in
   `crates/ui/src/shell/history.rs`; verify typing a value then undoing restores the previous cell
   content and selection, redo reapplies it, and both are reachable by keyboard and by a control.
-- [ ] 4.6 Implement the colour and metric tokens the shell needs in `crates/ui/src/theme.rs`,
+- [x] 4.6 Implement the colour and metric tokens the shell needs in `crates/ui/src/theme.rs`,
   satisfying the subset of `ui/theming`'s "Every interface colour comes from a named token" and
   its contrast requirement for the pairs used; verify a test asserts no colour literal outside
   the token module and that every foreground-on-background pair the shell draws meets 4.5:1 for

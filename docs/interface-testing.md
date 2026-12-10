@@ -69,6 +69,11 @@ happens to exercise.
 - `the_interface_changes_the_document_only_through_session_execute` — of everything the shell asks
   of its session, only `execute` may change anything. A control that bypassed the command layer
   would work on screen and be unreachable from automation, which is the failure this prevents.
+- `no_colour_is_written_outside_the_token_module` — no colour literal appears anywhere but
+  `theme.rs`, so a theme can change every colour the shell draws. Contrast itself is asserted in
+  `theme.rs`: every one of the seven foregrounds on each of the three backgrounds clears 4.5:1,
+  and a colour token in neither list must be recorded as not being a text pair, which is where
+  the 1px divider is accounted for.
 
 ## Compared as drawn output
 

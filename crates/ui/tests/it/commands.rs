@@ -72,3 +72,62 @@ fn the_interface_changes_the_document_only_through_session_execute() {
          command layer and automation cannot do what the interface does: {outside:?}",
     );
 }
+
+/// Ways a colour can be written literally rather than taken from a token.
+const COLOUR_LITERALS: [&str; 6] = [
+    "Color32::from_rgb",
+    "Color32::from_rgba",
+    "Color32::from_gray",
+    "Color32::WHITE",
+    "Color32::BLACK",
+    "Color32::RED",
+];
+
+#[test]
+fn no_colour_is_written_outside_the_token_module() {
+    let directory = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+    let mut offenders = Vec::new();
+    let mut scanned = 0usize;
+    let mut stack = vec![directory];
+    while let Some(dir) = stack.pop() {
+        let entries = match std::fs::read_dir(&dir) {
+            Ok(entries) => entries,
+            Err(e) => unreachable!("the crate's own sources must be readable: {e}"),
+        };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                stack.push(path);
+                continue;
+            }
+            if path.extension().and_then(|e| e.to_str()) != Some("rs") {
+                continue;
+            }
+            // The token module is where the colours live, so it is the one place they are written.
+            if path.file_name().and_then(|n| n.to_str()) == Some("theme.rs") {
+                continue;
+            }
+            let source = match std::fs::read_to_string(&path) {
+                Ok(source) => source,
+                Err(e) => unreachable!("{}: {e}", path.display()),
+            };
+            scanned += 1;
+            for (number, line) in source.lines().enumerate() {
+                for literal in COLOUR_LITERALS {
+                    if line.contains(literal) {
+                        offenders.push(format!("{}:{} {literal}", path.display(), number + 1));
+                    }
+                }
+            }
+        }
+    }
+    assert!(
+        scanned >= 5,
+        "only {scanned} source file(s) were scanned, so this check covers almost nothing",
+    );
+    assert!(
+        offenders.is_empty(),
+        "a colour is written here instead of taken from the token module, so a theme cannot \
+         change it: {offenders:?}",
+    );
+}

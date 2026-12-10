@@ -34,11 +34,10 @@
 - [ ] 1.6 Add `.github/workflows/ci.yml` running `cargo xtask ci` on push and pull request;
   verify the workflow file is valid with `actionlint` and that a deliberately failing branch
   reports red. **Deliberately still open.** The file is written and committed, running
-  `cargo xtask ci --no-skips` on an ubuntu and a windows runner, and its YAML parses. Neither
-  half of the verification has been done: `actionlint` is not installed on the development
-  machine, and no run can be shown red or green because this work sits on a branch of a fork
-  and GitHub Actions is not enabled for it. Tick this task when the workflow has run on the
-  upstream repository and a deliberately failing branch has been shown to report red.
+  `cargo xtask ci --no-skips` on ubuntu and windows runners, and its YAML parses. Upstream
+  Actions has now run: the observed baseline runs were red because the translation check
+  skipped. This revision passes the checks locally but has not run on Actions. `actionlint`
+  and a verified deliberate failing-branch run remain outstanding; see `verification.md`.
 - [x] 1.7 Write `docs/architecture.md` recording the layer table, the forbidden-dependency
   rule, the no-`unsafe` and no-panic rules, and the clean-room provenance rules; verify every
   crate named in the doc exists in `layers.toml` with a test in `xtask` that compares the two.
@@ -112,20 +111,19 @@
 - [x] 4.2 Implement named placeholder substitution in `crates/i18n/src/format.rs`; verify a
   translation may reorder `{count}` and `{sheet}` relative to English, and that a translation
   naming an undefined placeholder is reported and falls back to English for that string.
-- [ ] 4.3 Add the Vietnamese catalogue at `crates/i18n/locales/vi-VN.toml` covering every key
+- [x] 4.3 Add the Vietnamese catalogue at `crates/i18n/locales/vi-VN.toml` covering every key
   this change introduces; verify the coverage check reports vi-VN at 100% for the keys that
-  exist so far. **Do this after group 6.** This change's user-facing strings are the command
-  labels and the session messages, which groups 5 and 6 create; there are no `t!` call sites
-  before them, so doing it now would add an empty file and a check that passes by having
-  nothing to check. Task 4.4 lands the check first, so the catalogue is forced to keep up with
-  the strings as they arrive rather than being retrofitted.
+  exist so far. **Landed incrementally during group 6**, once real command labels and session
+  messages existed: 52 keys, vi-VN 100%, no empty-scope pass. Declarations use `t!("key")` and
+  presentation looks them up in the user's catalogue. Remaining panic diagnostics must land
+  with their translations before task 6.6 is complete; task 4.4's gate checks new keys.
 - [x] 4.4 Implement `xtask i18n-report` in `xtask/src/i18n.rs` extracting `t!` keys from the
   source, reporting per-language coverage and listing missing keys, plus a check that fails on a
   user-facing literal string presented outside `t!`; verify a fixture with a hard-coded label
   fails and names the string and its location. **Known consequence:** with no `t!` call site, no
   catalogue and no user-facing crate yet, the check honestly reports *skipped*, so
-  `cargo xtask ci --no-skips` — which is what `.github/workflows/ci.yml` runs — fails until
-  task 4.3 lands a catalogue after group 6. That is the accurate state of the project rather
+  `cargo xtask ci --no-skips` — which is what `.github/workflows/ci.yml` runs — originally failed
+  until task 4.3 supplied real keys and their catalogue. That was the accurate state rather
   than a defect to work around: making the check pass on an empty scope would be the
   "skipped reported as passed" outcome the specification forbids. Task 7.2 requires this check
   to report passed, which is what closes it.
@@ -139,47 +137,47 @@
   (id, label key, menu, shortcut, parameter schema, enabled predicate, undoable, recordable,
   run) and `cmd/registry.rs` holding the enumerable registry; verify a test asserts every
   registered id is unique and that the registry can be listed with labels and parameters.
-- [ ] 5.2 Implement the `Param` value type and schema validation in `crates/engine/src/cmd/
+- [x] 5.2 Implement the `Param` value type and schema validation in `crates/engine/src/cmd/
   params.rs` with infallible typed accessors after validation; verify a missing required
   parameter fails naming it with the document unchanged, an omitted optional parameter applies
   its documented default and reports which default was used, and a wrong-typed parameter fails
   at the boundary before `run`.
-- [ ] 5.3 Implement `CommandOutcome` in `crates/engine/src/cmd/outcome.rs` with `Done`,
+- [x] 5.3 Implement `CommandOutcome` in `crates/engine/src/cmd/outcome.rs` with `Done`,
   `DoneWithWarnings`, `Partial`, `Unsupported`, `Failed` and the optional dialog request; verify
   a test asserts `Unsupported` and `Partial` cannot be rendered as success by the shared
   formatter used by the command line and the agent interface.
-- [ ] 5.4 Implement `Session::execute` in `crates/engine/src/session/execute.rs` doing lookup,
+- [x] 5.4 Implement `Session::execute` in `crates/engine/src/session/execute.rs` doing lookup,
   enablement check, parameter validation then `run`; verify executing a disabled command fails
   with its reason and leaves the document unchanged, and that a programmatic call with full
   parameters never produces a dialog request.
-- [ ] 5.5 Add the deprecation-alias table in `crates/engine/src/cmd/registry.rs` mapping retired
+- [x] 5.5 Add the deprecation-alias table in `crates/engine/src/cmd/registry.rs` mapping retired
   ids to current ones; verify an aliased id executes the current command and reports the alias
   in the result.
-- [ ] 5.6 Add a boundary check to `xtask` that fails when document state is mutated outside the
+- [x] 5.6 Add a boundary check to `xtask` that fails when document state is mutated outside the
   command layer; verify a fixture call site outside `cmd/` fails the check and is named.
-- [ ] 5.7 Document the command contract, the id naming rule and the outcome variants in
+- [x] 5.7 Document the command contract, the id naming rule and the outcome variants in
   `docs/commands.md`; verify the doc's example invocation runs through `Session::execute` in a
   doc test.
 
 ## 6. Session, documents and history
 
-- [ ] 6.1 Implement `Session` with multiple documents, an active document and per-document
+- [x] 6.1 Implement `Session` with multiple documents, an active document and per-document
   selection in `crates/engine/src/session/mod.rs`; verify an edit in one document is unaffected
   by undo in another, that changing the selection leaves a saved document reported as saved, and
   that a two-area selection applies a command to both areas.
-- [ ] 6.2 Implement copy-on-write document snapshots and the undo/redo stacks in
+- [x] 6.2 Implement copy-on-write document snapshots and the undo/redo stacks in
   `crates/engine/src/history.rs`; verify undo restores content and selection as they were before
   the command, redo reapplies it, a new change clears redo, and undo with empty history is
   disabled rather than failing.
-- [ ] 6.3 Implement undo groups (`grouped`, `group_begin`, `group_end`, `group_rollback`) in
+- [x] 6.3 Implement undo groups (`grouped`, `group_begin`, `group_end`, `group_rollback`) in
   `crates/engine/src/history/group.rs`; verify twenty grouped edits undo as one step, that undo
   and redo are disabled while a group is open, and that a failure at the tenth edit reverts all
   ten and leaves no undo step.
-- [ ] 6.4 Implement `abort_groups` and the `automate.stopAction` command in
+- [x] 6.4 Implement `abort_groups` and the `automate.stopAction` command in
   `crates/engine/src/cmd/automate.rs`, marked non-recordable; verify an abandoned open group is
   rolled back so undo works again, the user-facing message is translated, and a recording made
   while stopping does not contain the stop command.
-- [ ] 6.5 Implement the history retention budget (step limit plus estimated retained content,
+- [x] 6.5 Implement the history retention budget (step limit plus estimated retained content,
   newest step always undoable) in `crates/engine/src/history/budget.rs`; verify the oldest step
   is trimmed at the step limit and that one step larger than the whole budget stays undoable
   while older steps are trimmed.
@@ -188,12 +186,12 @@
   pre-run snapshot; verify a command that panics mid-edit leaves all three unchanged and returns
   `Failed` naming the command, that the next command still runs, and that a group opened before
   the panic still undoes to its start.
-- [ ] 6.7 Implement the modified flag and the close decision in
+- [x] 6.7 Implement the modified flag and the close decision in
   `crates/engine/src/session/lifecycle.rs`; verify a successful save clears the flag, an
   interface close on a modified document asks in the interface language and discards nothing,
   and an automation close without an explicit discard choice fails saying the choice is
   required.
-- [ ] 6.8 Document the history model, the group semantics and the stated budget figures in
+- [x] 6.8 Document the history model, the group semantics and the stated budget figures in
   `docs/history.md`; verify the figures in the doc match the constants, with a test comparing
   them.
 
@@ -203,9 +201,12 @@
   end to end (open, typed entry in vi-VN, grouped edits, a panicking command, undo back to
   empty) and asserting the document is byte-identical to its initial state; verify it passes
   under both the 1900 and 1904 date systems.
-- [ ] 7.2 Run `cargo xtask ci` and record in the change what passed, what was skipped and why;
+- [x] 7.2 Run `cargo xtask ci` and record in the change what passed, what was skipped and why;
   verify the layer check, the provenance check, the translation check and the boundary check all
   report passed, not skipped.
-- [ ] 7.3 Confirm no crate below layer 6 resolves a GUI, windowing, graphics-surface or dialog
+- [x] 7.3 Confirm no crate below layer 6 resolves a GUI, windowing, graphics-surface or dialog
   dependency by building the engine and everything below it alone; verify `cargo tree` for that
   subset contains no crate on the forbidden list.
+
+Verification for the completed tasks, known limits and the remaining panic/group decision are
+recorded in [verification.md](verification.md). The change remains open.

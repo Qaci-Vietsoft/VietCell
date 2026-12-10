@@ -5,12 +5,194 @@
 //! range", and a `Result` cannot carry "we do not implement that yet" without calling it an
 //! error, which it is not — the command understood the request perfectly and declined it.
 //!
-//! The shared formatter that makes the distinction impossible to lose on the way to a screen is
-//! the next task's work; this module is the shape it formats.
+//! [`CommandOutcome::format`] is the shared presentation contract for GUI, CLI and agents.
 
 use core::fmt;
 
 use vietcell_core::addr::RangeAddr;
+use vietcell_i18n::{Catalogue, t};
+
+use super::params::{AppliedDefault, ParamError};
+use super::spec::ParamSpec;
+
+/// A request for the interface to collect parameters, not an engine-owned dialog.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum UiRequest {
+    Dialog {
+        command: String,
+        title: &'static str,
+        params: Vec<ParamSpec>,
+    },
+}
+
+/// Which deprecated identifier this invocation used.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AliasUse {
+    pub retired: String,
+    pub current: String,
+}
+
+/// One result, with the execution metadata shared by every client.
+#[derive(Clone, Debug, PartialEq)]
+pub struct CommandOutcome {
+    pub outcome: Outcome,
+    pub ui_request: Option<UiRequest>,
+    pub defaults: Vec<AppliedDefault>,
+    pub alias: Option<AliasUse>,
+    pub diagnostic: Option<Diagnostic>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Diagnostic {
+    Parameter(ParamError),
+    UnknownCommand(String),
+}
+
+/// Machine status is never translated; visible explanations always are.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FormattedOutcome {
+    pub status: &'static str,
+    pub text: String,
+    pub warnings: Vec<String>,
+    pub is_success: bool,
+    pub exit_code: i32,
+    pub dialog_title: Option<String>,
+}
+
+impl From<Outcome> for CommandOutcome {
+    fn from(outcome: Outcome) -> Self {
+        Self {
+            outcome,
+            ui_request: None,
+            defaults: Vec::new(),
+            alias: None,
+            diagnostic: None,
+        }
+    }
+}
+
+impl CommandOutcome {
+    pub fn failed(reason: impl Into<String>) -> Self {
+        Outcome::failed(reason).into()
+    }
+    pub fn parameter_error(error: ParamError) -> Self {
+        let mut result = Self::failed(error.to_string());
+        result.diagnostic = Some(Diagnostic::Parameter(error));
+        result
+    }
+    pub fn unknown_command(id: &str) -> Self {
+        let mut result = Self::failed(format!("Unknown command: {id}"));
+        result.diagnostic = Some(Diagnostic::UnknownCommand(id.to_owned()));
+        result
+    }
+
+    pub fn format(&self, catalogue: &Catalogue) -> FormattedOutcome {
+        let text = match &self.outcome {
+            Outcome::Done => t!(catalogue, "Completed").to_owned(),
+            Outcome::DoneWithWarnings { .. } => t!(catalogue, "Completed with warnings").to_owned(),
+            Outcome::Partial { done, not_done, .. } => {
+                t!(
+                    catalogue,
+                    "Partially completed: {done}. Not completed: {not_done}",
+                    done = done,
+                    not_done = not_done
+                )
+                .text
+            }
+            Outcome::Unsupported { what } => {
+                t!(
+                    catalogue,
+                    "Not supported: {reason}",
+                    reason = catalogue.translate(what)
+                )
+                .text
+            }
+            Outcome::Failed { reason } => {
+                t!(
+                    catalogue,
+                    "Failed: {reason}",
+                    reason = catalogue.translate(reason)
+                )
+                .text
+            }
+        };
+        let text = match &self.diagnostic {
+            Some(Diagnostic::Parameter(error)) => error.format(catalogue),
+            Some(Diagnostic::UnknownCommand(id)) => {
+                t!(catalogue, "Unknown command: {command}", command = id).text
+            }
+            None => text,
+        };
+        let waiting = self.ui_request.is_some();
+        let text = if waiting {
+            t!(catalogue, "Input is required before this command can run").to_owned()
+        } else {
+            text
+        };
+        let mut warnings: Vec<String> = self
+            .outcome
+            .warnings()
+            .iter()
+            .map(|warning| {
+                let message = catalogue.translate(warning.message);
+                match &warning.about {
+                    Some(about) => {
+                        t!(
+                            catalogue,
+                            "{message}: {about}",
+                            message = message,
+                            about = about
+                        )
+                        .text
+                    }
+                    None => message.to_owned(),
+                }
+            })
+            .collect();
+        for default in &self.defaults {
+            warnings.push(
+                t!(
+                    catalogue,
+                    "Default applied: {name} = {value}",
+                    name = &default.name,
+                    value = default.value.interchange_text()
+                )
+                .text,
+            );
+        }
+        if let Some(alias) = &self.alias {
+            warnings.push(
+                t!(
+                    catalogue,
+                    "Deprecated command {retired}; used {current}",
+                    retired = &alias.retired,
+                    current = &alias.current
+                )
+                .text,
+            );
+        }
+        FormattedOutcome {
+            status: if waiting {
+                "input-required"
+            } else {
+                self.outcome.kind()
+            },
+            text,
+            warnings,
+            is_success: !waiting && self.outcome.is_complete(),
+            exit_code: if waiting {
+                2
+            } else if self.outcome.is_complete() {
+                0
+            } else {
+                1
+            },
+            dialog_title: self.ui_request.as_ref().map(|request| match request {
+                UiRequest::Dialog { title, .. } => catalogue.translate(title).to_owned(),
+            }),
+        }
+    }
+}
 
 /// Something worth telling the user that did not stop the command.
 ///

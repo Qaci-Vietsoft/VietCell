@@ -3,9 +3,10 @@
 VietCell is a self-reliant spreadsheet application written in pure Rust, targeting Microsoft
 Excel's documented behaviour as its parity goal, with Vietnamese (vi-VN) as a first-class locale.
 
-This repository currently holds **specifications only** — no implementation. Every change below is
-a complete OpenSpec change (proposal, spec deltas, design, tasks) and validates under
-`openspec validate <name> --strict`.
+The Rust foundation is being implemented; the desktop application has not been built yet.
+Every change below has OpenSpec planning artifacts (proposal, spec deltas, design, tasks).
+Implementation progress is recorded in its task list. Shared VietSoft design and launcher
+constraints are reconciled in [`docs/vietsoft-integration.md`](docs/vietsoft-integration.md).
 
 ## Project constraints
 
@@ -176,7 +177,7 @@ openspec validate <change> --strict    # must stay clean
 openspec validate --specs --strict     # main specs must stay clean
 ```
 
-Implementation starts with the OpenSpec apply workflow on change 1, which must land whole: every
+Implementation is in progress through the OpenSpec apply workflow on change 1, which must land whole: every
 later change calls its types and its command entry point.
 
 A workable order, accounting for the deferred tasks above:

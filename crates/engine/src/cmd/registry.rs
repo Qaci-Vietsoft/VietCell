@@ -13,18 +13,25 @@ use std::fmt;
 
 use vietcell_i18n::Catalogue;
 
+use super::outcome::AliasUse;
 use crate::cmd::spec::{CommandId, CommandSpec, Enabled, ParamSpec, State};
 
 /// Why a command could not be registered.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum RegistryError {
     /// Something is already registered under that identifier.
-    DuplicateId { id: CommandId },
+    DuplicateId {
+        id: CommandId,
+    },
+    InvalidAlias {
+        reason: String,
+    },
 }
 
 impl fmt::Display for RegistryError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::InvalidAlias { reason } => f.write_str(reason),
             Self::DuplicateId { id } => write!(
                 f,
                 "`{id}` is already registered; two commands cannot share an identifier, because \
@@ -83,6 +90,7 @@ impl ParamListing {
 #[derive(Clone, Debug, Default)]
 pub struct Registry {
     commands: BTreeMap<CommandId, CommandSpec>,
+    aliases: BTreeMap<String, CommandId>,
 }
 
 impl Registry {
@@ -99,7 +107,7 @@ impl Registry {
     /// identifier. The earlier command is kept, so a registration mistake cannot quietly
     /// replace working behaviour.
     pub fn register(&mut self, spec: CommandSpec) -> Result<(), RegistryError> {
-        if self.commands.contains_key(&spec.id) {
+        if self.commands.contains_key(&spec.id) || self.aliases.contains_key(spec.id.as_str()) {
             return Err(RegistryError::DuplicateId { id: spec.id });
         }
         self.commands.insert(spec.id.clone(), spec);
@@ -132,6 +140,44 @@ impl Registry {
     /// agent address one.
     pub fn find(&self, id: &str) -> Option<&CommandSpec> {
         self.commands.values().find(|spec| spec.id.as_str() == id)
+    }
+
+    /// Alias targets must already be canonical commands. This forbids cycles and dangling ids.
+    pub fn add_alias(&mut self, retired: &str, current: &str) -> Result<(), RegistryError> {
+        CommandId::new(retired).map_err(|e| RegistryError::InvalidAlias {
+            reason: e.to_string(),
+        })?;
+        if self.find(retired).is_some() || self.aliases.contains_key(retired) {
+            return Err(RegistryError::InvalidAlias {
+                reason: format!("`{retired}` is already registered"),
+            });
+        }
+        let target = self
+            .find(current)
+            .ok_or_else(|| RegistryError::InvalidAlias {
+                reason: format!("`{current}` is not a canonical command"),
+            })?
+            .id
+            .clone();
+        self.aliases.insert(retired.to_owned(), target);
+        Ok(())
+    }
+
+    /// Resolve a canonical or retired id; the invocation reports any alias that it used.
+    pub fn resolve(&self, id: &str) -> Option<(&CommandSpec, Option<AliasUse>)> {
+        if let Some(spec) = self.find(id) {
+            return Some((spec, None));
+        }
+        let target = self.aliases.get(id)?;
+        self.get(target).map(|spec| {
+            (
+                spec,
+                Some(AliasUse {
+                    retired: id.to_owned(),
+                    current: target.as_str().to_owned(),
+                }),
+            )
+        })
     }
 
     /// How many commands are registered.
@@ -219,7 +265,7 @@ impl Registry {
 mod tests {
     use super::*;
     use crate::cmd::outcome::Outcome;
-    use crate::cmd::params::ParamValues;
+    use crate::cmd::params::ValidatedParams;
     use crate::cmd::spec::{
         MenuPath, ParamKind, Recording, Shortcut, Undo, Workspace, always, needs_selection,
     };
@@ -231,7 +277,7 @@ mod tests {
         }
     }
 
-    fn run(_w: &mut dyn Workspace, _p: &ParamValues) -> Outcome {
+    fn run(_w: &mut dyn Workspace, _p: &ValidatedParams) -> Outcome {
         Outcome::Done
     }
 

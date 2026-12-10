@@ -24,6 +24,11 @@ The catalogue is an argument, not a global. Nothing reads an ambient language, b
 would make the same call produce different text depending on what ran before it, and would make
 two windows in different languages impossible.
 
+Declarations that store a key for later display use `t!("Close document")`. This returns the
+English literal and is valid in a constant command declaration. It does not translate at
+declaration time: registry listing and result formatting look up that key in the user's
+catalogue. The extractor recognises both forms, so a stored label cannot disappear from coverage.
+
 ## English source text is the key
 
 There is no separate identifier. `"Sheet already exists"` is both the English a reader sees and
@@ -145,12 +150,25 @@ Under `--no-skips`, a check that could not run is a failure. The translation che
 crate — rather than passing on an empty scope, which would be the one thing the project's own
 rules forbid: a check that did not run reported as passed.
 
+The foundation now declares real command/status keys and ships `vi-VN.toml`, so this check runs
+rather than skips. A missing Vietnamese catalogue is reported as missing keys. The catalogue
+gate also rejects malformed templates, unknown placeholders and omitted source placeholders;
+runtime formatting falls back to English for those strings. Reordering or repeating a named
+placeholder remains allowed.
+
+For a translator's sorted list of declared source keys:
+
+```
+cargo xtask i18n-report --keys
+```
+
 ## Adding a language
 
 1. Add `crates/i18n/locales/<tag>.toml` with the language's tag as the filename.
 2. Run `cargo xtask i18n-report` to list what is missing.
 3. Fill in entries. A string left out shows English; nothing breaks and nothing blocks.
 
-A language is not required to be complete to be shipped. An incomplete catalogue is a mix of
-that language and English, which is useful; a missing catalogue is English throughout, which is
-also useful. Neither is a failure.
+At runtime an incomplete catalogue mixes that language with English rather than breaking the
+interface. That fallback does not turn a repository coverage finding into a pass. Foundation
+task 4.3 requires the currently declared Vietnamese keys to be covered; the report names missing
+keys so they can be supplied. Runtime fallback and verified release coverage are separate facts.

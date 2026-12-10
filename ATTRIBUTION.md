@@ -55,3 +55,12 @@ does land under `assets/` needs a row naming where it came from and under what t
 
 | File | Origin | Licence |
 |---|---|---|
+
+## Design reference facts
+
+`docs/reference/vietsoft-design.json` records factual token values, app tint and file hashes
+from the PIC-supplied VietSoft design package (`dev@a28296b`, synced 2026-12-09) and launcher
+references. `docs/vietsoft-integration.md` records the inspected sources and evidence limits.
+No upstream component code, binary, logo or font was copied into the application. The supplied
+font has an OFL text; other asset redistribution terms must be recorded before those assets
+are added. This reference review does not grant an asset licence or approve a release.

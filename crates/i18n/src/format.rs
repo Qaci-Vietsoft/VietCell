@@ -34,6 +34,8 @@ pub enum FormatError {
     /// The template names a value the caller did not supply. In a translation this means the
     /// translator wrote a placeholder the English source does not define — usually a typo.
     UnknownPlaceholder { name: String },
+    /// A translation dropped a named value from the source sentence.
+    MissingPlaceholder { name: String },
     /// A `{` with no `}` after it.
     UnterminatedPlaceholder { at: usize },
     /// A `}` with no `{` before it. Written `}}` when one is meant literally.
@@ -45,6 +47,7 @@ pub enum FormatError {
 impl fmt::Display for FormatError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::MissingPlaceholder { name } => write!(f, "the translation omitted `{{{name}}}`"),
             Self::UnknownPlaceholder { name } => {
                 write!(f, "`{{{name}}}` is not a value this string defines",)
             }
@@ -252,8 +255,22 @@ impl fmt::Display for Formatted {
 /// Never fails: if neither can be filled in — which means the *English* string names a value
 /// that was not supplied, a mistake in the code rather than the catalogue — the template is
 /// shown as written, so something readable reaches the screen either way.
+pub fn validate_translation(english: &str, translation: &str) -> Result<(), FormatError> {
+    let defined = placeholders(english)?;
+    let used = placeholders(translation)?;
+    if let Some(name) = used.iter().find(|name| !defined.contains(name)) {
+        return Err(FormatError::UnknownPlaceholder { name: name.clone() });
+    }
+    if let Some(name) = defined.iter().find(|name| !used.contains(name)) {
+        return Err(FormatError::MissingPlaceholder { name: name.clone() });
+    }
+    Ok(())
+}
+
 pub fn fill(english: &str, translation: &str, arguments: &Arguments) -> Formatted {
-    match substitute(translation, arguments) {
+    match validate_translation(english, translation)
+        .and_then(|()| substitute(translation, arguments))
+    {
         Ok(text) => Formatted {
             text,
             rejected: None,
@@ -274,6 +291,25 @@ mod tests {
 
     fn args() -> Arguments {
         Arguments::new().with("count", 3).with("sheet", "Báo cáo")
+    }
+
+    #[test]
+    fn translation_cannot_drop_source_values_or_take_extra_caller_arguments() {
+        let dropped = fill(
+            "Deleted {count} rows from {sheet}",
+            "Đã xoá các dòng",
+            &args(),
+        );
+        assert_eq!(dropped.text, "Deleted 3 rows from Báo cáo");
+        assert!(matches!(
+            dropped.rejected,
+            Some(FormatError::MissingPlaceholder { .. })
+        ));
+        let extra = fill("Deleted {count} rows", "Đã xoá khỏi {sheet}", &args());
+        assert_eq!(extra.text, "Deleted 3 rows");
+        assert!(
+            matches!(extra.rejected, Some(FormatError::UnknownPlaceholder { name }) if name == "sheet")
+        );
     }
 
     #[test]

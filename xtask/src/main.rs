@@ -4,6 +4,7 @@
 //! skipped, never as passed.
 
 mod assets;
+mod boundary;
 mod ci;
 mod i18n;
 mod layers;
@@ -19,7 +20,8 @@ subcommands:
   layers    check the workspace against layers.toml
   assets    check asset and dependency provenance against ATTRIBUTION.md
   lints     check that no guarded lint is silenced instead of fixed
-  i18n-report   translation coverage, and hard-coded user-facing strings
+  boundary  reject document-mutation capabilities outside registered command modules
+  i18n-report   translation coverage; --keys prints declared keys as JSON
   ci        run every check; add --no-skips to fail on a check that did not run
 
 Run `cargo xtask` with no argument to see this message.
@@ -39,7 +41,15 @@ fn main() -> ExitCode {
         "layers" => report("layers", layers::run(&repo_root().join("layers.toml"))),
         "assets" => report("assets", assets::run(&repo_root())),
         "lints" => report("lints", lints::run(&repo_root())),
-        "i18n-report" => report("i18n-report", i18n::run(&repo_root())),
+        "boundary" => report("boundary", boundary::run(&repo_root())),
+        "i18n-report" => report(
+            "i18n-report",
+            if std::env::args().any(|a| a == "--keys") {
+                i18n::print_keys(&repo_root())
+            } else {
+                i18n::run(&repo_root())
+            },
+        ),
         "ci" => {
             let no_skips = std::env::args().any(|a| a == "--no-skips");
             report("ci", ci::run(&repo_root(), no_skips))

@@ -10,9 +10,10 @@
 //! None of that is deducible from a function body, which is why a command is a declaration.
 
 use core::fmt;
+use vietcell_i18n::t;
 
 use crate::cmd::outcome::Outcome;
-use crate::cmd::params::ParamValues;
+use crate::cmd::params::ValidatedParams;
 
 /// Why an identifier is not one.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -366,13 +367,75 @@ impl Enabled {
 pub trait Workspace {
     /// The facts an enablement predicate reads.
     fn state(&self) -> State;
+
+    /// Mutation primitives are for registered command bodies only. `xtask boundary` checks
+    /// calls to the `command_` methods outside `cmd/`; clients use `Session::execute`.
+    fn command_content_mut(&mut self) -> Option<&mut dyn crate::session::content::Content> {
+        None
+    }
+    fn content(&self) -> Option<&dyn crate::session::content::Content> {
+        None
+    }
+    fn selection(&self) -> Option<&crate::session::Selection> {
+        None
+    }
+    fn date_system(&self) -> Option<vietcell_core::serial::DateSystem> {
+        None
+    }
+    fn command_set_selection(
+        &mut self,
+        _selection: crate::session::Selection,
+    ) -> Result<(), &'static str> {
+        Err(t!("No workbook is open"))
+    }
+    fn command_open_document(
+        &mut self,
+        _content: std::sync::Arc<dyn crate::session::content::Content>,
+        _selection: crate::session::Selection,
+        _system: vietcell_core::serial::DateSystem,
+    ) -> Result<crate::session::DocumentId, &'static str> {
+        Err(t!("Document creation is unavailable"))
+    }
+    fn command_activate_document(
+        &mut self,
+        _id: crate::session::DocumentId,
+    ) -> Result<(), &'static str> {
+        Err(t!("No workbook is open"))
+    }
+    fn command_mark_saved(&mut self) -> Result<(), &'static str> {
+        Err(t!("No workbook is open"))
+    }
+    fn command_close_document(
+        &mut self,
+        _decision: Option<crate::session::lifecycle::CloseDecision>,
+    ) -> Result<(), &'static str> {
+        Err(t!("No workbook is open"))
+    }
+    fn command_undo(&mut self) -> Result<(), &'static str> {
+        Err(t!("Nothing to undo"))
+    }
+    fn command_redo(&mut self) -> Result<(), &'static str> {
+        Err(t!("Nothing to redo"))
+    }
+    fn command_group_begin(&mut self) -> Result<(), &'static str> {
+        Err(t!("No workbook is open"))
+    }
+    fn command_group_end(&mut self) -> Result<(), &'static str> {
+        Err(t!("No undo group is open"))
+    }
+    fn command_group_rollback(&mut self) -> Result<(), &'static str> {
+        Err(t!("No undo group is open"))
+    }
+    fn command_abort_groups(&mut self) -> usize {
+        0
+    }
 }
 
 /// Whether a command can run in a given state.
 pub type EnablementFn = fn(State) -> Enabled;
 
 /// What a command does.
-pub type RunFn = fn(&mut dyn Workspace, &ParamValues) -> Outcome;
+pub type RunFn = fn(&mut dyn Workspace, &ValidatedParams) -> Outcome;
 
 /// Everything a command declares about itself.
 ///
@@ -456,7 +519,7 @@ pub fn needs_document(state: State) -> Enabled {
         Enabled::Yes
     } else {
         Enabled::No {
-            reason: "No workbook is open",
+            reason: t!("No workbook is open"),
         }
     }
 }
@@ -466,7 +529,7 @@ pub fn needs_selection(state: State) -> Enabled {
     match needs_document(state) {
         Enabled::No { reason } => Enabled::No { reason },
         Enabled::Yes if state.selected_cells == 0 => Enabled::No {
-            reason: "Select a cell or range first",
+            reason: t!("Select a cell or range first"),
         },
         Enabled::Yes => Enabled::Yes,
     }
@@ -661,7 +724,7 @@ mod tests {
     #[test]
     fn a_specs_debug_shows_its_identity_rather_than_a_function_address() {
         const PARAMS: &[ParamSpec] = &[ParamSpec::required("range", ParamKind::Range, "Range")];
-        fn run(_w: &mut dyn Workspace, _p: &ParamValues) -> Outcome {
+        fn run(_w: &mut dyn Workspace, _p: &ValidatedParams) -> Outcome {
             Outcome::Done
         }
         let spec = CommandSpec {
@@ -697,7 +760,7 @@ mod tests {
     fn a_command_with_no_menu_placement_is_expressible() {
         // A primitive for automation keeps its identifier regardless of any menu, which is what
         // lets a script survive a redesign of the interface.
-        fn run(_w: &mut dyn Workspace, _p: &ParamValues) -> Outcome {
+        fn run(_w: &mut dyn Workspace, _p: &ValidatedParams) -> Outcome {
             Outcome::Done
         }
         let spec = CommandSpec {

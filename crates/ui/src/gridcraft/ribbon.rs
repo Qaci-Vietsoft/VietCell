@@ -151,6 +151,13 @@ const HOME: &[Control] = &[
     control!(t!("Cells"), "sheet.rename", t!("Change sheet name"), Format),
     control!(t!("Editing"), "home.autoSum", t!("Auto sum"), Sum),
     control!(t!("Editing"), "home.fillDown", t!("Fill down"), FillDown),
+    control!(t!("Editing"), "home.fillRight", t!("Fill right"), FillDown),
+    control!(
+        t!("Editing"),
+        "home.clearFormat",
+        t!("Clear formatting"),
+        Eraser
+    ),
     control!(t!("Editing"), "home.clear", t!("Clear"), Eraser),
     control!(
         t!("Editing"),

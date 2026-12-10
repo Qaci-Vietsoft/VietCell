@@ -71,8 +71,12 @@
       "source_marker": "C",
       "release": "MVP",
       "priority": "Must",
-      "status": "planned",
-      "evidence": []
+      "status": "partial",
+      "evidence": [
+        "crates/engine/src/cmd/home.rs",
+        "crates/ui/tests/it/home.rs"
+      ],
+      "implementation_note": "Copy formatting applies a source cell style to the selected range with undo. Clipboard cut/copy/paste remain pending."
     },
     {
       "id": "CEL-02.2",
@@ -147,7 +151,7 @@
         "crates/engine/src/cmd/home.rs",
         "crates/engine/tests/home.rs"
       ],
-      "implementation_note": "Selection ranges, value fill-down and clear contents work. Formula fill, AutoSum, sorting/filtering and accent-insensitive find remain pending."
+      "implementation_note": "Fill down/right copy values and styles. Clear contents and clear formatting are separate undoable commands. Formula-relative fill, AutoSum, sorting/filtering and find remain pending."
     },
     {
       "id": "CEL-02.7",

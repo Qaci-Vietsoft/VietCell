@@ -21,7 +21,7 @@ the visibility dialog; very hidden sheets remain accessible through the headless
 Renaming, hiding or deleting the active sheet updates selection in the same undo step.
 Duplicate and invalid names produce Vietnamese errors that retain the conflicting user data.
 
-All these actions use `Session::execute`. Forty-seven commands are registered; forty-three have
+All these actions use `Session::execute`. Fifty commands are registered; forty-six have
 interface bindings exercised by headless tests. Three history-group controls are absent from
 the interface by design; the stop-action control is pending the automation change. The CLI
 invokes the registry generically. A network MCP transport is still pending.
@@ -36,15 +36,19 @@ retains its original bytes; saving edits requires explicit conversion confirmati
 
 Identifier and phone columns formatted as text preserve leading zeroes during entry and XLSX exchange.
 
+Home also copies formatting from a named source cell onto the selection, clears formatting
+while retaining values, and fills values and styles to the right. These edits support undo.
+Formula-relative fill remains pending.
+
 File also imports ODS sheets and exports active-sheet values to ODS. File settings switch
 number and date display between Vietnamese and US English for the current session.
 
-Home now applies nineteen commands over a cell or Shift-selected rectangle: font family/size,
+Home now applies twenty-two commands over a cell or Shift-selected rectangle: font family/size,
 bold/italic/underline, left/centre/right alignment, wrap, font/fill colours, all-cell borders,
 currency, percent, decimal precision, custom number formats, clear contents and value fill-down. Undo/redo includes
 styles; basic formatting renders in the viewport and is written to XLSX. Font rendering uses
 the bundled face as a fallback. Wrap does not yet resize rows automatically. Merge, rotation,
-clipboard/format painter, conditional formatting and tables remain outstanding. Insert creates and removes web/email hyperlinks and appends symbols to empty or text cells. Both operations support undo and XLSX exchange. Notes, comments and charts remain pending.
+clipboard, conditional formatting and tables remain outstanding. Insert creates and removes web/email hyperlinks and appends symbols to empty or text cells. Both operations support undo and XLSX exchange. Notes, comments and charts remain pending.
 
 Third-party source and dependency provenance is maintained in `ATTRIBUTION.md` and the
 corresponding `third_party` licences. The demo interface is branded VietCell.
@@ -65,7 +69,7 @@ characters, including the entire Vietnamese precomposed block and decomposed mar
 
 `cargo xtask ci --no-skips` checks formatting, clippy, tests, layers, provenance, glyphs,
 guarded lints, command boundaries, feature reachability and translations. The full Windows
-run passes all ten checks (718 tests including doctests). UI tests drive controls through AccessKit and compare two drawings;
+run passes all ten checks (723 tests including doctests). UI tests drive controls through AccessKit and compare two drawings;
 engine tests cover selection consistency, undo and translated failures.
 
 The foundation checklist is 44/44 and the initial runnable-shell checklist is 39/39. The

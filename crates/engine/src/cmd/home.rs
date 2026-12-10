@@ -21,6 +21,9 @@ enum Edit {
     Decimals(i8),
     Clear,
     FillDown,
+    FillRight,
+    CopyFormat,
+    ClearFormat,
 }
 fn selected(w: &dyn Workspace) -> Result<Vec<CellAddr>, Outcome> {
     let Some(selection) = w.selection() else {
@@ -80,6 +83,7 @@ fn apply(w: &mut dyn Workspace, p: &ValidatedParams, edit: Edit) -> Outcome {
         return Outcome::failed(t!("Enter a font name with at most 128 characters"));
     }
     let code = p.text("code").map(|p| p.value()).unwrap_or_default();
+    let source = p.cell("source").map(|p| p.value()).ok();
     if matches!(edit, Edit::NumberFormat)
         && (code.chars().count() > 255
             || code.chars().any(char::is_control)
@@ -103,6 +107,7 @@ fn apply(w: &mut dyn Workspace, p: &ValidatedParams, edit: Edit) -> Outcome {
         .styles
         .get(sheet.cells.get(selection.active_cell).style)
         .clone();
+    let copied_style = source.map(|address| sheet.cells.get(address).style);
     let mut updates = Vec::new();
     let mut mapped = HashMap::new();
     for address in addresses {
@@ -115,7 +120,11 @@ fn apply(w: &mut dyn Workspace, p: &ValidatedParams, edit: Edit) -> Outcome {
         };
         if matches!(edit, Edit::Clear) {
             cell.content = CellContent::default();
-        } else if matches!(edit, Edit::FillDown) {
+        } else if matches!(edit, Edit::CopyFormat) {
+            cell.style = copied_style.unwrap_or_default();
+        } else if matches!(edit, Edit::ClearFormat) {
+            cell.style = StyleId::DEFAULT;
+        } else if matches!(edit, Edit::FillDown | Edit::FillRight) {
             let top = selection
                 .areas
                 .iter()
@@ -126,7 +135,21 @@ fn apply(w: &mut dyn Workspace, p: &ValidatedParams, edit: Edit) -> Outcome {
                         && address.column() <= r.right_column()
                 })
                 .map_or(selection.active_cell.row(), |r| r.top_row());
-            let Ok(source) = CellAddr::new(top, address.column()) else {
+            let left = selection
+                .areas
+                .iter()
+                .find(|r| {
+                    address.row() >= r.top_row()
+                        && address.row() <= r.bottom_row()
+                        && address.column() >= r.left_column()
+                        && address.column() <= r.right_column()
+                })
+                .map_or(selection.active_cell.column(), |r| r.left_column());
+            let Ok(source) = (if matches!(edit, Edit::FillRight) {
+                CellAddr::new(address.row(), left)
+            } else {
+                CellAddr::new(top, address.column())
+            }) else {
                 return Outcome::failed(t!("The cell edit parameters are invalid"));
             };
             let source = sheet.cells.get(source);
@@ -135,10 +158,12 @@ fn apply(w: &mut dyn Workspace, p: &ValidatedParams, edit: Edit) -> Outcome {
                     what: t!("relative formula fill"),
                 };
             }
-            cell = match source.try_clone() {
+            let copied = match source.try_clone() {
                 Ok(c) => c,
                 Err(e) => return Outcome::failed(e.to_string()),
             };
+            cell.content = copied.content;
+            cell.style = copied.style;
         } else {
             let style = if let Some(id) = mapped.get(&cell.style) {
                 *id
@@ -202,7 +227,11 @@ fn apply(w: &mut dyn Workspace, p: &ValidatedParams, edit: Edit) -> Outcome {
                         }
                         style.num_fmt = NumFmt::new(&code);
                     }
-                    Edit::Clear | Edit::FillDown => {}
+                    Edit::Clear
+                    | Edit::FillDown
+                    | Edit::FillRight
+                    | Edit::CopyFormat
+                    | Edit::ClearFormat => {}
                 }
                 let id = book.styles.intern(style);
                 mapped.insert(cell.style, id);
@@ -246,6 +275,9 @@ edit_fn!(more, Edit::Decimals(1));
 edit_fn!(fewer, Edit::Decimals(-1));
 edit_fn!(clear, Edit::Clear);
 edit_fn!(fill_down, Edit::FillDown);
+edit_fn!(fill_right, Edit::FillRight);
+edit_fn!(copy_format, Edit::CopyFormat);
+edit_fn!(clear_format, Edit::ClearFormat);
 const COLOUR: &[ParamSpec] = &[ParamSpec::required(
     "colour",
     ParamKind::Text,
@@ -273,7 +305,25 @@ pub fn register(registry: &mut Registry) -> Result<(), RegistryError> {
         &'static [ParamSpec],
         spec::RunFn,
     );
-    let entries: [Entry; 19] = [
+    const SOURCE: &[ParamSpec] = &[ParamSpec::required(
+        "source",
+        ParamKind::Cell,
+        t!("Source cell"),
+    )];
+    let entries: [Entry; 22] = [
+        (
+            "edit.formatPainter",
+            t!("Copy formatting"),
+            SOURCE,
+            copy_format,
+        ),
+        (
+            "home.clearFormat",
+            t!("Clear formatting"),
+            &[],
+            clear_format,
+        ),
+        ("home.fillRight", t!("Fill right"), &[], fill_right),
         ("home.bold", t!("Bold"), &[], bold),
         ("home.italic", t!("Italic"), &[], italic),
         ("home.underline", t!("Underline"), &[], underline),

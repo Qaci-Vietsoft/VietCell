@@ -144,6 +144,44 @@ fn reaches_home_number_format() {
     assert_ne!(style(&h).num_fmt.as_str(), "0.000");
 }
 #[test]
+fn reaches_edit_format_painter() {
+    let mut h = harness();
+    click(&mut h, "Bold");
+    h.key_press(egui::Key::ArrowRight);
+    h.run();
+    click(&mut h, "Copy formatting");
+    field(&mut h, "Source cell", "A1");
+    let doc = h.state().session().active_document().unwrap();
+    let b = doc.content().as_any().downcast_ref::<Workbook>().unwrap();
+    assert!(
+        b.styles
+            .get(b.sheets()[0].cells.get("B1".parse().unwrap()).style)
+            .font
+            .bold
+    );
+    assert_eq!(value_at(h.state(), "B1"), Value::Blank);
+}
+#[test]
+fn reaches_home_clear_format() {
+    let mut h = harness();
+    click(&mut h, "Bold");
+    click(&mut h, "Clear formatting");
+    assert_eq!(style(&h), Style::default());
+    assert_eq!(value_at(h.state(), "A1"), Value::Number(8.75));
+    click(&mut h, "Undo");
+    assert!(style(&h).font.bold);
+}
+#[test]
+fn reaches_home_fill_right() {
+    let mut h = harness();
+    h.key_press_modifiers(egui::Modifiers::SHIFT, egui::Key::ArrowRight);
+    h.run();
+    click(&mut h, "Fill right");
+    assert_eq!(value_at(h.state(), "B1"), Value::Number(8.75));
+    click(&mut h, "Undo");
+    assert_eq!(value_at(h.state(), "B1"), Value::Blank);
+}
+#[test]
 fn reaches_home_decimal_increase() {
     let mut h = harness();
     click(&mut h, "More decimals");

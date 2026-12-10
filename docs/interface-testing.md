@@ -178,7 +178,12 @@ appends it to text and undoes the insertion.
 `reaches_data_set_locale` switches number and date display between English and Vietnamese
 in File settings, preserving cell values and undo history.
 
+`reaches_edit_format_painter` copies a source cell's style onto a blank destination.
+`reaches_home_clear_format` keeps the value and undoes the format reset.
+`reaches_home_fill_right` fills a selected horizontal range and undoes the edit.
+
 ## Checked by hand
+
 
 
 

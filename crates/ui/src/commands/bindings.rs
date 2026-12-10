@@ -18,6 +18,21 @@ pub struct Binding {
 }
 pub const BINDINGS: &[Binding] = &[
     Binding {
+        command: "edit.formatPainter",
+        label: t!("Copy formatting"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.clearFormat",
+        label: t!("Clear formatting"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.fillRight",
+        label: t!("Fill right"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
         command: "insert.hyperlink",
         label: t!("Link"),
         kind: PathKind::Ribbon,

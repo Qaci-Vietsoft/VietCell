@@ -205,6 +205,104 @@ fn invalid_number_format_does_not_change_style_or_history() {
     assert_eq!(s.active_document().unwrap().history().undo_len(), undo);
 }
 #[test]
+fn copy_and_clear_formats_preserve_content_and_round_trip() {
+    let mut s = session();
+    s.execute(
+        "cell.set",
+        ParamValues::new()
+            .with("cell", ParamValue::Cell("B2".parse().unwrap()))
+            .with("text", ParamValue::Text("00123".into())),
+    );
+    s.execute("home.bold", ParamValues::new());
+    select(&mut s, "B2:C3");
+    assert!(
+        s.execute(
+            "edit.formatPainter",
+            ParamValues::new().with("source", ParamValue::Cell("A1".parse().unwrap()))
+        )
+        .outcome
+        .is_complete()
+    );
+    let b = book(&s);
+    let cells = &b.sheets()[0].cells;
+    assert_eq!(
+        cells.get("B2".parse().unwrap()).cached_value(),
+        &Value::Number(123.0)
+    );
+    assert!(
+        b.styles
+            .get(cells.get("C3".parse().unwrap()).style)
+            .font
+            .bold
+    );
+    let bytes =
+        vietcell_io::spreadsheet::write(&cmd::file::export_book(b, Default::default())).unwrap();
+    let read = vietcell_io::spreadsheet::read(&bytes).unwrap();
+    let cell = read.workbook.sheets[0]
+        .cells
+        .iter()
+        .find(|c| c.address == "C3".parse().unwrap())
+        .unwrap();
+    assert!(read.workbook.styles.get(cell.style).font.bold);
+    s.execute("home.clearFormat", ParamValues::new());
+    assert_eq!(
+        book(&s).sheets()[0].cells.get("C3".parse().unwrap()).style,
+        StyleId::DEFAULT
+    );
+    s.execute("history.undo", ParamValues::new());
+    assert!(
+        book(&s)
+            .styles
+            .get(book(&s).sheets()[0].cells.get("C3".parse().unwrap()).style)
+            .font
+            .bold
+    );
+}
+#[test]
+fn fill_right_keeps_each_destinations_hyperlink_and_undo_restores_values() {
+    let mut s = session();
+    for (addr, url) in [
+        ("A1", "https://source.example"),
+        ("B1", "https://target.example"),
+    ] {
+        select(&mut s, addr);
+        assert!(
+            s.execute(
+                "insert.hyperlink",
+                ParamValues::new().with("url", ParamValue::Text(url.into()))
+            )
+            .outcome
+            .is_complete()
+        );
+    }
+    select(&mut s, "A1:B1");
+    assert!(
+        s.execute("home.fillRight", ParamValues::new())
+            .outcome
+            .is_complete()
+    );
+    let cells = &book(&s).sheets()[0];
+    let a = cells.cells.get("A1".parse().unwrap());
+    let b = cells.cells.get("B1".parse().unwrap());
+    assert_eq!(a.cached_value(), b.cached_value());
+    assert_ne!(
+        a.attributes.as_ref().unwrap().hyperlink,
+        b.attributes.as_ref().unwrap().hyperlink
+    );
+    assert_eq!(
+        cells.hyperlinks.get(&"B1".parse().unwrap()).unwrap(),
+        "https://target.example"
+    );
+    s.execute("history.undo", ParamValues::new());
+    assert_eq!(
+        book(&s).sheets()[0]
+            .cells
+            .get("B1".parse().unwrap())
+            .cached_value(),
+        &Value::text("https://target.example")
+    );
+}
+#[test]
 fn text_formatted_cells_preserve_identifiers_dates_and_formula_like_input() {
     let mut s = session();
     s.execute(

@@ -18,6 +18,21 @@ pub struct Binding {
 }
 pub const BINDINGS: &[Binding] = &[
     Binding {
+        command: "edit.copy",
+        label: t!("Copy"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "edit.cut",
+        label: t!("Cut"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "edit.paste",
+        label: t!("Paste"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
         command: "edit.find",
         label: t!("Find"),
         kind: PathKind::Ribbon,

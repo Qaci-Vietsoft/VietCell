@@ -277,5 +277,6 @@ pub fn registry() -> Result<Registry, RegistryError> {
     super::home::register(&mut registry)?;
     super::templates::register(&mut registry)?;
     super::insert::register(&mut registry)?;
+    super::clipboard::register(&mut registry)?;
     Ok(registry)
 }

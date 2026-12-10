@@ -36,6 +36,88 @@ pub struct TextOptions {
     pub all_text: bool,
     pub text_columns: Vec<usize>,
 }
+
+/// Tab-separated clipboard cells. Quoted tabs, line breaks and trailing blank fields survive.
+pub fn clipboard_rows(input: &str) -> Result<Vec<Vec<String>>, Error> {
+    if input.len() > 16 * 1024 * 1024 {
+        return Err(Error::Limit("16 MiB clipboard"));
+    }
+    if input.contains('\0') {
+        return Err(Error::Corrupt("NUL in clipboard text".into()));
+    }
+    check_text(input, b'\t')?;
+    // CSV readers skip empty physical records. A blank spreadsheet row is meaningful,
+    // so represent it as a quoted empty field before handing the text to the CSV reader.
+    let mut normalized = String::with_capacity(input.len());
+    let mut quoted = false;
+    let mut empty = true;
+    let mut records = 0;
+    let mut chars = input.chars().peekable();
+    while let Some(c) = chars.next() {
+        if c == '"' {
+            quoted = !quoted;
+        }
+        if !quoted && matches!(c, '\r' | '\n') {
+            records += 1;
+            if records > 100_000 {
+                return Err(Error::Limit("100000 clipboard cells"));
+            }
+            if empty {
+                normalized.push_str("\"\"");
+            }
+            normalized.push(c);
+            if c == '\r' && chars.peek() == Some(&'\n') {
+                chars.next();
+                normalized.push('\n');
+            }
+            empty = true;
+        } else {
+            normalized.push(c);
+            empty = false;
+        }
+    }
+    let mut reader = csv::ReaderBuilder::new()
+        .has_headers(false)
+        .flexible(true)
+        .delimiter(b'\t')
+        .from_reader(normalized.as_bytes());
+    let mut rows = Vec::new();
+    let mut width = 0;
+    for record in reader.records() {
+        let record = record.map_err(|e| Error::Corrupt(e.to_string()))?;
+        width = width.max(record.len());
+        if width.saturating_mul(rows.len() + 1) > 100_000 {
+            return Err(Error::Limit("100000 clipboard cells"));
+        }
+        if record.iter().any(|s| s.chars().count() > 32767) {
+            return Err(Error::Limit("32767 characters per cell"));
+        }
+        rows.push(record.iter().map(str::to_owned).collect());
+    }
+    if rows.is_empty() {
+        rows.push(vec![String::new()]);
+    }
+    Ok(rows)
+}
+
+pub fn clipboard_text(rows: &[Vec<String>]) -> Result<String, Error> {
+    let mut writer = csv::WriterBuilder::new()
+        .delimiter(b'\t')
+        .terminator(csv::Terminator::CRLF)
+        .from_writer(Vec::new());
+    for row in rows {
+        writer
+            .write_record(row)
+            .map_err(|e| Error::Corrupt(e.to_string()))?;
+    }
+    let bytes = writer
+        .into_inner()
+        .map_err(|e| Error::Corrupt(e.to_string()))?;
+    if bytes.len() > 16 * 1024 * 1024 {
+        return Err(Error::Limit("16 MiB clipboard"));
+    }
+    String::from_utf8(bytes).map_err(|_| Error::InvalidEncoding)
+}
 impl Default for TextOptions {
     fn default() -> Self {
         Self {

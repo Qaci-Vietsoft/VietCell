@@ -199,6 +199,29 @@ fn delimited_line_limit_counts_utf8_bytes_before_creating_cells() {
     ));
 }
 #[test]
+fn clipboard_tsv_round_trips_quoted_cells_and_refuses_oversized_rectangles() {
+    let rows = vec![
+        vec!["00123".into(), "Họ\tTên\nLớp 12".into(), String::new()],
+        vec!["\"VietCell\"".into(), String::new(), String::new()],
+    ];
+    let encoded = text::clipboard_text(&rows).unwrap();
+    assert_eq!(text::clipboard_rows(&encoded).unwrap(), rows);
+    assert!(text::clipboard_rows(&"x\t".repeat(100001)).is_err());
+    assert!(text::clipboard_rows("x\0y").is_err());
+    assert_eq!(
+        text::clipboard_rows("A\r\n\r\nB\r\n").unwrap(),
+        vec![vec!["A"], vec![""], vec!["B"]]
+    );
+    assert_eq!(
+        text::clipboard_rows("\n\n").unwrap(),
+        vec![vec![""], vec![""]]
+    );
+    assert_eq!(
+        text::clipboard_rows("\"A\n\nB\"\n").unwrap(),
+        vec![vec!["A\n\nB"]]
+    );
+}
+#[test]
 fn ods_import_reads_external_dates_repeats_and_formula_caches() {
     let bytes = craft_ods::testing::spreadsheet(r#"<table:table table:name="Điểm"><table:table-row><table:table-cell office:value-type="string"><text:p>0019</text:p></table:table-cell><table:table-cell office:value-type="date" office:date-value="2026-12-18"/><table:table-cell table:formula="of:=1+2" office:value-type="float" office:value="3" table:number-columns-repeated="2"/><table:table-cell table:formula="of:=1+2"/></table:table-row></table:table><table:table table:name="Lớp"><table:table-row><table:table-cell office:value-type="boolean" office:boolean-value="true"/></table:table-row></table:table>"#).unwrap();
     let read = vietcell_io::read_package(&bytes).unwrap();

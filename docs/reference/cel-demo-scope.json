@@ -74,9 +74,12 @@
       "status": "partial",
       "evidence": [
         "crates/engine/src/cmd/home.rs",
-        "crates/ui/tests/it/home.rs"
+        "crates/ui/tests/it/home.rs",
+        "crates/engine/src/cmd/clipboard.rs",
+        "crates/engine/tests/clipboard.rs",
+        "crates/ui/tests/it/clipboard.rs"
       ],
-      "implementation_note": "Copy formatting applies a source cell style to the selected range with undo. Clipboard cut/copy/paste remain pending."
+      "implementation_note": "Copy, immediate Cut and Paste work for one bounded block with values/styles/links, tab-separated external text and undo. Format Painter copies styles. Formula copies paste cached values with a warning. Relative formula movement, HTML clipboard and cross-date-system paste remain pending."
     },
     {
       "id": "CEL-02.2",

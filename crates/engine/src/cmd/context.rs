@@ -31,6 +31,16 @@ impl Context<'_> {
 }
 
 impl Workspace for Context<'_> {
+    fn clipboard(&self) -> Option<&Arc<crate::cmd::clipboard::Clipboard>> {
+        self.state.clipboard.as_ref()
+    }
+    fn command_set_clipboard(
+        &mut self,
+        clipboard: Arc<crate::cmd::clipboard::Clipboard>,
+    ) -> Result<(), &'static str> {
+        self.state.clipboard = Some(clipboard);
+        Ok(())
+    }
     fn state(&self) -> State {
         match self.doc() {
             Some(doc) => State {

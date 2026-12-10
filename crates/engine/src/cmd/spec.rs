@@ -365,6 +365,15 @@ impl Enabled {
 /// arrive: every method here is a capability some command needed, which is the opposite of an
 /// interface assembled in advance against guesses.
 pub trait Workspace {
+    fn clipboard(&self) -> Option<&std::sync::Arc<crate::cmd::clipboard::Clipboard>> {
+        None
+    }
+    fn command_set_clipboard(
+        &mut self,
+        _clipboard: std::sync::Arc<crate::cmd::clipboard::Clipboard>,
+    ) -> Result<(), &'static str> {
+        Err(t!("The clipboard is unavailable"))
+    }
     /// The facts an enablement predicate reads.
     fn state(&self) -> State;
 

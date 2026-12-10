@@ -32,6 +32,8 @@ pub struct Shell {
     text_import: Option<crate::files::Import>,
     template: Option<&'static str>,
     settings_locale: Option<&'static str>,
+    clipboard_output: Option<String>,
+    request_paste: bool,
 }
 impl Shell {
     pub fn new(ctx: &egui::Context) -> Result<Self, Box<dyn std::error::Error + Send + Sync>> {
@@ -57,6 +59,8 @@ impl Shell {
             text_import: None,
             template: None,
             settings_locale: None,
+            clipboard_output: None,
+            request_paste: false,
         };
         shell.sync_editor();
         shell
@@ -205,6 +209,17 @@ impl Shell {
         if !self.commit() {
             return;
         }
+        if command == "edit.paste" {
+            self.request_paste = true;
+            return;
+        }
+        if matches!(command, "edit.copy" | "edit.cut") {
+            if self.execute(command, ParamValues::new()) {
+                self.clipboard_output = self.session.clipboard().map(|c| c.text().to_owned());
+                self.sync_editor();
+            }
+            return;
+        }
         if command == "file.fromTemplate" {
             self.template = Some("gradebook");
             return;
@@ -254,6 +269,7 @@ impl Shell {
             || self.conversion.is_some()
             || self.text_import.is_some()
             || self.template.is_some()
+            || self.settings_locale.is_some()
         {
             return;
         }
@@ -334,6 +350,18 @@ impl Shell {
                     self.editor.dirty = true;
                     self.editor.surface = Some(Surface::Cell);
                     self.editor.request_focus = true;
+                }
+                egui::Event::Copy if !text_focus => self.invoke_control("edit.copy"),
+                egui::Event::Cut if !text_focus => self.invoke_control("edit.cut"),
+                egui::Event::Paste(text) if !text_focus && self.commit() => {
+                    self.execute(
+                        "edit.paste",
+                        ParamValues::new()
+                            .with("text", ParamValue::Text(text))
+                            .with("useInternal", ParamValue::Logical(false)),
+                    );
+                    self.sync_editor();
+                    self.grid.reveal = true;
                 }
                 _ => {}
             }
@@ -551,6 +579,13 @@ impl Shell {
             });
         }
         self.show_file_dialogs(ui);
+        if let Some(text) = self.clipboard_output.take() {
+            ui.ctx().copy_text(text);
+        }
+        if std::mem::take(&mut self.request_paste) {
+            ui.ctx()
+                .send_viewport_cmd(egui::ViewportCommand::RequestPaste);
+        }
     }
 }
 impl Shell {

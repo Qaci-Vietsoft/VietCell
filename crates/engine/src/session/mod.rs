@@ -107,6 +107,7 @@ impl Document {
 
 #[derive(Clone, Debug, Default)]
 pub(crate) struct SessionState {
+    pub clipboard: Option<Arc<crate::cmd::clipboard::Clipboard>>,
     pub documents: BTreeMap<DocumentId, Document>,
     pub active: Option<DocumentId>,
     pub next_id: u64,
@@ -126,6 +127,10 @@ pub struct Session {
 }
 
 impl Session {
+    /// A read-only snapshot of the last copied cell block.
+    pub fn clipboard(&self) -> Option<&crate::cmd::clipboard::Clipboard> {
+        self.state.clipboard.as_deref()
+    }
     pub fn new(mut registry: Registry) -> Result<Self, crate::cmd::RegistryError> {
         registry.register_all(crate::cmd::automate::commands()?)?;
         let mut state = SessionState::default();

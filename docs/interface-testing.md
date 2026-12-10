@@ -185,6 +185,10 @@ in File settings, preserving cell values and undo history.
 `reaches_edit_find` uses Ctrl+F to search without Vietnamese accents and verifies
 that the matching cell becomes active while its content is retained.
 
+`reaches_edit_copy`, `reaches_edit_cut` and `reaches_edit_paste` drive the Home controls,
+clipboard host events and undo. The headless paste test supplies the native event that follows
+the viewport clipboard request.
+
 ## Checked by hand
 
 

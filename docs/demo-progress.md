@@ -21,7 +21,7 @@ the visibility dialog; very hidden sheets remain accessible through the headless
 Renaming, hiding or deleting the active sheet updates selection in the same undo step.
 Duplicate and invalid names produce Vietnamese errors that retain the conflicting user data.
 
-All these actions use `Session::execute`. Fifty-one commands are registered; forty-seven have
+All these actions use `Session::execute`. Fifty-four commands are registered; fifty have
 interface bindings exercised by headless tests. Three history-group controls are absent from
 the interface by design; the stop-action control is pending the automation change. The CLI
 invokes the registry generically. A network MCP transport is still pending.
@@ -35,6 +35,15 @@ retains its original bytes; saving edits requires explicit conversion confirmati
 [file formats](file-formats.md) for supported data, limits and remaining codecs.
 
 Identifier and phone columns formatted as text preserve leading zeroes during entry and XLSX exchange.
+
+Home Copy/Cut/Paste and native Ctrl+C/X/V events support one rectangular block, up to
+100,000 cells and 16 MiB. Internal copies retain values, styles and web/email links across
+sheets and workbooks. Overlapping pastes use the copied snapshot. Cut copies and clears the
+source immediately, and undo restores it. External tab-separated text preserves blank rows,
+quoted tabs/newlines and leading-zero identifiers. A paste is one undo step.
+Formula copies paste cached values with a warning. Cutting formula cells is refused.
+HTML clipboard styles, relative formula movement and cross-date-system paste remain pending.
+
 
 Home also copies formatting from a named source cell onto the selection, clears formatting
 while retaining values, and fills values and styles to the right. These edits support undo.
@@ -53,7 +62,7 @@ bold/italic/underline, left/centre/right alignment, wrap, font/fill colours, all
 currency, percent, decimal precision, custom number formats, clear contents and value fill-down. Undo/redo includes
 styles; basic formatting renders in the viewport and is written to XLSX. Font rendering uses
 the bundled face as a fallback. Wrap does not yet resize rows automatically. Merge, rotation,
-clipboard, conditional formatting and tables remain outstanding. Insert creates and removes web/email hyperlinks and appends symbols to empty or text cells. Both operations support undo and XLSX exchange. Notes, comments and charts remain pending.
+conditional formatting and tables remain outstanding. Insert creates and removes web/email hyperlinks and appends symbols to empty or text cells. Both operations support undo and XLSX exchange. Notes, comments and charts remain pending.
 
 Third-party source and dependency provenance is maintained in `ATTRIBUTION.md` and the
 corresponding `third_party` licences. The demo interface is branded VietCell.
@@ -74,7 +83,7 @@ characters, including the entire Vietnamese precomposed block and decomposed mar
 
 `cargo xtask ci --no-skips` checks formatting, clippy, tests, layers, provenance, glyphs,
 guarded lints, command boundaries, feature reachability and translations. The full Windows
-run passes all ten checks (725 tests including doctests). UI tests drive controls through AccessKit and compare two drawings;
+run passes all ten checks (735 tests including doctests). UI tests drive controls through AccessKit and compare two drawings;
 engine tests cover selection consistency, undo and translated failures.
 
 The foundation checklist is 44/44 and the initial runnable-shell checklist is 39/39. The

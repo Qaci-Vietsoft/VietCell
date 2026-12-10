@@ -7,7 +7,7 @@ fn borrowed_ribbon_switches_tabs_and_reports_unavailable_controls_as_disabled() 
     let mut h = harness();
     h.set_size(egui::vec2(1440.0, 800.0));
     h.run();
-    assert!(h.get_by_label("Dán").accesskit_node().is_disabled());
+    assert!(h.get_by_label("Gộp ô").accesskit_node().is_disabled());
     for label in [
         "Chèn",
         "Vẽ",

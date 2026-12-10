@@ -10,6 +10,7 @@
 //! knowing about the others.
 
 pub mod automate;
+pub mod clipboard;
 pub(crate) mod context;
 pub mod data_locale;
 pub mod file;

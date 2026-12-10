@@ -258,4 +258,69 @@ mod tests {
             "a colour name is not a colour here: {outcome:?}",
         );
     }
+
+    #[test]
+    fn the_unhide_list_shows_only_hidden_sheets_and_a_very_hidden_one_can_be_made_visible() {
+        let mut session = session();
+        let first = first_name(&session);
+        assert_eq!(
+            run(&mut session, "sheet.add", &[text("name", "Ẩn")]),
+            Outcome::Done,
+        );
+        assert_eq!(
+            run(&mut session, "sheet.add", &[text("name", "Rất ẩn")]),
+            Outcome::Done,
+        );
+
+        for (sheet, state) in [("Ẩn", "hidden"), ("Rất ẩn", "veryHidden")] {
+            assert_eq!(
+                run(
+                    &mut session,
+                    "sheet.visibility",
+                    &[
+                        text("sheet", sheet),
+                        ("state".to_owned(), ParamValue::Choice(state.to_owned())),
+                    ],
+                ),
+                Outcome::Done,
+            );
+        }
+
+        let offered: Vec<String> = book(&session)
+            .unhide_list()
+            .map(|s| s.name().to_owned())
+            .collect();
+        assert_eq!(
+            offered,
+            vec!["Ẩn".to_owned()],
+            "the unhide list offers hidden sheets only: a visible one needs no unhiding, and a              very hidden one is not offered to a person at all",
+        );
+        assert!(
+            !offered.contains(&first),
+            "the visible sheet must not be offered",
+        );
+
+        // A very hidden sheet is still reachable by command, which is the only way back.
+        assert_eq!(
+            run(
+                &mut session,
+                "sheet.visibility",
+                &[
+                    text("sheet", "Rất ẩn"),
+                    ("state".to_owned(), ParamValue::Choice("visible".to_owned())),
+                ],
+            ),
+            Outcome::Done,
+        );
+        let visible: Vec<String> = book(&session)
+            .sheets()
+            .iter()
+            .filter(|s| s.visibility() == vietcell_model::sheet::visibility::Visibility::Visible)
+            .map(|s| s.name().to_owned())
+            .collect();
+        assert!(
+            visible.contains(&"Rất ẩn".to_owned()),
+            "a very hidden sheet becomes visible by command: {visible:?}",
+        );
+    }
 }

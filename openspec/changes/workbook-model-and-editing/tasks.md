@@ -58,6 +58,14 @@
 - [ ] 2.3 Implement the three visibility states in `crates/model/src/sheet/visibility.rs`;
   verify the unhide list shows only hidden sheets, a very hidden sheet becomes visible by command,
   and a formula referencing a hidden sheet evaluates normally.
+      The three states exist and two of the clauses are covered by
+      `crates/engine/tests/sheet_commands.rs`: the unhide list offers hidden sheets and neither
+      visible nor very hidden ones, and a very hidden sheet becomes visible by command, which is
+      the only way back for it.
+      Left open for the third clause: there is no formula engine, so "a formula referencing a
+      hidden sheet evaluates normally" has nothing to evaluate. It is checkable once
+      `formula-engine` lands, and the roadmap already records that this group's formula arm
+      depends on it.
 - [ ] 2.4 Implement run-length row and column attributes in
   `crates/model/src/sheet/dimensions.rs`; verify an untouched sheet stores no per-row or
   per-column record, hiding is distinct from the smallest height, and autofit over Vietnamese

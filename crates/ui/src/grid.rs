@@ -107,13 +107,17 @@ pub fn draw(
                     }
                     let selected = view.selection.areas.iter().any(|r| r.contains(address));
                     if selected {
-                        painter.rect_filled(rect, 0.0, theme::PRIMARY.gamma_multiply(0.08));
+                        painter.rect_filled(rect, 0.0, theme::SELECTION_FILL);
                     }
-                    painter.rect_stroke(
-                        rect,
-                        0.0,
-                        Stroke::new(1.0, theme::BORDER),
-                        StrokeKind::Inside,
+                    painter.vline(
+                        rect.right() - 0.5,
+                        rect.y_range(),
+                        Stroke::new(1.0, theme::GRID_LINE),
+                    );
+                    painter.hline(
+                        rect.x_range(),
+                        rect.bottom() - 0.5,
+                        Stroke::new(1.0, theme::GRID_LINE),
                     );
                     let text = match &conventions {
                         Some(conventions) => vietcell_model::display::value(
@@ -202,7 +206,7 @@ pub fn draw(
                         painter.rect_stroke(
                             rect.shrink(0.5),
                             0.0,
-                            Stroke::new(2.0, theme::PRIMARY),
+                            Stroke::new(2.0, theme::APP_TINT),
                             StrokeKind::Inside,
                         );
                     }
@@ -272,6 +276,20 @@ pub fn draw(
                     }
                 }
             }
+            for range in &view.selection.areas {
+                let rect = Rect::from_min_max(
+                    cell_rect(range.top_row(), range.left_column()).min,
+                    cell_rect(range.bottom_row(), range.right_column()).max,
+                );
+                if rect.intersects(clip) {
+                    ui.painter().with_clip_rect(clip).rect_stroke(
+                        rect.shrink(0.5),
+                        0.0,
+                        Stroke::new(1.5, theme::APP_TINT),
+                        StrokeKind::Inside,
+                    );
+                }
+            }
             // Headers are pinned to the viewport; their text is clipped to the visible strip.
             let top = origin.y + viewport.top();
             let left = origin.x + viewport.left();
@@ -294,6 +312,12 @@ pub fn draw(
             );
             for col in first_col..=last_col {
                 let rect = cell_rect(1, col).translate(vec2(0.0, top - origin.y - header_h));
+                let selected = col == active.column()
+                    || view
+                        .selection
+                        .areas
+                        .iter()
+                        .any(|r| col >= r.left_column() && col <= r.right_column());
                 let Ok(address) = CellAddr::new(1, col) else {
                     continue;
                 };
@@ -302,33 +326,63 @@ pub fn draw(
                     .chars()
                     .take_while(|c| c.is_ascii_alphabetic())
                     .collect();
-                painter
-                    .with_clip_rect(Rect::from_min_max(
-                        pos2(left + header_w, top),
-                        pos2(origin.x + viewport.right(), top + header_h),
-                    ))
-                    .text(
-                        rect.center(),
-                        Align2::CENTER_CENTER,
-                        label,
-                        FontId::proportional(12.0),
-                        theme::MUTED_TEXT,
+                let header_painter = painter.with_clip_rect(Rect::from_min_max(
+                    pos2(left + header_w, top),
+                    pos2(origin.x + viewport.right(), top + header_h),
+                ));
+                if selected {
+                    header_painter.rect_filled(rect, 0.0, theme::SELECTION_FILL);
+                    header_painter.line_segment(
+                        [rect.left_bottom(), rect.right_bottom()],
+                        Stroke::new(2.0, theme::APP_TINT),
                     );
+                }
+                header_painter.text(
+                    rect.center(),
+                    Align2::CENTER_CENTER,
+                    label,
+                    FontId::proportional(12.0),
+                    if selected {
+                        theme::APP_TINT
+                    } else {
+                        theme::MUTED_TEXT
+                    },
+                );
             }
             for row in first_row..=last_row {
                 let rect = cell_rect(row, 1);
-                painter
-                    .with_clip_rect(Rect::from_min_max(
-                        pos2(left, top + header_h),
-                        pos2(left + header_w, origin.y + viewport.bottom()),
-                    ))
-                    .text(
-                        pos2(left + header_w / 2.0, rect.center().y),
-                        Align2::CENTER_CENTER,
-                        row.to_string(),
-                        FontId::proportional(12.0),
-                        theme::MUTED_TEXT,
+                let selected = row == active.row()
+                    || view
+                        .selection
+                        .areas
+                        .iter()
+                        .any(|r| row >= r.top_row() && row <= r.bottom_row());
+                let header_painter = painter.with_clip_rect(Rect::from_min_max(
+                    pos2(left, top + header_h),
+                    pos2(left + header_w, origin.y + viewport.bottom()),
+                ));
+                if selected {
+                    let header = Rect::from_min_max(
+                        pos2(left, rect.top()),
+                        pos2(left + header_w, rect.bottom()),
                     );
+                    header_painter.rect_filled(header, 0.0, theme::SELECTION_FILL);
+                    header_painter.line_segment(
+                        [header.right_top(), header.right_bottom()],
+                        Stroke::new(2.0, theme::APP_TINT),
+                    );
+                }
+                header_painter.text(
+                    pos2(left + header_w / 2.0, rect.center().y),
+                    Align2::CENTER_CENTER,
+                    row.to_string(),
+                    FontId::proportional(12.0),
+                    if selected {
+                        theme::APP_TINT
+                    } else {
+                        theme::MUTED_TEXT
+                    },
+                );
             }
             if reveal {
                 ui.scroll_to_rect(

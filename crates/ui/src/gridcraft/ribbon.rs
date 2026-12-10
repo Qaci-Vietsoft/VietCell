@@ -497,7 +497,7 @@ pub fn show(
     let left = ui.cursor().min.x;
     let screen = ui.ctx().content_rect();
     let fits = (screen.right() - left - (left - screen.left()).max(0.0)).max(0.0);
-    let card = Rect::from_min_size(ui.cursor().min, vec2(ui.available_width().min(fits), 116.0));
+    let card = Rect::from_min_size(ui.cursor().min, vec2(ui.available_width().min(fits), 106.0));
     ui.painter().rect_filled(card, 10.0, t.ribbon);
     ui.painter().rect_stroke(
         card,
@@ -565,33 +565,39 @@ pub fn show(
                             + at;
                         let items = list.get(at..end).unwrap_or_default();
                         ui.vertical(|ui| {
-                            ui.set_min_height(84.0);
-                            ui.horizontal_top(|ui| {
-                                for control in items.iter().filter(|c| c.big) {
-                                    if let Some(clicked) = draw_control(ui, control, session, cat) {
-                                        action = Some(clicked);
-                                    }
-                                }
-                                let small: Vec<_> = items.iter().filter(|c| !c.big).collect();
-                                for chunk in small.chunks(3) {
-                                    ui.vertical(|ui| {
-                                        for control in chunk {
-                                            if let Some(clicked) =
-                                                draw_control(ui, control, session, cat)
-                                            {
-                                                action = Some(clicked);
-                                            }
+                            ui.set_min_height(78.0);
+                            if state.tab == "Home" && group == "Font" {
+                                draw_font_group(ui, items, session, cat, &mut action);
+                            } else {
+                                ui.horizontal_top(|ui| {
+                                    for control in items.iter().filter(|c| c.big) {
+                                        if let Some(clicked) =
+                                            draw_control(ui, control, session, cat)
+                                        {
+                                            action = Some(clicked);
                                         }
-                                    });
-                                }
-                            });
+                                    }
+                                    let small: Vec<_> = items.iter().filter(|c| !c.big).collect();
+                                    for chunk in small.chunks(3) {
+                                        ui.vertical(|ui| {
+                                            for control in chunk {
+                                                if let Some(clicked) =
+                                                    draw_control(ui, control, session, cat)
+                                                {
+                                                    action = Some(clicked);
+                                                }
+                                            }
+                                        });
+                                    }
+                                });
+                            }
                             ui.label(
                                 egui::RichText::new(cat.translate(group))
                                     .size(11.0)
                                     .color(t.text_dim),
                             );
                         });
-                        let (rect, _) = ui.allocate_exact_size(vec2(12.0, 86.0), Sense::hover());
+                        let (rect, _) = ui.allocate_exact_size(vec2(10.0, 82.0), Sense::hover());
                         ui.painter().line_segment(
                             [
                                 pos2(rect.center().x, rect.top() + 4.0),
@@ -626,6 +632,64 @@ fn draw_control(
     session: &Session,
     cat: &Catalogue,
 ) -> Option<Action> {
+    draw_control_as(ui, control, session, cat, None, false)
+}
+fn draw_font_group(
+    ui: &mut Ui,
+    items: &[Control],
+    session: &Session,
+    cat: &Catalogue,
+    action: &mut Option<Action>,
+) {
+    let style = session.active_document().and_then(|d| {
+        let book = d
+            .content()
+            .as_any()
+            .downcast_ref::<vietcell_model::Workbook>()?;
+        let sheet = book.sheet_named(&d.selection().sheet)?;
+        Some(
+            book.styles
+                .get(sheet.cells.get(d.selection().active_cell).style),
+        )
+    });
+    ui.horizontal(|ui| {
+        for id in ["home.fontName", "home.fontSize"] {
+            if let Some(c) = items.iter().find(|c| c.id == id) {
+                let caption = style.map(|s| {
+                    if id == "home.fontName" {
+                        s.font.name.clone()
+                    } else {
+                        s.font.size.to_string()
+                    }
+                });
+                if let Some(clicked) =
+                    draw_control_as(ui, c, session, cat, caption.as_deref(), false)
+                {
+                    *action = Some(clicked);
+                }
+            }
+        }
+    });
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 3.0;
+        for c in items
+            .iter()
+            .filter(|c| !matches!(c.id, "home.fontName" | "home.fontSize"))
+        {
+            if let Some(clicked) = draw_control_as(ui, c, session, cat, None, true) {
+                *action = Some(clicked);
+            }
+        }
+    });
+}
+fn draw_control_as(
+    ui: &mut Ui,
+    control: &Control,
+    session: &Session,
+    cat: &Catalogue,
+    caption: Option<&str>,
+    icon_only: bool,
+) -> Option<Action> {
     let doc = session.active_document();
     let state = doc.map_or(State::default(), |d| State {
         has_document: true,
@@ -644,10 +708,42 @@ fn draw_control(
     };
     let response = ui
         .add_enabled_ui(enabled, |ui| {
-            if control.big {
+            if icon_only {
+                let selected = session
+                    .active_document()
+                    .and_then(|d| {
+                        let book = d
+                            .content()
+                            .as_any()
+                            .downcast_ref::<vietcell_model::Workbook>()?;
+                        let sheet = book.sheet_named(&d.selection().sheet)?;
+                        let style = book
+                            .styles
+                            .get(sheet.cells.get(d.selection().active_cell).style);
+                        Some(match control.id {
+                            "home.bold" => style.font.bold,
+                            "home.italic" => style.font.italic,
+                            "home.underline" => {
+                                style.font.underline != vietcell_core::style::Underline::None
+                            }
+                            _ => false,
+                        })
+                    })
+                    .unwrap_or(false);
+                widgets::icon_button(ui, control.icon, label, selected).on_hover_text(tip)
+            } else if control.big {
                 widgets::big_button(ui, control.icon, label, tip, false)
             } else {
-                widgets::small_button(ui, control.icon, label, tip, false)
+                let response = widgets::small_button(
+                    ui,
+                    control.icon,
+                    caption.unwrap_or(label),
+                    tip,
+                    caption.is_some(),
+                );
+                response
+                    .widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, label));
+                response
             }
         })
         .inner;

@@ -16,6 +16,9 @@ See [demo progress](docs/demo-progress.md) for verified behaviour and remaining 
 
 Run the desktop app with `cargo run -p vietcell`. List headless commands with
 `cargo run -p vietcell-cli -- list --json`.
+Pass a workbook path to the desktop executable to open it on launch. Ctrl+F1 toggles the
+ribbon. Windows preview downloads and packaging instructions are described in
+[Windows preview](docs/windows-preview.md); the complete MVP is still in progress.
 
 ## Where to start
 

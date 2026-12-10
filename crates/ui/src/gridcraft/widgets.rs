@@ -15,6 +15,36 @@ fn tip_text(_: &Ui, tip: &str) -> String {
     tip.to_owned()
 }
 const BIG_ARROW: f32 = 10.0;
+/// Dense ribbon/quick-access action, retaining a translated name for assistive technology.
+pub fn icon_button(ui: &mut Ui, icon: Icon, name: &str, selected: bool) -> Response {
+    let t = Tokens::get(ui.ctx());
+    let response = ui.add(
+        egui::Button::new("")
+            .min_size(vec2(28.0, 26.0))
+            .fill(if selected {
+                crate::theme::SELECTION_FILL
+            } else {
+                t.ribbon
+            })
+            .stroke(if selected {
+                egui::Stroke::new(1.0, t.accent)
+            } else {
+                egui::Stroke::NONE
+            }),
+    );
+    icons::paint(
+        ui.painter(),
+        Rect::from_center_size(response.rect.center(), vec2(17.0, 17.0)),
+        icon,
+        if selected { t.accent } else { t.text },
+    );
+    response.widget_info(|| {
+        egui::WidgetInfo::selected(egui::Role::Button, ui.is_enabled(), selected, name)
+    });
+    ui.ctx()
+        .accesskit_node_builder(response.id, |node| node.set_selected(selected));
+    response.on_hover_text(name)
+}
 /// Common symbols from the Insert gallery. The editable field accepts other Unicode symbols.
 pub fn symbol_choices(ui: &mut Ui, selected: &mut String) {
     ui.horizontal_wrapped(|ui| {

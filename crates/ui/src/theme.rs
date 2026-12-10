@@ -11,10 +11,12 @@ pub const APP_TINT: Color32 = Color32::from_rgb(8, 119, 77);
 pub const ERROR: Color32 = Color32::from_rgb(153, 27, 27);
 pub const WARNING: Color32 = Color32::from_rgb(138, 75, 8);
 pub const SUCCESS: Color32 = Color32::from_rgb(22, 101, 52);
-pub const ROW_HEIGHT: f32 = 30.0;
-pub const COLUMN_WIDTH: f32 = 116.0;
-pub const HEADER_WIDTH: f32 = 54.0;
-pub const HEADER_HEIGHT: f32 = 30.0;
+pub const SELECTION_FILL: Color32 = Color32::from_rgb(239, 247, 242);
+pub const GRID_LINE: Color32 = Color32::from_rgb(225, 230, 234);
+pub const ROW_HEIGHT: f32 = 24.0;
+pub const COLUMN_WIDTH: f32 = 108.0;
+pub const HEADER_WIDTH: f32 = 46.0;
+pub const HEADER_HEIGHT: f32 = 26.0;
 
 /// Workbook colours are user data. They are not used for required interface text contrast.
 pub fn tab_colour([r, g, b]: [u8; 3]) -> Color32 {
@@ -36,8 +38,8 @@ pub fn install(ctx: &egui::Context) {
         style.visuals.widgets.hovered.weak_bg_fill = MUTED;
         style.visuals.widgets.active.bg_fill = MUTED;
         style.visuals.widgets.active.weak_bg_fill = MUTED;
-        style.spacing.item_spacing = egui::vec2(10.0, 8.0);
-        style.spacing.button_padding = egui::vec2(13.0, 7.0);
+        style.spacing.item_spacing = egui::vec2(8.0, 5.0);
+        style.spacing.button_padding = egui::vec2(10.0, 5.0);
         style
             .text_styles
             .insert(TextStyle::Body, FontId::proportional(14.0));
@@ -62,8 +64,12 @@ pub const FOREGROUNDS: [(&str, Color32); 7] = [
 ];
 
 /// Every colour a foreground is drawn on.
-pub const BACKGROUNDS: [(&str, Color32); 3] =
-    [("BACKGROUND", BACKGROUND), ("CARD", CARD), ("MUTED", MUTED)];
+pub const BACKGROUNDS: [(&str, Color32); 4] = [
+    ("BACKGROUND", BACKGROUND),
+    ("CARD", CARD),
+    ("MUTED", MUTED),
+    ("SELECTION_FILL", SELECTION_FILL),
+];
 
 /// Relative luminance, as WCAG 2.1 defines it.
 fn luminance(colour: Color32) -> f64 {
@@ -97,11 +103,12 @@ mod tests {
     /// Colour constants that are neither a foreground nor a background, with the reason. A
     /// constant absent from here and from the two lists fails
     /// `every_colour_token_is_covered_by_a_contrast_check`.
-    const NOT_A_TEXT_PAIR: [&str; 1] = [
+    const NOT_A_TEXT_PAIR: [&str; 2] = [
         // A 1px divider between blocks, not an input boundary and never a glyph. The shared
         // design system records it at 1.32:1 against the card and says so; relying on it for a
         // control boundary is what the note there warns against.
         "BORDER",
+        "GRID_LINE",
     ];
 
     #[test]
@@ -140,7 +147,7 @@ mod tests {
                 checked += 1;
             }
         }
-        assert_eq!(checked, 21, "every pair of the two lists was checked");
+        assert_eq!(checked, 28, "every pair of the two lists was checked");
     }
 
     #[test]

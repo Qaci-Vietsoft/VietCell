@@ -53,3 +53,66 @@ fn borrowed_ribbon_dispatches_sheet_commands_and_can_collapse_for_editing() {
     h.run();
     assert!(h.query_by_label("Màu thẻ trang").is_some());
 }
+
+#[test]
+fn ctrl_f1_returns_space_to_the_sheet_without_interrupting_editing() {
+    let mut h = harness();
+    let before = h.state().grid_state().visible_rows;
+    h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::F1);
+    h.run();
+    assert!(h.query_by_label("Đậm").is_none());
+    assert!(h.state().grid_state().visible_rows > before + 2);
+    type_and_commit(&mut h, "8,75");
+    assert_eq!(value_at(h.state(), "A1"), Value::Number(8.75));
+    h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::F1);
+    h.run();
+    assert!(h.query_by_label("Đậm").is_some());
+}
+
+#[test]
+fn compact_home_keeps_fourteen_readable_rows_and_named_controls_on_small_windows() {
+    let mut h = harness();
+    for width in [720.0, 1000.0, 1440.0] {
+        h.set_size(egui::vec2(width, 700.0));
+        h.run();
+        assert!(h.state().grid_state().visible_rows >= 14, "width={width}");
+        assert_eq!(
+            h.get_by_label("Tên phông chữ").accesskit_node().role(),
+            egui::Role::Button
+        );
+        assert_eq!(
+            h.get_by_label("Đậm").accesskit_node().is_selected(),
+            Some(false)
+        );
+    }
+    h.get_by_label("Đậm").click();
+    h.run();
+    assert_eq!(
+        h.get_by_label("Đậm").accesskit_node().is_selected(),
+        Some(true)
+    );
+}
+
+#[test]
+fn formula_bar_function_button_inserts_a_calculated_formula() {
+    let mut h = harness();
+    let cat = vietcell_i18n::Catalogue::vietnamese().unwrap();
+    h.get_by_label(cat.translate("Insert function from formula bar"))
+        .click();
+    h.run();
+    h.get_by_role_and_label(
+        egui::Role::TextInput,
+        cat.translate("Formula using the current locale"),
+    )
+    .click();
+    h.run();
+    h.get_by_role_and_label(
+        egui::Role::TextInput,
+        cat.translate("Formula using the current locale"),
+    )
+    .type_text("SUM(1,5;2,5)");
+    h.run();
+    h.get_by_label(cat.translate("Apply")).click();
+    h.run();
+    assert_eq!(value_at(h.state(), "A1"), Value::Number(4.0));
+}

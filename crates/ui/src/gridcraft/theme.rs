@@ -44,7 +44,7 @@ impl Tokens {
             ribbon_border: theme::BORDER,
             text: theme::TEXT,
             text_dim: theme::MUTED_TEXT,
-            accent: theme::PRIMARY,
+            accent: theme::APP_TINT,
             hover: theme::MUTED,
             pressed: theme::MUTED,
             separator: theme::BORDER,

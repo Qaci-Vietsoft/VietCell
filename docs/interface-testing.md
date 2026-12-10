@@ -197,11 +197,14 @@ the viewport clipboard request.
 `reaches_formula_define_name` creates a name from the selection, selects it in the manager
 and edits its definition. `reaches_formula_delete_name` selects a name, deletes it and undoes.
 
+`ctrl_f1_returns_space_to_the_sheet_without_interrupting_editing` checks ribbon collapse,
+extra visible rows, continued cell editing and restoring the ribbon with Ctrl+F1.
+`compact_home_keeps_fourteen_readable_rows_and_named_controls_on_small_windows` checks
+720/1000/1440px windows, dense-grid usability and accessible format-toggle state.
+`formula_bar_function_button_inserts_a_calculated_formula` exercises the formula bar action
+through the function dialog and verifies its calculated result.
+
 ## Checked by hand
-
-
-
-
 No automated test in this repository covers these. A contributor changing the interface is
 responsible for them.
 

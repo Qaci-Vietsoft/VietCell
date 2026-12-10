@@ -1,0 +1,22 @@
+# Synthetic demo data. Run from the folder where Demo.xlsx should be created.
+file.fromTemplate template=gradebook
+cell.set cell=B2 text=00123
+cell.set cell=C2 text="Học sinh mẫu"
+cell.set cell=D2 text=10
+cell.set cell=E2 text=9,25
+selection.set cell=D2 range=D2:E2
+formula.defineName name=DiemToan
+formula.defineName name=NhanDoi definition="LAMBDA(x;x*2)"
+cell.set cell=G1 text="Tổng điểm"
+cell.set cell=H1 text="Nhân đôi"
+cell.set cell=J1 text="Dãy số"
+cell.set cell=G2 text="=SUM(DiemToan;1,5)"
+cell.set cell=H2 text="=NhanDoi(G2)"
+cell.set cell=J2 text="=SEQUENCE(3)"
+selection.set cell=G2 range=G2:H2
+home.numberFormat code=0.00
+formula.calculationMode mode=manual
+cell.set cell=D2 text=11
+formula.recalculate
+formula.calculationMode mode=automatic
+file.saveAs path=Demo.xlsx

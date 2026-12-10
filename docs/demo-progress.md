@@ -95,6 +95,23 @@ create/update/delete, named LAMBDA and XLSX exchange. See [formula support](form
 
 ## Demo sequence
 
+The compact UI keeps quick actions in the title row, shows current font/size in the ribbon,
+uses labelled icon controls for font formatting and highlights the selected row/column in
+VietCell green. At 720/1000/1440px widths with a 700px window height, interaction tests verify
+at least fourteen visible rows. Ctrl+F1 collapses/restores the ribbon. The formula bar opens
+Insert Function directly. The desktop executable also accepts an optional workbook path.
+
+The design was checked against the pinned GridCraft ribbon and Microsoft's public
+[Office visual refresh](https://support.microsoft.com/en-gb/office/foundations-experiences/the-new-look-of-office)
+and [ribbon display guidance](https://support.microsoft.com/en-us/office/foundations-experiences/show-or-hide-the-ribbon-in-office).
+Microsoft screenshots were reference material only and are not redistributed. VietSoft's
+platform action palette remains separate from the green workbook/navigation accents.
+
+Windows [preview packaging](windows-preview.md) includes the app, CLI, generated demo workbook,
+build hashes and licence notices. CI creates downloadable Windows artifacts after checks
+pass and restores Rust build caches on subsequent matching builds. The preview is not a
+claim of full MVP completion or a signed production installer.
+
 1. In File, create a gradebook from the template. Enter a student's name and `8,75` as a grade.
 2. Select the grade range and choose Home → Tùy chỉnh. Apply `0.00" điểm"` to display `8,75 điểm`.
 3. In File settings switch to US English to show `8.75 điểm`, then switch back to Vietnamese.
@@ -114,7 +131,7 @@ characters, including the entire Vietnamese precomposed block and decomposed mar
 
 `cargo xtask ci --no-skips` checks formatting, clippy, tests, layers, provenance, glyphs,
 guarded lints, command boundaries, feature reachability and translations. The full Windows
-run passes all ten checks (769 tests including doctests). UI tests drive controls through AccessKit and compare two drawings;
+run passes all ten checks (772 tests including doctests). UI tests drive controls through AccessKit and compare two drawings;
 engine tests cover selection consistency, undo and translated failures.
 
 The foundation checklist is 44/44 and the initial runnable-shell checklist is 39/39. The

@@ -40,13 +40,28 @@ pub fn draw(ui: &mut egui::Ui, session: &Session, cat: &Catalogue) -> Option<Act
                         {
                             let selected = document.selection().sheet == sheet.name();
                             let text = RichText::new(sheet.name()).color(if selected {
-                                theme::CARD
+                                theme::APP_TINT
                             } else {
                                 theme::TEXT
                             });
                             let response = ui
-                                .selectable_label(selected, text)
+                                .add(
+                                    egui::Button::selectable(selected, text)
+                                        .fill(if selected {
+                                            theme::CARD
+                                        } else {
+                                            theme::BACKGROUND
+                                        })
+                                        .stroke(egui::Stroke::NONE)
+                                        .min_size(egui::vec2(72.0, 28.0)),
+                                )
                                 .on_hover_text(cat.translate(binding.label));
+                            if selected {
+                                ui.painter().line_segment(
+                                    [response.rect.left_bottom(), response.rect.right_bottom()],
+                                    egui::Stroke::new(2.0, theme::APP_TINT),
+                                );
+                            }
                             if let Some(colour) = sheet.tab_colour {
                                 let strip = egui::Rect::from_min_max(
                                     response.rect.left_bottom() - egui::vec2(0.0, 3.0),

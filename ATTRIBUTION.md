@@ -540,3 +540,11 @@ upstream notice also describes material outside the selected backend; retaining 
 not mean those assets are bundled by VietCell. The backend's `ratex-*` MIT dependencies
 contain generated KaTeX font metrics; the applicable KaTeX MIT notice is retained in
 `third_party/ratex/LICENSE-KaTeX`. No KaTeX font file is copied into VietCell's assets.
+
+## CI-only tooling
+
+The workflow uses the official GitHub `actions/cache` v6.1.0 under MIT at
+`55cc8345863c7cc4c66a329aec7e433d2d1c52a9` and `actions/upload-artifact` v7.0.2 under
+MIT at `cf430e030ddbb5b0abf93d22962f4752f3646cd9`. Upstream release tags, exact commits,
+action inputs and declared licences were checked through the GitHub API on 2026-12-10.
+These are hosted CI tools, not libraries or source bundled into the Windows executable.

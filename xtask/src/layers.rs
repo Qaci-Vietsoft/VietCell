@@ -152,6 +152,11 @@ struct RawManifest {
     #[serde(rename = "layer")]
     layers: Vec<RawLayer>,
     forbidden: BTreeMap<String, Vec<String>>,
+    /// Named exceptions to the forbidden-crate rule: a category to the workspace crates
+    /// permitted to reach it despite being below `ui-layer`. One node of the graph carries the
+    /// thing that must not spread, instead of every crate quietly getting a pass.
+    #[serde(default)]
+    allow: BTreeMap<String, Vec<String>>,
 }
 
 #[derive(Debug, serde::Deserialize)]
@@ -171,6 +176,8 @@ pub struct Plan {
     /// Forbidden crate name to the category it was listed under, so the report can say which
     /// kind of dependency was reached.
     forbidden: BTreeMap<String, String>,
+    /// Category to the workspace crates exempted from the forbidden rule for it.
+    allow: BTreeMap<String, BTreeSet<String>>,
     /// Problems with the manifest itself, found while indexing it. [`check`] reports these
     /// alongside what it finds in the graph.
     manifest_violations: Vec<Violation>,
@@ -220,6 +227,12 @@ impl Plan {
             }
         }
 
+        let allow: BTreeMap<String, BTreeSet<String>> = raw
+            .allow
+            .iter()
+            .map(|(category, crates)| (category.clone(), crates.iter().cloned().collect()))
+            .collect();
+
         let manifest_violations = duplicates
             .into_iter()
             .map(|(crate_name, levels)| Violation::DuplicateAssignment { crate_name, levels })
@@ -231,6 +244,7 @@ impl Plan {
             level_of,
             purpose_of,
             forbidden,
+            allow,
             manifest_violations,
         })
     }
@@ -377,7 +391,14 @@ fn forbidden_path(
                 continue;
             }
             came_from.insert(dep_name.as_str(), current);
-            if plan.forbidden.contains_key(dep_name) {
+            // A named exception is one crate exempted from one category, not a crate exempted
+            // from the forbidden rule outright: a reach into a different forbidden category
+            // through the same dependency is still reported.
+            let exempt = plan
+                .forbidden
+                .get(dep_name)
+                .is_some_and(|category| plan.allow.get(category).is_some_and(|a| a.contains(start)));
+            if plan.forbidden.contains_key(dep_name) && !exempt {
                 return Some(trace(&came_from, start, dep_name));
             }
             queue.push_back(dep_name.as_str());
@@ -765,6 +786,88 @@ windowing = ["some-window"]
             external("some-toolkit", &[]),
         ];
         assert_eq!(check(&plan(), &graph), vec![]);
+    }
+
+    const NETWORKING_FIXTURE: &str = r#"
+ui-layer = 6
+
+[[layer]]
+level = 0
+purpose = "vocabulary"
+crates = ["low"]
+
+[[layer]]
+level = 5
+purpose = "session"
+crates = ["mid", "assistant"]
+
+[[layer]]
+level = 6
+purpose = "interface"
+crates = ["ui"]
+
+[forbidden]
+gui-toolkit = ["some-toolkit"]
+networking = ["some-network"]
+
+[allow]
+networking = ["assistant"]
+"#;
+
+    fn networking_plan() -> Plan {
+        match Plan::from_toml(NETWORKING_FIXTURE) {
+            Ok(p) => p,
+            Err(e) => unreachable!("fixture manifest must parse: {e}"),
+        }
+    }
+
+    /// The exception a networking assistant crate needs: it alone may reach the forbidden
+    /// networking category, every other crate below the interface layer still cannot.
+    #[test]
+    fn a_named_exception_exempts_only_the_crate_it_names() {
+        let allowed = vec![
+            member("assistant", &[("some-network", DepKind::Normal)]),
+            external("some-network", &[]),
+        ];
+        assert_eq!(
+            check(&networking_plan(), &allowed),
+            vec![],
+            "the crate the exception names reaches the category it names and nothing is \
+             reported",
+        );
+
+        let not_allowed = vec![
+            member("mid", &[("some-network", DepKind::Normal)]),
+            external("some-network", &[]),
+        ];
+        let found = check(&networking_plan(), &not_allowed);
+        assert!(
+            matches!(
+                found.as_slice(),
+                [Violation::Forbidden { from, category, .. }]
+                    if from == "mid" && category == "networking"
+            ),
+            "a crate the exception does not name is still refused the same category: {found:?}",
+        );
+    }
+
+    /// An exception is scoped to its own category: being allowed to reach the networking
+    /// category does not also permit a GUI toolkit.
+    #[test]
+    fn a_named_exception_does_not_widen_to_other_forbidden_categories() {
+        let graph = vec![
+            member("assistant", &[("some-toolkit", DepKind::Normal)]),
+            external("some-toolkit", &[]),
+        ];
+        let found = check(&networking_plan(), &graph);
+        assert!(
+            matches!(
+                found.as_slice(),
+                [Violation::Forbidden { from, category, .. }]
+                    if from == "assistant" && category == "gui-toolkit"
+            ),
+            "the networking exception must not spill over into other categories: {found:?}",
+        );
     }
 
     #[test]

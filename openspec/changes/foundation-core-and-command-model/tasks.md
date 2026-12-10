@@ -100,7 +100,7 @@
 - [x] 3.7 Extend the hostile-input sweep in `crates/core/tests/it/main.rs` with values and
   serials (infinities, NaN, serials beyond the calendar range, 1 MiB text cells, lone surrogates
   in input bytes); verify each returns a value or an error and none panics.
-- [ ] 3.8 Document the value model, the error set and the serial-60 compatibility rule in
+- [x] 3.8 Document the value model, the error set and the serial-60 compatibility rule in
   `docs/value-model.md`; verify every error member named in the doc exists, with a test that
   compares the doc's table to the enum.
 

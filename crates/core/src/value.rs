@@ -326,6 +326,140 @@ impl From<f64> for Value {
     }
 }
 
+/// Tests that keep `docs/value-model.md` honest about the error set.
+///
+/// The document is where a reader learns what the errors are, so a member missing from it, or a
+/// row in it naming a member that does not exist, is a defect rather than a documentation lapse.
+/// Both directions are checked.
+#[cfg(test)]
+mod value_model_doc {
+    use super::*;
+
+    const DOC: &str = include_str!("../../../docs/value-model.md");
+
+    /// The error table's rows, as `(interchange text, identifier)`.
+    ///
+    /// A row is a markdown table line whose first cell is wrapped in backticks and starts with
+    /// `#`, which is what the interchange texts look like and what nothing else in the document
+    /// does.
+    fn rows() -> Vec<(String, String)> {
+        let mut found = Vec::new();
+        for line in DOC.lines() {
+            let trimmed = line.trim();
+            if !trimmed.starts_with('|') {
+                continue;
+            }
+            let cells: Vec<&str> = trimmed.trim_matches('|').split('|').collect();
+            let Some(first) = cells.first().map(|c| c.trim()) else {
+                continue;
+            };
+            let Some(text) = first.strip_prefix('`').and_then(|c| c.strip_suffix('`')) else {
+                continue;
+            };
+            if !text.starts_with('#') {
+                continue;
+            }
+            let id = cells
+                .get(1)
+                .map(|c| c.trim().trim_matches('`').to_owned())
+                .unwrap_or_default();
+            found.push((text.to_owned(), id));
+        }
+        found
+    }
+
+    #[test]
+    fn the_document_lists_every_member_exactly_once() {
+        let rows = rows();
+        assert_eq!(
+            rows.len(),
+            CellError::ALL.len(),
+            "the document lists {} members and the set has {}: {rows:?}",
+            rows.len(),
+            CellError::ALL.len(),
+        );
+    }
+
+    #[test]
+    fn every_documented_text_and_identifier_belongs_to_a_member() {
+        for (text, id) in rows() {
+            let member = CellError::ALL
+                .into_iter()
+                .find(|m| m.interchange_text() == text)
+                .unwrap_or_else(|| {
+                    unreachable!("the document names `{text}`, which is not in the error set")
+                });
+            assert_eq!(
+                member.id(),
+                id,
+                "the document pairs `{text}` with `{id}`, but its identifier is `{}`",
+                member.id(),
+            );
+        }
+    }
+
+    #[test]
+    fn every_member_appears_in_the_document() {
+        let documented: Vec<String> = rows().into_iter().map(|(text, _)| text).collect();
+        for member in CellError::ALL {
+            assert!(
+                documented.iter().any(|t| t == member.interchange_text()),
+                "{member:?} is in the error set but not in docs/value-model.md, so a reader of \
+                 the document would not know it exists",
+            );
+        }
+    }
+
+    #[test]
+    fn the_document_states_the_things_that_are_easy_to_get_wrong() {
+        // Each of these is a claim the code makes and a reader needs. Checked as presence rather
+        // than wording, so the prose can be improved without failing the test.
+        let claims = [
+            ("#GETTING_DATA", "the tenth member, the one people forget"),
+            ("1900-02-29", "the phantom day, named as such"),
+            ("45,000", "the serial the specification uses as its example"),
+            ("1,462", "the gap between the two epochs"),
+            ("2,958,465", "the last serial of the 1900 system"),
+            ("15 significant decimal", "the precision limit, stated"),
+            ("1.234,56", "a Vietnamese number"),
+            ("3 April", "how an ambiguous date is read under vi-VN"),
+            ("U+0110", "why code-point order is wrong for Vietnamese"),
+        ];
+        for (needle, why) in claims {
+            assert!(
+                DOC.contains(needle),
+                "docs/value-model.md must state {why}; `{needle}` is missing",
+            );
+        }
+    }
+
+    #[test]
+    fn the_documented_serial_limits_match_the_code() {
+        use crate::serial::{DateSystem, max_serial};
+
+        // Written with thousands separators in the document, which is how a person reads them.
+        let with_separators = |n: i64| {
+            let digits: Vec<char> = n.to_string().chars().collect();
+            let mut out = String::new();
+            for (i, c) in digits.iter().enumerate() {
+                if i > 0 && (digits.len() - i).is_multiple_of(3) {
+                    out.push(',');
+                }
+                out.push(*c);
+            }
+            out
+        };
+
+        for system in [DateSystem::Y1900, DateSystem::Y1904] {
+            let shown = with_separators(max_serial(system));
+            assert!(
+                DOC.contains(&shown),
+                "the document must state {system:?}'s last serial as `{shown}`",
+            );
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

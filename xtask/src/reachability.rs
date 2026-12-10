@@ -787,7 +787,7 @@ pub const BINDINGS: &[Binding] = &[
         assert_eq!(owing, Some(Status::AbsentPendingChange));
         assert_ne!(
             decided, owing,
-            "a path nobody should ever build and a path somebody owes would count as one              number, and a growing backlog would read as a growing set of decisions",
+            "a path nobody should build and a path somebody owes would count as one number",
         );
     }
 

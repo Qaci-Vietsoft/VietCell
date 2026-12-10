@@ -97,7 +97,7 @@
   locale; verify a vi-VN `31/12/2026` becomes the right serial with a day-month-year format, an
   ambiguous `03/04/2026` reads as 3 April, a leading apostrophe forces text and keeps a leading
   zero, and a leading equals sign is reported as a formula rather than parsed here.
-- [ ] 3.7 Extend the hostile-input sweep in `crates/core/tests/it/main.rs` with values and
+- [x] 3.7 Extend the hostile-input sweep in `crates/core/tests/it/main.rs` with values and
   serials (infinities, NaN, serials beyond the calendar range, 1 MiB text cells, lone surrogates
   in input bytes); verify each returns a value or an error and none panics.
 - [ ] 3.8 Document the value model, the error set and the serial-60 compatibility rule in

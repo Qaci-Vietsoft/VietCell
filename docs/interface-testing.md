@@ -182,6 +182,9 @@ in File settings, preserving cell values and undo history.
 `reaches_home_clear_format` keeps the value and undoes the format reset.
 `reaches_home_fill_right` fills a selected horizontal range and undoes the edit.
 
+`reaches_edit_find` uses Ctrl+F to search without Vietnamese accents and verifies
+that the matching cell becomes active while its content is retained.
+
 ## Checked by hand
 
 

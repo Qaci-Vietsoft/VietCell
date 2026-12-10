@@ -205,6 +205,50 @@ fn invalid_number_format_does_not_change_style_or_history() {
     assert_eq!(s.active_document().unwrap().history().undo_len(), undo);
 }
 #[test]
+fn find_wraps_in_row_order_preserves_history_and_can_distinguish_accents() {
+    let mut s = session();
+    for (address, text) in [
+        ("B1", "Nguyễn"),
+        ("A65", "NGUYE\u{0302}\u{0303}N"),
+        ("C1", "Nguyen"),
+    ] {
+        s.execute(
+            "cell.set",
+            ParamValues::new()
+                .with("cell", ParamValue::Cell(address.parse().unwrap()))
+                .with("text", ParamValue::Text(text.into())),
+        );
+    }
+    let before = book(&s).clone();
+    let undo = s.active_document().unwrap().history().undo_len();
+    let params = ParamValues::new().with("query", ParamValue::Text("nguyen".into()));
+    for expected in ["B1", "C1", "A65", "B1"] {
+        assert!(s.execute("edit.find", params.clone()).outcome.is_complete());
+        assert_eq!(
+            s.active_document().unwrap().selection().active_cell,
+            expected.parse().unwrap()
+        );
+    }
+    let exact = params.with("ignoreAccents", ParamValue::Logical(false));
+    assert!(s.execute("edit.find", exact).outcome.is_complete());
+    assert_eq!(
+        s.active_document().unwrap().selection().active_cell,
+        "C1".parse().unwrap()
+    );
+    let selection = s.active_document().unwrap().selection().clone();
+    assert!(
+        !s.execute(
+            "edit.find",
+            ParamValues::new().with("query", ParamValue::Text("absent".into()))
+        )
+        .outcome
+        .is_complete()
+    );
+    assert_eq!(s.active_document().unwrap().selection(), &selection);
+    assert_eq!(book(&s), &before);
+    assert_eq!(s.active_document().unwrap().history().undo_len(), undo);
+}
+#[test]
 fn copy_and_clear_formats_preserve_content_and_round_trip() {
     let mut s = session();
     s.execute(

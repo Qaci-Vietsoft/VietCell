@@ -154,6 +154,54 @@ const SELECT_PARAMS: &[ParamSpec] = &[
 ];
 
 /// The production registry is shared by every client; session controls are installed by Session.
+fn find(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
+    let query = p.text("query").map(|v| v.value()).unwrap_or_default();
+    if query.trim().is_empty() || query.chars().count() > 32767 {
+        return Outcome::failed(t!("Enter search text of up to 32767 characters"));
+    }
+    let ignore = p.logical("ignoreAccents").is_ok_and(|v| v.value());
+    let query = vietcell_core::ord::search_key(query, ignore);
+    if query.is_empty() {
+        return Outcome::failed(t!("Enter search text of up to 32767 characters"));
+    }
+    let Some(selection) = w.selection().cloned() else {
+        return Outcome::failed(t!("No worksheet is available"));
+    };
+    let Some(book) = w
+        .content()
+        .and_then(|c| c.as_any().downcast_ref::<Workbook>())
+    else {
+        return Outcome::failed(t!("No workbook is open"));
+    };
+    let Some(sheet) = book.sheet_named(&selection.sheet) else {
+        return Outcome::failed(t!("No worksheet is available"));
+    };
+    let mut first = None;
+    let mut next = None;
+    let active = (selection.active_cell.row(), selection.active_cell.column());
+    // Scan stored cells only. Row/column tuples enforce row-major order independently
+    // of the sparse store's band iteration order.
+    for (address, cell) in sheet.cells.iter() {
+        let text = vietcell_model::display::plain(cell.cached_value());
+        if !vietcell_core::ord::search_key(&text, ignore).contains(&query) {
+            continue;
+        }
+        let position = (address.row(), address.column());
+        if first.is_none_or(|(p, _)| position < p) {
+            first = Some((position, address));
+        }
+        if position > active && next.is_none_or(|(p, _)| position < p) {
+            next = Some((position, address));
+        }
+    }
+    let Some((_, address)) = next.or(first) else {
+        return Outcome::failed(t!("No matching cell was found"));
+    };
+    match w.command_set_selection(Selection::new(selection.sheet, address)) {
+        Ok(()) => Outcome::Done,
+        Err(e) => Outcome::failed(e),
+    }
+}
 pub fn registry() -> Result<Registry, RegistryError> {
     let mut registry = Registry::new();
     type Entry = (
@@ -164,7 +212,24 @@ pub fn registry() -> Result<Registry, RegistryError> {
         spec::EnablementFn,
         Undo,
     );
-    let entries: [Entry; 3] = [
+    const FIND: &[ParamSpec] = &[
+        ParamSpec::required("query", ParamKind::Text, t!("Search text")),
+        ParamSpec::optional(
+            "ignoreAccents",
+            ParamKind::Logical,
+            t!("Ignore Vietnamese accents"),
+            "true",
+        ),
+    ];
+    let entries: [Entry; 4] = [
+        (
+            "edit.find",
+            t!("Find next"),
+            FIND,
+            find,
+            document,
+            Undo::ViewOnly,
+        ),
         (
             "file.new",
             t!("New workbook"),

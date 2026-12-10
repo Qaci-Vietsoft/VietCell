@@ -149,9 +149,11 @@
       "status": "partial",
       "evidence": [
         "crates/engine/src/cmd/home.rs",
-        "crates/engine/tests/home.rs"
+        "crates/engine/tests/home.rs",
+        "crates/engine/src/cmd/workbook.rs",
+        "crates/ui/tests/it/home.rs"
       ],
-      "implementation_note": "Fill down/right copy values and styles. Clear contents and clear formatting are separate undoable commands. Formula-relative fill, AutoSum, sorting/filtering and find remain pending."
+      "implementation_note": "Fill down/right, clear contents/formatting and active-sheet Find next work with undo or selection-only history. Search optionally ignores Vietnamese accents and wraps in row order. Formula-relative fill, AutoSum and sorting/filtering remain pending."
     },
     {
       "id": "CEL-02.7",

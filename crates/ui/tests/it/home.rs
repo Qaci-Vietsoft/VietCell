@@ -182,6 +182,27 @@ fn reaches_home_fill_right() {
     assert_eq!(value_at(h.state(), "B1"), Value::Blank);
 }
 #[test]
+fn reaches_edit_find() {
+    let mut h = crate::support::harness_over(crate::support::shell_with("B2", "Nguyễn Thị Tú"));
+    h.set_size(egui::vec2(1920.0, 900.0));
+    h.run();
+    h.key_press(egui::Key::ArrowRight);
+    h.run();
+    h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::F);
+    h.run();
+    field(&mut h, "Search text", "nguyen");
+    assert_eq!(
+        h.state()
+            .session()
+            .active_document()
+            .unwrap()
+            .selection()
+            .active_cell,
+        "B2".parse().unwrap()
+    );
+    assert_eq!(value_at(h.state(), "B2"), Value::text("Nguyễn Thị Tú"));
+}
+#[test]
 fn reaches_home_decimal_increase() {
     let mut h = harness();
     click(&mut h, "More decimals");

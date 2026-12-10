@@ -168,6 +168,14 @@ impl Dialog {
                         })
                         .response
                         .labelled_by(label.id);
+                } else if field.spec.kind == ParamKind::Logical {
+                    let mut value = field.value == "true";
+                    if ui
+                        .checkbox(&mut value, cat.translate(field.spec.label))
+                        .changed()
+                    {
+                        field.value = value.to_string();
+                    }
                 } else if field.spec.kind == ParamKind::Choice {
                     egui::ComboBox::from_id_salt((self.command, field.spec.name))
                         .selected_text(choice_label(cat, &field.value))

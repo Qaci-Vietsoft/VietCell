@@ -21,7 +21,7 @@ the visibility dialog; very hidden sheets remain accessible through the headless
 Renaming, hiding or deleting the active sheet updates selection in the same undo step.
 Duplicate and invalid names produce Vietnamese errors that retain the conflicting user data.
 
-All these actions use `Session::execute`. Fifty commands are registered; forty-six have
+All these actions use `Session::execute`. Fifty-one commands are registered; forty-seven have
 interface bindings exercised by headless tests. Three history-group controls are absent from
 the interface by design; the stop-action control is pending the automation change. The CLI
 invokes the registry generically. A network MCP transport is still pending.
@@ -39,6 +39,11 @@ Identifier and phone columns formatted as text preserve leading zeroes during en
 Home also copies formatting from a named source cell onto the selection, clears formatting
 while retaining values, and fills values and styles to the right. These edits support undo.
 Formula-relative fill remains pending.
+
+Home → Find and Ctrl+F search stored cell values on the active sheet. Search ignores case,
+optionally ignores Vietnamese accents, advances in row/column order and wraps at the end.
+Searching changes selection without adding undo history. It searches raw values, so dates
+are searched by their stored serial number. Formula-source and workbook-wide search remain pending.
 
 File also imports ODS sheets and exports active-sheet values to ODS. File settings switch
 number and date display between Vietnamese and US English for the current session.
@@ -69,7 +74,7 @@ characters, including the entire Vietnamese precomposed block and decomposed mar
 
 `cargo xtask ci --no-skips` checks formatting, clippy, tests, layers, provenance, glyphs,
 guarded lints, command boundaries, feature reachability and translations. The full Windows
-run passes all ten checks (723 tests including doctests). UI tests drive controls through AccessKit and compare two drawings;
+run passes all ten checks (725 tests including doctests). UI tests drive controls through AccessKit and compare two drawings;
 engine tests cover selection consistency, undo and translated failures.
 
 The foundation checklist is 44/44 and the initial runnable-shell checklist is 39/39. The

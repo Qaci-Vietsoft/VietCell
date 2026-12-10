@@ -18,6 +18,11 @@ pub struct Binding {
 }
 pub const BINDINGS: &[Binding] = &[
     Binding {
+        command: "edit.find",
+        label: t!("Find"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
         command: "edit.formatPainter",
         label: t!("Copy formatting"),
         kind: PathKind::Ribbon,

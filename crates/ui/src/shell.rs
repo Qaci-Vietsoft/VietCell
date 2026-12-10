@@ -294,6 +294,10 @@ impl Shell {
                         self.invoke_control("insert.hyperlink");
                         continue;
                     }
+                    if modifiers.command && key == Key::F {
+                        self.invoke_control("edit.find");
+                        continue;
+                    }
                     if key == Key::F2 || key == Key::Enter {
                         self.editor.surface = Some(Surface::Cell);
                         self.editor.request_focus = true;

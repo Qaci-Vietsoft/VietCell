@@ -62,7 +62,7 @@ fn set(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         TypedEntry::Value { value, .. } => value,
         TypedEntry::Formula { .. } => {
             return Outcome::Unsupported {
-                what: t!("Formula calculation is not available yet"),
+                what: t!("formula calculation"),
             };
         }
     };

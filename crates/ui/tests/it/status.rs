@@ -81,7 +81,7 @@ fn a_partial_outcome_says_what_was_not_done_and_does_not_read_as_success() {
 #[test]
 fn an_unsupported_outcome_says_so_and_does_not_read_as_success() {
     let text = status_text(Outcome::Unsupported {
-        what: "Formula calculation is not available yet",
+        what: "formula calculation",
     });
     assert!(
         text.contains("Chưa hỗ trợ"),

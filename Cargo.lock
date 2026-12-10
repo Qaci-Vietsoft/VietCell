@@ -3208,6 +3208,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "vietcell-cli"
+version = "0.1.0"
+dependencies = [
+ "eframe",
+ "egui",
+ "egui_kittest",
+ "serde_json",
+ "vietcell-core",
+ "vietcell-engine",
+ "vietcell-i18n",
+ "vietcell-model",
+ "vietcell-ui",
+]
+
+[[package]]
 name = "vietcell-core"
 version = "0.1.0"
 dependencies = [

@@ -134,16 +134,16 @@ is not done, however it looks on screen.
       platform is asked for a path is a decision that change has to make. Both verification
       clauses are met without it. The icon is drawn in code from the brand colours rather than
       taken from the shared design package, whose redistribution terms are unrecorded.
-- [ ] 5.2 Create `apps/vietcell-cli` (layer 7) exposing the registry generically, satisfying the
+- [x] 5.2 Create `apps/vietcell-cli` (layer 7) exposing the registry generically, satisfying the
   subset of `automation/command-line`'s "The command line exposes the whole command registry";
   verify every command the registry holds is listable and invocable by identifier, and that an
   unknown identifier fails naming it.
-- [ ] 5.3 Implement machine-readable and human-readable output in
+- [x] 5.3 Implement machine-readable and human-readable output in
   `apps/vietcell-cli/src/output.rs`, satisfying the subset of `automation/command-line`'s "Output
   is available in a human and a machine-readable form" and its "Warnings are never silently
   dropped"; verify a command producing a warning shows it in both forms and that the
   machine-readable form parses.
-- [ ] 5.4 Add an integration test at `apps/vietcell-cli/tests/it/main.rs` performing the same
+- [x] 5.4 Add an integration test at `apps/vietcell-cli/tests/it/main.rs` performing the same
   operations as the interface — write a value, read it back, undo, redo — entirely headless;
   verify the resulting document is identical to the one the interface produces for the same
   sequence, compared cell by cell.

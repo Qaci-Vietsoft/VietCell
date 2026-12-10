@@ -5,8 +5,8 @@ documented behaviour as its parity goal, with Vietnamese (vi-VN) as a first-clas
 
 **The Rust foundation is being implemented.** The workspace has core address/value types,
 translation support, registered commands and a toolkit-free session/history layer. There is
-no desktop spreadsheet application yet. Panic recovery and the scripted two-epoch integration
-checks are implemented; hosted-workflow verification is tracked in the
+no desktop spreadsheet application yet. Panic recovery, the scripted two-epoch integration
+checks and hosted Windows/Ubuntu CI are verified; details are tracked in the
 [task list](openspec/changes/foundation-core-and-command-model/tasks.md).
 
 ## Where to start

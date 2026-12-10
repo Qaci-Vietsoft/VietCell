@@ -31,13 +31,13 @@
   silences a panic lint instead of fixing the code "fails and names the suppression" — that no
   task implemented; it fails on an `allow` or `expect` attribute naming a guarded lint, and on
   an edit that weakens or drops one from the workspace lint table.
-- [ ] 1.6 Add `.github/workflows/ci.yml` running `cargo xtask ci` on push and pull request;
+- [x] 1.6 Add `.github/workflows/ci.yml` running `cargo xtask ci` on push and pull request;
   verify the workflow file is valid with `actionlint` and that a deliberately failing branch
-  reports red. **Deliberately still open.** The file is written and committed, running
+  reports red. The file is written and committed, running
   `cargo xtask ci --no-skips` on ubuntu and windows runners, and its YAML parses. Upstream
-  Actions has now run: the observed baseline runs were red because the translation check
-  skipped. This revision passes the checks locally but has not run on Actions. `actionlint`
-  and a verified deliberate failing-branch run remain outstanding; see `verification.md`.
+  Actions has now run: the documented intentional missing-translation negative case in PR #2
+  failed on both runners (run 48455515091). PR #3 at `bac037a` passes both runners (run
+  48475727438), and actionlint 1.7.12 passes. See `verification.md` for evidence.
 - [x] 1.7 Write `docs/architecture.md` recording the layer table, the forbidden-dependency
   rule, the no-`unsafe` and no-panic rules, and the clean-room provenance rules; verify every
   crate named in the doc exists in `layers.toml` with a test in `xtask` that compares the two.

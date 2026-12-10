@@ -1,7 +1,8 @@
 # Foundation verification — 10 December 2026
 
 Local branch: `feat/command-registry-and-session`, based on merged upstream `2bd6222`.
-Progress at this verification: **43/44 tasks**. This is not foundation sign-off or a release.
+Progress at this verification: **44/44 tasks**. The runtime foundation is verified; this is not
+a spreadsheet application release.
 
 ## Results
 
@@ -31,11 +32,12 @@ access. This is a repository architecture check, not a sandbox for malicious Rus
 
 ## What is still open
 
-1. **Task 1.6 — workflow verification.** The upstream runs observed before this work were red
-   because `i18n-report` had no inputs under `--no-skips`. The new local result is green, but
-   this revision still needs PR/main verification on GitHub Actions. `actionlint` 1.7.12 passed after verification of the release archive checksum.
-   Hosted positive and documented negative-case evidence remain to be recorded. Do not substitute local results
-   for upstream Windows/Ubuntu verification.
+1. **Task 1.6 — workflow verification is complete.** `actionlint` 1.7.12 passed after verification
+   of the official release archive checksum. PR #3, commit `bac037a`, passed both Ubuntu and
+   Windows jobs in [Actions run 48475727438](https://github.com/Qaci-Vietsoft/VietCell/actions/runs/48475727438).
+   The documented intentional negative case is PR #2's known missing translation scope under
+   `--no-skips`: the PR description predicts a red result, and both jobs failed as predicted in
+   [run 48455515091](https://github.com/Qaci-Vietsoft/VietCell/actions/runs/48455515091).
 2. **Tasks 6.6 and 7.1 are complete.** Dispatch catches command/enablement panics, restores
    its checkpoint and rolls back the outermost target group when one was open. The final script
    is exercised under both date systems, including exact restoration of initial fixture bytes,
@@ -54,6 +56,6 @@ the font format issue, native UI mapping, launcher responsibilities and missing 
 The supplied Windows launcher did not expose an observable window after attempted launch;
 the macOS reference was not run. Neither binary has been certified by this work.
 
-Next verify the hosted workflow, then proceed to cell storage and the runnable shell. The
+Next proceed to cell storage and the runnable shell. The
 48-row PIC feature scope is recorded in `docs/reference/cel-demo-scope.json`; source claims
 such as "available upstream" are not completion claims for this greenfield implementation.

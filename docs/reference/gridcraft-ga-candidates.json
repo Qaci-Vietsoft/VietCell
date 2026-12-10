@@ -1,0 +1,78 @@
+{
+  "source": "https://github.com/storytold/gridcraft",
+  "revision": "0f2589bfef85b5a6abb4feef6ec3ce2831215e40",
+  "reviewed_on": "2026-12-10",
+  "review_scope": "Read-only candidate-source inspection at the pinned revision; not a latest-upstream audit, integration, or test-pass claim.",
+  "licence_option": "MIT",
+  "licence_notice_in_vietcell": "third_party/gridcraft/LICENSE-MIT",
+  "reuse_boundary": "Check individual code, asset and dependency terms before porting. Preserve required notices. Adapt compatible components to VietCell and validate backend, UI and file behaviour.",
+  "candidates": [
+    {
+      "feature_id": "CEL-03.6",
+      "source_match": "partial",
+      "commands": [
+        "insert.slicer",
+        "table.insertSlicer",
+        "slicer.toggle"
+      ],
+      "paths": [
+        "crates/engine/src/cmd/slicer.rs",
+        "crates/engine/src/cmd/data/filter.rs",
+        "crates/ui-egui/src/ribbon/insert.rs"
+      ],
+      "observation": "Registered table slicer commands and an Insert ribbon control were found. Slicers depend on upstream tables, filtering and object models.",
+      "unconfirmed": [
+        "Timeline implementation was not found in the inspected slicer/ribbon sources or as a timeline-named crate source file. This limited search does not prove absence from the full repository."
+      ],
+      "test_evidence": "No inline tests in slicer.rs; locate relevant integration tests and run adapted VietCell tests before claiming completion."
+    },
+    {
+      "feature_id": "CEL-07.7",
+      "source_match": "candidate_found",
+      "commands": [
+        "data.forecastSheet"
+      ],
+      "paths": [
+        "crates/engine/src/cmd/forecast.rs"
+      ],
+      "observation": "Registered Forecast Sheet command, implementation and seven inline test declarations were found. It builds a table, ETS formulas, confidence bounds and a chart.",
+      "unconfirmed": [
+        "Compatibility of forecast, table and chart dependencies with the VietCell model is not yet validated."
+      ],
+      "test_evidence": "Inline test declarations were inspected, not executed as part of this source review."
+    },
+    {
+      "feature_id": "CEL-09.2",
+      "source_match": "candidate_found",
+      "commands": [
+        "review.workbookStatistics",
+        "review.checkAccessibility"
+      ],
+      "paths": [
+        "crates/engine/src/cmd/review.rs"
+      ],
+      "observation": "Registered statistics/accessibility query commands and their implementations were found.",
+      "unconfirmed": [
+        "Coverage against the complete requested accessibility behaviour and VietCell integration is not yet validated."
+      ],
+      "test_evidence": "review.rs has eleven inline test declarations across several review features; this does not certify either GA capability."
+    }
+  ],
+  "files": {
+    "crates/engine/src/cmd/slicer.rs": {
+      "sha256": "1bb09a2213a96e36f935535964f1b5df2d9f5c58b115f1a2ceb47163ef105917"
+    },
+    "crates/engine/src/cmd/data/filter.rs": {
+      "sha256": "adcdb6e8bda2ec12fa527e9eee8f1119166202ba15d21aad7c6e67f7b862a5e8"
+    },
+    "crates/ui-egui/src/ribbon/insert.rs": {
+      "sha256": "f88d71341aff669837b6a10ab99f1291e00a08a22f6fba870460f108f2899e40"
+    },
+    "crates/engine/src/cmd/forecast.rs": {
+      "sha256": "efc5b9dbcfd930c59522f091d6bcdc5dbf81fa759b607ba890ef6ed4fd4a6152"
+    },
+    "crates/engine/src/cmd/review.rs": {
+      "sha256": "7af175876c587b9f47588c9473cee5e8bcf3262957a7a64e17c67519a6f1a736"
+    }
+  }
+}

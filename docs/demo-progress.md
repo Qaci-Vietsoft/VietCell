@@ -4,10 +4,14 @@ Verified locally on Windows, 2026-12-10. The complete requested scope remains th
 [`reference/cel-demo-scope.json`](reference/cel-demo-scope.json). A source marker in that list
 is not evidence that a feature has been implemented here.
 
-Delivery order is MVP / Must (37 rows), followed by Beta / Should (8 rows), as confirmed
+Delivery order is MVP / Must (37 rows), followed by Beta / Should (8 rows), then
+GA / Could (3 rows), as confirmed
 2026-12-10. All MVP rows must be implemented and validated before starting the Beta feature
-queue. Partial rows do not satisfy that gate. The three GA / Could rows remain in the scope
-list without being promoted ahead of these phases. See [delivery priority](../ROADMAP.md#delivery-priority).
+queue. All Beta rows must then be implemented and validated before starting GA. Partial
+rows do not satisfy either gate. Inspect GridCraft before each implementation and reuse
+compatible code under its applicable commercial-use terms, with notices and integration
+tests. The [GA source candidates](reference/gridcraft-ga-candidates.json) are a source review,
+not implementation claims. See [delivery priority](../ROADMAP.md#delivery-priority).
 
 ## What runs
 

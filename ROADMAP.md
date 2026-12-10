@@ -11,19 +11,29 @@ constraints are reconciled in [`docs/vietsoft-integration.md`](docs/vietsoft-int
 
 ## Delivery priority
 
-The operator's delivery order, confirmed 2026-12-10, is **MVP / Must first, then
-Beta / Should**. The source of scope is the 48 supplied rows in
+The operator's delivery order, confirmed 2026-12-10, is **MVP / Must, then
+Beta / Should, then GA / Could**. The source of scope is the 48 supplied rows in
 [`docs/reference/cel-demo-scope.json`](docs/reference/cel-demo-scope.json): 37 MVP rows,
 8 Beta rows and 3 GA rows. A source marker such as `C` or `C+M` is not implementation evidence.
 
 Stay in the MVP phase until every MVP row has its requested behaviour implemented and
 validated, with evidence and remaining limitations recorded. Partial rows remain outstanding.
-Only then start the Beta / Should feature queue. Dependencies needed to finish an MVP feature
-may be implemented in the MVP phase; this does not make an unrelated Beta feature a priority.
+Only then start the Beta / Should feature queue. After all Beta rows are implemented and
+validated, continue directly to the GA / Could queue. Apply the same completion and evidence
+requirements to each phase. Dependencies needed for the active phase may be implemented
+earlier; this does not promote an unrelated feature from a later phase.
 The change dependencies below still determine the technical order within each phase.
 
-Continue selective reuse of commercially permitted code to accelerate delivery, preserving
-required licence notices and provenance in `ATTRIBUTION.md` and `third_party`.
+Before implementing each feature, inspect the pinned GridCraft source for existing backend,
+interface, file-codec and test implementations. Reuse all compatible, commercially permitted
+components to accelerate delivery, adapting them to VietCell commands, models and Vietnamese
+interface. Check the applicable terms for code and assets, preserve required licence notices
+and provenance in `ATTRIBUTION.md` and `third_party`, and validate the integrated behaviour.
+
+The initial [GA source review](docs/reference/gridcraft-ga-candidates.json) records candidates
+at revision `0f2589bfef85b5a6abb4feef6ec3ce2831215e40`. Source availability is not evidence
+of a completed VietCell feature. In particular, Slicer source was located, while Timeline
+availability remains unconfirmed in the inspected snapshot.
 
 ## Project constraints
 

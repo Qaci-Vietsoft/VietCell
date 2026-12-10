@@ -6,14 +6,19 @@
     "active_phase": "MVP",
     "phase_order": [
       "MVP",
-      "Beta"
+      "Beta",
+      "GA"
     ],
     "phase_priorities": {
       "MVP": "Must",
-      "Beta": "Should"
+      "Beta": "Should",
+      "GA": "Could"
     },
     "beta_entry_rule": "Implement and validate every MVP row with recorded evidence before starting Beta/Should features; partial rows remain outstanding.",
-    "dependency_rule": "Shared prerequisites needed for MVP may be implemented during MVP without promoting unrelated Beta features."
+    "dependency_rule": "Shared prerequisites needed by the active phase may be implemented earlier without promoting unrelated later-phase features.",
+    "ga_entry_rule": "After every Beta/Should row is implemented and validated with recorded evidence, continue to GA/Could; partial rows remain outstanding.",
+    "reuse_policy": "Before each feature implementation, inspect pinned GridCraft backend, UI, codecs and tests. Reuse all compatible commercially permitted components, preserve required notices and provenance, and validate integration in VietCell. Source presence is not implementation evidence.",
+    "ga_source_review": "docs/reference/gridcraft-ga-candidates.json"
   },
   "features": [
     {

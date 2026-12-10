@@ -196,9 +196,11 @@ and CI would otherwise only ever run on Linux.
 
 ## Interface dependency policy
 
-The runnable shell uses published egui, eframe, egui_extras and egui_kittest, pinned
-at 0.37.0 in the workspace manifest. Toolkit dependencies are confined to layer 6
-and above. eframe enables accesskit (assistive technology), clipboard, wgpu (one
+The runnable shell uses published egui, eframe and egui_kittest, pinned at 0.37.0
+in the workspace manifest. The table extras of the same family are intended but not
+declared yet: a crate declared before anything uses it fails `cargo clippy -D
+warnings` as an unused dependency, so they arrive with the task that first draws a
+table. Toolkit dependencies are confined to layer 6 and above. eframe enables accesskit (assistive technology), clipboard, wgpu (one
 surface backend across desktop and web), x11 and wayland. The development-only
 harness enables wgpu and snapshot. Default fonts are disabled: the interface embeds
 its own Vietnamese font. Dependency optimisation belongs in the repository profile.

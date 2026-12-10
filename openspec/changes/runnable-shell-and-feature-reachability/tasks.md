@@ -56,10 +56,10 @@ for cell storage. The rest of `workbook-model-and-editing` is not required.
   of Vietnamese text covering every vowel-and-tone combination; verify the check fails when a
   combination has no glyph, names the missing character by code point, and passes for the chosen
   font.
-- [ ] 2.6 Draw the interface's own glyphs — close, expand, resize handles — as shapes in
+- [x] 2.6 Draw the interface's own glyphs — close, expand, resize handles — as shapes in
   `crates/ui/src/glyphs.rs` rather than as emoji characters; verify a test asserts no interface
   glyph is drawn as text, so a host with no emoji font cannot render them as boxes.
-- [ ] 2.7 Record the toolkit decision in `docs/architecture.md`: which crates, which features and
+- [x] 2.7 Record the toolkit decision in `docs/architecture.md`: which crates, which features and
   why each, that they are confined to layer 6 and above, and the nine internal shared libraries
   of the reference project that are deliberately not reused; verify every crate the document
   names is in the workspace manifest, with a test comparing the two.

@@ -1021,3 +1021,115 @@ mod architecture_doc {
         );
     }
 }
+
+/// Keeps the interface dependency policy in `docs/architecture.md` honest about the workspace
+/// manifest.
+///
+/// The layer tests above cannot do this. Toolkit crates are third-party, so `layers.toml`
+/// deliberately assigns them no layer, and the document names them in prose rather than in
+/// backticks for the same reason -- which is exactly how that paragraph drifts out of date.
+/// The pinned version is the link between the two files, so the reverse direction needs no
+/// guess about which names are crates.
+#[cfg(test)]
+mod interface_dependency_doc {
+    use super::*;
+
+    const DOC: &str = include_str!("../../docs/architecture.md");
+    const WORKSPACE: &str = include_str!("../../Cargo.toml");
+    /// The version the document claims the toolkit is pinned at.
+    const PIN: &str = "=0.37.0";
+
+    /// The body of the interface dependency policy section.
+    fn section() -> &'static str {
+        DOC.split("## Interface dependency policy")
+            .nth(1)
+            .unwrap_or_default()
+            .split("\n## ")
+            .next()
+            .unwrap_or_default()
+    }
+
+    /// Crate names the section claims are pinned in the manifest. The toolkit family shares a
+    /// name prefix, which is what makes them findable in prose at all.
+    fn toolkit_named_in_doc() -> BTreeSet<String> {
+        section()
+            .split(|c: char| !(c.is_ascii_alphanumeric() || c == '_' || c == '-'))
+            .filter(|word| word.starts_with("egui") || word.starts_with("eframe"))
+            .map(str::to_owned)
+            .collect()
+    }
+
+    /// Every `[workspace.dependencies]` entry, with the version it is pinned at.
+    fn workspace_dependencies() -> BTreeMap<String, String> {
+        let table = WORKSPACE
+            .split("[workspace.dependencies]")
+            .nth(1)
+            .unwrap_or_default()
+            .split("\n[")
+            .next()
+            .unwrap_or_default();
+        let mut found = BTreeMap::new();
+        for line in table.lines() {
+            let line = line.trim();
+            if line.starts_with('#') || line.is_empty() {
+                continue;
+            }
+            let Some((name, rest)) = line.split_once('=') else {
+                continue;
+            };
+            let version = rest
+                .split("version")
+                .nth(1)
+                .unwrap_or(rest)
+                .split('"')
+                .nth(1)
+                .unwrap_or_default();
+            found.insert(name.trim().to_owned(), version.to_owned());
+        }
+        found
+    }
+
+    #[test]
+    fn every_toolkit_crate_the_document_names_is_in_the_workspace_manifest() {
+        let named = toolkit_named_in_doc();
+        assert!(
+            !named.is_empty(),
+            "no toolkit crate was found in the interface dependency policy, so this test would \
+             pass without comparing anything",
+        );
+        let declared = workspace_dependencies();
+        let absent: Vec<&String> = named
+            .iter()
+            .filter(|n| !declared.contains_key(*n))
+            .collect();
+        assert!(
+            absent.is_empty(),
+            "docs/architecture.md says these are pinned in the workspace manifest, but the \
+             manifest does not declare them: {absent:?}",
+        );
+    }
+
+    #[test]
+    fn every_crate_pinned_at_the_toolkit_version_is_named_in_the_document() {
+        let declared = workspace_dependencies();
+        let pinned: Vec<&String> = declared
+            .iter()
+            .filter(|(_, version)| *version == PIN)
+            .map(|(name, _)| name)
+            .collect();
+        assert!(
+            !pinned.is_empty(),
+            "no workspace dependency is pinned at {PIN}, so the document's claim cannot be checked",
+        );
+        let body = section();
+        let undocumented: Vec<&&String> = pinned
+            .iter()
+            .filter(|n| !body.contains(n.as_str()))
+            .collect();
+        assert!(
+            undocumented.is_empty(),
+            "these crates are pinned at {PIN} in the workspace manifest but the interface \
+             dependency policy never names them: {undocumented:?}",
+        );
+    }
+}

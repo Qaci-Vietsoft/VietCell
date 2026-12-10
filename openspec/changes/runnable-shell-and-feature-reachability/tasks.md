@@ -119,7 +119,7 @@ is not done, however it looks on screen.
   including partial and unsupported ones"; verify a command returning `Partial` shows what was
   not done, one returning `Unsupported` says so, and a test asserts neither renders with the
   wording used for success.
-- [ ] 4.8 Add the Vietnamese catalogue entries for every string this group introduces to
+- [x] 4.8 Add the Vietnamese catalogue entries for every string this group introduces to
   `crates/i18n/locales/vi-VN.toml`; verify `cargo xtask i18n-report` shows vi-VN at 100% for the
   keys that now exist and that the hard-coded-literal check passes.
 

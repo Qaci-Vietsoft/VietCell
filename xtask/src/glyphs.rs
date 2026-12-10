@@ -39,6 +39,17 @@ pub fn run(root: &Path) -> Result<usize, String> {
 mod tests {
     use super::*;
     #[test]
+    fn fixture_covers_the_entire_vietnamese_precomposed_block() {
+        let fixture = include_str!("../fixtures/vietnamese-glyphs.txt");
+        for code in 0x1ea0..=0x1ef9 {
+            let character = char::from_u32(code).unwrap();
+            assert!(fixture.contains(character), "fixture omits U+{code:04X}");
+        }
+        for character in "ăâêôơưĂÂÊÔƠƯĐđ".chars() {
+            assert!(fixture.contains(character), "fixture omits {character}");
+        }
+    }
+    #[test]
     fn real_vietnamese_font_passes_and_missing_code_point_is_named() {
         let font = include_bytes!("../../assets/fonts/BeVietnamPro-Regular.ttf");
         assert!(

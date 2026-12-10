@@ -126,13 +126,180 @@ fn the_toolbar_is_built_from_the_binding_table_and_not_alongside_it() {
         !toolbar.is_empty(),
         "the table declares no toolbar control, so this test would compare two empty lists",
     );
-    assert_eq!(
-        buttons.len(),
-        toolbar.len(),
-        "the toolbar draws {} control(s) while the table declares {}; if the controls were \
-         written alongside the table rather than from it, the table could be accurate while the \
-         interface is wrong.\ndrawn: {buttons:?}\ndeclared: {toolbar:?}",
-        buttons.len(),
-        toolbar.len(),
+    let cat = vietcell_i18n::Catalogue::vietnamese().unwrap();
+    for label in toolbar {
+        assert_eq!(
+            buttons
+                .iter()
+                .filter(|name| name.as_str() == cat.translate(label))
+                .count(),
+            1,
+            "each toolbar binding must draw exactly one translated control: {label}; drawn={buttons:?}"
+        );
+    }
+}
+
+fn open_sheet_menu(h: &mut egui_kittest::Harness<'static, vietcell_ui::Shell>, label: &str) {
+    h.get_by_label("Thao tác trang tính").click();
+    h.run();
+    h.get_by_label(label).click();
+    h.run();
+}
+fn set_field(h: &mut egui_kittest::Harness<'static, vietcell_ui::Shell>, label: &str, value: &str) {
+    h.get_by_role_and_label(egui::Role::TextInput, label)
+        .click();
+    h.run();
+    h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
+    h.run();
+    h.get_by_role_and_label(egui::Role::TextInput, label)
+        .type_text(value);
+    h.run();
+}
+fn apply(h: &mut egui_kittest::Harness<'static, vietcell_ui::Shell>) {
+    h.get_by_label("Áp dụng").click();
+    h.run();
+    assert!(
+        h.state().last_outcome().unwrap().outcome.is_complete(),
+        "{:?}",
+        h.state().last_outcome()
     );
+}
+fn add_sheet(h: &mut egui_kittest::Harness<'static, vietcell_ui::Shell>) {
+    open_sheet_menu(h, "Thêm trang tính");
+    apply(h);
+}
+fn workbook<'a>(
+    h: &'a egui_kittest::Harness<'static, vietcell_ui::Shell>,
+) -> &'a vietcell_model::Workbook {
+    h.state()
+        .session()
+        .active_document()
+        .unwrap()
+        .content()
+        .as_any()
+        .downcast_ref()
+        .unwrap()
+}
+#[test]
+fn reaches_sheet_add() {
+    let mut h = harness();
+    add_sheet(&mut h);
+    assert_eq!(workbook(&h).sheets().len(), 2);
+    assert_eq!(
+        h.state()
+            .session()
+            .active_document()
+            .unwrap()
+            .selection()
+            .sheet,
+        "Trang 2"
+    );
+}
+#[test]
+fn reaches_sheet_activate() {
+    let mut h = harness();
+    add_sheet(&mut h);
+    h.get_by_label("Trang 1").click();
+    h.run();
+    assert_eq!(
+        h.state()
+            .session()
+            .active_document()
+            .unwrap()
+            .selection()
+            .sheet,
+        "Trang 1"
+    );
+}
+#[test]
+fn reaches_sheet_rename() {
+    let mut h = harness();
+    open_sheet_menu(&mut h, "Đổi tên trang tính");
+    set_field(&mut h, "Tên trang tính mới", "Ngân sách");
+    apply(&mut h);
+    assert!(workbook(&h).sheet_named("Ngân sách").is_some());
+    type_and_commit(&mut h, "7,5");
+    assert_eq!(value_at(h.state(), "A1"), Value::Number(7.5));
+}
+#[test]
+fn reaches_sheet_copy() {
+    let mut h = harness();
+    type_and_commit(&mut h, "7,5");
+    open_sheet_menu(&mut h, "Sao chép trang tính");
+    apply(&mut h);
+    let copy = workbook(&h).sheet_named("Trang 2").unwrap();
+    assert_eq!(
+        copy.cells.get("A1".parse().unwrap()).cached_value(),
+        &Value::Number(7.5)
+    );
+}
+#[test]
+fn reaches_sheet_move() {
+    let mut h = harness();
+    add_sheet(&mut h);
+    open_sheet_menu(&mut h, "Di chuyển trang tính");
+    set_field(&mut h, "Vị trí thẻ, đếm từ 1", "1");
+    apply(&mut h);
+    assert_eq!(workbook(&h).sheets()[0].name(), "Trang 2");
+}
+#[test]
+fn reaches_sheet_delete() {
+    let mut h = harness();
+    add_sheet(&mut h);
+    open_sheet_menu(&mut h, "Xoá trang tính");
+    apply(&mut h);
+    assert_eq!(workbook(&h).sheets().len(), 1);
+    h.get_by_label("Hoàn tác").click();
+    h.run();
+    assert_eq!(workbook(&h).sheets().len(), 2);
+}
+#[test]
+fn reaches_sheet_visibility() {
+    let mut h = harness();
+    add_sheet(&mut h);
+    open_sheet_menu(&mut h, "Trạng thái hiển thị trang tính");
+    apply(&mut h);
+    assert_eq!(workbook(&h).unhide_list().count(), 1);
+    assert_eq!(
+        h.state()
+            .session()
+            .active_document()
+            .unwrap()
+            .selection()
+            .sheet,
+        "Trang 1"
+    );
+    open_sheet_menu(&mut h, "Trạng thái hiển thị trang tính");
+    h.get_by_role_and_label(egui::Role::ComboBox, "Tên trang tính")
+        .click();
+    h.run();
+    h.get_by_label("Trang 2").click();
+    h.run();
+    h.get_by_role_and_label(egui::Role::ComboBox, "Trạng thái hiển thị trang tính")
+        .click();
+    h.run();
+    h.get_by_label("Hiện").click();
+    h.run();
+    apply(&mut h);
+    assert_eq!(workbook(&h).unhide_list().count(), 0);
+}
+
+#[test]
+fn sheet_dialog_escape_cancels_without_changing_the_workbook() {
+    let mut h = harness();
+    open_sheet_menu(&mut h, "Thêm trang tính");
+    h.key_press(egui::Key::Escape);
+    h.run();
+    assert_eq!(workbook(&h).sheets().len(), 1);
+    assert!(h.query_by_label("Áp dụng").is_none());
+    type_and_commit(&mut h, "5");
+    assert_eq!(value_at(h.state(), "A1"), Value::Number(5.0));
+}
+#[test]
+fn reaches_sheet_tab_colour() {
+    let mut h = harness();
+    open_sheet_menu(&mut h, "Màu thẻ");
+    set_field(&mut h, "Màu thẻ", "08774D");
+    apply(&mut h);
+    assert_eq!(workbook(&h).sheets()[0].tab_colour, Some([8, 119, 77]));
 }

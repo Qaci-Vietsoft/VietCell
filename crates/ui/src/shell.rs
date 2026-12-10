@@ -5,7 +5,7 @@ use crate::{
     editor::{self, Editor, Surface},
     fonts,
     grid::{self, GridState},
-    theme,
+    sheet_tabs, theme,
 };
 use egui::{Id, Key, RichText};
 use vietcell_core::addr::CellAddr;
@@ -24,6 +24,7 @@ pub struct Shell {
     last: Option<CommandOutcome>,
     bound_message: bool,
     confirm_close: bool,
+    sheet_dialog: Option<sheet_tabs::Dialog>,
 }
 impl Shell {
     pub fn new(ctx: &egui::Context) -> Result<Self, Box<dyn std::error::Error + Send + Sync>> {
@@ -42,6 +43,7 @@ impl Shell {
             last: None,
             bound_message: false,
             confirm_close: false,
+            sheet_dialog: None,
         };
         shell.sync_editor();
         shell
@@ -121,6 +123,9 @@ impl Shell {
         self.grid.reveal = true;
     }
     fn keyboard(&mut self, ui: &egui::Ui) {
+        if self.sheet_dialog.is_some() || self.confirm_close {
+            return;
+        }
         let text_focus = ui.memory(|m| {
             m.has_focus(Id::unique(editor::BAR_ID)) || m.has_focus(Id::unique(editor::CELL_ID))
         });
@@ -256,10 +261,25 @@ impl Shell {
             ui.add_space(6.0);
         });
         egui::Panel::bottom("status").show(ui, |ui| {
-            if let Some((sheet, _)) = self.active() {
-                ui.horizontal(|ui| {
-                    ui.label(RichText::new(sheet.name()).color(theme::PRIMARY));
-                });
+            if self.session.active_document().is_some() {
+                if let Some(action) = sheet_tabs::draw(ui, &self.session, &self.catalogue)
+                    && self.commit()
+                {
+                    match action {
+                        sheet_tabs::Action::Activate(command, name) => {
+                            self.execute(
+                                command,
+                                ParamValues::new().with("sheet", ParamValue::Text(name)),
+                            );
+                            self.sync_editor();
+                            self.grid.reveal = true;
+                        }
+                        sheet_tabs::Action::Configure(command) => {
+                            self.sheet_dialog =
+                                sheet_tabs::Dialog::new(command, &self.session, &self.catalogue);
+                        }
+                    }
+                }
                 ui.separator();
             }
             status::draw(ui, self.last.as_ref(), self.bound_message, &self.catalogue);
@@ -296,6 +316,32 @@ impl Shell {
                     None => {}
                 }
             });
+        let dialog_action = self
+            .sheet_dialog
+            .as_mut()
+            .and_then(|dialog| dialog.show(ui.ctx(), &self.session, &self.catalogue));
+        match dialog_action {
+            Some(sheet_tabs::DialogAction::Cancel) => {
+                self.sheet_dialog = None;
+            }
+            Some(sheet_tabs::DialogAction::Apply(params)) => {
+                if let Some(command) = self.sheet_dialog.as_ref().map(|d| d.command) {
+                    match params {
+                        Ok(params) => {
+                            if self.execute(command, params) {
+                                self.sheet_dialog = None;
+                                self.sync_editor();
+                                self.grid.reveal = true;
+                            }
+                        }
+                        Err(error) => {
+                            self.last = Some(CommandOutcome::parameter_error(error));
+                        }
+                    }
+                }
+            }
+            None => {}
+        }
         if self.confirm_close {
             egui::Modal::new(Id::unique("close-confirmation")).show(ui.ctx(), |ui| {
                 ui.label(t!(&self.catalogue, "Discard unsaved changes?"));

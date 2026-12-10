@@ -7,7 +7,7 @@
 //! To re-record after an intended change:
 //!
 //! ```text
-//! UPDATE_SNAPSHOTS=1 cargo test -p vietcell-ui --test it
+//! UPDATE_SNAPSHOTS=1 cargo test -p vietcell-ui --test it matches_its_recording
 //! ```
 //!
 //! The previous image is kept as `<case>.old.png` so the change can be inspected before it is

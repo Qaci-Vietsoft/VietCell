@@ -8,8 +8,97 @@ use super::*;
 use vietcell_i18n::t;
 use vietcell_model::{
     Workbook,
-    sheet::{SheetId, visibility::Visibility},
+    sheet::{SheetId, name::NameError, visibility::Visibility},
+    workbook::WorkbookError,
 };
+
+fn failure(error: WorkbookError) -> Outcome {
+    match error {
+        WorkbookError::Name(NameError::Duplicate { name }) => {
+            Outcome::failed_with(t!("A sheet named {name} already exists"), [("name", name)])
+        }
+        WorkbookError::Name(NameError::Reserved { character }) => Outcome::failed_with(
+            t!("Sheet name contains reserved character {character}"),
+            [("character", character.to_string())],
+        ),
+        WorkbookError::Name(NameError::TooLong { count, limit }) => Outcome::failed_with(
+            t!("Sheet name has {count} characters; the limit is {limit}"),
+            [("count", count.to_string()), ("limit", limit.to_string())],
+        ),
+        WorkbookError::Name(NameError::Empty) => {
+            Outcome::failed(t!("A sheet name cannot be empty"))
+        }
+        WorkbookError::Name(NameError::EdgeApostrophe) => {
+            Outcome::failed(t!("A sheet name cannot start or end with an apostrophe"))
+        }
+        WorkbookError::LastVisibleSheet => Outcome::failed(t!("Keep at least one visible sheet")),
+        WorkbookError::InvalidPosition => {
+            Outcome::failed(t!("The sheet position is outside this workbook"))
+        }
+        WorkbookError::MissingSheet(_) => Outcome::failed(t!("There is no sheet with that name")),
+        WorkbookError::IdentifierExhausted => {
+            Outcome::failed(t!("Sheet identifiers are exhausted"))
+        }
+    }
+}
+
+/// Structural commands update selection in the same undo step, so the shell never points to
+/// a renamed, deleted or hidden sheet. Adding/copying focuses the new sheet.
+fn finish(w: &mut dyn Workspace, preferred: Option<&str>, force: bool) -> Outcome {
+    let Some(mut selection) = w.selection().cloned() else {
+        return Outcome::failed(t!("No workbook is open"));
+    };
+    let Some(book) = w
+        .content()
+        .and_then(|c| c.as_any().downcast_ref::<Workbook>())
+    else {
+        return Outcome::failed(t!("No worksheet is available"));
+    };
+    let current = (!force)
+        .then(|| book.sheet_named(&selection.sheet))
+        .flatten()
+        .filter(|s| s.visibility() == Visibility::Visible);
+    let target = current
+        .or_else(|| {
+            preferred
+                .and_then(|name| book.sheet_named(name))
+                .filter(|s| s.visibility() == Visibility::Visible)
+        })
+        .or_else(|| {
+            book.sheets()
+                .iter()
+                .find(|s| s.visibility() == Visibility::Visible)
+        });
+    let Some(target) = target else {
+        return Outcome::failed(t!("No worksheet is available"));
+    };
+    if selection.sheet != target.name() {
+        selection.areas.clear();
+    }
+    selection.sheet = target.name().to_owned();
+    match w.command_set_selection(selection) {
+        Ok(()) => Outcome::Done,
+        Err(reason) => Outcome::failed(reason),
+    }
+}
+
+fn activate(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
+    let name = match named(p, "sheet") {
+        Ok(name) => name,
+        Err(error) => return error,
+    };
+    let Some(book) = w
+        .content()
+        .and_then(|c| c.as_any().downcast_ref::<Workbook>())
+    else {
+        return Outcome::failed(t!("No worksheet is available"));
+    };
+    match book.sheet_named(&name) {
+        Some(sheet) if sheet.visibility() == Visibility::Visible => finish(w, Some(&name), true),
+        Some(_) => Outcome::failed(t!("Unhide the sheet before selecting it")),
+        None => Outcome::failed(t!("There is no sheet with that name")),
+    }
+}
 
 /// The workbook a command is acting on.
 fn workbook(w: &mut dyn Workspace) -> Option<&mut Workbook> {
@@ -45,8 +134,8 @@ fn add(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         Err(outcome) => return outcome,
     };
     match book.add_sheet(&name) {
-        Ok(_) => Outcome::Done,
-        Err(e) => Outcome::failed(e.to_string()),
+        Ok(_) => finish(w, Some(&name), true),
+        Err(e) => failure(e),
     }
 }
 
@@ -63,8 +152,8 @@ fn rename(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         Err(outcome) => return outcome,
     };
     match book.rename_sheet(id, &name) {
-        Ok(()) => Outcome::Done,
-        Err(e) => Outcome::failed(e.to_string()),
+        Ok(()) => finish(w, Some(&name), false),
+        Err(e) => failure(e),
     }
 }
 
@@ -79,7 +168,7 @@ fn move_to(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         Err(outcome) => return outcome,
     };
     let position = match position {
-        Ok(position) if position >= 1.0 => position,
+        Ok(position) if position >= 1.0 && position.fract() == 0.0 => position,
         Ok(_) => return Outcome::failed(t!("A sheet position starts at 1")),
         Err(e) => return Outcome::failed(e.to_string()),
     };
@@ -91,7 +180,7 @@ fn move_to(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let index = (position as usize).saturating_sub(1);
     match book.move_sheet(id, index) {
         Ok(()) => Outcome::Done,
-        Err(e) => Outcome::failed(e.to_string()),
+        Err(e) => failure(e),
     }
 }
 
@@ -108,8 +197,8 @@ fn copy(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         Err(outcome) => return outcome,
     };
     match book.copy_sheet(id, &name) {
-        Ok(_) => Outcome::Done,
-        Err(e) => Outcome::failed(e.to_string()),
+        Ok(_) => finish(w, Some(&name), true),
+        Err(e) => failure(e),
     }
 }
 
@@ -127,8 +216,8 @@ fn delete(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         Err(outcome) => return outcome,
     };
     match book.delete_sheet(id) {
-        Ok(()) => Outcome::Done,
-        Err(e) => Outcome::failed(e.to_string()),
+        Ok(()) => finish(w, None, false),
+        Err(e) => failure(e),
     }
 }
 
@@ -156,8 +245,8 @@ fn visibility(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         Err(outcome) => return outcome,
     };
     match book.set_visibility(id, wanted) {
-        Ok(()) => Outcome::Done,
-        Err(e) => Outcome::failed(e.to_string()),
+        Ok(()) => finish(w, None, false),
+        Err(e) => failure(e),
     }
 }
 
@@ -213,7 +302,7 @@ fn document(state: State) -> Enabled {
 }
 
 const SHEET: ParamSpec = ParamSpec::required("sheet", ParamKind::Text, t!("Sheet name"));
-const NAME: ParamSpec = ParamSpec::required("name", ParamKind::Text, t!("Sheet name"));
+const NAME: ParamSpec = ParamSpec::required("name", ParamKind::Text, t!("New sheet name"));
 
 const ADD_PARAMS: &[ParamSpec] = &[NAME];
 const RENAME_PARAMS: &[ParamSpec] = &[SHEET, NAME];
@@ -250,7 +339,14 @@ pub fn register(registry: &mut Registry) -> Result<(), RegistryError> {
         spec::RunFn,
         Undo,
     );
-    let entries: [Entry; 7] = [
+    let entries: [Entry; 8] = [
+        (
+            "sheet.activate",
+            t!("Select sheet"),
+            DELETE_PARAMS,
+            activate,
+            Undo::ViewOnly,
+        ),
         (
             "sheet.add",
             t!("Insert sheet"),

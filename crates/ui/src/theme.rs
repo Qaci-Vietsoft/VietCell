@@ -16,6 +16,11 @@ pub const COLUMN_WIDTH: f32 = 116.0;
 pub const HEADER_WIDTH: f32 = 54.0;
 pub const HEADER_HEIGHT: f32 = 30.0;
 
+/// Workbook colours are user data. They are not used for required interface text contrast.
+pub fn tab_colour([r, g, b]: [u8; 3]) -> Color32 {
+    Color32::from_rgb(r, g, b)
+}
+
 pub fn install(ctx: &egui::Context) {
     ctx.set_visuals(Visuals::light());
     ctx.global_style_mut(|style| {

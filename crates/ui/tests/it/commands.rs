@@ -7,11 +7,13 @@
 use std::{collections::BTreeSet, path::Path};
 
 /// Session methods the interface is allowed to call, and why each is harmless.
-const ALLOWED: [&str; 2] = [
+const ALLOWED: [&str; 3] = [
     // The one path that changes a document. Everything a control does arrives here.
     "execute",
     // Read-only: hands back a shared reference for drawing.
     "active_document",
+    // Read-only: parameter schemas used to build dialogs for registered commands.
+    "registry",
 ];
 
 /// Every `session.<name>(` the interface source calls.

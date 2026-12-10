@@ -3,11 +3,15 @@
 A self-reliant spreadsheet application written in pure Rust, targeting Microsoft Excel's
 documented behaviour as its parity goal, with Vietnamese (vi-VN) as a first-class locale.
 
-**The Rust foundation is being implemented.** The workspace has core address/value types,
-translation support, registered commands and a toolkit-free session/history layer. There is
-no desktop spreadsheet application yet. Panic recovery, the scripted two-epoch integration
-checks and hosted Windows/Ubuntu CI are verified; details are tracked in the
-[task list](openspec/changes/foundation-core-and-command-model/tasks.md).
+**A minimal native spreadsheet and CLI are runnable.** You can create workbooks, edit cells
+with Vietnamese numeric input, navigate, undo/redo, and add, rename, copy, move, hide/show,
+delete and colour sheet tabs. These use the same registered engine commands.
+Formula calculation and file import/export are still pending. The 48 requested CEL rows
+remain the full scope; this runnable shell is an early milestone, not feature parity.
+See [demo progress](docs/demo-progress.md) for verified behaviour and remaining work.
+
+Run the desktop app with `cargo run -p vietcell`. List headless commands with
+`cargo run -p vietcell-cli -- list --json`.
 
 ## Where to start
 

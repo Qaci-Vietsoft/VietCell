@@ -51,10 +51,12 @@
       with task 2.4 and defined names with a later change. Undo is asserted to restore content
       and position, but "styles and attributes" have nothing to assert against until 2.4 and
       group 3. Ticking now would report two clauses nobody checked as checked.
-      The seven commands are recorded in `reachability.toml` as absent from the interface, with
-      the sheet tab bar named as the surface they belong to and `ui-shell-and-accessibility` as
-      the change that builds it. `cargo xtask reachability` reported them the moment they were
-      registered, which is the check working.
+      The seven sheet operations and the new sheet.activate command now have interface paths
+      in the sheet menu and tab bar, with headless control demonstrations in
+      crates/ui/tests/it/reachability.rs. Their pending-absence records were removed.
+      Structural commands update the active selection within the same undo step; renaming,
+      hiding or deleting the selected sheet leaves a usable sheet selected. Name errors are
+      translated with the conflicting name or reserved character retained as user data.
 - [ ] 2.3 Implement the three visibility states in `crates/model/src/sheet/visibility.rs`;
   verify the unhide list shows only hidden sheets, a very hidden sheet becomes visible by command,
   and a formula referencing a hidden sheet evaluates normally.

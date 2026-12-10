@@ -10,8 +10,12 @@
       "source_marker": "C+M",
       "release": "MVP",
       "priority": "Must",
-      "status": "planned",
-      "evidence": []
+      "status": "partial",
+      "evidence": [
+        "crates/engine/src/cmd/workbook.rs",
+        "docs/demo-progress.md"
+      ],
+      "implementation_note": "Empty workbook creation is implemented; templates and file import/export remain pending."
     },
     {
       "id": "CEL-01.2",
@@ -98,8 +102,13 @@
       "source_marker": "C",
       "release": "MVP",
       "priority": "Must",
-      "status": "planned",
-      "evidence": []
+      "status": "partial",
+      "evidence": [
+        "crates/engine/src/cmd/sheet.rs",
+        "crates/ui/src/sheet_tabs.rs",
+        "crates/ui/tests/it/reachability.rs"
+      ],
+      "implementation_note": "Sheet operations are available in UI and CLI; row/column operations remain pending."
     },
     {
       "id": "CEL-02.6",

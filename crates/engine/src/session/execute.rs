@@ -85,7 +85,9 @@ impl Session {
         );
         if matches!(
             outcome,
-            Outcome::Failed { .. } | Outcome::Unsupported { .. }
+            Outcome::Failed { .. }
+                | Outcome::FailedWithContext { .. }
+                | Outcome::Unsupported { .. }
         ) {
             self.state = before;
             self.rollback_failed_group(target);

@@ -116,7 +116,7 @@ Recordings live under `crates/ui/tests/recorded/`. They are produced by this rep
 code and need no third-party provenance. To re-record after an intended change:
 
 ```text
-UPDATE_SNAPSHOTS=1 cargo test -p vietcell-ui --test it
+UPDATE_SNAPSHOTS=1 cargo test -p vietcell-ui --test it matches_its_recording
 ```
 
 The previous image is kept as `<case>.old.png`. A failed comparison leaves `<case>.new.png` and
@@ -136,6 +136,19 @@ The previous image is kept as `<case>.old.png`. A failed comparison leaves `<cas
 - `nothing_listed_as_hand_checked_has_an_automated_test` — nothing in the hand-checked list names
   a test that exists, so the list cannot quietly become a list of things that are in fact
   automated.
+
+## Sheet operations
+
+- `reaches_sheet_add` ? creates a sheet through its menu and dialog.
+- `reaches_sheet_activate` ? selects a sheet by its tab.
+- `reaches_sheet_rename` ? renames the active sheet and edits it afterwards.
+- `reaches_sheet_copy` ? copies a sheet with data.
+- `reaches_sheet_move` ? changes tab order using an exact position.
+- `reaches_sheet_delete` ? deletes a sheet and restores it with undo.
+- `reaches_sheet_visibility` ? hides and shows a sheet while keeping a visible selection.
+- `reaches_sheet_tab_colour` ? sets a tab colour through the dialog.
+
+- `sheet_dialog_escape_cancels_without_changing_the_workbook` ? Escape cancels a sheet dialog and returns to editing.
 
 ## Checked by hand
 

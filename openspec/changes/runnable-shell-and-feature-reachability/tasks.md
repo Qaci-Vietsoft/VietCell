@@ -77,7 +77,7 @@ for cell storage. The rest of `workbook-model-and-editing` is not required.
   under `crates/ui/tests/recorded/` and a documented way to re-record; verify an altered drawing
   fails the comparison, names the case, and leaves both the recorded and the produced image
   available.
-- [ ] 3.4 Record in `docs/interface-testing.md` which behaviours are asserted on the accessibility
+- [x] 3.4 Record in `docs/interface-testing.md` which behaviours are asserted on the accessibility
   tree, which on drawn output and why the first is preferred, and what a contributor must check by
   hand because no automated test covers it; verify every behaviour the document lists as
   hand-checked has no automated test, with a test comparing the two.

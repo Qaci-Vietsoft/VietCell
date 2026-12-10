@@ -1,0 +1,79 @@
+# Testing the interface
+
+Interface behaviour is asserted in three ways, and the order below is the order of preference.
+
+**The accessibility tree is preferred.** It is what assistive technology actually consumes, so an
+assertion on it checks the thing a person relies on rather than a picture of it. It also survives
+changes nobody cares about: a margin moving, a colour being renamed, a control being reordered.
+A drawing can look correct while exposing nothing at all, and that failure is invisible to a
+comparison of images.
+
+**Drawn output is compared only where the drawing is the behaviour.** A recording breaks on any
+change to any pixel, so every case costs attention for the life of the project. Two cases earn
+that; a third would have to argue for itself.
+
+**Some things no automated test here can judge.** Those are listed last, and they are listed so a
+contributor knows they are their responsibility rather than assuming the suite covered them.
+
+## Asserted on the accessibility tree
+
+- `every_control_exposes_its_role_its_state_and_whether_it_is_editable` — every control reports a
+  role a person can act on, the cell editor reports itself editable, and undo on a document with
+  no history reports itself unavailable rather than merely looking greyed.
+- `a_control_with_no_name_fails_the_run_and_is_named` — a control with no accessible name fails
+  the run, and the failure says which widget. Every other test in the suite leans on this guard
+  being active, which is why it is asserted rather than assumed.
+- `control_names_come_from_the_translation_system` — a control carries the Vietnamese
+  catalogue's wording and none carries the untranslated English source, so a label that skipped
+  the translation system fails.
+
+## Asserted on the document, with no display
+
+- `typing_into_a_cell_reads_back_with_no_display_present` — the interface runs, accepts typed
+  characters and commits them through the command layer with `DISPLAY` and `WAYLAND_DISPLAY`
+  absent from the environment. The check runs in a child process, because removing a variable
+  in-process is `unsafe` in this edition and the workspace forbids that.
+
+## Compared as drawn output
+
+Recordings live under `crates/ui/tests/recorded/`. They are produced by this repository's own
+code and need no third-party provenance. To re-record after an intended change:
+
+```text
+UPDATE_SNAPSHOTS=1 cargo test -p vietcell-ui --test it
+```
+
+The previous image is kept as `<case>.old.png`. A failed comparison leaves `<case>.new.png` and
+`<case>.diff.png`; all three are gitignored, and only the recordings are committed.
+
+- `the_shell_with_an_empty_workbook_matches_its_recording` — the shell over an empty workbook.
+- `a_committed_value_matches_its_recording` — the same shell after a value is committed to A1.
+- `an_altered_drawing_fails_names_the_case_and_leaves_both_images` — a changed drawing fails the
+  comparison, the failure names the case, and both the produced image and the difference are left
+  behind. Run against a throwaway copy of a recording, so the committed ones are untouched.
+
+## Asserted about this document
+
+- `every_test_in_this_suite_is_named_in_the_document` — every `#[test]` in the suite is named
+  above. A test the document never mentions means the hand-checked list below may be asking a
+  contributor to check something already covered.
+- `nothing_listed_as_hand_checked_has_an_automated_test` — nothing in the hand-checked list names
+  a test that exists, so the list cannot quietly become a list of things that are in fact
+  automated.
+
+## Checked by hand
+
+No automated test in this repository covers these. A contributor changing the interface is
+responsible for them.
+
+- Whether a Vietnamese label reads naturally, rather than merely being present and spelled with
+  its diacritics. The translation check can see that a string was translated and that its
+  characters survived; it cannot judge wording.
+- Whether the window opens, resizes, moves between monitors and closes under a real window
+  manager. The harness never opens a window.
+- Whether a screen reader announces what the tree exposes, in the order a person expects. The
+  tree is asserted; no screen reader is driven.
+- Whether the embedded font renders a vowel carrying both a diacritic and a tone mark legibly at
+  small sizes. Glyph coverage is checked; rendering quality is not.
+- Whether two colours are distinguishable to someone with a colour vision deficiency. Contrast
+  ratios are computable and will be checked; perceptual distinguishability is not.

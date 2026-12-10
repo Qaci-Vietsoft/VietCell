@@ -101,7 +101,7 @@ is not done, however it looks on screen.
   navigation covers the documented movement set" and its "Scrolling at the grid's bounds stops
   rather than wrapping"; verify movement at each of the four bounds stops rather than wrapping,
   and that every movement is reachable by keyboard alone.
-- [ ] 4.4 Implement in-place editing and the formula bar in `crates/ui/src/editor.rs`, both
+- [x] 4.4 Implement in-place editing and the formula bar in `crates/ui/src/editor.rs`, both
   showing and committing the same text through one command, satisfying the subset of
   `ui/formula-entry`'s "A cell is editable in place and in the formula bar, consistently"; verify
   a value typed in either place appears in the other and in the cell, and that committing goes

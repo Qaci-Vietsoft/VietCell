@@ -13,6 +13,9 @@ mod accessibility;
 mod commands;
 
 #[cfg(test)]
+mod editing;
+
+#[cfg(test)]
 mod documented;
 
 #[cfg(test)]

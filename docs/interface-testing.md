@@ -42,6 +42,15 @@ contributor knows they are their responsibility rather than assuming the suite c
   row. The movement set itself, including the page and Home/End cases at all four bounds, is
   covered by unit tests on `grid::selection`, which is a pure function and needs no interface.
 
+## Asserted on the editing surfaces
+
+- `text_typed_in_one_surface_appears_in_the_other_and_reaches_the_cell` — while a cell is being
+  edited there are two editable surfaces, the cell and the formula bar, they show the same text,
+  and committing puts the value in the cell under Vietnamese decimal conventions.
+- `committing_an_edit_goes_through_the_command_layer` — the edit leaves undo history, which only
+  an executed command records. It also asserts a freshly opened document has nothing to undo, so
+  the check cannot pass on a document that already had history.
+
 ## Asserted on the interface source
 
 Some rules are about what the code may contain rather than about what it does, and reading the

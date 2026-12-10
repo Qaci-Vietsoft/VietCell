@@ -5,11 +5,11 @@
 - [x] 1.1 Define the `Locale` structure and its required conventions in
   `crates/i18n/src/locale.rs`, with a loader that rejects an incomplete definition; verify a
   fixture locale missing the grouping separator fails to load naming that convention.
-- [ ] 1.2 Add the locale files `crates/i18n/locales/en-US.toml` and
+- [x] 1.2 Add the locale files `crates/i18n/locales/en-US.toml` and
   `crates/i18n/locales/vi-VN.toml` with every required convention, and a build-time validation
   step in `crates/i18n/build.rs`; verify the build fails when a required key is removed from
   either file.
-- [ ] 1.3 Assert the vi-VN values in `crates/i18n/tests/it/main.rs` — comma decimal, dot
+- [x] 1.3 Assert the vi-VN values in `crates/i18n/tests/it/main.rs` — comma decimal, dot
   grouping, three-digit groups, semicolon list separator, đồng symbol trailing with a
   non-breaking space, day-month-year order, 24-hour time, Monday first; verify each as its own
   assertion so a regression names the convention.

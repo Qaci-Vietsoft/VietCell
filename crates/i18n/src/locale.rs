@@ -13,6 +13,16 @@ use std::fmt;
 
 use crate::LanguageTag;
 
+/// The required-convention list, shared verbatim with `build.rs`.
+///
+/// Included rather than written twice: a build script cannot use the crate it builds, and two
+/// copies would let a convention be required at build time and optional at run time.
+mod check {
+    include!("../locale_check.rs");
+}
+
+pub use check::missing_conventions;
+
 /// Why a locale definition could not be read.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum LocaleError {
@@ -282,31 +292,8 @@ impl Locale {
 
     /// Every convention this crate requires, by the name the file spells it.
     ///
-    /// The loader and this list are the same list, and the test that compares them is what stops
-    /// a convention being added to one and forgotten in the other.
-    pub const REQUIRED: [&'static str; 21] = [
-        "decimal_separator",
-        "grouping_separator",
-        "group_sizes",
-        "list_separator",
-        "currency_symbol",
-        "currency_position",
-        "currency_spacing",
-        "currency_code",
-        "currency_decimals",
-        "date_order",
-        "short_date",
-        "long_date",
-        "short_time",
-        "long_time",
-        "clock",
-        "first_weekday",
-        "months",
-        "months_short",
-        "weekdays",
-        "weekdays_short",
-        "meridiem",
-    ];
+    /// The same list the build script checks, by construction rather than by agreement.
+    pub const REQUIRED: [&'static str; 21] = check::REQUIRED;
 }
 
 /// A value that must be present, as text. May be empty: en-US puts nothing between an amount
@@ -514,6 +501,67 @@ mod tests {
                 error.contains(convention),
                 "removing `{convention}` left the locale loadable, so it is not required at \
                  all: {error:?}",
+            );
+        }
+    }
+
+    /// Task 1.2's clause, in the two halves this crate can hold: the check rejects a file with
+    /// a key removed, and the build script is wired so that rejection fails the build.
+    #[test]
+    fn the_build_check_rejects_a_file_with_a_key_removed() {
+        for convention in Locale::REQUIRED {
+            let fixture = without(convention);
+            assert_eq!(
+                missing_conventions(&fixture),
+                vec![convention],
+                "the build check must report exactly the key that was removed",
+            );
+        }
+        // The shipped files pass it, or the check would fail every build.
+        assert!(
+            missing_conventions(include_str!("../locales/vi-VN.locale.toml")).is_empty(),
+            "the shipped vi-VN locale is incomplete by the build check's own reckoning",
+        );
+        assert!(missing_conventions(include_str!("../locales/en-US.locale.toml")).is_empty());
+    }
+
+    #[test]
+    fn the_build_script_turns_that_rejection_into_a_failed_build() {
+        // Reading the build script's source is how this is checked without running a second
+        // cargo inside a test. A check that only warned would leave an incomplete locale
+        // shipping, which is the whole point of doing this at build time.
+        const BUILD: &str = include_str!("../build.rs");
+        assert!(
+            BUILD.contains("missing_conventions(&text)"),
+            "the build script does not run the check",
+        );
+        assert!(
+            BUILD.contains("return Err(Box::new(Incomplete {"),
+            "the build script does not fail the build when the check reports something",
+        );
+        for path in ["locales/vi-VN.locale.toml", "locales/en-US.locale.toml"] {
+            assert!(
+                BUILD.contains(path),
+                "the build script never looks at {path}, so a key removed from it would ship",
+            );
+        }
+    }
+
+    #[test]
+    fn the_build_check_and_the_loader_require_the_same_conventions() {
+        // Two readers of one file. If the build check looked for a key the loader ignored, a
+        // locale could fail to build over a convention nothing uses; if the loader required one
+        // the check did not look for, an incomplete locale would build and then refuse to load.
+        for convention in Locale::REQUIRED {
+            let fixture = without(convention);
+            assert_eq!(missing_conventions(&fixture), vec![convention]);
+            let error = Locale::load("vi-VN", &fixture)
+                .map(|_| String::new())
+                .unwrap_or_else(|e| e.to_string());
+            assert!(
+                error.contains(convention),
+                "the build check refuses a locale without `{convention}` and the loader does \
+                 not: {error:?}",
             );
         }
     }

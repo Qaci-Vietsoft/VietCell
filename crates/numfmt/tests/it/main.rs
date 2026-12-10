@@ -1,8 +1,8 @@
 //! Hostile input: nothing here may panic, whatever the code or the value.
 //!
 //! Non-test code in this workspace must not panic, and a format code is user input -- someone
-//! types it into a dialog. The sweep is partial: it covers what group 2 has built so far, and
-//! task 2.9 completes it once conditions, fractions and scientific forms exist.
+//! types it into a dialog. The sweep covers every reader group 2 built: sections, digits,
+//! scaling, dates, elapsed durations, fractions, scientific forms, literals and brackets.
 //!
 //! Wrapped in a `#[cfg(test)]` module so the unwrap exemption in `clippy.toml` applies, as in
 //! the sibling integration tests elsewhere in the workspace.
@@ -10,7 +10,7 @@
 mod tests {
     use vietcell_numfmt::{
         Code, Selector,
-        parse::{datetime, digits::Digits, elapsed, forms, literal, scale},
+        parse::{datetime, digits::Digits, elapsed, forms, literal, scale, select},
     };
 
     /// Codes chosen to break a parser rather than to format anything.
@@ -40,6 +40,18 @@ mod tests {
             "[Red",
             "[>",
             "[>0]",
+            "[Mauve]0",
+            "[Color 0]0",
+            "[Color 57]0",
+            "[Color]0",
+            // Nested and malformed conditions, which task 2.9 names.
+            "[>0][<10]0",
+            "[[>0]]0",
+            "[>0]0;[<0][Red]0;[=0]\"-\"",
+            "[>[>0]]0",
+            "[<>]0",
+            "[>abc]0",
+            "[>0",
             "0%%%%%%",
             ",,,,,,",
             "0,,,,,,,,,,",
@@ -73,6 +85,10 @@ mod tests {
         codes.push("\\".repeat(100_000));
         codes.push("\"".repeat(100_000));
         codes.push("[".repeat(100_000));
+        codes.push("[>0]".repeat(25_000));
+        // Deeply nested brackets, which no real code has and a recursive reader would
+        // overflow a stack on.
+        codes.push(format!("{}0{}", "[".repeat(50_000), "]".repeat(50_000)));
         codes
     }
 
@@ -150,6 +166,8 @@ mod tests {
             let _ = elapsed::is_elapsed(&section);
             let fraction = forms::fraction(&section);
             let scientific = forms::scientific(&section);
+            let _ = select::read(&section);
+            let _ = select::choose(&[section.as_str()], 1.0);
             let pieces = literal::pieces(&section);
             for column in [None, Some(0), Some(1), Some(12), Some(255)] {
                 let _ = literal::render(&pieces, "1.234", column);
@@ -176,6 +194,34 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn an_unreadable_bracket_is_refused_rather_than_skipped() {
+        // Without this, the sweep above would pass on a reader that returned Ok for every
+        // bracket it did not understand, which is the failure that matters: the number would
+        // show in the default colour and the code would be reported as applied.
+        for code in ["[Mauve]0", "[Color 0]0", "[Color 57]0", "[>abc]0", "[<>]0"] {
+            assert!(
+                select::read(code).is_err(),
+                "{code} must be refused, not quietly accepted",
+            );
+        }
+        // And the readable ones must still be readable, or the check above is vacuous.
+        for code in ["[Red]0", "[>0]0", "[h]:mm", "[Color 1]0", "[Đỏ]0", "0.00"] {
+            assert!(select::read(code).is_ok(), "{code} must be readable");
+        }
+    }
+
+    #[test]
+    fn deeply_nested_brackets_do_not_exhaust_the_stack() {
+        // Fifty thousand opening brackets. A reader written with recursion would overflow
+        // here, and an overflow is not a panic this workspace can catch.
+        let nested = format!("{}0{}", "[".repeat(50_000), "]".repeat(50_000));
+        let _ = select::read(&nested);
+        let _ = elapsed::bracketed(&nested);
+        let _ = literal::pieces(&nested);
+        let _ = datetime::parse(&nested);
     }
 
     #[test]

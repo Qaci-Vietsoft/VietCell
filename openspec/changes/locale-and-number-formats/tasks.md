@@ -82,19 +82,26 @@ path, and task 3.1 composes the two so there is one route rather than two.
   `crates/numfmt/src/parse/select.rs`; verify a red negative section colours only the displayed
   text, a condition selects a later section when it does not match, and an undocumented colour
   name fails leaving the previous format in place.
-- [ ] 2.9 Add the hostile-input sweep for format codes in `crates/numfmt/tests/it/main.rs`
+- [x] 2.9 Add the hostile-input sweep for format codes in `crates/numfmt/tests/it/main.rs`
   (empty code, unbalanced brackets and quotes, 100,000-character codes, nested conditions,
   embedded NUL); verify each returns an error and none panics.
 
-Task 2.9 is partially done and deliberately left open. A sweep covering the empty code,
-unbalanced brackets and quotes, hundred-thousand-character codes, embedded NUL and a
-zero-width space lives in `crates/numfmt/tests/it/main.rs` and passes. Nested conditions are
-not in it, because conditions arrive with task 2.8 and there is nothing yet to nest. Ticking
-now would report a clause nobody checked as checked.
+Task 2.8 is implemented and deliberately left open. `select::read` refuses an undocumented
+colour naming the word written, and `select::choose` fails with it rather than skipping the
+bracket, so both halves that live in this crate are checked. The clause's remaining half --
+that the cell keeps the format it already had -- is a property of the command that applies a
+format to a cell, and no such command exists yet. It lands with group 3 and the engine work.
+Ticking now would report a clause nobody checked as checked.
 
-The sweep has already earned its place twice: it found a non-finite value rendering as
-`0,00` -- zeros supplied by the placeholders rather than by the value -- and a quadratic
-meridiem scan that took three minutes over a long code and now takes under a second.
+Task 2.9 is done. The sweep in `crates/numfmt/tests/it/main.rs` covers the empty code,
+unbalanced brackets and quotes, hundred-thousand-character codes, nested and malformed
+conditions, fifty thousand nested brackets, embedded NUL and a zero-width space, over
+eighteen values including the subnormals and the infinities.
+
+It has earned its place three times: it found a non-finite value rendering as `0,00` -- zeros
+supplied by the placeholders rather than by the value -- a quadratic meridiem scan that took
+three minutes over a long code and now takes under a second, and it holds the line that an
+unreadable bracket is refused rather than silently dropped.
 
 ## 3. Formatting values
 

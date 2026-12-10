@@ -12,6 +12,7 @@ pub mod elapsed;
 pub mod forms;
 pub mod literal;
 pub mod scale;
+pub mod select;
 
 pub use datetime::{Field, Moment, Names};
 pub use digits::{Digits, Placeholder};

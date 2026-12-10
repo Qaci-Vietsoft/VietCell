@@ -6,6 +6,7 @@
 "Cell address" = "Địa chỉ ô"
 "Cell input" = "Nội dung ô"
 "Cell {address}" = "Ô {address}"
+"There is no definition for {requested}, so {used} is in use" = "Không có định nghĩa cho {requested}, nên {used} đang được dùng"
 "choice schema must declare non-empty choices" = "Khai báo tham số phải có các lựa chọn không rỗng"
 "Close document" = "Đóng tài liệu"
 "Command" = "Lệnh"

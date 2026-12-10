@@ -11,6 +11,7 @@
 
 pub mod cmd;
 pub mod history;
+pub mod locale;
 pub mod session;
 pub use session::Session;
 

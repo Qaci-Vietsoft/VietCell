@@ -13,7 +13,7 @@
   grouping, three-digit groups, semicolon list separator, đồng symbol trailing with a
   non-breaking space, day-month-year order, 24-hour time, Monday first; verify each as its own
   assertion so a regression names the convention.
-- [ ] 1.4 Implement locale selection in `crates/engine/src/locale.rs` — explicit user setting,
+- [x] 1.4 Implement locale selection in `crates/engine/src/locale.rs` — explicit user setting,
   otherwise the operating system's regional setting, otherwise the documented default — with the
   substitution reported in the result; verify an unknown system locale activates the default and
   the report names both the requested and the used locale.

@@ -42,3 +42,73 @@ There is nothing to stop yet: no action runs long enough to need interrupting un
 can run one. The control belongs with the change that introduces long-running actions,
 automation-cli-mcp-and-sandbox, and should arrive with it rather than ahead of it.
 """
+
+[[absent]]
+command = "sheet.add"
+surface = "interface"
+reason = """
+The sheet tab bar is where a person adds, renames, reorders, copies, deletes, hides and colours
+a sheet, and that bar belongs to ui-shell-and-accessibility. Binding these to anything else
+would mean inventing a surface now and replacing it there. Until then they are reachable from
+the command line and from an agent, so the feature exists; it is the interface path that waits.
+"""
+
+[[absent]]
+command = "sheet.rename"
+surface = "interface"
+reason = """
+The sheet tab bar is where a person adds, renames, reorders, copies, deletes, hides and colours
+a sheet, and that bar belongs to ui-shell-and-accessibility. Binding these to anything else
+would mean inventing a surface now and replacing it there. Until then they are reachable from
+the command line and from an agent, so the feature exists; it is the interface path that waits.
+"""
+
+[[absent]]
+command = "sheet.move"
+surface = "interface"
+reason = """
+The sheet tab bar is where a person adds, renames, reorders, copies, deletes, hides and colours
+a sheet, and that bar belongs to ui-shell-and-accessibility. Binding these to anything else
+would mean inventing a surface now and replacing it there. Until then they are reachable from
+the command line and from an agent, so the feature exists; it is the interface path that waits.
+"""
+
+[[absent]]
+command = "sheet.copy"
+surface = "interface"
+reason = """
+The sheet tab bar is where a person adds, renames, reorders, copies, deletes, hides and colours
+a sheet, and that bar belongs to ui-shell-and-accessibility. Binding these to anything else
+would mean inventing a surface now and replacing it there. Until then they are reachable from
+the command line and from an agent, so the feature exists; it is the interface path that waits.
+"""
+
+[[absent]]
+command = "sheet.delete"
+surface = "interface"
+reason = """
+The sheet tab bar is where a person adds, renames, reorders, copies, deletes, hides and colours
+a sheet, and that bar belongs to ui-shell-and-accessibility. Binding these to anything else
+would mean inventing a surface now and replacing it there. Until then they are reachable from
+the command line and from an agent, so the feature exists; it is the interface path that waits.
+"""
+
+[[absent]]
+command = "sheet.visibility"
+surface = "interface"
+reason = """
+The sheet tab bar is where a person adds, renames, reorders, copies, deletes, hides and colours
+a sheet, and that bar belongs to ui-shell-and-accessibility. Binding these to anything else
+would mean inventing a surface now and replacing it there. Until then they are reachable from
+the command line and from an agent, so the feature exists; it is the interface path that waits.
+"""
+
+[[absent]]
+command = "sheet.tabColour"
+surface = "interface"
+reason = """
+The sheet tab bar is where a person adds, renames, reorders, copies, deletes, hides and colours
+a sheet, and that bar belongs to ui-shell-and-accessibility. Binding these to anything else
+would mean inventing a surface now and replacing it there. Until then they are reachable from
+the command line and from an agent, so the feature exists; it is the interface path that waits.
+"""

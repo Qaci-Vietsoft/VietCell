@@ -167,5 +167,6 @@ pub fn registry() -> Result<Registry, RegistryError> {
             run,
         })?;
     }
+    super::sheet::register(&mut registry)?;
     Ok(registry)
 }

@@ -14,6 +14,7 @@ pub(crate) mod context;
 pub mod outcome;
 pub mod params;
 pub mod registry;
+pub mod sheet;
 pub mod spec;
 pub mod workbook;
 

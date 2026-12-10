@@ -41,6 +41,20 @@
   `crates/engine/src/cmd/sheet.rs`; verify deleting the only visible sheet is refused, a copy
   duplicates sheet-scoped names and column widths independently, and an undone delete restores
   content, position, styles and attributes.
+      The commands are implemented and registered, and three of this task's clauses are covered
+      by `crates/engine/tests/sheet_commands.rs`: deleting or hiding the only visible sheet is
+      refused and changes nothing; a copy carries the original's content and editing one sheet
+      does not move the other; an undone delete restores the sheet at its old position with the
+      whole workbook equal to what it was.
+      Left open for what cannot be checked yet. A copy's independence is asserted for cells, but
+      not for sheet-scoped names or column widths, because neither exists: column widths arrive
+      with task 2.4 and defined names with a later change. Undo is asserted to restore content
+      and position, but "styles and attributes" have nothing to assert against until 2.4 and
+      group 3. Ticking now would report two clauses nobody checked as checked.
+      The seven commands are recorded in `reachability.toml` as absent from the interface, with
+      the sheet tab bar named as the surface they belong to and `ui-shell-and-accessibility` as
+      the change that builds it. `cargo xtask reachability` reported them the moment they were
+      registered, which is the check working.
 - [ ] 2.3 Implement the three visibility states in `crates/model/src/sheet/visibility.rs`;
   verify the unhide list shows only hidden sheets, a very hidden sheet becomes visible by command,
   and a formula referencing a hidden sheet evaluates normally.

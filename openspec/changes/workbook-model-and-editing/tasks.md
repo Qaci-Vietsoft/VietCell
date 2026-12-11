@@ -144,7 +144,7 @@
 
 ## 5. Conditional formatting and validation
 
-- [ ] 5.1 Implement the conditional rule record, priority and stop-if-true in
+- [x] 5.1 Implement the conditional rule record, priority and stop-if-true in
   `crates/model/src/cf.rs`; verify two rules setting different attributes combine, two setting the
   same attribute resolve by priority, and a stop-if-true match prevents lower-priority rules.
 - [ ] 5.2 Implement the comparison, text, blank, error, date-period, rank, average, duplicate and

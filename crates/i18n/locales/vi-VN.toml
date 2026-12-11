@@ -406,3 +406,4 @@
 "A replace rewrites at most {limit} cells; this one matched {count}" = "Một lần thay thế ghi lại tối đa {limit} ô; lần này khớp {count}"
 "Formula cells matched what they display and were left alone" = "Các ô công thức khớp ở phần hiển thị nên được giữ nguyên"
 "Cells holding a number, a date or a logical value were left alone" = "Các ô chứa số, ngày hoặc giá trị luận lý được giữ nguyên"
+"Writes a number out in Vietnamese words, for an amount on an invoice" = "Viết số thành chữ tiếng Việt, dùng cho số tiền trên hóa đơn"

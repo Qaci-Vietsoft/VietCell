@@ -2,7 +2,7 @@
 
 ## 1. Extension namespace and portability
 
-- [ ] 1.1 Add the extension-function prefix and the `Extension` marker to the registry in
+- [x] 1.1 Add the extension-function prefix and the `Extension` marker to the registry in
   `crates/functions/src/spec.rs`; verify the catalogue listing shows each extension with its prefix
   marked as a VietCell extension rather than a parity function.
 - [ ] 1.2 Add the collision check in `crates/functions/tests/no_published_collision.rs` comparing
@@ -15,43 +15,43 @@
   `crates/engine/src/cmd/save.rs`; verify saving a workbook using an extension function reports the
   affected cells, the written file carries the last computed value for each, and reopening in
   VietCell recalculates.
-- [ ] 1.5 Document the extension namespace, the portability behaviour and the prefix in
+- [x] 1.5 Document the extension namespace, the portability behaviour and the prefix in
   `docs/vietnamese-functions.md`; verify the documented prefix matches the constant with a test.
 
 ## 2. Number to words
 
-- [ ] 2.1 Implement the digit-group walker in `crates/functions/src/vn/words/groups.rs` with the
+- [x] 2.1 Implement the digit-group walker in `crates/functions/src/vn/words/groups.rs` with the
   grouping words for thousand, million and billion; verify a billions-magnitude number produces the
   grouping words in conventional order with no group omitted or repeated.
-- [ ] 2.2 Implement the irregular-form table in `crates/functions/src/vn/words/irregular.rs`, each
+- [x] 2.2 Implement the irregular-form table in `crates/functions/src/vn/words/irregular.rs`, each
   entry commented with the rule it encodes — the tens contraction, the unit-after-ten form, the
   five-after-ten form, the zero-tens filler; verify 21, 15 and 105 each produce the conventional
   Vietnamese reading.
-- [ ] 2.3 Implement the options for capitalization, currency word and closing word in
+- [x] 2.3 Implement the options for capitalization, currency word and closing word in
   `crates/functions/src/vn/words/options.rs`; verify the đồng currency option appends the đồng word
   and the closing word appears only when that option is on.
-- [ ] 2.4 Implement the documented fractional behaviour and the magnitude limit in
+- [x] 2.4 Implement the documented fractional behaviour and the magnitude limit in
   `crates/functions/src/vn/words/bounds.rs`; verify a fractional input follows the documented rule
   rather than dropping the fraction silently, and that an over-limit or disallowed-negative input
   returns an error naming the limit.
 - [ ] 2.5 Add the cited reference cases in `crates/functions/tests/vn_words.rs`, each case recording
   its Vietnamese source; verify every case passes and that an unsourced case fails the corpus lint.
-- [ ] 2.6 Document the reading rules, the options and the fractional default in
+- [x] 2.6 Document the reading rules, the options and the fractional default in
   `docs/vietnamese-functions.md`; verify each irregular rule the doc lists has a matching test.
 
 ## 3. Name parsing
 
-- [ ] 3.1 Implement the split into family, middle and given parts in
+- [x] 3.1 Implement the split into family, middle and given parts in
   `crates/functions/src/vn/name/split.rs`; verify a three-token name splits conventionally and a
   many-token name puts every interior token in the middle part.
-- [ ] 3.2 Implement the confidence signal in `crates/functions/src/vn/name/confidence.rs`; verify a
+- [x] 3.2 Implement the confidence signal in `crates/functions/src/vn/name/confidence.rs`; verify a
   compound family name is split by the documented rule **and** reported as uncertain, and that a
   single-token name puts the token in the given name with the parts-too-few reason reported.
-- [ ] 3.3 Implement the recompose function in `crates/functions/src/vn/name/join.rs`; verify a name
+- [x] 3.3 Implement the recompose function in `crates/functions/src/vn/name/join.rs`; verify a name
   with diacritics and mixed case round-trips character for character through split and recompose.
-- [ ] 3.4 Add the given-name sort case in `crates/functions/tests/vn_name_sort.rs`; verify a column
+- [x] 3.4 Add the given-name sort case in `crates/functions/tests/vn_name_sort.rs`; verify a column
   of names split and sorted by the given-name part follows vi-VN collation.
-- [ ] 3.5 Document the convention, the uncertainty cases and the explicit non-goal of diacritic
+- [x] 3.5 Document the convention, the uncertainty cases and the explicit non-goal of diacritic
   restoration in `docs/vietnamese-functions.md`; verify the doc states that the function never
   rewrites the source cell.
 

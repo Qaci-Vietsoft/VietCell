@@ -1,0 +1,16 @@
+[package]
+name = "vietcell-functions"
+version = "0.1.0"
+description = "The worksheet function library: what each function is called, what it accepts, and the Vietnamese-specific calculations VietCell adds."
+publish = false
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+vietcell-core = { path = "../core" }
+vietcell-i18n = { path = "../i18n" }

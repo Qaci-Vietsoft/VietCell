@@ -258,10 +258,39 @@
   `crates/engine/src/cmd/filter.rs`; verify clearing a filter restores every row with data
   unchanged, a value list is offered in locale collation order, and automation can read the active
   criteria and the hidden-row count.
-- [ ] 7.10 Implement find and replace with scope and option handling in
+- [x] 7.10 Implement find and replace with scope and option handling in
   `crates/engine/src/cmd/find.rs`; verify ignore-diacritics changes which Vietnamese spellings
   match, replace-all of two hundred cells undoes in one step, and searching formulas finds a
   function name in cells whose displayed value lacks it.
+
+  Two commands: `edit.findAll` reports every matching address (and can search what cells
+  *store* rather than what they show, which is how `SUM` is found in a cell displaying
+  `1.234.567`), and `edit.replace` rewrites in one batch, so two hundred cells are one undo
+  step. `edit.find` is left alone: moving the selection to the next match is a different
+  question from listing them all, and it already has its binding.
+
+  **Replace rewrites text cells only.** A formula whose *displayed* value matches is counted
+  and reported, never edited: substituting inside `=SUM(A1:A2)` would change what the cell
+  computes rather than how it reads. Same for numbers and dates. When everything that matched
+  was of that kind the outcome is `Partial`, not a success with nothing done.
+  
+  The accent-insensitive substitution walks the original string while building its search key
+  character by character, rather than cutting at positions measured in the key. Both the
+  need for that and the test for it were found by planting: a cut measured in key characters
+  passes on `Hà Nội` (key and text are the same length) and fails on the decomposed spelling
+  `Ha\u{0300} No\u{0302}\u{0323}i`, where two characters contribute one key character and the
+  short cut leaves a combining mark attached to the replacement. The first version of the test
+  used only the precomposed form and did not catch the planted bug; the decomposed case does.
+
+  This task also surfaced a defect in `Session::execute`, fixed here: the recalculation pass
+  rebuilt every complete outcome as `Outcome::done_with(warnings)`, which discarded the text of
+  a `DoneWithText`. Any undoable command whose answer is text -- a replace count, here -- was
+  reporting "done" with nothing to show. `ViewOnly` commands skipped that path, which is why
+  `assist.formula.draft` never exposed it.
+
+  Scope is a range parameter; `edit.findAll` also takes `searchFormulas`. **Not** here:
+  find/replace across all sheets, and replacing within formula source. Both want a surface
+  that can show which sheet a hit is on before anything is rewritten.
 - [ ] 7.11 Document the editing commands, the paste-special matrix and the clipboard payload in
   `docs/editing.md`; verify every variant the doc lists exists in the registry, with a test
   comparing the doc's table to the command parameters.

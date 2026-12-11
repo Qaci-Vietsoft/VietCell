@@ -79,3 +79,25 @@ silently reorders one column out of alignment with its rows, which is the mistak
 refuses to make.
 """
 until = "ui-shell-and-accessibility"
+
+[[absent]]
+command = "edit.findAll"
+surface = "interface"
+reason = """
+`edit.find` already moves the selection to the next match, which is what a person reaching for
+Ctrl+F wants. This one answers a different question -- every address that matches, and
+optionally what cells *store* rather than what they show -- and its surface is the find pane
+with a results list, which `ui-shell-and-accessibility` owns. Until that pane exists the
+answer has nowhere to be displayed; automation and the command line read it today.
+"""
+until = "ui-shell-and-accessibility"
+
+[[absent]]
+command = "edit.replace"
+surface = "interface"
+reason = """
+Replace needs the same pane: two fields, the accent option, and a scope. Giving it a toolbar
+button alone would have to invent the replacement text, and a replace with a guessed
+replacement is not a feature. Owed by the change that builds the pane.
+"""
+until = "ui-shell-and-accessibility"

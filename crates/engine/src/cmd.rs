@@ -23,6 +23,7 @@ pub mod outcome;
 pub mod params;
 pub mod registry;
 pub mod sheet;
+pub mod sort;
 pub mod spec;
 pub mod templates;
 pub mod workbook;

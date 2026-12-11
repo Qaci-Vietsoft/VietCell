@@ -65,3 +65,17 @@ of it would put a button on a draft nobody can read or refuse. Reachable meanwhi
 command line and an agent, which is where the drafting loop is exercised.
 """
 until = "ai-assistant"
+
+[[absent]]
+command = "data.sort"
+surface = "interface"
+reason = """
+The sort itself is here and exercised headlessly, including the two answers a person has to
+give: which keys, and whether a one-column selection means the column or the block it sits in.
+What has no control yet is the dialog that asks those -- a key list the user can add rows to,
+and the expand prompt -- and that surface is `ui-shell-and-accessibility`'s to build. A
+toolbar button with no dialog would have to guess both answers, and guessing the second one
+silently reorders one column out of alignment with its rows, which is the mistake this command
+refuses to make.
+"""
+until = "ui-shell-and-accessibility"

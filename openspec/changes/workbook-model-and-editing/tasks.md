@@ -229,10 +229,31 @@
 - [ ] 7.7 Add a test in `crates/engine/tests/structural_coverage.rs` asserting every
   range-holding subsystem is visited by the rewrite pass; verify adding a new range-holding
   subsystem without registering it fails the test.
-- [ ] 7.8 Implement multi-key sort with locale collation and sort-by options in
+- [x] 7.8 Implement multi-key sort with locale collation and sort-by options in
   `crates/engine/src/cmd/sort.rs`; verify keys apply in order with ties broken by the next,
   Vietnamese names order by vi-VN collation with the locale reported, and a single-column
   selection inside a wider block prompts to expand and reports the narrower effect when declined.
+
+  `data.sort` takes keys as `B:asc,C:desc` -- column letters, because that is what the person
+  reading the sheet sees -- and `expand` as `ask` / `yes` / `no`, three states rather than a
+  flag: a one-column selection inside a wider block has no safe default, so `ask` refuses and
+  says how to answer, `yes` widens to the block, and `no` sorts the column alone *and warns
+  that its cells no longer line up with their rows*. The collation used is reported with every
+  result, and text the Vietnamese table does not cover is reported separately, because the two
+  orders differ in ways nobody can check by eye.
+
+  The first collation test written here was **vacuous and was replaced**: it asserted `Đinh`
+  sorts after `Dương`, which is true under code-point order too (U+0110 is far above ASCII D),
+  so swapping the Vietnamese collation for the code-point one left it passing. The test now
+  uses `Ánh` and `Ước`, which Vietnamese order places among the a's and u's while code-point
+  order puts them last; planting the wrong collation now fails it. Interface binding is
+  recorded as owed by `ui-shell-and-accessibility` in `reachability.toml` -- the key list and
+  the expand prompt are that change's surface to build, and a button with no dialog would have
+  to guess both answers.
+
+  Sort-by-colour and custom lists are *not* here: they need the conditional-format and
+  validation state that `model/conditional-formatting-and-validation` has yet to build, and
+  guessing their shape now would be building against a type that does not exist.
 - [ ] 7.9 Implement autofilter with the criteria kinds in
   `crates/engine/src/cmd/filter.rs`; verify clearing a filter restores every row with data
   unchanged, a value list is offered in locale collation order, and automation can read the active

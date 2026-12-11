@@ -112,3 +112,20 @@ fn every_uncertainty_reason_is_described_in_the_document() {
         );
     }
 }
+
+/// The feature matrix names these functions to a reader deciding what VietCell does. A name
+/// there that the registry does not answer to sends somebody looking for a function that is
+/// not called that -- which is how the matrix and the code drifted apart once already.
+#[test]
+fn the_feature_matrix_names_the_functions_as_they_are_registered() {
+    const MATRIX: &str = include_str!("../../../docs/feature-matrix.md");
+
+    let catalogue = vietcell_functions::spec::catalogue().expect("consistent declarations");
+    for spec in catalogue.of_kind(vietcell_functions::spec::Kind::Extension) {
+        assert!(
+            MATRIX.contains(spec.name),
+            "the feature matrix does not name {} as the registry spells it",
+            spec.name,
+        );
+    }
+}

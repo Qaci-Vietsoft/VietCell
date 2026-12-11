@@ -101,3 +101,15 @@ button alone would have to invent the replacement text, and a replace with a gue
 replacement is not a feature. Owed by the change that builds the pane.
 """
 until = "ui-shell-and-accessibility"
+
+[[absent]]
+command = "edit.fill"
+surface = "interface"
+reason = """
+Filling is a drag of the handle at the corner of the selection, and the grid has no handle to
+drag yet: the hit area, the drag feedback and the little menu that offers fill-without-formatting
+are all parts of the grid surface that `ui-shell-and-accessibility` owns. The command is complete
+and driven from automation and from `crates/engine/tests/fill.rs`, so binding it later is wiring
+a gesture to a command that already works rather than writing the behaviour then.
+"""
+until = "ui-shell-and-accessibility"

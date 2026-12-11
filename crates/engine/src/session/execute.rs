@@ -130,7 +130,15 @@ impl Session {
                 }
             }
             if outcome.is_complete() {
-                outcome = Outcome::done_with(warnings);
+                // Rebuilt rather than appended to, so recalculation's warnings reach the
+                // caller. An outcome whose answer is *text* keeps that text: rebuilding it as
+                // a plain success would drop what the command was asked for -- the count a
+                // replace reports, say -- and the caller would read "done" with nothing to
+                // show for it.
+                outcome = match outcome {
+                    Outcome::DoneWithText { text, .. } => Outcome::done_with_text(text, warnings),
+                    _ => Outcome::done_with(warnings),
+                };
             }
         }
         if matches!(

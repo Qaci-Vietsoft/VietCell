@@ -113,3 +113,16 @@ and driven from automation and from `crates/engine/tests/fill.rs`, so binding it
 a gesture to a command that already works rather than writing the behaviour then.
 """
 until = "ui-shell-and-accessibility"
+
+[[absent]]
+command = "data.removeDuplicates"
+surface = "interface"
+reason = """
+The surface is the Data tab's dialog -- which columns to compare, and whether the block has a
+header -- and the ribbon host that opens a parameter dialog belongs to
+`ui-shell-and-accessibility`. The command and its reporting are complete and driven from
+automation and from `crates/engine/tests/remove_duplicates.rs`. The dialog matters here more than
+for most commands, because the two choices it carries decide which rows are deleted, so it lands
+with the change that owns dialogs rather than as a menu entry with no way to set them.
+"""
+until = "ui-shell-and-accessibility"

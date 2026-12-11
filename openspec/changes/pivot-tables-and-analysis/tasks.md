@@ -185,7 +185,7 @@
   and requires confirmation with automation failing unless requested, a qualified field keeps its
   delimiter, a text-typed column keeps Vietnamese leading zeros, and fixed-width positions split by
   character rather than byte.
-- [ ] 7.2 Implement duplicate removal in `crates/engine/src/cmd/remove_duplicates.rs`; verify the
+- [x] 7.2 Implement duplicate removal in `crates/engine/src/cmd/remove_duplicates.rs`; verify the
   removed and remaining counts are reported, case-differing Vietnamese values are duplicates,
   diacritic-differing values are not, and a two-hundred-row removal undoes in one step.
 - [ ] 7.3 Implement consolidation by position and by label in

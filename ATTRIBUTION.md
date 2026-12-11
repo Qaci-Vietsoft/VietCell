@@ -516,6 +516,7 @@ hashes and adaptations are recorded in `third_party/gridcraft/sources.json`.
 | `crates/io/src/ods.rs` | `crates/xlsx/src/ods.rs` | exact mimetype check, value conversion and typed cell formats adapted to the VietCell byte codec |
 | `crates/ui/src/gridcraft/widgets.rs` (symbol choices) | `crates/ui-egui/src/ribbon/insert.rs` | gallery adapted to an editable Vietnamese symbol dialog |
 | `crates/engine/src/cmd/names.rs` | `crates/engine/src/cmd/formulas.rs` | selected name/R1C1 validation adapted to typed parameters and VietCell session commands |
+| `crates/model/src/lines.rs` | `crates/model/src/sheet.rs` and `crates/model/src/features/print.rs` | **design only, no code copied**: sparse per-line metadata in a `BTreeMap` with an optional size and a hidden flag, and the distinction between a row a filter hid and one a person hid. VietCell records the reason on the line as an enum instead of recovering it from a filter's range, so a hand hide inside a filtered block survives the filter being cleared |
 | `crates/engine/src/xlsx_formula.rs` | `crates/xlsx/src/fmla.rs` and `tables.rs` | selected LET/LAMBDA parameter and XLSX function/operator spelling; upstream app and Google Sheets wrapper handling omitted |
 
 The compatibility theme is VietCell code. No GridCraft brand assets, application icon,

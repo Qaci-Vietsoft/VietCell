@@ -111,7 +111,10 @@ fn the_active_locale_decides_the_drafts_dialect() {
     let outcome = draft(&mut session, "tổng A1 và A2");
     match outcome {
         cmd::Outcome::DoneWithText { text, .. } => {
-            assert!(text.contains(';'), "vi-VN separates arguments with a semicolon: {text:?}");
+            assert!(
+                text.contains(';'),
+                "vi-VN separates arguments with a semicolon: {text:?}"
+            );
         }
         other => unreachable!("expected a drafted text, got {other:?}"),
     }

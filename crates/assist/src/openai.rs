@@ -1,35 +1,17 @@
-//! An OpenAI-compatible chat-completions provider, over a blocking `ureq` request.
+//! The OpenAI-compatible chat-completions shape: what to send, and how to read the answer.
 //!
-//! Request and response shapes are pure functions, separate from the one line that actually
-//! calls the network, so what can be tested without a real provider is tested without one: the
-//! request this builds, and how a response or an error maps to [`crate::provider::Error`].
+//! The two halves that need no network live here and are tested here. The transport that would
+//! carry them does **not** exist yet, and deliberately: an HTTP client with TLS pulls
+//! `webpki-roots`, whose `CDLA-Permissive-2.0` is on neither list in `licences.toml`, and that
+//! file's rule is to leave such a dependency out rather than quietly widen the policy. So there
+//! is no [`crate::provider::Provider`] implementation in this module -- nothing here can be
+//! mistaken for a working provider -- and wiring these two functions to a client is the whole
+//! of the change that follows once the licence question is settled.
 
-use crate::provider::{Error, Provider};
+use crate::provider::Error;
 
-#[derive(Debug)]
-pub struct OpenAiCompatible {
-    endpoint: String,
-    api_key: String,
-    model: String,
-}
-
-impl OpenAiCompatible {
-    pub fn new(
-        endpoint: impl Into<String>,
-        api_key: impl Into<String>,
-        model: impl Into<String>,
-    ) -> Self {
-        Self {
-            endpoint: endpoint.into(),
-            api_key: api_key.into(),
-            model: model.into(),
-        }
-    }
-}
-
-/// The request body, as this provider's own API expects it. A free function so a test can
-/// inspect it without a network stack.
-fn request_body(model: &str, system: &str, user: &str) -> serde_json::Value {
+/// The request body this provider's API expects.
+pub fn request_body(model: &str, system: &str, user: &str) -> serde_json::Value {
     serde_json::json!({
         "model": model,
         "temperature": 0.0,
@@ -40,39 +22,27 @@ fn request_body(model: &str, system: &str, user: &str) -> serde_json::Value {
     })
 }
 
-/// Pull the answer text out of a chat-completion response, or report what shape it was missing.
-fn extract_text(response: &serde_json::Value) -> Result<String, Error> {
+/// Pull the answer text out of a chat-completion response, or report what shape was missing.
+///
+/// # Errors
+/// [`Error::Malformed`] when the response is not a chat completion carrying one message.
+pub fn extract_text(response: &serde_json::Value) -> Result<String, Error> {
     response
         .get("choices")
-        .and_then(|c| c.get(0))
-        .and_then(|c| c.get("message"))
-        .and_then(|m| m.get("content"))
-        .and_then(|c| c.as_str())
+        .and_then(|choices| choices.get(0))
+        .and_then(|choice| choice.get("message"))
+        .and_then(|message| message.get("content"))
+        .and_then(|content| content.as_str())
         .map(str::to_owned)
         .ok_or_else(|| Error::Malformed(response.to_string()))
-}
-
-impl Provider for OpenAiCompatible {
-    fn complete(&self, system: &str, user: &str) -> Result<String, Error> {
-        let body = request_body(&self.model, system, user);
-        let response = ureq::post(&self.endpoint)
-            .set("Authorization", &format!("Bearer {}", self.api_key))
-            .set("Content-Type", "application/json")
-            .send_json(body)
-            .map_err(|e| Error::Request(e.to_string()))?;
-        let json: serde_json::Value = response
-            .into_json()
-            .map_err(|e| Error::Malformed(e.to_string()))?;
-        extract_text(&json)
-    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    /// Task 2.4's shape half: the request carries exactly the model and the two messages, and
-    /// nothing else that would widen what a provider sees.
+    /// The payload shape: the model and the two messages, and nothing else that would widen
+    /// what a provider sees.
     #[test]
     fn the_request_body_carries_the_model_and_both_messages() {
         let body = request_body("gpt-4o-mini", "system text", "user text");
@@ -81,6 +51,12 @@ mod tests {
         assert_eq!(body["messages"][0]["content"], "system text");
         assert_eq!(body["messages"][1]["role"], "user");
         assert_eq!(body["messages"][1]["content"], "user text");
+        assert_eq!(
+            body.as_object().map(|o| o.len()),
+            Some(3),
+            "model, temperature and messages: a fourth field would be something a provider \
+             sees that nothing asked to send",
+        );
     }
 
     #[test]
@@ -94,8 +70,8 @@ mod tests {
         );
     }
 
-    /// Task 2.9's clause: a malformed response fails without a panic and names what it could
-    /// not find, rather than indexing into a shape that was not there.
+    /// A malformed response fails without a panic and names what it could not find, rather than
+    /// indexing into a shape that was not there.
     #[test]
     fn extracting_text_from_a_response_missing_the_shape_is_reported_not_panicked() {
         for malformed in [
@@ -103,6 +79,7 @@ mod tests {
             serde_json::json!({ "choices": [] }),
             serde_json::json!({ "choices": [{ "message": {} }] }),
             serde_json::json!({ "error": "rate limited" }),
+            serde_json::json!({ "choices": [{ "message": { "content": 7 } }] }),
         ] {
             assert!(
                 matches!(extract_text(&malformed), Err(Error::Malformed(_))),

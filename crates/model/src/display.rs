@@ -11,7 +11,7 @@ use vietcell_core::{
     serial::{self, DateSystem},
     value::Value,
 };
-use vietcell_i18n::{Catalogue, Locale};
+use vietcell_i18n::{Catalogue, Locale, t};
 use vietcell_numfmt::{
     Conventions, Format, Subject,
     parse::datetime::{Moment, Names},
@@ -168,6 +168,21 @@ pub fn builtin_catalogue(catalogue: &Catalogue) -> Vec<(&str, &'static str)> {
         .map(|entry| (catalogue.translate(entry.name), entry.code))
         .collect()
 }
+
+/// The catalogue entry names, declared for the translation check.
+///
+/// `builtin_catalogue` looks each name up by value, from a table in a layer-0 crate that cannot
+/// use `t!` at all. A dynamic lookup is invisible to the scanner that collects translatable
+/// strings, so without this the shipped translations would read as entries nothing declares --
+/// and a later tidy-up would delete them. Declaring them here is the same device
+/// `crates/engine/src/cmd/file.rs` uses for its warning keys.
+const _: &[&str] = &[
+    t!("Currency"),
+    t!("Accounting"),
+    t!("Short Date"),
+    t!("Long Date"),
+    t!("Time"),
+];
 
 /// What to show when the format code cannot be read, or when no locale is active.
 ///

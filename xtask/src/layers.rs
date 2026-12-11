@@ -394,10 +394,9 @@ fn forbidden_path(
             // A named exception is one crate exempted from one category, not a crate exempted
             // from the forbidden rule outright: a reach into a different forbidden category
             // through the same dependency is still reported.
-            let exempt = plan
-                .forbidden
-                .get(dep_name)
-                .is_some_and(|category| plan.allow.get(category).is_some_and(|a| a.contains(start)));
+            let exempt = plan.forbidden.get(dep_name).is_some_and(|category| {
+                plan.allow.get(category).is_some_and(|a| a.contains(start))
+            });
             if plan.forbidden.contains_key(dep_name) && !exempt {
                 return Some(trace(&came_from, start, dep_name));
             }

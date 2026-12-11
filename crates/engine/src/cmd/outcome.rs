@@ -261,7 +261,10 @@ pub enum Outcome {
     /// It did what was asked, and the answer is text for the caller to read rather than a
     /// change applied to the document -- drafting a formula from a description is this:
     /// nothing is written until a separate command accepts the draft.
-    DoneWithText { text: String, warnings: Vec<Warning> },
+    DoneWithText {
+        text: String,
+        warnings: Vec<Warning>,
+    },
     /// It did part of what was asked. `done` and `not_done` say which part, so the user can see
     /// what is left rather than guessing from the result.
     Partial {

@@ -77,7 +77,7 @@ Smart chips. **Cập nhật matrix**: Slicer và Timeline đã có đủ 7 requi
 | Tính năng | VietCell | Mã | Đợt | PIC | Spec | TT |
 |---|---|---|---|---|---|---|
 | Insert Function, Function Library (505+), mảng động, LAMBDA, LET | Có; mô tả hàm tiếng Việt; sửa ⚠ lồng sâu làm sập app | C + V | MVP | HuyNV99 | `calc/function-registry` · `calc/function-coverage` · `calc/function-help-and-discovery` · `calc/dynamic-arrays` · `calc/evaluation` · `calc/formula-syntax` | ✓ |
-| Hàm Việt Nam (Microsoft không có) | VNWORDS đọc số thành chữ; VNNAME tách họ, tên; AMLICH | M | MVP (VNWORDS), Beta | HuyNV99 | `calc/vietnamese-functions` | ✓ |
+| Hàm Việt Nam (Microsoft không có) | `VN.WORDS` đọc số thành chữ; `VN.NAME` tách họ, tên đệm, tên; `VN.LUNAR` âm lịch. Tiền tố `VN.` đánh dấu hàm riêng của VietCell | M | MVP (`VN.WORDS`), Beta | HuyNV99 | `calc/vietnamese-functions` | ✓ |
 | Name Manager, Define Name | Có | C | MVP | HuyNV99 | `model/defined-names-and-tables` | ✓ |
 | Trace Precedents/Dependents, Show Formulas, Error Checking, Evaluate Formula, Watch Window | Có trong upstream | C | Beta | HuyNV99 | `ui/formula-auditing` | ✓ |
 | Calculation Options (Auto/Manual, iterative) | Có | C | MVP | HuyNV99 | `calc/dependency-recalculation` | ✓ |

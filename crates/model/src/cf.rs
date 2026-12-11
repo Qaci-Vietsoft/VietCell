@@ -390,6 +390,48 @@ mod tests {
         assert_eq!(asked, [0], "a rule below the stop was still evaluated");
     }
 
+    /// A rule may cover two separate blocks, and a caller gathering the values a rank or
+    /// average rule needs has to know which blocks to read. It reads them from the rule, and
+    /// the shift a formula rule needs is measured from the first of them -- so both questions
+    /// are answerable from the rule alone, without the resolver handing anything down.
+    #[test]
+    fn a_rule_over_two_blocks_says_which_blocks_and_which_one_the_shift_is_from() {
+        let mut rules = Rules::default();
+        rules.add(Rule {
+            ranges: vec![range("A1:A5"), range("C1:C5")],
+            kind: Kind::Rank {
+                from_top: true,
+                count: 2,
+                percent: false,
+            },
+            effect: fill(0xFF0000),
+            stop_if_true: false,
+        });
+        let rule = rules.get(0).expect("the rule was added");
+
+        assert_eq!(
+            rule.ranges.len(),
+            2,
+            "both blocks are readable from the rule"
+        );
+        assert!(rule.kind.needs_population(), "and it says it needs them");
+        assert!(
+            rule.covers(cell(3, 3)) && rule.covers(cell(3, 1)),
+            "a cell in either block is covered",
+        );
+        assert!(
+            !rule.covers(cell(3, 2)),
+            "a cell between the blocks is not covered",
+        );
+
+        let origin = rule.ranges.first().copied().expect("a first range");
+        assert_eq!(
+            super::kinds::shift(cell(3, 3), origin),
+            (2, 2),
+            "the shift is measured from the first block, wherever the cell is",
+        );
+    }
+
     /// A newly added rule must not silently outrank rules that are already working.
     #[test]
     fn a_new_rule_arrives_at_the_lowest_priority() {

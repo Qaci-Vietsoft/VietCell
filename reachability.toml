@@ -53,3 +53,15 @@ can run one. The control belongs with the change that introduces long-running ac
 automation-cli-mcp-and-sandbox, and should arrive with it rather than ahead of it.
 """
 until = "automation-cli-mcp-and-sandbox"
+
+[[absent]]
+command = "assist.formula.draft"
+surface = "interface"
+reason = """
+The command exists and answers; what has no control yet is the part a person sees -- a draft
+shown beside the formula bar, the ranges it references outlined on the sheet, and accept and
+reject next to it. That presentation is task 3.4 of ai-assistant, and binding a control ahead
+of it would put a button on a draft nobody can read or refuse. Reachable meanwhile from the
+command line and an agent, which is where the drafting loop is exercised.
+"""
+until = "ai-assistant"

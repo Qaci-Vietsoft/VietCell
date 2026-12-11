@@ -8,8 +8,12 @@
 //! structured data naming what went wrong, never a sentence. Turning one into something a
 //! person reads belongs to a layer that has a catalogue.
 
+pub mod builtin;
+pub mod cache;
 pub mod format;
+pub mod general;
 pub mod parse;
 
+pub use cache::Cache;
 pub use format::{Conventions, Format, Formatted, Subject, format, format_unconstrained};
 pub use parse::{Code, Error, Selector};

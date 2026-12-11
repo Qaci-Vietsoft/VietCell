@@ -130,18 +130,43 @@ Three defects were found writing it, each by a test of the clause rather than by
 - A section of literal text only, such as a condition's `"cao"`, had the number appended to it.
   A section with no placeholder shows its words and nothing else.
 
-- [ ] 3.2 Implement the General format, including the fixed-to-scientific switch and the
+- [x] 3.2 Implement the General format, including the fixed-to-scientific switch and the
   width-overflow marker, in `crates/numfmt/src/general.rs`; verify a very large number in a
   narrow column shows scientific, a date too wide shows the overflow marker and recovers on
   widening, and a fractional number under vi-VN uses a comma.
-- [ ] 3.3 Implement format-code interning and the parse cache in
+
+  The overflow marker is a run of `#` the width of the column, which only `general.rs` builds
+  but `format.rs`'s own render path also reaches for: the scenario names a *date* too wide for
+  its column, and a date is laid out by an ordinary code, not by General. So `format()` marks
+  any `Subject::Number` whose rendered text overflows its column, whichever format code put it
+  there, and `general::render` reuses the same marker when even its scientific fallback does
+  not fit. Text and blanks are never marked -- a real grid lets text run over into the next
+  cell rather than cutting it, and marking it here would be inventing behaviour this format
+  does not have. `vietcell-model::display::value`/`value_in_column` now call
+  `vietcell_numfmt::general::render` directly instead of the placeholder decimal-only
+  rendering they carried before this task landed.
+- [x] 3.3 Implement format-code interning and the parse cache in
   `crates/numfmt/src/cache.rs`; verify a benchmark in `crates/numfmt/benches` shows formatting
   ten thousand cells sharing one code parses that code once.
-- [ ] 3.4 Add the built-in format catalogue with the vi-VN đồng currency, accounting, short and
+
+  `Cache::get` hands out an `Rc<Format>`, not a clone, so ten thousand cells sharing one code
+  share the one parse's allocation too, not just the work of producing it. The "parses once"
+  clause is pinned down twice: a unit test asserts `cache.parses() == 1` after ten thousand
+  lookups built from fresh `String`s (so it cannot be succeeding on pointer identity), and the
+  benchmark in `crates/numfmt/benches/cache.rs` fails the run (non-zero exit, the same
+  convention `crates/model/benches/cells.rs` uses) if that count is ever more than one, or if
+  the cached path is not actually faster than parsing the code every time.
+- [x] 3.4 Add the built-in format catalogue with the vi-VN đồng currency, accounting, short and
   long date and 24-hour time entries in `crates/numfmt/src/builtin.rs`, names supplied through
   the translation system; verify the đồng entry places the symbol after the amount with dot
   grouping and no decimals, the short date is day-month-year, and the catalogue listing is
   Vietnamese when the interface language is.
+
+  An entry's name is English source text, a key rather than a translation: `numfmt` is layer 0
+  and cannot reach the translation system, so looking one up is `vietcell-model::display`'s
+  `builtin_catalogue`, the first layer that sees both `numfmt` and `vietcell-i18n`. Its listing
+  takes a `Catalogue` -- the interface-language one -- not the data `Locale`, because the two
+  can disagree: a person can read menus in English while entering data the Vietnamese way.
 - [ ] 3.5 Add a corpus test in `crates/numfmt/tests/corpus.rs` of format codes taken from the
   published format specification with their expected output per locale, each case citing its
   source; verify every case passes and that an unsourced case fails the corpus lint.

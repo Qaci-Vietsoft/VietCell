@@ -288,5 +288,6 @@ pub fn registry() -> Result<Registry, RegistryError> {
     super::clipboard::register(&mut registry)?;
     super::formula::register(&mut registry)?;
     super::names::register(&mut registry)?;
+    super::assist_formula::register(&mut registry)?;
     Ok(registry)
 }

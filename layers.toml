@@ -92,7 +92,13 @@ crates = [
 
 # Crates no layer below `ui-layer` may reach, directly or transitively. The specification states
 # these as categories rather than names so the toolkit stays a later decision; these are the
-# names in each category. Add a name here when a new one appears, never an exception below.
+# names in each category. Add a name here when a new one appears.
+#
+# `[allow]` below names the one exception the specification calls for: `vietcell-assist` is the
+# single crate permitted a networking dependency, which is `ai-assistant`'s network boundary. An
+# exception is scoped to its own category -- being allowed to reach `networking` does not also
+# permit a GUI toolkit -- and `cargo xtask layers` still refuses every other crate the same
+# category, and refuses `vietcell-assist` itself every other one.
 [forbidden]
 
 gui-toolkit = [
@@ -113,3 +119,11 @@ graphics-surface = [
 native-dialog = [
   "rfd", "native-dialog", "nfd", "tinyfiledialogs", "msgbox",
 ]
+
+networking = [
+  "ureq", "reqwest", "hyper", "tokio", "native-tls", "openssl", "rustls", "curl",
+  "isahc", "surf", "async-std",
+]
+
+[allow]
+networking = ["vietcell-assist"]

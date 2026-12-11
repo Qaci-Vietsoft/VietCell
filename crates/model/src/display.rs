@@ -11,7 +11,7 @@ use vietcell_core::{
     serial::{self, DateSystem},
     value::Value,
 };
-use vietcell_i18n::Locale;
+use vietcell_i18n::{Catalogue, Locale, t};
 use vietcell_numfmt::{
     Conventions, Format, Subject,
     parse::datetime::{Moment, Names},
@@ -95,10 +95,10 @@ pub fn value(
     system: DateSystem,
     conventions: &Conventions<'_>,
 ) -> String {
-    if is_general(code) {
-        return general(value, conventions);
-    }
     let subject = subject(value, system);
+    if is_general(code) {
+        return vietcell_numfmt::general::render(subject, conventions, None);
+    }
     let Ok(format) = Format::parse(code) else {
         return plain(value);
     };
@@ -116,10 +116,10 @@ pub fn value_in_column(
     conventions: &Conventions<'_>,
     width: usize,
 ) -> String {
-    if is_general(code) {
-        return general(value, conventions);
-    }
     let subject = subject(value, system);
+    if is_general(code) {
+        return vietcell_numfmt::general::render(subject, conventions, Some(width));
+    }
     let Ok(format) = Format::parse(code) else {
         return plain(value);
     };
@@ -155,25 +155,34 @@ fn is_general(code: &str) -> bool {
     code.is_empty() || code.eq_ignore_ascii_case("General") || code == "@"
 }
 
-/// A value with no format code: the digits it has, in the locale's separators.
+/// The built-in format catalogue, each entry's name translated for the interface language.
 ///
-/// The scientific switch and the column-overflow marker that the General format also owes are
-/// task 3.2 and are not here yet. This renders every value, which is what the display path
-/// needs; it does not yet narrow one to fit.
-fn general(value: &Value, conventions: &Conventions<'_>) -> String {
-    match value {
-        Value::Number(number) if number.is_finite() => {
-            let text = format!("{number}");
-            match text.split_once('.') {
-                Some((integer, fraction)) => {
-                    format!("{integer}{}{fraction}", conventions.decimal)
-                }
-                None => text,
-            }
-        }
-        other => plain(other),
-    }
+/// The data locale decides separators and calendar words; the interface language decides what
+/// a menu entry is called, and the two can differ -- someone can read the interface in English
+/// while entering data the Vietnamese way. That is why a name passes through a [`Catalogue`]
+/// rather than a [`Locale`], and why this lives beside `value`, not inside `numfmt::builtin`:
+/// that crate is layer 0 and cannot reach the translation system a name's lookup needs.
+pub fn builtin_catalogue(catalogue: &Catalogue) -> Vec<(&str, &'static str)> {
+    vietcell_numfmt::builtin::ALL
+        .iter()
+        .map(|entry| (catalogue.translate(entry.name), entry.code))
+        .collect()
 }
+
+/// The catalogue entry names, declared for the translation check.
+///
+/// `builtin_catalogue` looks each name up by value, from a table in a layer-0 crate that cannot
+/// use `t!` at all. A dynamic lookup is invisible to the scanner that collects translatable
+/// strings, so without this the shipped translations would read as entries nothing declares --
+/// and a later tidy-up would delete them. Declaring them here is the same device
+/// `crates/engine/src/cmd/file.rs` uses for its warning keys.
+const _: &[&str] = &[
+    t!("Currency"),
+    t!("Accounting"),
+    t!("Short Date"),
+    t!("Long Date"),
+    t!("Time"),
+];
 
 /// What to show when the format code cannot be read, or when no locale is active.
 ///
@@ -207,6 +216,38 @@ mod tests {
         let locale = Locale::english().expect("en-US loads");
         let borrowed = Borrowed::new(&locale);
         self::value(value, code, DateSystem::Y1900, &borrowed.conventions())
+    }
+
+    /// Task 3.4's third clause: the catalogue listing is Vietnamese when the interface
+    /// language is, and English -- the source text, not a blank -- when it is not.
+    #[test]
+    fn the_catalogue_listing_is_vietnamese_when_the_interface_language_is() {
+        let vi = Catalogue::vietnamese().expect("the shipped catalogue loads");
+        let listed = builtin_catalogue(&vi);
+        assert_eq!(
+            listed
+                .iter()
+                .find(|(_, code)| *code == vietcell_numfmt::builtin::CURRENCY.code)
+                .map(|(name, _)| *name),
+            Some("Tiền tệ"),
+            "the đồng entry's name is Vietnamese under the Vietnamese catalogue: {listed:?}",
+        );
+
+        let en = Catalogue::source();
+        let listed_en = builtin_catalogue(&en);
+        assert_eq!(
+            listed_en
+                .iter()
+                .find(|(_, code)| *code == vietcell_numfmt::builtin::CURRENCY.code)
+                .map(|(name, _)| *name),
+            Some("Currency"),
+            "and the English source text under the source catalogue: {listed_en:?}",
+        );
+        assert_eq!(
+            listed.len(),
+            vietcell_numfmt::builtin::ALL.len(),
+            "every built-in entry is listed, not only the ones with a translation",
+        );
     }
 
     /// The regression this very nearly shipped with. `General` is a word, and reading it as a

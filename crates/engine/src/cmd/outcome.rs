@@ -96,6 +96,7 @@ impl CommandOutcome {
         let text = match &self.outcome {
             Outcome::Done => t!(catalogue, "Completed").to_owned(),
             Outcome::DoneWithWarnings { .. } => t!(catalogue, "Completed with warnings").to_owned(),
+            Outcome::DoneWithText { text, .. } => text.clone(),
             Outcome::Partial { done, not_done, .. } => {
                 t!(
                     catalogue,
@@ -257,6 +258,13 @@ pub enum Outcome {
     Done,
     /// It did what was asked, and there is something the user should know.
     DoneWithWarnings { warnings: Vec<Warning> },
+    /// It did what was asked, and the answer is text for the caller to read rather than a
+    /// change applied to the document -- drafting a formula from a description is this:
+    /// nothing is written until a separate command accepts the draft.
+    DoneWithText {
+        text: String,
+        warnings: Vec<Warning>,
+    },
     /// It did part of what was asked. `done` and `not_done` say which part, so the user can see
     /// what is left rather than guessing from the result.
     Partial {
@@ -283,11 +291,14 @@ impl Outcome {
     /// ask; asking "is it Done" would treat `DoneWithWarnings` as a failure and asking "is it not
     /// Failed" would treat `Unsupported` as a success.
     pub const fn is_complete(&self) -> bool {
-        matches!(self, Self::Done | Self::DoneWithWarnings { .. })
+        matches!(
+            self,
+            Self::Done | Self::DoneWithWarnings { .. } | Self::DoneWithText { .. }
+        )
     }
 
     /// Whether anything at all changed. A partial outcome changed something; the rest did not,
-    /// except a plain success.
+    /// except a plain success. Text carries no change: it is an answer, not an edit.
     pub const fn changed_something(&self) -> bool {
         matches!(
             self,
@@ -301,6 +312,7 @@ impl Outcome {
         match self {
             Self::Done => "done",
             Self::DoneWithWarnings { .. } => "done-with-warnings",
+            Self::DoneWithText { .. } => "done-with-text",
             Self::Partial { .. } => "partial",
             Self::Unsupported { .. } => "unsupported",
             Self::Failed { .. } | Self::FailedWithContext { .. } => "failed",
@@ -310,7 +322,9 @@ impl Outcome {
     /// The warnings it carries, if any.
     pub fn warnings(&self) -> &[Warning] {
         match self {
-            Self::DoneWithWarnings { warnings } | Self::Partial { warnings, .. } => warnings,
+            Self::DoneWithWarnings { warnings }
+            | Self::DoneWithText { warnings, .. }
+            | Self::Partial { warnings, .. } => warnings,
             Self::Done
             | Self::Unsupported { .. }
             | Self::Failed { .. }
@@ -324,6 +338,15 @@ impl Outcome {
             Self::Done
         } else {
             Self::DoneWithWarnings { warnings }
+        }
+    }
+
+    /// A success whose answer is text the caller reads, with whatever warnings go with it (an
+    /// "unverified" caveat, most often).
+    pub fn done_with_text(text: impl Into<String>, warnings: Vec<Warning>) -> Self {
+        Self::DoneWithText {
+            text: text.into(),
+            warnings,
         }
     }
 
@@ -362,6 +385,10 @@ mod tests {
             Outcome::DoneWithWarnings {
                 warnings: vec![Warning::plain("Some formatting was not preserved")],
             },
+            Outcome::DoneWithText {
+                text: "=SUM(A1:A10)".to_owned(),
+                warnings: vec![Warning::plain("Unverified model output")],
+            },
             Outcome::Partial {
                 done: "12 cells".to_owned(),
                 not_done: "3 locked cells".to_owned(),
@@ -377,15 +404,16 @@ mod tests {
     }
 
     #[test]
-    fn there_are_five_outcomes_and_each_has_a_stable_name() {
+    fn there_are_six_outcomes_and_each_has_a_stable_name() {
         let outcomes = every_outcome();
-        assert_eq!(outcomes.len(), 5);
+        assert_eq!(outcomes.len(), 6);
         let names: Vec<&str> = outcomes.iter().map(Outcome::kind).collect();
         assert_eq!(
             names,
             vec![
                 "done",
                 "done-with-warnings",
+                "done-with-text",
                 "partial",
                 "unsupported",
                 "failed",

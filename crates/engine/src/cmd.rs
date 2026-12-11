@@ -9,6 +9,7 @@
 //! *data*, which is what makes all three able to reach the same behaviour without any of them
 //! knowing about the others.
 
+pub mod assist_formula;
 pub mod automate;
 pub mod clipboard;
 pub(crate) mod context;

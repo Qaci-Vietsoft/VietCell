@@ -154,6 +154,15 @@ pub fn format(
 
     let declared = select::read(section).map_err(Error::Bracket)?;
     let text = render_section(subject, section, conventions, use_absolute, width);
+    // Text runs over into neighbouring cells in a real grid rather than being marked; a number
+    // or a date laid out by a code -- the General format's own switch to scientific is a
+    // separate, earlier escape -- shows the overflow marker instead of a value cut to fit.
+    let text = match (subject, width) {
+        (Subject::Number { .. }, Some(width)) if text.chars().count() > width => {
+            crate::general::overflow(width)
+        }
+        _ => text,
+    };
     Ok(Formatted {
         text,
         colour: declared.text_colour,
@@ -585,6 +594,44 @@ mod tests {
         assert_eq!(
             unconstrained, ".1.234",
             "no column to fill, so the repeat draws its character once rather than vanishing",
+        );
+    }
+
+    /// Task 3.2's second scenario: a date laid out by a code too wide for the column shows the
+    /// overflow marker instead of a cut value, and widening the column restores it. This is the
+    /// width-overflow mechanism `general` also uses, exercised here through an ordinary date
+    /// code rather than through the General format itself.
+    #[test]
+    fn a_date_too_wide_for_its_column_shows_the_marker_and_recovers_on_widening() {
+        let moment = Moment {
+            year: 2026,
+            month: 9,
+            day: 1,
+            hour: 0,
+            minute: 0,
+            second: 0,
+            weekday: 1,
+        };
+        let subject = Subject::Number {
+            value: 46_266.0,
+            moment: Some(moment),
+        };
+        let format = Format::parse("dddd, d mmmm yyyy").expect("parses");
+
+        let narrow = self::format(subject, &format, &vietnamese(), Some(6))
+            .expect("formats")
+            .text;
+        assert_eq!(
+            narrow, "######",
+            "too narrow for the written-out weekday and month: {narrow:?}",
+        );
+
+        let wide = self::format(subject, &format, &vietnamese(), Some(40))
+            .expect("formats")
+            .text;
+        assert_eq!(
+            wide, "Thứ Ba, 1 Tháng Chín 2026",
+            "widening the column recovers the value rather than leaving it stuck as a marker",
         );
     }
 }

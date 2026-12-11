@@ -2,10 +2,23 @@
 
 ## 1. The network boundary
 
-- [ ] 1.1 Create `crates/assist` (`vietcell-assist`, layer 5) in the layer manifest as the single
+- [x] 1.1 Create `crates/assist` (`vietcell-assist`, layer 5) in the layer manifest as the single
   crate permitted a networking dependency, and add the networking crates to every other crate's
   forbidden list; verify the layer check fails when any other crate gains a direct or transitive
   networking dependency, naming the path.
+
+  `layers.toml` gained a `networking` category and an `[allow]` table naming `vietcell-assist` as
+  its one exception, since the existing forbidden-crate rule had no way to grant one crate an
+  exception without widening the rule for everyone; `xtask/src/layers.rs` reads it, and two new
+  fixture tests prove the exception is scoped to its own category (reaching `networking` does not
+  also permit a GUI toolkit) and to its own crate (no other crate gets it). `crates/assist` now
+  exists with `ureq` as its one networking dependency. The real end-to-end `cargo xtask layers`
+  run against the live workspace is **not yet confirmed**: `xtask` depends on `vietcell-engine`,
+  which does not currently compile because of unrelated, concurrent work on a cell-notes feature
+  in this same working tree (a struct literal missing a newly-added field). Verified instead via
+  the fixture-driven unit tests above -- the same method the existing layer tests use -- and
+  `cargo metadata`, which confirms the manifest and the new crate resolve. Re-run `cargo xtask
+  layers` for real once that unrelated breakage clears.
 - [ ] 1.2 Add the build-without-assistant test in `xtask/src/no_assist.rs`; verify the workspace
   builds with `crates/assist` excluded and that every non-assistant integration test still passes.
 - [ ] 1.3 Add the no-request-on-fresh-install test in

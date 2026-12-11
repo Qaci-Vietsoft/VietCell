@@ -116,6 +116,10 @@ pub(crate) struct SessionState {
     /// state: a person works in one set of conventions whichever workbook is in front of them,
     /// and the locale a workbook was authored in is a separate thing the file carries.
     pub locale: Option<crate::locale::Selection>,
+    /// The configured assistant, if the client that built this session wired one in. See
+    /// `crate::assist_hook` for why this is a trait object defined here rather than a
+    /// dependency on `vietcell-assist`.
+    pub assist: Option<Arc<dyn crate::assist_hook::FormulaDraftHook>>,
 }
 
 /// Registry and state are private. A caller can inspect them but changes use `execute`.
@@ -148,6 +152,13 @@ impl Session {
     }
     pub fn with_history_budget(mut self, budget: HistoryBudget) -> Self {
         self.budget = budget;
+        self
+    }
+    /// Wire an assistant into this session. Nothing calls it unless a command asks for it, and
+    /// no session has one unless a client built it in -- a workspace that never calls this has
+    /// `assist.formula.draft` report the assistant as unconfigured, never silently working.
+    pub fn with_assist_hook(mut self, hook: Arc<dyn crate::assist_hook::FormulaDraftHook>) -> Self {
+        self.state.assist = Some(hook);
         self
     }
     /// The active locale, if one has been chosen.

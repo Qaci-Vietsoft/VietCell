@@ -407,3 +407,4 @@
 "Formula cells matched what they display and were left alone" = "Các ô công thức khớp ở phần hiển thị nên được giữ nguyên"
 "Cells holding a number, a date or a logical value were left alone" = "Các ô chứa số, ngày hoặc giá trị luận lý được giữ nguyên"
 "Writes a number out in Vietnamese words, for an amount on an invoice" = "Viết số thành chữ tiếng Việt, dùng cho số tiền trên hóa đơn"
+"Splits a Vietnamese name into family, middle and given parts" = "Tách họ tên tiếng Việt thành họ, tên đệm và tên"

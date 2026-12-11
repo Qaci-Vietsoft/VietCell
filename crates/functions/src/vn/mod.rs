@@ -6,6 +6,7 @@
 //! trade: the calculation is one a Vietnamese user otherwise does by hand, and the name says
 //! plainly where it comes from.
 
+pub mod name;
 pub mod words;
 
 use crate::spec::{Arity, FunctionSpec, Kind};
@@ -21,8 +22,18 @@ pub const WORDS: FunctionSpec = FunctionSpec {
     help: "Writes a number out in Vietnamese words, for an amount on an invoice",
 };
 
+/// The name-splitting function.
+///
+/// Arguments: the name, then which part to return.
+pub const NAME: FunctionSpec = FunctionSpec {
+    name: "VN.NAME",
+    kind: Kind::Extension,
+    arity: Arity::between(1, 2),
+    help: "Splits a Vietnamese name into family, middle and given parts",
+};
+
 /// Every extension this crate declares.
-pub const SPECS: &[FunctionSpec] = &[WORDS];
+pub const SPECS: &[FunctionSpec] = &[WORDS, NAME];
 
 #[cfg(test)]
 mod tests {

@@ -78,3 +78,37 @@ fn the_unbuilt_portability_behaviour_is_marked_as_unbuilt() {
         "the portability section describes behaviour that does not exist and must say so",
     );
 }
+
+/// Task 3.5: the document must say that the name function never rewrites the source cell, and
+/// must name diacritic restoration as a non-goal rather than leaving it to look like an
+/// oversight somebody will later "fix".
+#[test]
+fn the_document_states_that_a_name_is_never_rewritten() {
+    assert!(
+        DOC.contains("never rewrites the source cell"),
+        "the document must say the source cell is left alone",
+    );
+    assert!(
+        DOC.contains("No diacritics are restored") && DOC.contains("explicit non-goal"),
+        "the document must name diacritic restoration as a non-goal",
+    );
+}
+
+/// Every uncertainty reason the code can report is described in the document, by the words the
+/// person reading the cell will see.
+#[test]
+fn every_uncertainty_reason_is_described_in_the_document() {
+    use vietcell_functions::vn::name::Reason;
+
+    for reason in [
+        Reason::TooFewParts,
+        Reason::PossibleCompoundFamilyName,
+        Reason::FamilyNameNotRecognised,
+    ] {
+        assert!(
+            DOC.contains(reason.explanation()),
+            "the document does not describe {reason:?}: {:?}",
+            reason.explanation(),
+        );
+    }
+}

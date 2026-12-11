@@ -41,17 +41,17 @@
 
 ## 3. Name parsing
 
-- [ ] 3.1 Implement the split into family, middle and given parts in
+- [x] 3.1 Implement the split into family, middle and given parts in
   `crates/functions/src/vn/name/split.rs`; verify a three-token name splits conventionally and a
   many-token name puts every interior token in the middle part.
-- [ ] 3.2 Implement the confidence signal in `crates/functions/src/vn/name/confidence.rs`; verify a
+- [x] 3.2 Implement the confidence signal in `crates/functions/src/vn/name/confidence.rs`; verify a
   compound family name is split by the documented rule **and** reported as uncertain, and that a
   single-token name puts the token in the given name with the parts-too-few reason reported.
-- [ ] 3.3 Implement the recompose function in `crates/functions/src/vn/name/join.rs`; verify a name
+- [x] 3.3 Implement the recompose function in `crates/functions/src/vn/name/join.rs`; verify a name
   with diacritics and mixed case round-trips character for character through split and recompose.
-- [ ] 3.4 Add the given-name sort case in `crates/functions/tests/vn_name_sort.rs`; verify a column
+- [x] 3.4 Add the given-name sort case in `crates/functions/tests/vn_name_sort.rs`; verify a column
   of names split and sorted by the given-name part follows vi-VN collation.
-- [ ] 3.5 Document the convention, the uncertainty cases and the explicit non-goal of diacritic
+- [x] 3.5 Document the convention, the uncertainty cases and the explicit non-goal of diacritic
   restoration in `docs/vietnamese-functions.md`; verify the doc states that the function never
   rewrites the source cell.
 

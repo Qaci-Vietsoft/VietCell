@@ -104,7 +104,71 @@ storage stops being exact; it is not a round number somebody chose.
 
 `NaN` and infinity are refused the same way.
 
-### What is not covered
+## `VN.NAME` — a Vietnamese name in its parts
+
+Splits a personal name into family, middle and given parts.
+
+```
+VN.NAME(name, [part])
+```
+
+### The convention
+
+A Vietnamese name is written **family name first, then any middle names, then the given name**.
+In `Nguyễn Văn An`, the person is called `An`. A list of people in Vietnam — a class list, a
+payroll, a phone book — is ordered by the **given** name, which is why knowing which token is
+which matters: a spreadsheet that treats the first word as the given name gets a whole country's
+worth of names backwards.
+
+The split is by position, which is the one thing about a Vietnamese name that is reliable:
+
+| Tokens | Family | Middle | Given |
+|---|---|---|---|
+| 3 or more | the first | everything between | the last |
+| 2 | the first | — | the last |
+| 1 | — | — | the only token |
+| 0 | — | — | — |
+
+A one-token name goes to the **given** name, because that is the part a person is called by and
+the part a column sorts on.
+
+Spacing is not preserved: tokens are rejoined with one space each, so a name typed with two
+spaces between tokens comes back with one.
+
+### When the split may be wrong
+
+The split always produces an answer. Some names do not fit the positional rule, and the function
+reports that rather than handing back a confident answer somebody then sorts a payroll by. Three
+reasons are reported:
+
+| Reason | When |
+|---|---|
+| the name has too few parts to split | One token, or none. |
+| the family name may be both of the first two tokens | Either the pair is a compound family name in its own right (`Tôn Thất`, `Nguyễn Phúc`, `Công Tằng`), or the second token is a family name of its own and the person carries one from each parent (`Nguyễn Trần Minh Anh`). Position cannot tell either from `Trần Văn Nam`, where the second token is an ordinary middle name. |
+| the first token is not a recognised family name | Not an error. Vietnam has family names outside any list, and names get entered in a hurry. It is a signal that the first token may not be a family name at all — which is exactly when a person should look. |
+
+Both lists the signal uses — common family names, and compound family names — are deliberately
+short and are used **only to raise a doubt**. A name is never rejected for being absent from
+them. Matching ignores case and accents, so a column typed as `NGUYEN VAN AN` still gets the
+same signal as `Nguyễn Văn An`.
+
+### What this never does
+
+**The function never rewrites the source cell, and never changes the name.** The parts are the
+tokens exactly as they were written:
+
+- No diacritics are restored. `Nguyen Van An` is split, not corrected to `Nguyễn Văn An`.
+  Restoring tone marks from unaccented text is guesswork — `ba`, `bà`, `bá`, `bả`, `bã` and `bạ`
+  are six different words — and guessing at somebody's name is worse than leaving it as typed.
+  This is an explicit non-goal, not a missing feature.
+- No case is changed. `ĐẶNG tRẦN cÔN` splits with its case intact.
+- No spelling is normalised. A letter written as a base character plus a combining mark stays
+  that way, because changing it would change the bytes of a name in somebody's file.
+
+Putting the parts back together returns the name character for character, which is what a test
+in `crates/functions/tests/documentation.rs` and the round-trip test in `join.rs` hold in place.
+
+## What is not covered, across all of these
 
 - No published Vietnamese citation is recorded for the reference cases yet. The cases cite the
   requirement and the rule table, both checkable in this repository; a citation of a grammar or
@@ -113,4 +177,4 @@ storage stops being exact; it is not a round number somebody chose.
 - The function is not callable from a formula yet. It is declared in the registry and
   implemented and tested as a library function; wiring extensions into the evaluator is separate
   work.
-- `VN.NAME` and `VN.LUNAR` are not implemented.
+- `VN.LUNAR` is not implemented.

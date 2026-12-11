@@ -182,9 +182,10 @@ pub fn catalogue() -> Result<Catalogue, SpecError> {
 }
 
 /// Help text the interface looks up at display time rather than from a literal here.
-const _: &[&str] = &[t!(
-    "Writes a number out in Vietnamese words, for an amount on an invoice"
-)];
+const _: &[&str] = &[
+    t!("Writes a number out in Vietnamese words, for an amount on an invoice"),
+    t!("Splits a Vietnamese name into family, middle and given parts"),
+];
 
 #[cfg(test)]
 mod tests {

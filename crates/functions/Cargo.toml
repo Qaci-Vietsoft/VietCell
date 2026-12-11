@@ -12,4 +12,5 @@ repository.workspace = true
 workspace = true
 
 [dependencies]
+vietcell-core = { path = "../core" }
 vietcell-i18n = { path = "../i18n" }

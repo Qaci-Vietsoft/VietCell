@@ -137,6 +137,13 @@ impl Session {
                 // show for it.
                 outcome = match outcome {
                     Outcome::DoneWithText { text, .. } => Outcome::done_with_text(text, warnings),
+                    Outcome::DoneWithContext {
+                        message, arguments, ..
+                    } => Outcome::DoneWithContext {
+                        message,
+                        arguments,
+                        warnings,
+                    },
                     _ => Outcome::done_with(warnings),
                 };
             }

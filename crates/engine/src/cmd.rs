@@ -9,6 +9,7 @@
 //! *data*, which is what makes all three able to reach the same behaviour without any of them
 //! knowing about the others.
 
+pub mod annotation;
 pub mod assist_formula;
 pub mod automate;
 pub mod clipboard;
@@ -23,6 +24,7 @@ pub mod insert;
 pub mod names;
 pub mod outcome;
 pub mod params;
+pub mod print;
 pub mod registry;
 pub mod remove_duplicates;
 pub mod sheet;

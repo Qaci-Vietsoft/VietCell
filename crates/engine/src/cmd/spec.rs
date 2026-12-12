@@ -403,6 +403,9 @@ pub trait Workspace {
     fn assist_hook(&self) -> Option<&std::sync::Arc<dyn crate::assist_hook::FormulaDraftHook>> {
         None
     }
+    fn print_service(&self) -> Option<&std::sync::Arc<dyn crate::print_hook::PrintService>> {
+        None
+    }
     fn command_set_locale(
         &mut self,
         _selection: crate::locale::Selection,

@@ -19,6 +19,22 @@ use vietcell_model::{
     sheet::visibility::Visibility,
 };
 const _: &[&str] = &[
+    t!("Text encoding used (detection confidence is an estimate)"),
+    t!("Text encoding chosen"),
+    t!("Undecodable input was replaced in this cell"),
+    t!("Mixed line endings were accepted in this text file"),
+    t!(
+        "Imported sheet layout, rules, drawings and print settings are not yet carried into VietCell."
+    ),
+    t!("Some legacy workbook records were unreadable or unsupported; keep the original file."),
+    t!(
+        "XLS import keeps values, formulas, basic cell formatting and notes. Save as XLSX; XLS writing is not supported."
+    ),
+    t!("This sheet is not a worksheet and was not imported."),
+    t!(
+        "XLSB import keeps values and formulas. Formatting, layout, charts, notes and other objects are omitted; save as XLSX."
+    ),
+    t!("Some binary workbook records were unreadable or unsupported; keep the original file."),
     t!(
         "ODS import keeps values and saved formula results. Save as XLSX to keep your edits. Source formatting, visibility and objects are omitted."
     ),
@@ -37,22 +53,35 @@ fn failure(error: impl std::fmt::Display) -> Outcome {
     )
 }
 fn io_failure(error: vietcell_io::Error) -> Outcome {
+    use outcome::FileFailure;
     match error {
-        vietcell_io::Error::Encrypted => {
-            Outcome::failed(t!("Password-protected files are not supported"))
-        }
+        vietcell_io::Error::Encrypted => Outcome::FileFailed {
+            kind: FileFailure::Encrypted,
+            reason: t!("Password-protected files are not supported"),
+            arguments: Vec::new(),
+        },
         vietcell_io::Error::Limit(limit) => Outcome::failed_with(
             t!("The file exceeds the supported limit: {limit}"),
             [("limit", limit.to_owned())],
         ),
-        vietcell_io::Error::Unsupported(format) => Outcome::failed_with(
-            t!("This file format is not supported yet: {format}"),
-            [("format", format)],
-        ),
+        vietcell_io::Error::Unsupported(format) => Outcome::FileFailed {
+            kind: FileFailure::Unsupported,
+            reason: t!("This file format is not supported yet: {format}"),
+            arguments: vec![("format", format)],
+        },
+        vietcell_io::Error::Unrecognized { inspected } => Outcome::FileFailed {
+            kind: FileFailure::Unsupported,
+            reason: t!("Unrecognized file content in the first {count} bytes"),
+            arguments: vec![("count", inspected.to_string())],
+        },
+        vietcell_io::Error::Corrupt(detail) => Outcome::FileFailed {
+            kind: FileFailure::Corrupt,
+            reason: t!("Damaged file: {detail}"),
+            arguments: vec![("detail", detail)],
+        },
         vietcell_io::Error::InvalidEncoding => {
             Outcome::failed(t!("The file could not be decoded with this encoding"))
         }
-        error => failure(error),
     }
 }
 pub fn export_book(
@@ -80,8 +109,57 @@ pub fn export_book(
         sheets: book.sheets().iter().map(export_sheet).collect(),
     }
 }
+fn export_note(note: &vietcell_model::annotation::note::Note) -> vietcell_io::FileNote {
+    let corner = |c: vietcell_model::annotation::note::NoteCorner| vietcell_io::FileNoteCorner {
+        col: c.col,
+        col_px: c.col_px,
+        row: c.row,
+        row_px: c.row_px,
+    };
+    vietcell_io::FileNote {
+        author: note.author.clone(),
+        text: note.text.clone(),
+        visible: note.visible,
+        box_geometry: vietcell_io::FileNoteBox {
+            from: corner(note.box_geometry.from),
+            to: corner(note.box_geometry.to),
+            width_px: note.box_geometry.width_px,
+            height_px: note.box_geometry.height_px,
+        },
+    }
+}
 fn export_sheet(s: &vietcell_model::sheet::Sheet) -> FileSheet {
     FileSheet {
+        layout: vietcell_io::FileLayout {
+            print: s.print.clone(),
+            default_row_height: s.lines.default_row_height,
+            default_column_width: s.lines.default_col_width,
+            rows: s
+                .lines
+                .rows
+                .entries()
+                .map(|(index, info)| vietcell_io::FileLine {
+                    index,
+                    size: info.size,
+                    hidden: info.hidden.is_hidden(),
+                })
+                .collect(),
+            columns: s
+                .lines
+                .cols
+                .entries()
+                .map(|(index, info)| vietcell_io::FileLine {
+                    index,
+                    size: info.size,
+                    hidden: info.hidden.is_hidden(),
+                })
+                .collect(),
+        },
+        notes: s
+            .notes
+            .iter()
+            .map(|(addr, note)| (*addr, export_note(note)))
+            .collect(),
         name: s.name().to_owned(),
         state: match s.visibility() {
             Visibility::Visible => SheetState::Visible,
@@ -134,6 +212,7 @@ fn prepare_ods_names(input: &mut vietcell_io::ReadResult) {
             }
         };
         input.warnings.push(vietcell_io::Warning {
+            kind: vietcell_io::WarningKind::Repair,
             detail_key: t!("Sheet name changed to fit XLSX naming rules"),
             location: format!("{} → {name}", sheet.name),
         });
@@ -162,6 +241,60 @@ fn import_book(input: FileWorkbook) -> Result<(Workbook, Selection), String> {
         ids.push(id);
         let out = book.sheet_mut(id).ok_or(t!("No worksheet is available"))?;
         out.tab_colour = sheet.tab_colour;
+        out.print = sheet.layout.print.clone();
+        out.lines.default_row_height = sheet.layout.default_row_height;
+        out.lines.default_col_width = sheet.layout.default_column_width;
+        for row in &sheet.layout.rows {
+            if let Some(size) = row.size {
+                out.lines
+                    .set_row_height(row.index, size)
+                    .map_err(|e| e.to_string())?;
+            }
+            if row.hidden {
+                out.lines
+                    .rows
+                    .hide(row.index, vietcell_model::lines::Hidden::ByHand);
+            }
+        }
+        for column in &sheet.layout.columns {
+            if let Some(size) = column.size {
+                out.lines
+                    .set_col_width(column.index, size)
+                    .map_err(|e| e.to_string())?;
+            }
+            if column.hidden {
+                out.lines
+                    .cols
+                    .hide(column.index, vietcell_model::lines::Hidden::ByHand);
+            }
+        }
+        out.notes = sheet
+            .notes
+            .iter()
+            .map(|(at, note)| {
+                use vietcell_model::annotation::note::{Note, NoteBox, NoteCorner};
+                let corner = |c: vietcell_io::FileNoteCorner| NoteCorner {
+                    col: c.col,
+                    col_px: c.col_px,
+                    row: c.row,
+                    row_px: c.row_px,
+                };
+                (
+                    *at,
+                    Note {
+                        author: note.author.clone(),
+                        text: note.text.clone(),
+                        visible: note.visible,
+                        box_geometry: NoteBox {
+                            from: corner(note.box_geometry.from),
+                            to: corner(note.box_geometry.to),
+                            width_px: note.box_geometry.width_px,
+                            height_px: note.box_geometry.height_px,
+                        },
+                    },
+                )
+            })
+            .collect();
         let cells = sheet
             .cells
             .iter()
@@ -297,6 +430,8 @@ pub struct TextPreview {
     pub columns: usize,
     pub row_count: usize,
     pub encoding: &'static str,
+    pub confidence: Option<u8>,
+    pub warnings: Vec<vietcell_io::Warning>,
     pub separator: u8,
 }
 /// Read-only preview. Path access stays in the engine; committing still uses `file.open`.
@@ -308,6 +443,8 @@ pub fn preview_text(values: &ParamValues) -> Result<TextPreview, String> {
         Ok("utf16le") => text::Encoding::Utf16Le,
         Ok("utf16be") => text::Encoding::Utf16Be,
         Ok("windows1258") => text::Encoding::Windows1258,
+        Ok("tcvn3") => text::Encoding::Tcvn3,
+        Ok("vni") => text::Encoding::Vni,
         Ok("utf8") => text::Encoding::Utf8,
         _ => text::Encoding::Auto,
     };
@@ -375,8 +512,32 @@ pub fn preview_text(values: &ParamValues) -> Result<TextPreview, String> {
         columns,
         row_count,
         encoding: encoding.label(),
+        warnings: read
+            .warnings
+            .into_iter()
+            .filter(|w| {
+                w.kind == vietcell_io::WarningKind::Unreadable
+                    || w.detail_key == "Mixed line endings were accepted in this text file"
+            })
+            .collect(),
+        confidence: if options.encoding == text::Encoding::Auto {
+            Some(
+                text::detect_encoding(&bytes)
+                    .map_err(|e| e.to_string())?
+                    .confidence,
+            )
+        } else {
+            None
+        },
         separator,
     })
+}
+/// Read-only detection used by the interface before offering text import options.
+pub fn needs_text_preview(path: &Path) -> Result<bool, String> {
+    let bytes = read_file(path).map_err(|e| e.to_string())?;
+    vietcell_io::sniff::detect(&bytes, path.extension().and_then(|e| e.to_str()))
+        .map(|d| d.format == vietcell_io::sniff::Format::Delimited)
+        .map_err(|e| e.to_string())
 }
 fn open(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let path = match p.text("path") {
@@ -387,25 +548,17 @@ fn open(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         Ok(b) => b,
         Err(e) => return failure(e),
     };
-    let is_package = bytes.starts_with(b"PK\x03\x04");
-    if bytes.starts_with(b"%PDF-") {
-        return io_failure(vietcell_io::Error::Unsupported("PDF import".to_owned()));
-    }
-    if bytes.starts_with(&[0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]) {
-        let encrypted = "EncryptedPackage"
-            .encode_utf16()
-            .flat_map(u16::to_le_bytes)
-            .collect::<Vec<_>>();
-        return if bytes.windows(encrypted.len()).any(|b| b == encrypted) {
-            io_failure(vietcell_io::Error::Encrypted)
-        } else {
-            io_failure(vietcell_io::Error::Unsupported("xls".to_owned()))
+    let detection =
+        match vietcell_io::sniff::detect(&bytes, path.extension().and_then(|e| e.to_str())) {
+            Ok(detection) => detection,
+            Err(error) => return io_failure(error),
         };
-    }
     let encoding = match p.choice("encoding").map(|p| p.value()) {
         Ok("utf16le") => text::Encoding::Utf16Le,
         Ok("utf16be") => text::Encoding::Utf16Be,
         Ok("windows1258") => text::Encoding::Windows1258,
+        Ok("tcvn3") => text::Encoding::Tcvn3,
+        Ok("vni") => text::Encoding::Vni,
         Ok("utf8") => text::Encoding::Utf8,
         _ => text::Encoding::Auto,
     };
@@ -420,7 +573,9 @@ fn open(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
             Ok(c) => c,
             Err(e) => return Outcome::failed(e),
         };
-    let result = if is_package {
+    let result = if detection.format == vietcell_io::sniff::Format::Xls {
+        vietcell_io::foreign::read_xls(&bytes)
+    } else if detection.format != vietcell_io::sniff::Format::Delimited {
         vietcell_io::read_package(&bytes)
     } else {
         text::read(
@@ -438,19 +593,10 @@ fn open(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         Ok(r) => r,
         Err(e) => return io_failure(e),
     };
-    let extension = path
-        .extension()
-        .and_then(|e| e.to_str())
-        .unwrap_or_default();
     let is_xlsx = input.format == "xlsx";
-    if (is_package && !extension.eq_ignore_ascii_case(input.format))
-        || (!is_package
-            && !matches!(
-                extension.to_ascii_lowercase().as_str(),
-                "csv" | "tsv" | "txt"
-            ))
-    {
+    if detection.extension_mismatch {
         input.warnings.push(vietcell_io::Warning {
+            kind: vietcell_io::WarningKind::ExtensionMismatch,
             location: path.display().to_string(),
             detail_key: t!("The file content differs from its extension"),
         });
@@ -492,8 +638,57 @@ impl Drop for Temporary {
         let _ = fs::remove_file(&self.0);
     }
 }
+/// Check path access before expensive pagination/rendering, without changing the destination.
+pub(crate) fn preflight_destination(path: &Path) -> std::io::Result<()> {
+    if let Ok(metadata) = fs::metadata(path) {
+        if metadata.is_dir() || metadata.permissions().readonly() {
+            return Err(std::io::Error::other(
+                "destination is a directory or read-only",
+            ));
+        }
+        drop(OpenOptions::new().write(true).open(path)?);
+    }
+    let parent = path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    let name = path
+        .file_name()
+        .ok_or_else(|| std::io::Error::other("missing file name"))?;
+    for _ in 0..32 {
+        let id = TEMP_ID.fetch_add(1, Ordering::Relaxed);
+        let candidate = parent.join(format!(
+            ".{}.{}.{}.probe",
+            name.to_string_lossy(),
+            std::process::id(),
+            id
+        ));
+        match OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&candidate)
+        {
+            Ok(file) => {
+                let temporary = Temporary(candidate);
+                drop(file);
+                drop(temporary);
+                return Ok(());
+            }
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {}
+            Err(error) => return Err(error),
+        }
+    }
+    Err(std::io::Error::other("temporary file collision"))
+}
 /// The destination changes only after the complete temporary file is synced and re-read.
 pub fn atomic_write(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    atomic_write_before_commit(path, bytes, |_| Ok(()))
+}
+fn atomic_write_before_commit(
+    path: &Path,
+    bytes: &[u8],
+    before_commit: impl FnOnce(&Path) -> std::io::Result<()>,
+) -> std::io::Result<()> {
     let parent = path
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
@@ -531,7 +726,14 @@ pub fn atomic_write(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     if fs::read(&temporary.0)? != bytes {
         return Err(std::io::Error::other("saved bytes failed verification"));
     }
+    before_commit(&temporary.0)?;
     fs::rename(&temporary.0, path)?;
+    // Best effort after commit: the replacement is already installed. Same durability design
+    // as GridCraft engine/io.rs; no failure is reported after a successful replacement.
+    #[cfg(unix)]
+    if let Ok(directory) = fs::File::open(parent) {
+        let _ = directory.sync_all();
+    }
     Ok(())
 }
 fn save(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
@@ -552,7 +754,11 @@ fn save(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         .and_then(|e| e.to_str())
         .is_some_and(|e| e.eq_ignore_ascii_case("xlsx"))
     {
-        return Outcome::failed(t!("Save uses the .xlsx format. Use Export for CSV or TSV."));
+        return Outcome::FileFailed {
+            kind: outcome::FileFailure::Unsupported,
+            reason: t!("Save uses the .xlsx format. Use Export for CSV or TSV."),
+            arguments: Vec::new(),
+        };
     }
     let changed = w.state().modified;
     let info = w.file().cloned();
@@ -561,6 +767,9 @@ fn save(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         return Outcome::failed(t!(
             "Saving edits will keep cell values and basic formatting only. Confirm conversion or save the original unchanged."
         ));
+    }
+    if let Err(error) = preflight_destination(&path) {
+        return failure(error);
     }
     let original = if !changed {
         info.as_ref().and_then(|f| f.original.clone())
@@ -609,6 +818,7 @@ fn save(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         Err(e) => failure(e),
     }
 }
+
 fn active_file_sheet(w: &dyn Workspace) -> Result<FileSheet, Outcome> {
     let book = w
         .content()
@@ -693,7 +903,15 @@ const OPEN: &[ParamSpec] = &[
     ParamSpec::choice(
         "encoding",
         t!("Text encoding"),
-        &["auto", "utf8", "utf16le", "utf16be", "windows1258"],
+        &[
+            "auto",
+            "utf8",
+            "utf16le",
+            "utf16be",
+            "windows1258",
+            "tcvn3",
+            "vni",
+        ],
         Some("auto"),
     ),
     ParamSpec::choice(
@@ -738,6 +956,19 @@ const EXPORT: &[ParamSpec] = &[ParamSpec::required(
     ParamKind::Text,
     t!("File path"),
 )];
+fn formats(_: &mut dyn Workspace, _: &ValidatedParams) -> Outcome {
+    Outcome::DoneWithContext {
+        message: t!(
+            "Read: {read}. Save: {save}. Export: {export}. XLS and XLSB are import-only; imported coverage is reported when opening."
+        ),
+        arguments: vec![
+            ("read", "xlsx, xls, xlsb, ods, csv, tsv".into()),
+            ("save", "xlsx".into()),
+            ("export", "ods, csv, tsv, pdf".into()),
+        ],
+        warnings: Vec::new(),
+    }
+}
 pub fn register(registry: &mut Registry) -> Result<(), RegistryError> {
     type Entry = (
         &'static str,
@@ -746,7 +977,14 @@ pub fn register(registry: &mut Registry) -> Result<(), RegistryError> {
         spec::RunFn,
         spec::EnablementFn,
     );
-    let entries: [Entry; 5] = [
+    let entries: [Entry; 6] = [
+        (
+            "file.formats",
+            t!("Supported file formats"),
+            &[],
+            formats,
+            spec::always,
+        ),
         (
             "file.exportOds",
             t!("Export active sheet as ODS"),
@@ -794,4 +1032,34 @@ pub fn register(registry: &mut Registry) -> Result<(), RegistryError> {
         })?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod atomic_tests {
+    use super::*;
+    #[test]
+    fn interrupted_precommit_keeps_original_and_removes_temporary_file() {
+        let folder = std::env::temp_dir().join(format!(
+            "vietcell-atomic-interrupt-{}-{}",
+            std::process::id(),
+            TEMP_ID.fetch_add(1, Ordering::Relaxed)
+        ));
+        fs::create_dir(&folder).unwrap();
+        let target = folder.join("Bảng điểm.xlsx");
+        fs::write(&target, b"original workbook").unwrap();
+        let failed = atomic_write_before_commit(&target, b"complete replacement", |staged| {
+            assert_eq!(fs::read(staged).unwrap(), b"complete replacement");
+            Err(std::io::Error::new(
+                std::io::ErrorKind::Interrupted,
+                "injected interruption before commit",
+            ))
+        });
+        assert_eq!(failed.unwrap_err().kind(), std::io::ErrorKind::Interrupted);
+        assert_eq!(fs::read(&target).unwrap(), b"original workbook");
+        assert_eq!(fs::read_dir(&folder).unwrap().count(), 1);
+        atomic_write(&target, b"complete replacement").unwrap();
+        assert_eq!(fs::read(&target).unwrap(), b"complete replacement");
+        fs::remove_file(target).unwrap();
+        fs::remove_dir(folder).unwrap();
+    }
 }

@@ -86,3 +86,61 @@ fn reaches_insert_symbol() {
     h.run();
     assert_eq!(value_at(h.state(), "A1"), Value::text("Diện tích m"));
 }
+
+fn note_count(h: &Harness<'static, Shell>) -> usize {
+    h.state()
+        .session()
+        .active_document()
+        .unwrap()
+        .content()
+        .as_any()
+        .downcast_ref::<Workbook>()
+        .unwrap()
+        .sheets()
+        .first()
+        .unwrap()
+        .notes
+        .len()
+}
+
+fn add_note(h: &mut Harness<'static, Shell>) {
+    h.set_size(egui::vec2(1920.0, 900.0));
+    h.run();
+    h.get_by_role_and_label(egui::Role::Tab, &label("Insert"))
+        .click();
+    h.run();
+    h.get_by_role_and_label(egui::Role::Button, &label("Edit note"))
+        .click();
+    h.run();
+    h.get_by_role_and_label(egui::Role::MultilineTextInput, &label("Note text"))
+        .type_text("Kiểm tra lại điểm học kỳ");
+    h.run();
+    h.get_by_label(&label("Apply")).click();
+    h.run();
+    assert!(h.state().last_outcome().unwrap().outcome.is_complete());
+    assert_eq!(note_count(h), 1);
+}
+
+#[test]
+fn reaches_insert_note() {
+    let mut h = crate::support::harness_over(crate::support::shell_with("A1", "8,75"));
+    add_note(&mut h);
+    assert_eq!(value_at(h.state(), "A1"), Value::Number(8.75));
+    h.get_by_label(&label("Undo")).click();
+    h.run();
+    assert_eq!(note_count(&h), 0);
+    assert_eq!(value_at(h.state(), "A1"), Value::Number(8.75));
+}
+
+#[test]
+fn reaches_insert_remove_note() {
+    let mut h = harness();
+    add_note(&mut h);
+    h.get_by_role_and_label(egui::Role::Button, &label("Remove note"))
+        .click();
+    h.run();
+    assert_eq!(note_count(&h), 0);
+    h.get_by_label(&label("Undo")).click();
+    h.run();
+    assert_eq!(note_count(&h), 1);
+}

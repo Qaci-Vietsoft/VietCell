@@ -1,4 +1,6 @@
 mod icon;
+#[path = "../../native_print.rs"]
+mod native_print;
 
 fn main() -> eframe::Result {
     let startup_file = std::env::args_os().nth(1).map(std::path::PathBuf::from);
@@ -13,7 +15,14 @@ fn main() -> eframe::Result {
         "VietCell",
         options,
         Box::new(move |cc| {
-            let mut shell = vietcell_ui::Shell::new(&cc.egui_ctx)?;
+            vietcell_ui::fonts::install(&cc.egui_ctx);
+            vietcell_ui::theme::install(&cc.egui_ctx);
+            let mut session = native_print::install(vietcell_engine::Session::new(
+                vietcell_engine::cmd::workbook::registry()?,
+            )?);
+            session.execute("file.new", vietcell_engine::cmd::ParamValues::new());
+            let mut shell =
+                vietcell_ui::Shell::from_session(session, vietcell_i18n::Catalogue::vietnamese()?);
             if let Some(path) = &startup_file {
                 shell.open_file(path);
             }

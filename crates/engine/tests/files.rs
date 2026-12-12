@@ -63,6 +63,94 @@ fn value(s: &Session) -> Value {
         .clone()
 }
 #[test]
+fn format_listing_matches_import_only_save_refusals() {
+    let dir = Directory::new();
+    let mut s = session();
+    set(&mut s, "Không thay đổi");
+    let before = value(&s);
+    let result = s.execute("file.formats", ParamValues::new());
+    let shown = result.format(&vietcell_i18n::Catalogue::vietnamese().unwrap());
+    assert!(shown.is_success);
+    assert!(shown.text.contains("xlsx, xls, xlsb, ods, csv, tsv"));
+    assert!(shown.text.contains("Lưu: xlsx"));
+    assert!(shown.text.contains("ods, csv, tsv, pdf"));
+    for extension in ["xls", "xlsb", "unsupported"] {
+        let target = dir.0.join(format!("refused.{extension}"));
+        assert!(
+            !s.execute("file.saveAs", path(&target))
+                .outcome
+                .is_complete()
+        );
+        assert!(!target.exists());
+        assert_eq!(value(&s), before);
+    }
+}
+#[test]
+fn renamed_and_extension_free_text_open_by_content_and_bad_content_keeps_the_session() {
+    let dir = Directory::new();
+    let mut s = session();
+    for name in ["Bảng điểm.xlsx", "Bảng điểm"] {
+        let target = dir.0.join(name);
+        std::fs::write(&target, "Nguyễn Thị Ánh;8,75\r\n").unwrap();
+        assert!(cmd::file::needs_text_preview(&target).unwrap());
+        let result = s.execute("file.open", path(&target));
+        assert!(result.outcome.is_complete(), "{:?}", result.outcome);
+        assert_eq!(value(&s), Value::text("Nguyễn Thị Ánh"));
+        let mismatch = result
+            .outcome
+            .warnings()
+            .iter()
+            .any(|w| w.message == "The file content differs from its extension");
+        assert_eq!(mismatch, name.ends_with("xlsx"));
+    }
+    let before_id = s.active_id();
+    let invalid = dir.0.join("bad.xlsx");
+    std::fs::write(&invalid, b"\x89PNG\r\n\x1a\n\0").unwrap();
+    assert!(!s.execute("file.open", path(&invalid)).outcome.is_complete());
+    assert_eq!(s.active_id(), before_id);
+    assert_eq!(value(&s), Value::text("Nguyễn Thị Ánh"));
+}
+
+#[test]
+fn legacy_preview_redecodes_on_override_and_commit_reports_the_selected_encoding() {
+    let dir = Directory::new();
+    let target = dir.0.join("Danh sách VNI.csv");
+    std::fs::write(&target, b"Nguye\xe3n Va\xean Minh;8,75\r\n").unwrap();
+    let guessed = cmd::file::preview_text(&path(&target)).unwrap();
+    assert_eq!(guessed.encoding, "VNI Windows");
+    assert!(guessed.confidence.is_some());
+    let wrong = path(&target).with("encoding", ParamValue::Choice("utf8".into()));
+    let replaced = cmd::file::preview_text(&wrong).unwrap();
+    assert!(!replaced.warnings.is_empty());
+    assert!(
+        replaced
+            .rows
+            .first()
+            .unwrap()
+            .first()
+            .unwrap()
+            .contains('\u{fffd}')
+    );
+    let chosen = path(&target).with("encoding", ParamValue::Choice("vni".into()));
+    let preview = cmd::file::preview_text(&chosen).unwrap();
+    assert_eq!(
+        preview.rows.first().unwrap().first().unwrap(),
+        "Nguyễn Văn Minh"
+    );
+    assert_eq!(preview.confidence, None);
+    let mut s = session();
+    let result = s.execute("file.open", chosen);
+    assert!(result.outcome.is_complete(), "{:?}", result.outcome);
+    assert_eq!(value(&s), Value::text("Nguyễn Văn Minh"));
+    assert!(
+        result
+            .format(&vietcell_i18n::Catalogue::vietnamese().unwrap())
+            .warnings
+            .iter()
+            .any(|w| w.contains("VNI Windows"))
+    );
+}
+#[test]
 fn open_edit_save_undo_and_conversion_keep_original_bytes_until_explicitly_converted() {
     let dir = Directory::new();
     let target = dir.0.join("Báo cáo học kỳ.xlsx");
@@ -136,6 +224,165 @@ fn failed_save_and_corrupt_open_leave_document_and_existing_file_intact() {
             .to_string_lossy()
             .ends_with(".tmp")
     }));
+}
+
+#[test]
+fn read_only_save_target_fails_without_changing_file_path_history_or_values() {
+    let dir = Directory::new();
+    let target = dir.0.join("Bảng điểm chỉ đọc.xlsx");
+    std::fs::write(&target, b"original workbook").unwrap();
+    let mut permissions = std::fs::metadata(&target).unwrap().permissions();
+    let original_permissions = permissions.clone();
+    permissions.set_readonly(true);
+    std::fs::set_permissions(&target, permissions).unwrap();
+    struct Restore {
+        path: PathBuf,
+        permissions: std::fs::Permissions,
+    }
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            let _ = std::fs::set_permissions(&self.path, self.permissions.clone());
+        }
+    }
+    let restore = Restore {
+        path: target.clone(),
+        permissions: original_permissions,
+    };
+    let mut s = session();
+    set(&mut s, "Nguyễn Văn Minh");
+    let before = s.active_document().unwrap().history().undo_len();
+    let selection = s.active_document().unwrap().selection().clone();
+    let result = s.execute("file.saveAs", path(&target));
+    drop(restore);
+    assert!(!result.outcome.is_complete());
+    assert_eq!(std::fs::read(&target).unwrap(), b"original workbook");
+    assert_eq!(value(&s), Value::text("Nguyễn Văn Minh"));
+    assert!(s.active_document().unwrap().is_modified());
+    assert!(s.active_document().unwrap().file().is_none());
+    assert_eq!(s.active_document().unwrap().history().undo_len(), before);
+    assert_eq!(s.active_document().unwrap().selection(), &selection);
+    assert_eq!(std::fs::read_dir(&dir.0).unwrap().count(), 1);
+}
+
+#[test]
+fn strict_form_notice_reaches_the_command_result_with_vietnamese_data_intact() {
+    let dir = Directory::new();
+    let target = dir.0.join("Strict.xlsx");
+    std::fs::write(
+        &target,
+        include_bytes!("../../io/tests/corpus/namespaces/strict.xlsx"),
+    )
+    .unwrap();
+    let mut s = session();
+    let result = s.execute("file.open", path(&target));
+    assert!(result.outcome.is_complete());
+    assert_eq!(value(&s), Value::text("Tiếng Việt: Trường Nguyễn Du"));
+    let text = result.format(&vietcell_i18n::Catalogue::vietnamese().unwrap());
+    assert!(
+        text.warnings
+            .iter()
+            .any(|w| w.contains("Kiểu sổ XLSX: Strict"))
+    );
+}
+
+#[test]
+fn hostile_package_refusals_preserve_the_open_document_selection_history_and_save_state() {
+    let dir = Directory::new();
+    let target = dir.0.join("hostile.xlsx");
+    let mut s = session();
+    set(&mut s, "Nguyễn Văn Minh");
+    assert!(
+        s.execute(
+            "selection.set",
+            ParamValues::new().with("cell", ParamValue::Cell("B2".parse().unwrap()))
+        )
+        .outcome
+        .is_complete()
+    );
+    let document = s.active_document().unwrap();
+    let before = document.content_snapshot();
+    let selection = document.selection().clone();
+    let undo = document.history().undo_len();
+    let active = s.active_id();
+    let count = s.documents().count();
+    for bytes in [
+        include_bytes!("../../io/fuzz/corpus/truncated-package.xlsx").as_slice(),
+        include_bytes!("../../io/fuzz/corpus/cyclic-relationships.xlsx").as_slice(),
+        include_bytes!("../../io/fuzz/corpus/mislabelled-workbook.xlsx").as_slice(),
+        include_bytes!("../../io/fuzz/corpus/enormous-real-rectangle.xlsx").as_slice(),
+        include_bytes!("../../io/fuzz/corpus/deep-xml.xlsx").as_slice(),
+        include_bytes!("../../io/fuzz/corpus/recursive-entities.xlsx").as_slice(),
+        include_bytes!("../../io/fuzz/corpus/shared-text-expansion.xlsx").as_slice(),
+        include_bytes!("../../io/fuzz/corpus/shared-formula-expansion.xlsx").as_slice(),
+        include_bytes!("../../io/fuzz/corpus/truncated-xml.xlsx").as_slice(),
+    ] {
+        std::fs::write(&target, bytes).unwrap();
+        let result = s.execute("file.open", path(&target));
+        assert!(!result.outcome.is_complete());
+        let document = s.active_document().unwrap();
+        assert!(std::sync::Arc::ptr_eq(
+            &before,
+            &document.content_snapshot()
+        ));
+        assert_eq!(document.selection(), &selection);
+        assert_eq!(document.history().undo_len(), undo);
+        assert!(document.is_modified());
+        assert!(document.file().is_none());
+        assert_eq!(s.active_id(), active);
+        assert_eq!(s.documents().count(), count);
+        assert_eq!(value(&s), Value::text("Nguyễn Văn Minh"));
+    }
+}
+
+#[test]
+fn truncated_package_locations_reach_translated_command_failures() {
+    let dir = Directory::new();
+    let target = dir.0.join("truncated.xlsx");
+    let mut s = session();
+    set(&mut s, "42");
+    for bytes in [
+        include_bytes!("../../io/fuzz/corpus/truncated-package.xlsx").as_slice(),
+        include_bytes!("../../io/fuzz/corpus/truncated-xml.xlsx").as_slice(),
+    ] {
+        std::fs::write(&target, bytes).unwrap();
+        let result = s.execute("file.open", path(&target));
+        assert!(!result.outcome.is_complete());
+        let text = result.format(&vietcell_i18n::Catalogue::vietnamese().unwrap());
+        assert_eq!(text.exit_code, 3);
+        assert!(text.text.contains("byte"), "{}", text.text);
+        assert_eq!(value(&s), Value::Number(42.0));
+    }
+}
+
+#[test]
+fn failed_delimited_open_keeps_the_document_selection_and_history() {
+    let dir = Directory::new();
+    let target = dir.0.join("bad.csv");
+    let mut s = session();
+    set(&mut s, "42");
+    s.execute(
+        "selection.set",
+        ParamValues::new().with("cell", ParamValue::Cell("B2".parse().unwrap())),
+    );
+    let before = s.active_document().unwrap().content_snapshot();
+    let selection = s.active_document().unwrap().selection().clone();
+    let undo = s.active_document().unwrap().history().undo_len();
+    let count = s.documents().count();
+    for bytes in [
+        b"a;\"unfinished".as_slice(),
+        b"a;\"closed\"tail",
+        b"a;\0text",
+    ] {
+        std::fs::write(&target, bytes).unwrap();
+        assert!(!s.execute("file.open", path(&target)).outcome.is_complete());
+        let doc = s.active_document().unwrap();
+        assert!(std::sync::Arc::ptr_eq(&before, &doc.content_snapshot()));
+        assert_eq!(doc.selection(), &selection);
+        assert_eq!(doc.history().undo_len(), undo);
+        assert!(doc.is_modified());
+        assert!(doc.file().is_none());
+        assert_eq!(s.documents().count(), count);
+    }
 }
 #[test]
 fn csv_import_does_not_overwrite_source_when_saved_as_xlsx() {

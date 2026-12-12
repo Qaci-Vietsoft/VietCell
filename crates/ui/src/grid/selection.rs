@@ -1,6 +1,47 @@
 use egui::Key;
 use vietcell_core::addr::{CellAddr, MAX_COLUMN, MAX_ROW};
 use vietcell_model::cells::UsedRange;
+/// Arrow navigation crosses hidden runs using sparse indices, without scanning every row.
+pub fn visible_destination(
+    sheet: &vietcell_model::sheet::Sheet,
+    from: CellAddr,
+    to: CellAddr,
+) -> CellAddr {
+    use vietcell_model::lines::index::LineIndex;
+    let find =
+        |axis: &vietcell_model::lines::Axis, default: f32, max: u32, previous: u32, target: u32| {
+            if axis.drawn(target, default) > 0.0 {
+                return target;
+            }
+            let custom = axis
+                .entries()
+                .filter(|(i, _)| (1..=max).contains(i))
+                .map(|(i, v)| (i - 1, v))
+                .collect();
+            let index = LineIndex::new(&custom, default, max);
+            let found = if target < previous {
+                index.previous_visible(target - 1)
+            } else {
+                index.next_visible(target - 1)
+            };
+            found.map_or(previous, |i| i + 1)
+        };
+    let row = find(
+        &sheet.lines.rows,
+        sheet.lines.default_row_height,
+        MAX_ROW,
+        from.row(),
+        to.row(),
+    );
+    let column = find(
+        &sheet.lines.cols,
+        sheet.lines.default_col_width,
+        MAX_COLUMN,
+        from.column(),
+        to.column(),
+    );
+    CellAddr::new(row, column).unwrap_or(from)
+}
 
 pub fn movement(
     cell: CellAddr,

@@ -126,6 +126,10 @@ fn named(p: &ValidatedParams, key: &str) -> Result<String, Outcome> {
 
 fn add(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let name = named(p, "name");
+    let paper = w
+        .locale()
+        .map(|l| l.locale.default_paper.clone())
+        .unwrap_or_else(|| "A4".to_owned());
     let Some(book) = workbook(w) else {
         return Outcome::failed(t!("No worksheet is available"));
     };
@@ -134,7 +138,12 @@ fn add(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         Err(outcome) => return outcome,
     };
     match book.add_sheet(&name) {
-        Ok(_) => finish(w, Some(&name), true),
+        Ok(id) => {
+            if let Some(sheet) = book.sheet_mut(id) {
+                sheet.print = vietcell_model::print::PrintSettings::with_paper(&paper);
+            }
+            finish(w, Some(&name), true)
+        }
         Err(e) => failure(e),
     }
 }

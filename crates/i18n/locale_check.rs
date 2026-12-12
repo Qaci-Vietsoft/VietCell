@@ -9,7 +9,8 @@
 // whole crate wait on one to compile, for a check that is only looking for keys.
 
 /// Every convention a locale definition must carry, spelled as the file spells it.
-pub const REQUIRED: [&str; 21] = [
+pub const REQUIRED: [&str; 22] = [
+    "default_paper",
     "decimal_separator",
     "grouping_separator",
     "group_sizes",

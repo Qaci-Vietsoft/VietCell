@@ -2,30 +2,30 @@
 
 ## 1. Format crate boundary and detection
 
-- [ ] 1.1 Create `crates/io` (`vietcell-io`, layer 2) exposing byte-slice read and write entry
+- [x] 1.1 Create `crates/io` (`vietcell-io`, layer 2) exposing byte-slice read and write entry
   points with no path or filesystem dependency; verify the layer check reports no filesystem or
   path-API dependency and that a browser-target build of the crate succeeds.
-- [ ] 1.2 Implement the `Warning { location, kind, detail_key }` type and its translated rendering
+- [x] 1.2 Implement the `Warning { location, kind, detail_key }` type and its translated rendering
   in `crates/io/src/warn.rs`; verify a warning renders in Vietnamese while the cell reference it
   names is unchanged.
-- [ ] 1.3 Implement content sniffing over a bounded prefix in `crates/io/src/sniff.rs` with the
+- [x] 1.3 Implement content sniffing over a bounded prefix in `crates/io/src/sniff.rs` with the
   extension as tie-breaker only; verify a delimited file with a spreadsheet extension is detected
   as delimited with the mismatch reported, an extension-free file is detected, and unrecognized
   content is refused naming what was inspected.
-- [ ] 1.4 Implement the engine-side file layer in `crates/engine/src/io.rs` owning open, atomic
+- [x] 1.4 Implement the engine-side file layer in `crates/engine/src/io.rs` owning open, atomic
   save and path handling; verify the three failure kinds (corrupt, unsupported format,
   unsupported encryption) produce distinct messages and command-line exit statuses.
 
 ## 2. Package reading
 
-- [ ] 2.1 Implement package container reading with pre-parse limits (entry count, uncompressed
+- [x] 2.1 Implement package container reading with pre-parse limits (entry count, uncompressed
   size, compression ratio) in `crates/io/src/pkg/container.rs`; verify a compression bomb is
   refused by header arithmetic with bounded memory and the ratio limit named.
-- [ ] 2.2 Implement XML reading with entity expansion and external entity resolution disabled in
+- [x] 2.2 Implement XML reading with entity expansion and external entity resolution disabled in
   `crates/io/src/pkg/xml.rs`, plus a nesting-depth limit; verify recursive entities fail naming
   the expansion limit, deeply nested XML fails naming the depth limit, and no external resource is
   ever resolved.
-- [ ] 2.3 Implement reading both conformance forms and reporting which was used in
+- [x] 2.3 Implement reading both conformance forms and reporting which was used in
   `crates/io/src/pkg/read.rs`; verify a strict-form and a transitional-form file each open with
   content intact and the form reported.
 - [ ] 2.4 Implement reading of every modelled part — cells, formulas, styles, number formats,
@@ -41,11 +41,11 @@
   `crates/io/src/pkg/lenient.rs`; verify an on-list deviation opens with a warning, an ambiguous
   deviation reports the content as unreadable rather than guessing, and the list's notes are
   present for every entry.
-- [ ] 2.8 Implement encrypted-file identification and honest refusal in
+- [x] 2.8 Implement encrypted-file identification and honest refusal in
   `crates/io/src/pkg/encrypted.rs`; verify an encrypted workbook is reported as
   password-protected and unsupported in the interface language, distinctly from corrupt, and that
   no circumvention is attempted.
-- [ ] 2.9 Add the package fuzz target and hostile corpus in `crates/io/fuzz/` and
+- [x] 2.9 Add the package fuzz target and hostile corpus in `crates/io/fuzz/` and
   `crates/io/tests/hostile_pkg.rs` (truncated packages, cyclic relationships, mislabelled parts,
   enormous attribute values); verify each errors or opens with warnings, none panics or hangs, and
   a refused file leaves the session unaffected.
@@ -72,7 +72,7 @@
 - [ ] 3.5 Add conformance validation of the output in `crates/io/tests/conformance.rs`; verify a
   file opened with an on-list deviation and saved produces output a validator reports as
   conformant.
-- [ ] 3.6 Establish the round-trip corpus in `crates/io/tests/corpus/` with a per-file manifest
+- [x] 3.6 Establish the round-trip corpus in `crates/io/tests/corpus/` with a per-file manifest
   recording its provenance, and the gate test in `crates/io/tests/roundtrip.rs`; verify every
   corpus file round-trips within its recorded expectations and that a file without provenance
   fails the corpus lint.
@@ -84,19 +84,19 @@
 
 ## 4. Delimited text
 
-- [ ] 4.1 Implement encoding detection returning a candidate with confidence in
+- [x] 4.1 Implement encoding detection returning a candidate with confidence in
   `crates/io/src/text/detect.rs`, covering UTF-8 with and without a mark, UTF-16 both orders, the
   Windows Vietnamese code page and the legacy Vietnamese encodings; verify a marked UTF-8 file
   reports UTF-8 without importing the mark, and a legacy-encoded file yields correct diacritics
   with the encoding reported.
-- [ ] 4.2 Add the legacy Vietnamese decoding tables with their sources recorded in
+- [x] 4.2 Add the legacy Vietnamese decoding tables with their sources recorded in
   `crates/io/src/text/tables/`; verify a fixture per encoding decodes to the expected Vietnamese
   text and that a table without a recorded source fails the provenance check.
-- [ ] 4.3 Implement the import preview with per-column typing and encoding override in
+- [x] 4.3 Implement the import preview with per-column typing and encoding override in
   `crates/engine/src/cmd/import_text.rs`; verify changing the encoding re-decodes the preview,
   the chosen encoding is used on commit, and undecodable bytes are reported by row and column with
   a replacement character.
-- [ ] 4.4 Implement delimiter detection and quoting rules in
+- [x] 4.4 Implement delimiter detection and quoting rules in
   `crates/io/src/text/parse.rs`; verify a quoted field containing the delimiter imports as one
   cell, a quoted field spanning two lines imports with a line break, and the hostile delimited
   corpus (unterminated quotes, mixed line endings, embedded NUL, a million columns, lone high
@@ -117,7 +117,7 @@
 - [ ] 4.8 Implement the export loss report; verify exporting a multi-sheet formatted workbook
   names the sheet written and lists formulas, formatting and other sheets as not carried, and that
   automation receives the same list.
-- [ ] 4.9 Implement the documented delimited limits; verify an over-long line fails naming the
+- [x] 4.9 Implement the documented delimited limits; verify an over-long line fails naming the
   limit with no half-built document.
 
 ## 5. Foreign-format import
@@ -134,11 +134,11 @@
 - [ ] 5.4 Implement region-level error isolation in `crates/io/src/foreign/isolate.rs`; verify an
   unreadable third sheet does not lose the others, unreadable cells are blank and flagged by
   region, and the document still opens.
-- [ ] 5.5 Implement the read-only presentation and save-format behaviour in
+- [x] 5.5 Implement the read-only presentation and save-format behaviour in
   `crates/engine/src/cmd/open.rs`; verify a foreign-format document is presented as needing a save
   in the supported format, a plain save offers that format rather than overwriting, and a save in
   a read-only format is refused with a translated message.
-- [ ] 5.6 Implement the format support listing in `crates/engine/src/cmd/formats.rs`; verify a
+- [x] 5.6 Implement the format support listing in `crates/engine/src/cmd/formats.rs`; verify a
   client receives separate read and write lists and that an attempted unsupported write fails
   consistently with the listing.
 - [ ] 5.7 Add the per-format coverage documentation and the agreement test in
@@ -151,14 +151,14 @@
 
 ## 6. Detection, recovery and atomic save
 
-- [ ] 6.1 Implement damaged-file reporting in `crates/engine/src/io/damaged.rs`; verify a
+- [x] 6.1 Implement damaged-file reporting in `crates/engine/src/io/damaged.rs`; verify a
   truncated package reports where parsing stopped, and that an open failure leaves an already-open
   document, its selection and its history unchanged.
 - [ ] 6.2 Implement partial recovery in `crates/engine/src/io/recover.rs`; verify readable sheets
   are offered as a recovered partial document with the loss listed, saving defaults to a new file
   with overwriting requiring confirmation, and automation does not receive a document unless
   recovery was requested.
-- [ ] 6.3 Implement atomic save with pre-check and post-write verification in
+- [x] 6.3 Implement atomic save with pre-check and post-write verification in
   `crates/engine/src/io/atomic.rs`; verify an interrupted save leaves the original intact, the
   output is validated before replacing, and an unwritable target or directory fails early with a
   translated message.
@@ -180,46 +180,46 @@
 
 ## 7. Print layout
 
-- [ ] 7.1 Implement the per-sheet page setup record in `crates/model/src/print.rs` with the paper
+- [x] 7.1 Implement the per-sheet page setup record in `crates/model/src/print.rs` with the paper
   table and locale-sourced default; verify a new vi-VN workbook defaults to A4, the paper list
   includes the ISO A series and North American sizes with dimensions, and per-sheet orientation is
   independent.
-- [ ] 7.2 Implement scaling by percentage and fit-to-pages in
+- [x] 7.2 Implement scaling by percentage and fit-to-pages in
   `crates/engine/src/print/scale.rs`; verify fit-to-one-page-wide reports the effective
   percentage with no break inside a column, a fit below the documented minimum applies the minimum
   and reports that content will not fit, and a set percentage is reflected exactly.
-- [ ] 7.3 Implement print areas and hidden-row handling in
+- [x] 7.3 Implement print areas and hidden-row handling in
   `crates/engine/src/print/area.rs`; verify a print area limits output, two non-adjacent areas
   paginate separately in the documented order, hidden rows and columns do not print, and an empty
   area reports nothing to print rather than a blank page.
-- [ ] 7.4 Implement repeating title rows and columns in `crates/engine/src/print/titles.rs`;
+- [x] 7.4 Implement repeating title rows and columns in `crates/engine/src/print/titles.rs`;
   verify a header row appears on all three pages of a three-page sheet and is not duplicated on the
   page where it is content.
-- [ ] 7.5 Implement page order, manual breaks and automatic break recomputation in
+- [x] 7.5 Implement page order, manual breaks and automatic break recomputation in
   `crates/engine/src/print/breaks.rs`; verify the two page orders produce the documented
   sequences, a manual break forces a new page, and a scale change recomputes automatic breaks
   while preserving manual ones.
-- [ ] 7.6 Implement headers and footers with fields and translated presets in
+- [x] 7.6 Implement headers and footers with fields and translated presets in
   `crates/engine/src/print/headers.rs`; verify a date field prints day-month-year under vi-VN,
   page numbering honours the first page number with a consistent page count, preset names are
   Vietnamese under a Vietnamese interface, and over-wide Vietnamese sections elide or wrap rather
   than overlapping.
-- [ ] 7.7 Implement the printed extras in `crates/engine/src/print/extras.rs`; verify gridlines
+- [x] 7.7 Implement the printed extras in `crates/engine/src/print/extras.rs`; verify gridlines
   are off by default, errors set to print as blank leave values unchanged, and comments set to
   print at the end appear after the content with their references.
-- [ ] 7.8 Implement `paginate` returning page count and per-page ranges in
+- [x] 7.8 Implement `paginate` returning page count and per-page ranges in
   `crates/engine/src/print/paginate.rs`, using the shared text-measurement path; verify automation
   receives the page count and ranges, two identical runs agree, and a sheet of Vietnamese text with
   tone marks paginates on rendered heights with no clipping.
-- [ ] 7.9 Document page setup, scaling, pagination and the Vietnamese defaults in
+- [x] 7.9 Document page setup, scaling, pagination and the Vietnamese defaults in
   `docs/printing.md`; verify the documented minimum scale matches the constant with a test.
 
 ## 8. PDF export
 
-- [ ] 8.1 Create `crates/pdf` (`vietcell-pdf`, layer 0) with the object writer, content streams and
+- [x] 8.1 Create `crates/pdf` (`vietcell-pdf`, layer 0) with the object writer, content streams and
   vector operators in `src/write.rs`; verify the layer check reports no toolkit or filesystem
   dependency and a browser-target build succeeds.
-- [ ] 8.2 Implement font embedding with subsetting in `crates/pdf/src/font.rs`; verify a PDF
+- [x] 8.2 Implement font embedding with subsetting in `crates/pdf/src/font.rs`; verify a PDF
   containing Vietnamese tone marks renders correctly in an independent renderer in continuous
   integration, extracted text matches the source characters, a small subset of a large font
   produces a correspondingly small embedded font, and a character with no available glyph is
@@ -227,7 +227,7 @@
 - [ ] 8.3 Implement vector drawing of borders, fills, charts, sparklines and conditional visuals in
   `crates/pdf/src/draw.rs`; verify a magnified chart stays sharp, data bars and icon sets appear,
   and a supported-format image is embedded without re-encoding by byte comparison.
-- [ ] 8.4 Implement deterministic output with timestamps taken from an explicit input in
+- [x] 8.4 Implement deterministic output with timestamps taken from an explicit input in
   `crates/pdf/src/det.rs`; verify two exports of an unchanged workbook with the same settings are
   byte-identical.
 - [ ] 8.5 Implement the export command consuming `paginate` in
@@ -239,7 +239,7 @@
   `crates/pdf/src/limits.rs`; verify an over-limit export fails naming the limit with no partial
   file, and the hostile workbook corpus (enormous row heights, thousands of shapes, dense
   combining marks) exports or errors without panicking.
-- [ ] 8.7 Document the PDF writer, font embedding and the limits in `docs/pdf-export.md`; verify
+- [x] 8.7 Document the PDF writer, font embedding and the limits in `docs/pdf-export.md`; verify
   the documented limits match the constants with a test.
 
 ## 9. Integration checks
@@ -251,5 +251,5 @@
 - [ ] 9.2 Verify the full-fidelity gate: the round-trip corpus, the save-twice determinism test,
   the conformance validation and every fuzz corpus all run in continuous integration, and record
   which ran and which were skipped.
-- [ ] 9.3 Run `cargo xtask ci` and record what passed, what was skipped and why; verify the layer
+- [x] 9.3 Run `cargo xtask ci` and record what passed, what was skipped and why; verify the layer
   check reports `crates/io` and `crates/pdf` free of filesystem, path and toolkit dependencies.

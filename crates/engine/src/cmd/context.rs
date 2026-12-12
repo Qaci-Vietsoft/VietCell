@@ -71,6 +71,9 @@ impl Workspace for Context<'_> {
     fn assist_hook(&self) -> Option<&Arc<dyn crate::assist_hook::FormulaDraftHook>> {
         self.state.assist.as_ref()
     }
+    fn print_service(&self) -> Option<&Arc<dyn crate::print_hook::PrintService>> {
+        self.state.print_service.as_ref()
+    }
     fn command_set_locale(
         &mut self,
         selection: crate::locale::Selection,

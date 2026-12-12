@@ -1,0 +1,83 @@
+{
+  "fixtures": [
+    {
+      "path": "truncated-package.xlsx",
+      "sha256": "1a7410995056527aa9b4fb5645667bcde72e9e8ffb05362c014099fa1cf16af7",
+      "expected": "error",
+      "license": "MIT OR Apache-2.0",
+      "provenance": "Original deterministic mutation of the VietCell Strict fixture on 2026-12-12; no external workbook used."
+    },
+    {
+      "path": "cyclic-relationships.xlsx",
+      "sha256": "172f7310117d95006ae9f550769ac3d25a819b092dc0368a24421980e6d8fab5",
+      "expected": "error",
+      "license": "MIT OR Apache-2.0",
+      "provenance": "Original deterministic mutation of the VietCell Strict fixture on 2026-12-12; no external workbook used."
+    },
+    {
+      "path": "mislabelled-workbook.xlsx",
+      "sha256": "29c35c2fb899f9dac9cff0cb6a41b6aeef71a641b4ecada3c51996c9395fdb40",
+      "expected": "error",
+      "license": "MIT OR Apache-2.0",
+      "provenance": "Original deterministic mutation of the VietCell Strict fixture on 2026-12-12; no external workbook used."
+    },
+    {
+      "path": "enormous-attribute.xlsx",
+      "sha256": "9c8168d75ede1e5e2687d0f97ee73c5e2af701757661e2b6569ab37cfa8bc9b2",
+      "expected": "warning-or-error",
+      "license": "MIT OR Apache-2.0",
+      "provenance": "Original deterministic mutation of the VietCell Strict fixture on 2026-12-12; no external workbook used."
+    },
+    {
+      "path": "enormous-declaration.xlsx",
+      "sha256": "35035b5ec3d99a7362f6ff098fe73fe2af374eaadbee86180bbb771077e62363",
+      "expected": "opens",
+      "license": "MIT OR Apache-2.0",
+      "provenance": "Original deterministic mutation of the VietCell Strict fixture on 2026-12-12; no external workbook used."
+    },
+    {
+      "path": "enormous-real-rectangle.xlsx",
+      "sha256": "fedda5b4919248dce501f70b923ee939d41a25eafec6d9950030ac1b96c1dabf",
+      "expected": "error",
+      "license": "MIT OR Apache-2.0",
+      "provenance": "Original deterministic mutation of the VietCell Strict fixture on 2026-12-12; no external workbook used."
+    },
+    {
+      "path": "deep-xml.xlsx",
+      "sha256": "ec0504a176650654124e4b016606389e62bc93f50d8025b9ad1857af9c8ea173",
+      "expected": "error",
+      "license": "MIT OR Apache-2.0",
+      "provenance": "Original deterministic mutation of the VietCell Strict fixture on 2026-12-12; no external workbook used."
+    },
+    {
+      "path": "recursive-entities.xlsx",
+      "sha256": "a08eaa119bb74934a2db06dede18f83a5321569941526d35286b9be80d10821b",
+      "expected": "error",
+      "license": "MIT OR Apache-2.0",
+      "provenance": "Original deterministic mutation of the VietCell Strict fixture on 2026-12-12; no external workbook used."
+    },
+    {
+      "path": "shared-text-expansion.xlsx",
+      "sha256": "a274bfaa0171a21603e173b7b0c4c2cbb8260e1f064e21f43cc796fcd7e3506f",
+      "expected": "error",
+      "license": "MIT OR Apache-2.0",
+      "provenance": "Original deterministic mutation of the VietCell Strict fixture on 2026-12-12; no external workbook used."
+    },
+    {
+      "path": "shared-formula-expansion.xlsx",
+      "sha256": "a59735f98bd8ae4abb44b6a667d3c15cf257344920ce4e45738d28428e32088f",
+      "expected": "error",
+      "license": "MIT OR Apache-2.0",
+      "provenance": "Original deterministic mutation of the VietCell Strict fixture on 2026-12-12; no external workbook used."
+    },
+    {
+      "path": "truncated-xml.xlsx",
+      "sha256": "0ee72b44502edad8026034517410ee21fa0f98c16d0fa9cdd3bf8a2767146554",
+      "expected": "error",
+      "error_part": "xl/worksheets/sheet1.xml",
+      "error_byte": 148,
+      "license": "MIT OR Apache-2.0",
+      "provenance": "Original deterministic truncation inside Vietnamese inline cell text, derived from the VietCell Strict fixture on 2026-12-12."
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 use crate::support::{harness_over, shell_with, type_and_commit, value_at};
-use egui_kittest::kittest::Queryable;
+use egui_kittest::kittest::{NodeT, Queryable};
 use std::{
     collections::VecDeque,
     path::PathBuf,
@@ -36,6 +36,23 @@ impl FilePicker for Picker {
 }
 fn label(key: &str) -> String {
     Catalogue::vietnamese().unwrap().translate(key).to_owned()
+}
+#[test]
+fn reaches_file_formats() {
+    let mut h = harness_over(shell_with("A1", "Nội dung không đổi"));
+    h.get_by_label(&label("File")).click();
+    h.run();
+    h.get_by_label(&label("Supported file formats")).click();
+    h.run();
+    let result = h
+        .state()
+        .last_outcome()
+        .unwrap()
+        .format(&Catalogue::vietnamese().unwrap());
+    assert!(result.is_success);
+    assert!(result.text.contains("xlsx, xls, xlsb, ods, csv, tsv"));
+    assert!(result.text.contains("chỉ hỗ trợ nhập"));
+    assert_eq!(value_at(h.state(), "A1"), Value::text("Nội dung không đổi"));
 }
 #[test]
 fn reaches_file_save_as() {
@@ -90,6 +107,76 @@ fn reaches_file_open() {
     assert_eq!(value_at(h.state(), "A1"), Value::text("Nguyễn Vũ Huy"));
     assert_eq!(value_at(h.state(), "B1"), Value::Number(8.75));
 }
+
+#[test]
+fn csv_separator_preview_reports_warnings_and_rechecks_an_override_before_commit() {
+    let dir = Directory::new();
+    let path = dir.0.join("Dấu phân cách.csv");
+    std::fs::write(
+        &path,
+        "\"Nguyễn Du\",\"một;hai;ba\"\r\n\"Trần An\",\"bốn;năm;sáu\"\n",
+    )
+    .unwrap();
+    let shell = shell_with("A1", "cũ")
+        .with_file_picker(Picker(VecDeque::from([(Purpose::Open, Some(path))])));
+    let mut h = harness_over(shell);
+    h.get_by_label(&label("File")).click();
+    h.run();
+    h.get_by_label(&label("Open file")).click();
+    h.run();
+    let warning = format!(
+        "{}: Trang 1!B2",
+        label("Mixed line endings were accepted in this text file")
+    );
+    h.get_by_label(&warning);
+    h.get_by_role_and_label(egui::Role::ComboBox, &label("Column separator"))
+        .click();
+    h.run();
+    h.get_by_label(&label("Tab")).click();
+    h.run();
+    assert!(
+        h.get_by_label(&label("Import"))
+            .accesskit_node()
+            .is_disabled()
+    );
+    assert_eq!(value_at(h.state(), "A1"), Value::text("cũ"));
+    h.get_by_role_and_label(egui::Role::ComboBox, &label("Column separator"))
+        .click();
+    h.run();
+    h.get_by_label(&label("Automatic")).click();
+    h.run();
+    h.get_by_label(&label("Import")).click();
+    h.run();
+    assert_eq!(value_at(h.state(), "A1"), Value::text("Nguyễn Du"));
+    assert_eq!(value_at(h.state(), "B2"), Value::text("bốn;năm;sáu"));
+    let result = h
+        .state()
+        .last_outcome()
+        .unwrap()
+        .format(&Catalogue::vietnamese().unwrap());
+    assert!(result.warnings.iter().any(|w| w == &warning));
+}
+#[test]
+fn data_ribbon_import_uses_the_same_legacy_preview_and_command() {
+    let dir = Directory::new();
+    let path = dir.0.join("Danh sách VNI.csv");
+    std::fs::write(&path, b"Nguye\xe3n Va\xean Minh;00123;8,75\r\n").unwrap();
+    let shell = shell_with("A1", "cũ")
+        .with_file_picker(Picker(VecDeque::from([(Purpose::Open, Some(path))])));
+    let mut h = harness_over(shell);
+    h.get_by_role_and_label(egui::Role::Tab, &label("Data"))
+        .click();
+    h.run();
+    h.get_by_label(&label("Import CSV")).click();
+    h.run();
+    assert_eq!(value_at(h.state(), "A1"), Value::text("cũ"));
+    h.get_by_role_and_label(egui::Role::Button, &label("Import"))
+        .click();
+    h.run();
+    assert_eq!(value_at(h.state(), "A1"), Value::text("Nguyễn Văn Minh"));
+    assert_eq!(value_at(h.state(), "B1"), Value::text("00123"));
+    assert_eq!(value_at(h.state(), "C1"), Value::Number(8.75));
+}
 #[test]
 fn reaches_file_export_csv() {
     let dir = Directory::new();
@@ -100,6 +187,8 @@ fn reaches_file_export_csv() {
     )])));
     let mut h = harness_over(shell);
     h.get_by_label(&label("File")).click();
+    h.run();
+    h.get_by_label(&label("Export CSV or TSV")).scroll_to_me();
     h.run();
     h.get_by_label(&label("Export CSV or TSV")).click();
     h.run();
@@ -223,4 +312,434 @@ fn csv_preview_can_preserve_columns_as_text_and_cancel_without_opening_a_documen
     h.run();
     assert_eq!(value_at(h.state(), "A1"), Value::text("123"));
     assert_eq!(value_at(h.state(), "B1"), Value::text("8,75"));
+}
+
+#[test]
+fn file_preview_uses_content_for_mislabelled_csv_and_xlsx() {
+    let dir = Directory::new();
+    let text = dir.0.join("text.xlsx");
+    std::fs::write(&text, "Nguyễn Thị Ánh;8,75\r\n").unwrap();
+    let shell = shell_with("A1", "cũ")
+        .with_file_picker(Picker(VecDeque::from([(Purpose::Open, Some(text))])));
+    let mut h = harness_over(shell);
+    h.get_by_label(&label("File")).click();
+    h.run();
+    h.get_by_label(&label("Open file")).click();
+    h.run();
+    assert_eq!(value_at(h.state(), "A1"), Value::text("cũ"));
+    h.get_by_label(&label("Import")).click();
+    h.run();
+    assert_eq!(value_at(h.state(), "A1"), Value::text("Nguyễn Thị Ánh"));
+    assert_eq!(value_at(h.state(), "B1"), Value::Number(8.75));
+
+    let workbook = dir.0.join("book.csv");
+    use vietcell_engine::{
+        Session,
+        cmd::{self, ParamValue, ParamValues},
+    };
+    let mut source = Session::new(cmd::workbook::registry().unwrap()).unwrap();
+    source.execute("file.new", ParamValues::new());
+    source.execute(
+        "cell.set",
+        ParamValues::new()
+            .with("cell", ParamValue::Cell("A1".parse().unwrap()))
+            .with("text", ParamValue::Text("Trần Văn Minh".into())),
+    );
+    let original = workbook.with_extension("xlsx");
+    assert!(
+        source
+            .execute(
+                "file.saveAs",
+                ParamValues::new().with("path", ParamValue::Text(original.display().to_string()))
+            )
+            .outcome
+            .is_complete()
+    );
+    std::fs::rename(original, &workbook).unwrap();
+    let shell = shell_with("A1", "cũ")
+        .with_file_picker(Picker(VecDeque::from([(Purpose::Open, Some(workbook))])));
+    let mut h = harness_over(shell);
+    h.get_by_label(&label("File")).click();
+    h.run();
+    h.get_by_label(&label("Open file")).click();
+    h.run();
+    assert_eq!(value_at(h.state(), "A1"), Value::text("Trần Văn Minh"));
+}
+
+#[test]
+fn legacy_encoding_override_redecodes_the_preview_before_import() {
+    let dir = Directory::new();
+    let target = dir.0.join("Danh sách VNI.csv");
+    std::fs::write(&target, b"Nguye\xe3n Va\xean Minh;8,75\r\n").unwrap();
+    let shell = shell_with("A1", "cũ")
+        .with_file_picker(Picker(VecDeque::from([(Purpose::Open, Some(target))])));
+    let mut h = harness_over(shell);
+    h.get_by_label(&label("File")).click();
+    h.run();
+    h.get_by_label(&label("Open file")).click();
+    h.run();
+    h.get_by_role_and_label(egui::Role::ComboBox, &label("Text encoding"))
+        .click();
+    h.run();
+    h.get_by_label("UTF-8").click();
+    h.run();
+    assert!(
+        !h.get_by_label(&label("Import"))
+            .accesskit_node()
+            .is_disabled()
+    );
+    assert_eq!(value_at(h.state(), "A1"), Value::text("cũ"));
+    h.get_by_role_and_label(egui::Role::ComboBox, &label("Text encoding"))
+        .click();
+    h.run();
+    h.get_by_label("VNI Windows").scroll_to_me();
+    h.run();
+    h.get_by_label("VNI Windows").click();
+    h.run();
+    assert_eq!(
+        h.get_by_role_and_label(egui::Role::ComboBox, &label("Text encoding"))
+            .accesskit_node()
+            .value(),
+        Some("VNI Windows".to_owned())
+    );
+    assert_eq!(
+        value_at(h.state(), "A1"),
+        Value::text("cũ"),
+        "a popup choice must not also activate Import"
+    );
+    assert!(
+        !h.get_by_label(&label("Import"))
+            .accesskit_node()
+            .is_disabled()
+    );
+    h.get_by_label(&label("Import")).click();
+    h.run();
+    assert_eq!(value_at(h.state(), "A1"), Value::text("Nguyễn Văn Minh"));
+    assert_eq!(value_at(h.state(), "B1"), Value::Number(8.75));
+}
+
+#[test]
+fn many_decoding_warnings_keep_the_import_action_reachable() {
+    let dir = Directory::new();
+    let target = dir.0.join("Recover.csv");
+    let mut bytes = vec![0xef, 0xbb, 0xbf];
+    for _ in 0..1000 {
+        bytes.extend([0xff, b';']);
+    }
+    std::fs::write(&target, bytes).unwrap();
+    let shell = shell_with("A1", "cũ")
+        .with_file_picker(Picker(VecDeque::from([(Purpose::Open, Some(target))])));
+    let mut h = harness_over(shell);
+    h.get_by_label(&label("File")).click();
+    h.run();
+    h.get_by_label(&label("Open file")).click();
+    h.run();
+    h.get_by_label(&label("Import")).click();
+    h.run();
+    assert_eq!(value_at(h.state(), "A1"), Value::text("\u{fffd}"));
+    assert!(h.state().last_outcome().unwrap().outcome.warnings().len() >= 1000);
+}
+#[test]
+fn reaches_file_export_pdf() {
+    let dir = Directory::new();
+    let target = dir.0.join("Báo cáo.pdf");
+    let shell = shell_with("A1", "Trường Nguyễn Du").with_file_picker(Picker(VecDeque::from([(
+        Purpose::ExportPdf,
+        Some(target.clone()),
+    )])));
+    let mut h = harness_over(shell);
+    h.set_size(egui::vec2(1650.0, 900.0));
+    h.run();
+    h.get_by_label(&label("File")).click();
+    h.run();
+    h.get_by_label(&label("Export PDF")).scroll_to_me();
+    h.run();
+    h.get_by_label(&label("Export PDF")).click();
+    h.run();
+    assert!(std::fs::read(&target).unwrap().starts_with(b"%PDF-1.7"));
+    assert_eq!(value_at(h.state(), "A1"), Value::text("Trường Nguyễn Du"));
+}
+#[test]
+fn reaches_print_preview() {
+    let mut h = harness_over(shell_with("A1", "Nguyễn Văn Minh"));
+    h.get_by_label(&label("File")).click();
+    h.run();
+    h.get_by_label(&label("Print preview")).scroll_to_me();
+    h.run();
+    h.get_by_label(&label("Print preview")).click();
+    h.run();
+    h.get_by_label(&label("Close preview")).click();
+    h.run();
+    assert!(h.state().last_outcome().unwrap().outcome.is_complete());
+    assert_eq!(value_at(h.state(), "A1"), Value::text("Nguyễn Văn Minh"));
+}
+#[test]
+fn reaches_page_setup() {
+    let mut h = harness_over(shell_with("A1", "8,75"));
+    h.get_by_role_and_label(egui::Role::Tab, &label("Page layout"))
+        .click();
+    h.run();
+    h.get_by_role_and_label(egui::Role::Button, &label("Page setup"))
+        .click();
+    h.run();
+    h.get_by_role_and_label(egui::Role::TextInput, &label("Print scale percent"))
+        .focus();
+    h.run();
+    h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
+    h.get_by_role_and_label(egui::Role::TextInput, &label("Print scale percent"))
+        .type_text("75");
+    h.run();
+    h.get_by_label(&label("Apply")).click();
+    h.run();
+    let book = h
+        .state()
+        .session()
+        .active_document()
+        .unwrap()
+        .content()
+        .as_any()
+        .downcast_ref::<vietcell_model::Workbook>()
+        .unwrap();
+    assert_eq!(book.sheets()[0].print.scale_percent, 75);
+    assert_eq!(value_at(h.state(), "A1"), Value::Number(8.75));
+}
+#[test]
+fn vietnamese_header_preset_opens_a_validated_pdf_date_dialog() {
+    let dir = Directory::new();
+    let target = dir.0.join("Ngày in.pdf");
+    let shell = shell_with("A1", "Trường Nguyễn Du").with_file_picker(Picker(VecDeque::from([(
+        Purpose::ExportPdf,
+        Some(target.clone()),
+    )])));
+    let mut h = harness_over(shell);
+    h.set_size(egui::vec2(1650.0, 900.0));
+    h.run();
+    h.get_by_role_and_label(egui::Role::Tab, &label("Page layout"))
+        .click();
+    h.run();
+    h.get_by_role_and_label(egui::Role::Button, &label("Page setup"))
+        .click();
+    h.run();
+    h.get_by_role_and_label(egui::Role::ComboBox, &label("Header and footer preset"))
+        .scroll_to_me();
+    h.run();
+    h.get_by_role_and_label(egui::Role::ComboBox, &label("Header and footer preset"))
+        .click();
+    h.run();
+    h.get_by_label(&label("Sheet name and date")).click();
+    h.run();
+    h.get_by_label(&label("Apply")).click();
+    h.run();
+    let book = h
+        .state()
+        .session()
+        .active_document()
+        .unwrap()
+        .content()
+        .as_any()
+        .downcast_ref::<vietcell_model::Workbook>()
+        .unwrap();
+    assert_eq!(book.sheets()[0].print.header[0], "&A");
+    assert_eq!(book.sheets()[0].print.footer[2], "&D");
+    h.get_by_label(&label("File")).click();
+    h.run();
+    h.get_by_label(&label("Export PDF")).scroll_to_me();
+    h.run();
+    h.get_by_label(&label("Export PDF")).click();
+    h.run();
+    assert!(
+        h.get_by_role_and_label(egui::Role::Button, &label("Create PDF"))
+            .accesskit_node()
+            .is_disabled()
+    );
+    h.get_by_role_and_label(egui::Role::TextInput, &label("Print date/time"))
+        .type_text("31/02/2026 19:30");
+    h.run();
+    assert!(
+        h.get_by_role_and_label(egui::Role::Button, &label("Create PDF"))
+            .accesskit_node()
+            .is_disabled()
+    );
+    assert!(!target.exists());
+    h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
+    h.get_by_role_and_label(egui::Role::TextInput, &label("Print date/time"))
+        .type_text("31/12/2026 19:30");
+    h.run();
+    h.get_by_label(&label("Create PDF")).click();
+    h.run();
+    assert!(std::fs::read(target).unwrap().starts_with(b"%PDF-1.7"));
+    assert!(h.state().last_outcome().unwrap().outcome.is_complete());
+}
+
+#[test]
+fn preview_exports_the_same_explicit_date_and_header_fields() {
+    use vietcell_engine::{
+        Session,
+        cmd::{self, ParamValues},
+    };
+    let dir = Directory::new();
+    let expected = dir.0.join("expected.pdf");
+    let target = dir.0.join("preview.pdf");
+    let mut session = Session::new(cmd::workbook::registry().unwrap()).unwrap();
+    for (id, values) in [
+        ("file.new", vec![]),
+        (
+            "cell.set",
+            vec![("cell", "A1"), ("text", "Nguyễn Văn Minh")],
+        ),
+        (
+            "page.setup",
+            vec![
+                ("preset", "date"),
+                ("notes", "end"),
+                ("headings", "true"),
+                ("footerLeft", "&T"),
+                ("footerCenter", "&P / &N"),
+            ],
+        ),
+        (
+            "insert.note",
+            vec![
+                ("text", "Nhận xét: tiếng Việt đầy đủ"),
+                ("author", "Giáo viên"),
+            ],
+        ),
+        (
+            "file.exportPdf",
+            vec![
+                ("path", expected.to_str().unwrap()),
+                ("timestamp", "2026-12-31T19:30:00"),
+            ],
+        ),
+    ] {
+        let params =
+            ParamValues::from_text(session.registry().find(id).unwrap().params, values).unwrap();
+        assert!(session.execute(id, params).outcome.is_complete());
+    }
+    let shell = vietcell_ui::Shell::from_session(session, Catalogue::vietnamese().unwrap())
+        .with_file_picker(Picker(VecDeque::from([(
+            Purpose::ExportPdf,
+            Some(target.clone()),
+        )])));
+    let mut h = harness_over(shell);
+    h.get_by_label(&label("File")).click();
+    h.run();
+    h.get_by_label(&label("Print preview")).scroll_to_me();
+    h.run();
+    h.get_by_label(&label("Print preview")).click();
+    h.run();
+    h.get_by_role_and_label(egui::Role::TextInput, &label("Print date/time"))
+        .focus();
+    h.run();
+    h.get_by_role_and_label(egui::Role::TextInput, &label("Print date/time"))
+        .type_text("31/12/2026 19:30");
+    h.run();
+    h.get_by_label(&label("Export this preview as PDF")).click();
+    h.run();
+    assert_eq!(
+        std::fs::read(expected).unwrap(),
+        std::fs::read(target).unwrap()
+    );
+}
+#[test]
+fn reaches_page_print_area() {
+    let mut h = harness_over(shell_with("B2", "Điểm"));
+    h.key_press(egui::Key::ArrowRight);
+    h.run();
+    h.key_press(egui::Key::ArrowDown);
+    h.run();
+    h.get_by_role_and_label(egui::Role::Tab, &label("Page layout"))
+        .click();
+    h.run();
+    h.get_by_label(&label("Print area")).click();
+    h.run();
+    let book = h
+        .state()
+        .session()
+        .active_document()
+        .unwrap()
+        .content()
+        .as_any()
+        .downcast_ref::<vietcell_model::Workbook>()
+        .unwrap();
+    assert_eq!(book.sheets()[0].print.areas, vec!["B2".parse().unwrap()]);
+}
+#[derive(Debug, Default)]
+struct TestPrinter(std::sync::Mutex<Vec<(Vec<u8>, vietcell_engine::print_hook::PrintJob)>>);
+impl vietcell_engine::print_hook::PrintService for TestPrinter {
+    fn printers(&self) -> Result<Vec<vietcell_engine::print_hook::Printer>, String> {
+        Ok(vec![vietcell_engine::print_hook::Printer {
+            name: "Máy in thử".to_owned(),
+            is_default: true,
+        }])
+    }
+    fn submit(
+        &self,
+        pdf: &[u8],
+        job: &vietcell_engine::print_hook::PrintJob,
+    ) -> Result<String, String> {
+        self.0.lock().unwrap().push((pdf.to_vec(), job.clone()));
+        Ok("test-job-ui".to_owned())
+    }
+}
+fn shell_with_printer(printer: std::sync::Arc<TestPrinter>) -> vietcell_ui::Shell {
+    let mut session =
+        vietcell_engine::Session::new(vietcell_engine::cmd::workbook::registry().unwrap())
+            .unwrap()
+            .with_print_service(printer);
+    session.execute("file.new", Default::default());
+    session.execute(
+        "cell.set",
+        vietcell_engine::cmd::ParamValues::new()
+            .with(
+                "cell",
+                vietcell_engine::cmd::ParamValue::Cell("A1".parse().unwrap()),
+            )
+            .with(
+                "text",
+                vietcell_engine::cmd::ParamValue::Text("Tiếng Việt".to_owned()),
+            ),
+    );
+    vietcell_ui::Shell::from_session(session, Catalogue::vietnamese().unwrap())
+}
+#[test]
+fn reaches_print_printers() {
+    let printer = std::sync::Arc::new(TestPrinter::default());
+    let mut h = harness_over(shell_with_printer(printer.clone()));
+    h.get_by_label(&label("File")).click();
+    h.run();
+    h.get_by_label(&label("List system printers"))
+        .scroll_to_me();
+    h.run();
+    h.get_by_label(&label("List system printers")).click();
+    h.run();
+    let status = h
+        .state()
+        .last_outcome()
+        .unwrap()
+        .format(&Catalogue::vietnamese().unwrap());
+    assert!(status.text.contains("Máy in thử"));
+    assert!(status.is_success);
+    assert!(printer.0.lock().unwrap().is_empty());
+}
+#[test]
+fn reaches_print_submit() {
+    let printer = std::sync::Arc::new(TestPrinter::default());
+    let mut h = harness_over(shell_with_printer(printer.clone()));
+    h.get_by_label(&label("File")).click();
+    h.run();
+    h.get_by_role_and_label(egui::Role::Button, &label("Print"))
+        .scroll_to_me();
+    h.run();
+    h.get_by_role_and_label(egui::Role::Button, &label("Print"))
+        .click();
+    h.run();
+    h.get_by_label(&label("Apply")).click();
+    h.run();
+    let jobs = printer.0.lock().unwrap();
+    assert_eq!(jobs.len(), 1);
+    assert!(jobs[0].0.starts_with(b"%PDF-1.7"));
+    assert_eq!(jobs[0].1.printer, None);
+    assert_eq!(jobs[0].1.copies, 1);
+    assert_eq!(value_at(h.state(), "A1"), Value::text("Tiếng Việt"));
 }

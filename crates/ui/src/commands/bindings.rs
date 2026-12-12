@@ -18,6 +18,51 @@ pub struct Binding {
 }
 pub const BINDINGS: &[Binding] = &[
     Binding {
+        command: "print.printers",
+        label: t!("List system printers"),
+        kind: PathKind::FileMenu,
+    },
+    Binding {
+        command: "print.submit",
+        label: t!("Print"),
+        kind: PathKind::FileMenu,
+    },
+    Binding {
+        command: "page.setup",
+        label: t!("Page setup"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "page.printArea",
+        label: t!("Set print area from selection"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "print.preview",
+        label: t!("Print preview"),
+        kind: PathKind::FileMenu,
+    },
+    Binding {
+        command: "file.exportPdf",
+        label: t!("Export PDF"),
+        kind: PathKind::FileMenu,
+    },
+    Binding {
+        command: "file.formats",
+        label: t!("Supported file formats"),
+        kind: PathKind::FileMenu,
+    },
+    Binding {
+        command: "insert.note",
+        label: t!("Edit note"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "insert.removeNote",
+        label: t!("Remove note"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
         command: "formula.defineName",
         label: t!("Defined names"),
         kind: PathKind::Ribbon,

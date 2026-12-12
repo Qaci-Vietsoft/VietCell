@@ -174,11 +174,11 @@ pub fn read(bytes: &[u8]) -> Result<ReadResult, Error> {
 }
 pub(crate) fn read_archive(
     bytes: &[u8],
-    archive: zip::ZipArchive<Cursor<&[u8]>>,
+    archive: crate::package::BoundedArchive<'_>,
 ) -> Result<ReadResult, Error> {
     let info = crate::package::inspect_xml(archive)?;
-    let mut book: calamine::Xlsx<_> = calamine::Xlsx::new(Cursor::new(bytes)).map_err(corrupt)?;
     let workbook_metadata = crate::array_metadata::read(bytes)?;
+    let mut book: calamine::Xlsx<_> = calamine::Xlsx::new(Cursor::new(bytes)).map_err(corrupt)?;
     let metadata = book.sheets_metadata().to_vec();
     let mut styles = StyleTable::default();
     let mut sheets = Vec::new();
@@ -301,6 +301,16 @@ pub(crate) fn read_archive(
             _ => SheetState::Visible,
         };
         sheets.push(FileSheet {
+            layout: workbook_metadata
+                .layouts
+                .get(&meta.name)
+                .cloned()
+                .unwrap_or_default(),
+            notes: workbook_metadata
+                .notes
+                .get(&meta.name)
+                .cloned()
+                .unwrap_or_default(),
             name: meta.name,
             cells: cells.into_values().collect(),
             state,
@@ -308,11 +318,18 @@ pub(crate) fn read_archive(
         });
     }
     let mut warnings = vec![Warning {
+        kind: crate::WarningKind::Loss,
         location: String::new(),
         detail_key: "Only cell values and basic formatting are imported. Keep the original file for full fidelity.",
     }];
+    warnings.push(Warning {
+        kind: crate::WarningKind::Notice,
+        location: String::new(),
+        detail_key: workbook_metadata.form.notice(),
+    });
     if info.has_unmodelled_parts {
         warnings.push(Warning {
+            kind: crate::WarningKind::Loss,
             location: String::new(),
             detail_key: "This workbook contains objects that cannot be edited in this build.",
         });
@@ -323,11 +340,13 @@ pub(crate) fn read_archive(
         .any(|c| c.formula.is_some())
     {
         warnings.push(Warning {
+            kind: crate::WarningKind::Notice,
             location: String::new(),
             detail_key: "Imported formulas initially show their saved results. Recalculate to refresh them.",
         });
     }
     Ok(ReadResult {
+        form: Some(workbook_metadata.form),
         workbook: FileWorkbook {
             names: workbook_metadata.names,
             manual_calculation: info.manual_calculation,
@@ -406,11 +425,21 @@ fn export_format(style: &Style, theme: &Theme) -> Format {
             ]
         ),
     });
-    if style.fill.fg != Color::Auto {
-        f = f.set_foreground_color(export_colour(style.fill.fg, theme));
+    // rust_xlsxwriter reverses two explicitly supplied colors for solid XF fills.
+    // Our fields already use SpreadsheetML foreground/background roles.
+    let (fg, bg) = if style.fill.pattern == PatternType::Solid
+        && style.fill.fg != Color::Auto
+        && style.fill.bg != Color::Auto
+    {
+        (style.fill.bg, style.fill.fg)
+    } else {
+        (style.fill.fg, style.fill.bg)
+    };
+    if fg != Color::Auto {
+        f = f.set_foreground_color(export_colour(fg, theme));
     }
-    if style.fill.bg != Color::Auto {
-        f = f.set_background_color(export_colour(style.fill.bg, theme));
+    if bg != Color::Auto {
+        f = f.set_background_color(export_colour(bg, theme));
     }
     let border = |b: BorderStyle| {
         convert_enum!(
@@ -544,6 +573,8 @@ pub fn write(book: &FileWorkbook) -> Result<Vec<u8>, Error> {
                 (u32::from(r) << 16) | (u32::from(g) << 8) | u32::from(b),
             ));
         }
+        crate::notes::write_sheet(out, &sheet.notes)?;
+        crate::layout::write(out, sheet)?;
         for cell in &sheet.cells {
             let row = cell.address.row() - 1;
             let col = (cell.address.column() - 1) as u16;
@@ -621,15 +652,16 @@ pub fn write(book: &FileWorkbook) -> Result<Vec<u8>, Error> {
 // Preserve epoch, literal errors and complete defined-name metadata, with XML escaping.
 fn write_names(xml: &mut quick_xml::Writer<Vec<u8>>, book: &FileWorkbook) -> Result<(), Error> {
     use quick_xml::events::{BytesEnd, BytesStart, BytesText, Event};
-    if book.names.is_empty() {
+    let names = crate::layout::names(book)?;
+    if names.is_empty() {
         return Ok(());
     }
-    if book.names.len() > 10_000 {
+    if names.len() > 10_000 {
         return Err(Error::Limit("10000 defined names"));
     }
     xml.write_event(Event::Start(BytesStart::new("definedNames")))
         .map_err(corrupt)?;
-    for n in &book.names {
+    for n in &names {
         if n.formula.chars().count() > 8192 {
             return Err(Error::Limit("8192 characters in an XLSX name formula"));
         }
@@ -664,6 +696,8 @@ fn patch_package(bytes: &[u8], book: &FileWorkbook) -> Result<Vec<u8>, Error> {
         events::{BytesText, Event},
     };
     let mut input = zip::ZipArchive::new(Cursor::new(bytes)).map_err(corrupt)?;
+    let vml = crate::notes::vml_parts(&mut input, book)?;
+    let names_present = !crate::layout::names(book)?.is_empty();
     let mut output = zip::ZipWriter::new(Cursor::new(Vec::new()));
     for at in 0..input.len() {
         let mut file = input.by_index(at).map_err(corrupt)?;
@@ -673,12 +707,17 @@ fn patch_package(bytes: &[u8], book: &FileWorkbook) -> Result<Vec<u8>, Error> {
             .into_owned();
         let mut data = Vec::new();
         file.read_to_end(&mut data).map_err(corrupt)?;
-        let errors = book
+        if let Some(replacement) = vml.get(&name) {
+            data = replacement.as_bytes().to_vec();
+        }
+        let sheet_data = book
             .sheets
             .iter()
             .enumerate()
             .find(|(i, _)| name == format!("xl/worksheets/sheet{}.xml", i + 1))
-            .map(|(_, s)| {
+            .map(|(_, s)| s);
+        let errors = sheet_data
+            .map(|s| {
                 s.cells
                     .iter()
                     .filter_map(|c| {
@@ -695,8 +734,9 @@ fn patch_package(bytes: &[u8], book: &FileWorkbook) -> Result<Vec<u8>, Error> {
                     .collect::<BTreeMap<_, _>>()
             })
             .unwrap_or_default();
-        if (name == "xl/workbook.xml"
-            && (book.date_system == DateSystem::Y1904 || !book.names.is_empty()))
+        let layout_index = sheet_data.map(crate::layout::Index::new);
+        if (name == "xl/workbook.xml" && (book.date_system == DateSystem::Y1904 || names_present))
+            || sheet_data.is_some()
             || !errors.is_empty()
         {
             let mut reader = Reader::from_reader(data.as_slice());
@@ -726,6 +766,26 @@ fn patch_package(bytes: &[u8], book: &FileWorkbook) -> Result<Vec<u8>, Error> {
                     names_written = true;
                 }
                 match event {
+                    Event::Empty(tag)
+                        if layout_index.is_some()
+                            && matches!(
+                                tag.local_name().as_ref(),
+                                "pageSetup" | "sheetFormatPr" | "col" | "row"
+                            ) =>
+                    {
+                        if let Some(index) = &layout_index {
+                            xml.write_event(Event::Empty(crate::layout::patch(&tag, index)?))
+                                .map_err(corrupt)?;
+                        }
+                    }
+                    Event::Start(tag)
+                        if layout_index.is_some() && tag.local_name().as_ref() == "row" =>
+                    {
+                        if let Some(index) = &layout_index {
+                            xml.write_event(Event::Start(crate::layout::patch(&tag, index)?))
+                                .map_err(corrupt)?;
+                        }
+                    }
                     Event::Start(tag) if tag.local_name().as_ref() == "c" => {
                         let address = tag
                             .try_get_attribute("r")

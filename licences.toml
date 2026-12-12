@@ -31,6 +31,11 @@ permitted-shipping = [
   "Unicode-3.0",
   "Unicode-DFS-2016",
 
+  # Mozilla CA certificate data in the Windows spooler's build dependencies. CDLA-Permissive
+  # 2.0 section 2.1 requires the agreement with shared data, not source disclosure or share-alike.
+  # The full agreement and pinned source hashes ship in third_party/webpki-root-certs/.
+  "CDLA-Permissive-2.0",
+
   # Unmodified Be Vietnam Pro fonts ship with copyright and the full OFL text.
   "OFL-1.1",
 ]
@@ -39,6 +44,8 @@ permitted-shipping = [
 # the unmodified image-diff tool's covered files remain under MPL; they are never linked
 # into the product. No source or licence obligations are waived for modifications.
 permitted-development = [
+  # The same notice-preserving certificate-data terms are acceptable for build/test inputs.
+  "CDLA-Permissive-2.0",
   # The two the project itself uses.
   "MIT",
   "Apache-2.0",

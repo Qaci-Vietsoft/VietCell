@@ -20,7 +20,13 @@ Direct dependencies:
 |---|---|---|---|
 | `calamine` | MIT | bounded independent XLSX reader for values, formulas and basic cell styles | shipping |
 | `chrono` | MIT OR Apache-2.0 | calendar arithmetic for date serials; the specification requires a date library rather than hand-rolled month and leap-year tables | shipping |
+| `craft-cfb` | MIT OR Apache-2.0 | bounded compound-file directory inspection distinguishes XLS from encrypted packages by entries, not cell text | shipping |
+| `craft-csv` | MIT OR Apache-2.0 | pinned quote-aware delimiter inference shared with GridCraft, bounded to 64K characters and 20 content records per candidate | shipping |
 | `craft-ods` | MIT OR Apache-2.0 | bounded OpenDocument reader for typed values, repeated cells and formula caches | shipping |
+| `craft-pdf` | MIT OR Apache-2.0 | Bounded classic PDF object writer shared with GridCraft, with no reader or filesystem features | shipping |
+| `craft-print` | MIT OR Apache-2.0 | System printer discovery and PDF submission in desktop and CLI binaries; framework UI and PDFium download features disabled | shipping |
+| `craft-xls` | MIT OR Apache-2.0 | pinned byte-oriented BIFF8 reader with record, cell and text budgets | shipping |
+| `craft-xlsx` | MIT OR Apache-2.0 | pinned streaming XLSB reader shared with GridCraft; no application or filesystem dependency | shipping |
 | `csv` | Unlicense/MIT | quoted delimited text reader and writer | shipping |
 | `eframe` | MIT OR Apache-2.0 | egui's native shell: the window, the event loop and the accessibility bridge | shipping |
 | `egui` | MIT OR Apache-2.0 | the interface toolkit; immediate-mode drawing suits a grid that virtualises a million rows, and change 17 records the comparison that chose it | shipping |
@@ -31,13 +37,18 @@ Direct dependencies:
 | `gridcraft-formula` | MIT OR Apache-2.0 | bounded parser, canonical printer and relative-reference adjustment | shipping |
 | `gridcraft-functions` | MIT OR Apache-2.0 | worksheet function catalogue and implementations | shipping |
 | `gridcraft-model` | MIT OR Apache-2.0 | isolated calculation workbook assembled from VietCell cells | shipping |
+| `harfrust` | MIT | Shape embedded Vietnamese PDF glyph runs with exact advances and mark positioning | shipping |
+| `hayro` | Apache-2.0 OR MIT | Independent PDF rasterizer used only in tests to validate embedded Vietnamese glyph output without host fonts | development |
 | `quick-xml` | MIT | streaming XML checks and escaped package rewriting | shipping |
 | `rfd` | MIT | native open and save path dialogs with an injectable test seam | shipping |
 | `rust_xlsxwriter` | MIT OR Apache-2.0 | deterministic XLSX writer for commercial spreadsheet interchange | shipping |
 | `serde` | MIT OR Apache-2.0 | derives the deserializers for those two policy files | shipping |
 | `serde_json` | MIT OR Apache-2.0 | reads cargo metadata output, which is how the checks see the real dependency graph | shipping |
+| `sha2` | MIT OR Apache-2.0 | SHA-256 fixture integrity checks in IO dev tests; also resolved by pinned upstream shipping dependencies | shipping |
+| `skrifa` | MIT OR Apache-2.0 | Read bundled font metrics and convert only used glyph outlines into PDF subsets | shipping |
 | `toml` | MIT OR Apache-2.0 | reads layers.toml and licences.toml, the two declared policies the checks enforce | shipping |
 | `ttf-parser` | MIT OR Apache-2.0 | reads glyph coverage out of the bundled interface font, so `cargo xtask glyphs` can prove every character the fixtures use actually renders | development |
+| `unicode-normalization` | (MIT OR Apache-2.0) AND Unicode-3.0 | Normalize Windows-1258 Vietnamese combining sequences to NFC | shipping |
 | `zip` | MIT | bounded package inspection and deterministic XML part rewriting | shipping |
 
 Transitive dependencies:
@@ -81,7 +92,10 @@ Transitive dependencies:
 | `atspi-common` | Apache-2.0 OR MIT |  | shipping |
 | `atspi-proxies` | Apache-2.0 OR MIT |  | shipping |
 | `autocfg` | Apache-2.0 OR MIT |  | shipping |
+| `aws-lc-rs` | ISC AND (Apache-2.0 OR ISC) |  | shipping |
+| `aws-lc-sys` | ISC AND (Apache-2.0 OR ISC) AND Apache-2.0 AND MIT AND BSD-3-Clause AND (Apache-2.0 OR ISC OR MIT) AND (Apache-2.0 OR ISC OR MIT-0) |  | shipping |
 | `base64` | MIT OR Apache-2.0 |  | shipping |
+| `base64ct` | Apache-2.0 OR MIT |  | shipping |
 | `bit-set` | Apache-2.0 OR MIT |  | shipping |
 | `bit-vec` | Apache-2.0 OR MIT |  | shipping |
 | `bitflags` | MIT/Apache-2.0 |  | shipping |
@@ -94,6 +108,7 @@ Transitive dependencies:
 | `byteorder` | Unlicense OR MIT |  | shipping |
 | `byteorder-lite` | Unlicense OR MIT |  | shipping |
 | `bytes` | MIT |  | shipping |
+| `calendrical_calculations` | Apache-2.0 |  | shipping |
 | `calloop` | MIT |  | shipping |
 | `calloop-wayland-source` | MIT |  | shipping |
 | `cc` | MIT OR Apache-2.0 |  | shipping |
@@ -101,9 +116,14 @@ Transitive dependencies:
 | `cfg-if` | MIT OR Apache-2.0 |  | shipping |
 | `cfg_aliases` | MIT |  | shipping |
 | `cgl` | MIT / Apache-2.0 |  | shipping |
+| `chacha20` | MIT OR Apache-2.0 |  | shipping |
 | `cipher` | MIT OR Apache-2.0 |  | shipping |
 | `clipboard-win` | BSL-1.0 |  | shipping |
+| `cmake` | MIT OR Apache-2.0 |  | shipping |
 | `cmov` | Apache-2.0 OR MIT |  | shipping |
+| `cmpv2` | Apache-2.0 OR MIT |  | shipping |
+| `cms` | Apache-2.0 OR MIT |  | shipping |
+| `cobs` | MIT OR Apache-2.0 |  | shipping |
 | `codepage` | Apache-2.0 OR MIT |  | shipping |
 | `codespan-reporting` | Apache-2.0 |  | shipping |
 | `color` | Apache-2.0 OR MIT |  | shipping |
@@ -116,13 +136,20 @@ Transitive dependencies:
 | `core-foundation-sys` | MIT OR Apache-2.0 |  | shipping |
 | `core-graphics` | MIT OR Apache-2.0 |  | shipping |
 | `core-graphics-types` | MIT OR Apache-2.0 |  | shipping |
+| `core_maths` | MIT |  | shipping |
 | `cpubits` | MIT OR Apache-2.0 |  | shipping |
 | `cpufeatures` | MIT OR Apache-2.0 |  | shipping |
+| `craft-drawingml` | MIT OR Apache-2.0 |  | shipping |
+| `craft-host` | MIT OR Apache-2.0 |  | shipping |
+| `craft-i18n` | MIT OR Apache-2.0 |  | shipping |
 | `craft-odf` | MIT OR Apache-2.0 |  | shipping |
+| `craft-opc` | MIT OR Apache-2.0 |  | shipping |
 | `craft-sheet` | MIT OR Apache-2.0 |  | shipping |
+| `craft-winprint-gdi` | MIT OR Apache-2.0 |  | shipping |
 | `craft-xml` | MIT OR Apache-2.0 |  | shipping |
 | `craft-zip` | MIT OR Apache-2.0 |  | shipping |
 | `crc32fast` | MIT OR Apache-2.0 |  | shipping |
+| `crmf` | Apache-2.0 OR MIT |  | shipping |
 | `crossbeam-deque` | MIT OR Apache-2.0 |  | development |
 | `crossbeam-epoch` | MIT OR Apache-2.0 |  | development |
 | `crossbeam-utils` | MIT OR Apache-2.0 |  | shipping |
@@ -132,14 +159,18 @@ Transitive dependencies:
 | `ctutils` | Apache-2.0 OR MIT |  | shipping |
 | `cursor-icon` | MIT OR Apache-2.0 OR Zlib |  | shipping |
 | `debug_unsafe` | MIT OR Apache-2.0 |  | shipping |
+| `der` | Apache-2.0 OR MIT |  | shipping |
+| `der_derive` | Apache-2.0 OR MIT |  | shipping |
 | `dify` | MIT |  | development |
 | `digest` | MIT OR Apache-2.0 |  | shipping |
 | `dispatch` | MIT |  | shipping |
 | `dispatch2` | Zlib OR Apache-2.0 OR MIT |  | shipping |
+| `displaydoc` | MIT OR Apache-2.0 |  | shipping |
 | `dlib` | MIT |  | shipping |
 | `document-features` | MIT OR Apache-2.0 |  | shipping |
 | `downcast-rs` | MIT/Apache-2.0 |  | shipping |
 | `dpi` | Apache-2.0 AND MIT |  | shipping |
+| `dunce` | CC0-1.0 OR MIT-0 OR Apache-2.0 |  | shipping |
 | `ecolor` | MIT OR Apache-2.0 |  | shipping |
 | `egui-wgpu` | MIT OR Apache-2.0 |  | shipping |
 | `egui-winit` | MIT OR Apache-2.0 |  | shipping |
@@ -162,21 +193,30 @@ Transitive dependencies:
 | `fax` | MIT |  | shipping |
 | `fdeflate` | MIT OR Apache-2.0 |  | shipping |
 | `fearless_simd` | Apache-2.0 OR MIT |  | shipping |
+| `filetime` | MIT/Apache-2.0 |  | shipping |
 | `find-msvc-tools` | MIT OR Apache-2.0 |  | shipping |
+| `fixed_decimal` | Unicode-3.0 |  | shipping |
 | `fixedbitset` | MIT OR Apache-2.0 |  | shipping |
+| `flagset` | Apache-2.0 |  | shipping |
 | `flate2` | MIT OR Apache-2.0 |  | shipping |
+| `fmt-derive` | MIT OR Apache-2.0 |  | shipping |
+| `fmt-derive-proc` | MIT OR Apache-2.0 |  | shipping |
 | `fnv` | Apache-2.0 / MIT |  | shipping |
 | `foldhash` | Zlib |  | shipping |
 | `font-types` | MIT OR Apache-2.0 |  | shipping |
 | `foreign-types` | MIT/Apache-2.0 |  | shipping |
 | `foreign-types-macros` | MIT/Apache-2.0 |  | shipping |
 | `foreign-types-shared` | MIT/Apache-2.0 |  | shipping |
+| `form_urlencoded` | MIT OR Apache-2.0 |  | shipping |
+| `futures-channel` | MIT OR Apache-2.0 |  | shipping |
 | `futures-core` | MIT OR Apache-2.0 |  | shipping |
 | `futures-io` | MIT OR Apache-2.0 |  | shipping |
 | `futures-lite` | Apache-2.0 OR MIT |  | shipping |
 | `futures-macro` | MIT OR Apache-2.0 |  | shipping |
+| `futures-sink` | MIT OR Apache-2.0 |  | shipping |
 | `futures-task` | MIT OR Apache-2.0 |  | shipping |
 | `futures-util` | MIT OR Apache-2.0 |  | shipping |
+| `generic-array` | MIT |  | shipping |
 | `gethostname` | Apache-2.0 |  | shipping |
 | `getopts` | MIT OR Apache-2.0 |  | development |
 | `getrandom` | MIT OR Apache-2.0 |  | shipping |
@@ -192,18 +232,53 @@ Transitive dependencies:
 | `gridcraft-math` | MIT OR Apache-2.0 |  | shipping |
 | `gridcraft-numfmt` | MIT OR Apache-2.0 |  | shipping |
 | `guillotiere` | MIT/Apache-2.0 |  | shipping |
+| `h2` | MIT |  | shipping |
 | `half` | MIT OR Apache-2.0 |  | shipping |
-| `harfrust` | MIT |  | shipping |
 | `hashbrown` | MIT OR Apache-2.0 |  | shipping |
+| `hayro-ccitt` | Apache-2.0 OR MIT |  | development |
+| `hayro-cmap` | Apache-2.0 OR MIT |  | development |
+| `hayro-interpret` | Apache-2.0 OR MIT |  | development |
+| `hayro-jbig2` | Apache-2.0 OR MIT |  | development |
+| `hayro-jpeg2000` | Apache-2.0 OR MIT |  | development |
+| `hayro-postscript` | Apache-2.0 OR MIT |  | development |
+| `hayro-syntax` | Apache-2.0 OR MIT |  | development |
+| `heck` | MIT OR Apache-2.0 |  | shipping |
 | `hermit-abi` | MIT OR Apache-2.0 |  | shipping |
 | `hex` | MIT OR Apache-2.0 |  | shipping |
 | `hmac` | MIT OR Apache-2.0 |  | shipping |
+| `http` | MIT OR Apache-2.0 |  | shipping |
+| `http-body` | MIT |  | shipping |
+| `http-body-util` | MIT |  | shipping |
+| `httparse` | MIT OR Apache-2.0 |  | shipping |
 | `hybrid-array` | MIT OR Apache-2.0 |  | shipping |
+| `hyper` | MIT |  | shipping |
+| `hyper-rustls` | Apache-2.0 OR ISC OR MIT |  | shipping |
+| `hyper-util` | MIT |  | shipping |
 | `iana-time-zone` | MIT OR Apache-2.0 |  | shipping |
 | `iana-time-zone-haiku` | MIT OR Apache-2.0 |  | shipping |
+| `icu_calendar` | Unicode-3.0 |  | shipping |
+| `icu_collections` | Unicode-3.0 |  | shipping |
+| `icu_datetime` | Unicode-3.0 |  | shipping |
+| `icu_decimal` | Unicode-3.0 |  | shipping |
+| `icu_locale_core` | Unicode-3.0 |  | shipping |
+| `icu_locale_fallback` | Unicode-3.0 |  | shipping |
+| `icu_locale_fallback_data` | Unicode-3.0 |  | shipping |
+| `icu_normalizer` | Unicode-3.0 |  | shipping |
+| `icu_normalizer_data` | Unicode-3.0 |  | shipping |
+| `icu_pattern` | Unicode-3.0 |  | shipping |
+| `icu_plurals` | Unicode-3.0 |  | shipping |
+| `icu_properties` | Unicode-3.0 |  | shipping |
+| `icu_properties_data` | Unicode-3.0 |  | shipping |
+| `icu_provider` | Unicode-3.0 |  | shipping |
+| `icu_provider_adapters` | Unicode-3.0 |  | shipping |
+| `icu_provider_blob` | Unicode-3.0 |  | shipping |
+| `icu_time` | Unicode-3.0 |  | shipping |
+| `idna` | MIT OR Apache-2.0 |  | shipping |
+| `idna_adapter` | Apache-2.0 OR MIT |  | shipping |
 | `image` | MIT OR Apache-2.0 |  | shipping |
 | `indexmap` | Apache-2.0 OR MIT |  | shipping |
 | `inout` | MIT OR Apache-2.0 |  | shipping |
+| `ipnet` | MIT OR Apache-2.0 |  | shipping |
 | `is-docker` | MIT |  | development |
 | `is-wsl` | MIT |  | development |
 | `itertools` | MIT OR Apache-2.0 |  | shipping |
@@ -225,13 +300,18 @@ Transitive dependencies:
 | `libredox` | MIT |  | shipping |
 | `linebender_resource_handle` | Apache-2.0 OR MIT |  | shipping |
 | `linux-raw-sys` | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |  | shipping |
+| `litemap` | Unicode-3.0 |  | shipping |
 | `litrs` | MIT OR Apache-2.0 |  | shipping |
 | `lock_api` | MIT OR Apache-2.0 |  | shipping |
 | `log` | MIT OR Apache-2.0 |  | shipping |
+| `lru-slab` | MIT OR Apache-2.0 OR Zlib |  | shipping |
+| `md-5` | MIT OR Apache-2.0 |  | shipping |
 | `memchr` | Unlicense OR MIT |  | shipping |
 | `memmap2` | MIT OR Apache-2.0 |  | shipping |
 | `memoffset` | MIT |  | shipping |
+| `mime` | MIT OR Apache-2.0 |  | shipping |
 | `miniz_oxide` | MIT OR Zlib OR Apache-2.0 |  | shipping |
+| `mio` | MIT |  | shipping |
 | `moxcms` | BSD-3-Clause OR Apache-2.0 |  | shipping |
 | `naga` | MIT OR Apache-2.0 |  | shipping |
 | `naga-types` | MIT OR Apache-2.0 |  | shipping |
@@ -271,6 +351,7 @@ Transitive dependencies:
 | `objc2-user-notifications` | MIT |  | shipping |
 | `once_cell` | MIT OR Apache-2.0 |  | shipping |
 | `open` | MIT |  | development |
+| `openssl-probe` | MIT OR Apache-2.0 |  | shipping |
 | `orbclient` | MIT |  | shipping |
 | `ordered-float` | MIT |  | shipping |
 | `ordered-stream` | MIT OR Apache-2.0 |  | shipping |
@@ -278,6 +359,8 @@ Transitive dependencies:
 | `parking` | Apache-2.0 OR MIT |  | shipping |
 | `parking_lot` | MIT OR Apache-2.0 |  | shipping |
 | `parking_lot_core` | MIT OR Apache-2.0 |  | shipping |
+| `pem` | MIT |  | shipping |
+| `pem-rfc7468` | Apache-2.0 OR MIT |  | shipping |
 | `peniko` | Apache-2.0 OR MIT |  | shipping |
 | `percent-encoding` | MIT OR Apache-2.0 |  | shipping |
 | `petgraph` | MIT OR Apache-2.0 |  | shipping |
@@ -285,6 +368,7 @@ Transitive dependencies:
 | `phf_generator` | MIT |  | shipping |
 | `phf_macros` | MIT |  | shipping |
 | `phf_shared` | MIT |  | shipping |
+| `pic-scale` | BSD-3-Clause OR Apache-2.0 |  | development |
 | `pin-project` | Apache-2.0 OR MIT |  | shipping |
 | `pin-project-internal` | Apache-2.0 OR MIT |  | shipping |
 | `pin-project-lite` | Apache-2.0 OR MIT |  | shipping |
@@ -297,16 +381,24 @@ Transitive dependencies:
 | `polycool` | MIT OR Apache-2.0 |  | shipping |
 | `portable-atomic` | Apache-2.0 OR MIT |  | shipping |
 | `portable-atomic-util` | Apache-2.0 OR MIT |  | shipping |
+| `postcard` | MIT OR Apache-2.0 |  | shipping |
+| `potential_utf` | Unicode-3.0 |  | shipping |
 | `presser` | MIT OR Apache-2.0 |  | shipping |
 | `proc-macro-crate` | MIT OR Apache-2.0 |  | shipping |
+| `proc-macro-error` | MIT OR Apache-2.0 |  | shipping |
+| `proc-macro-error-attr` | MIT OR Apache-2.0 |  | shipping |
 | `proc-macro2` | MIT OR Apache-2.0 |  | shipping |
 | `profiling` | MIT OR Apache-2.0 |  | shipping |
 | `pxfm` | BSD-3-Clause OR Apache-2.0 |  | shipping |
 | `quick-error` | MIT/Apache-2.0 |  | shipping |
+| `quinn` | MIT OR Apache-2.0 |  | shipping |
+| `quinn-proto` | MIT OR Apache-2.0 |  | shipping |
+| `quinn-udp` | MIT OR Apache-2.0 |  | shipping |
 | `quote` | MIT OR Apache-2.0 |  | shipping |
 | `r-efi` | MIT OR Apache-2.0 OR LGPL-2.1-or-later |  | shipping |
 | `rand` | MIT OR Apache-2.0 |  | shipping |
 | `rand_core` | MIT OR Apache-2.0 |  | shipping |
+| `rand_pcg` | MIT OR Apache-2.0 |  | shipping |
 | `range-alloc` | MIT OR Apache-2.0 |  | shipping |
 | `ratex-font` | MIT |  | shipping |
 | `ratex-layout` | MIT |  | shipping |
@@ -324,69 +416,120 @@ Transitive dependencies:
 | `regex-lite` | MIT OR Apache-2.0 |  | shipping |
 | `regex-syntax` | MIT OR Apache-2.0 |  | shipping |
 | `renderdoc-sys` | MIT OR Apache-2.0 |  | shipping |
+| `reqwest` | MIT OR Apache-2.0 |  | shipping |
+| `ring` | Apache-2.0 AND ISC |  | shipping |
+| `roxmltree` | MIT OR Apache-2.0 |  | shipping |
 | `rustc-hash` | Apache-2.0/MIT |  | shipping |
 | `rustc_version` | MIT OR Apache-2.0 |  | shipping |
 | `rustix` | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |  | shipping |
+| `rustls` | Apache-2.0 OR ISC OR MIT |  | shipping |
+| `rustls-native-certs` | Apache-2.0 OR ISC OR MIT |  | shipping |
+| `rustls-pki-types` | MIT OR Apache-2.0 |  | shipping |
+| `rustls-platform-verifier` | MIT OR Apache-2.0 |  | shipping |
+| `rustls-platform-verifier-android` | MIT OR Apache-2.0 |  | shipping |
+| `rustls-webpki` | ISC |  | shipping |
 | `rustversion` | MIT OR Apache-2.0 |  | shipping |
 | `ryu` | Apache-2.0 OR BSL-1.0 |  | shipping |
+| `ryu-js` | Apache-2.0 OR BSL-1.0 |  | shipping |
 | `same-file` | Unlicense/MIT |  | shipping |
+| `schannel` | MIT |  | shipping |
 | `scoped-tls` | MIT/Apache-2.0 |  | shipping |
 | `scopeguard` | MIT OR Apache-2.0 |  | shipping |
+| `security-framework` | MIT OR Apache-2.0 |  | shipping |
+| `security-framework-sys` | MIT OR Apache-2.0 |  | shipping |
 | `self_cell` | Apache-2.0 OR GPL-2.0-only |  | shipping |
 | `semver` | MIT OR Apache-2.0 |  | shipping |
 | `send_wrapper` | MIT/Apache-2.0 |  | shipping |
 | `serde_core` | MIT OR Apache-2.0 |  | shipping |
 | `serde_derive` | MIT OR Apache-2.0 |  | shipping |
+| `serde_json_canonicalizer` | MIT |  | shipping |
 | `serde_repr` | MIT OR Apache-2.0 |  | shipping |
 | `serde_spanned` | MIT OR Apache-2.0 |  | shipping |
+| `serde_urlencoded` | MIT/Apache-2.0 |  | shipping |
 | `sha1` | MIT OR Apache-2.0 |  | shipping |
-| `sha2` | MIT OR Apache-2.0 |  | shipping |
 | `shlex` | MIT OR Apache-2.0 |  | shipping |
 | `signal-hook-registry` | MIT OR Apache-2.0 |  | shipping |
+| `signature` | Apache-2.0 OR MIT |  | shipping |
+| `sigstore-bundle` | Apache-2.0 |  | shipping |
+| `sigstore-crypto` | Apache-2.0 |  | shipping |
+| `sigstore-merkle` | Apache-2.0 |  | shipping |
+| `sigstore-rekor` | Apache-2.0 |  | shipping |
+| `sigstore-trust-root` | Apache-2.0 |  | shipping |
+| `sigstore-tsa` | Apache-2.0 |  | shipping |
+| `sigstore-types` | Apache-2.0 |  | shipping |
+| `sigstore-verify` | Apache-2.0 |  | shipping |
 | `simd-adler32` | MIT |  | shipping |
 | `simd_cesu8` | Apache-2.0 OR MIT |  | shipping |
 | `simdutf8` | MIT OR Apache-2.0 |  | shipping |
 | `siphasher` | MIT OR Apache-2.0 |  | shipping |
-| `skrifa` | MIT OR Apache-2.0 |  | shipping |
 | `slab` | MIT |  | shipping |
 | `slotmap` | Zlib |  | shipping |
 | `smallvec` | MIT OR Apache-2.0 |  | shipping |
 | `smithay-client-toolkit` | MIT |  | shipping |
 | `smithay-clipboard` | MIT |  | shipping |
 | `smol_str` | MIT OR Apache-2.0 |  | shipping |
+| `socket2` | MIT OR Apache-2.0 |  | shipping |
 | `spirv` | Apache-2.0 |  | shipping |
+| `spki` | Apache-2.0 OR MIT |  | shipping |
+| `stable_deref_trait` | MIT OR Apache-2.0 |  | shipping |
 | `static_assertions` | MIT OR Apache-2.0 |  | shipping |
+| `strum` | MIT |  | shipping |
+| `strum_macros` | MIT |  | shipping |
+| `subtle` | BSD-3-Clause |  | shipping |
 | `syn` | MIT OR Apache-2.0 |  | shipping |
+| `sync_wrapper` | Apache-2.0 |  | shipping |
+| `synstructure` | MIT |  | shipping |
+| `sys-locale` | MIT OR Apache-2.0 |  | shipping |
+| `system-configuration` | MIT OR Apache-2.0 |  | shipping |
+| `system-configuration-sys` | MIT OR Apache-2.0 |  | shipping |
+| `tar` | MIT OR Apache-2.0 |  | shipping |
 | `tempfile` | MIT OR Apache-2.0 |  | shipping |
 | `termcolor` | Unlicense OR MIT |  | shipping |
 | `thiserror` | MIT OR Apache-2.0 |  | shipping |
 | `thiserror-impl` | MIT OR Apache-2.0 |  | shipping |
 | `tiff` | MIT |  | shipping |
+| `tinystr` | Unicode-3.0 |  | shipping |
 | `tinyvec` | Zlib OR Apache-2.0 OR MIT |  | shipping |
+| `tls_codec` | Apache-2.0 OR MIT |  | shipping |
+| `tls_codec_derive` | Apache-2.0 OR MIT |  | shipping |
 | `tokio` | MIT |  | shipping |
+| `tokio-rustls` | MIT OR Apache-2.0 |  | shipping |
+| `tokio-util` | MIT |  | shipping |
 | `toml_datetime` | MIT OR Apache-2.0 |  | shipping |
 | `toml_edit` | MIT OR Apache-2.0 |  | shipping |
 | `toml_parser` | MIT OR Apache-2.0 |  | shipping |
 | `toml_writer` | MIT OR Apache-2.0 |  | shipping |
+| `tower` | MIT |  | shipping |
+| `tower-http` | MIT |  | shipping |
+| `tower-layer` | MIT |  | shipping |
+| `tower-service` | MIT |  | shipping |
 | `tracing` | MIT |  | shipping |
 | `tracing-attributes` | MIT |  | shipping |
 | `tracing-core` | MIT |  | shipping |
 | `tree_magic_mini` | MIT |  | shipping |
+| `try-lock` | MIT |  | shipping |
 | `type-map` | MIT/Apache-2.0 |  | shipping |
 | `typed-path` | MIT OR Apache-2.0 |  | shipping |
 | `typenum` | MIT OR Apache-2.0 |  | shipping |
 | `uds_windows` | MIT |  | shipping |
+| `unicode-bidi` | MIT OR Apache-2.0 |  | shipping |
 | `unicode-general-category` | Apache-2.0 |  | shipping |
 | `unicode-ident` | (MIT OR Apache-2.0) AND Unicode-3.0 |  | shipping |
-| `unicode-normalization` | (MIT OR Apache-2.0) AND Unicode-3.0 |  | shipping |
 | `unicode-properties` | (MIT OR Apache-2.0) AND Unicode-3.0 |  | shipping |
 | `unicode-segmentation` | MIT OR Apache-2.0 |  | shipping |
 | `unicode-width` | MIT OR Apache-2.0 |  | shipping |
+| `untrusted` | ISC |  | shipping |
+| `url` | MIT OR Apache-2.0 |  | shipping |
+| `utf16_iter` | Apache-2.0 OR MIT |  | shipping |
+| `utf8_iter` | Apache-2.0 OR MIT |  | shipping |
+| `utf_types` | Apache-2.0 OR MIT |  | shipping |
 | `uuid` | Apache-2.0 OR MIT |  | shipping |
 | `vello_common` | Apache-2.0 OR MIT |  | shipping |
 | `vello_cpu` | Apache-2.0 OR MIT |  | shipping |
 | `version_check` | MIT/Apache-2.0 |  | shipping |
 | `walkdir` | Unlicense/MIT |  | shipping |
+| `want` | MIT |  | shipping |
+| `wasi` | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |  | shipping |
 | `wasip2` | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |  | shipping |
 | `wasm-bindgen` | MIT OR Apache-2.0 |  | shipping |
 | `wasm-bindgen-futures` | MIT OR Apache-2.0 |  | shipping |
@@ -406,6 +549,7 @@ Transitive dependencies:
 | `wayland-sys` | MIT |  | shipping |
 | `web-sys` | MIT OR Apache-2.0 |  | shipping |
 | `web-time` | MIT OR Apache-2.0 |  | shipping |
+| `webpki-root-certs` | CDLA-Permissive-2.0 |  | shipping |
 | `weezl` | MIT OR Apache-2.0 |  | shipping |
 | `wgpu` | MIT OR Apache-2.0 |  | shipping |
 | `wgpu-core` | MIT OR Apache-2.0 |  | shipping |
@@ -425,6 +569,7 @@ Transitive dependencies:
 | `windows-interface` | MIT OR Apache-2.0 |  | shipping |
 | `windows-link` | MIT OR Apache-2.0 |  | shipping |
 | `windows-numerics` | MIT OR Apache-2.0 |  | shipping |
+| `windows-registry` | MIT OR Apache-2.0 |  | shipping |
 | `windows-result` | MIT OR Apache-2.0 |  | shipping |
 | `windows-strings` | MIT OR Apache-2.0 |  | shipping |
 | `windows-sys` | MIT OR Apache-2.0 |  | shipping |
@@ -440,15 +585,25 @@ Transitive dependencies:
 | `windows_x86_64_msvc` | MIT OR Apache-2.0 |  | shipping |
 | `winit` | Apache-2.0 |  | shipping |
 | `winnow` | MIT |  | shipping |
+| `winprint` | BSD-3-Clause |  | shipping |
+| `winsafe` | MIT |  | shipping |
 | `wit-bindgen` | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |  | shipping |
 | `wl-clipboard-rs` | MIT OR Apache-2.0 |  | shipping |
+| `write16` | Apache-2.0 OR MIT |  | shipping |
+| `writeable` | Unicode-3.0 |  | shipping |
 | `x11-dl` | MIT |  | shipping |
 | `x11rb` | MIT OR Apache-2.0 |  | shipping |
 | `x11rb-protocol` | MIT OR Apache-2.0 |  | shipping |
+| `x509-cert` | Apache-2.0 OR MIT |  | shipping |
+| `x509-tsp` | Apache-2.0 OR MIT |  | shipping |
+| `xattr` | MIT OR Apache-2.0 |  | shipping |
 | `xcursor` | MIT |  | shipping |
 | `xkbcommon-dl` | MIT |  | shipping |
 | `xkeysym` | MIT OR Apache-2.0 OR Zlib |  | shipping |
+| `xml` | MIT |  | shipping |
 | `xml-rs` | MIT |  | shipping |
+| `yoke` | Unicode-3.0 |  | shipping |
+| `yoke-derive` | Unicode-3.0 |  | shipping |
 | `zbus` | MIT |  | shipping |
 | `zbus-lockstep` | MIT |  | shipping |
 | `zbus-lockstep-macros` | MIT |  | shipping |
@@ -458,8 +613,13 @@ Transitive dependencies:
 | `zcheapstr` | MIT |  | shipping |
 | `zerocopy` | BSD-2-Clause OR Apache-2.0 OR MIT |  | shipping |
 | `zerocopy-derive` | BSD-2-Clause OR Apache-2.0 OR MIT |  | shipping |
+| `zerofrom` | Unicode-3.0 |  | shipping |
+| `zerofrom-derive` | Unicode-3.0 |  | shipping |
 | `zeroize` | Apache-2.0 OR MIT |  | shipping |
 | `zeroize_derive` | Apache-2.0 OR MIT |  | shipping |
+| `zerotrie` | Unicode-3.0 |  | shipping |
+| `zerovec` | Unicode-3.0 |  | shipping |
+| `zerovec-derive` | Unicode-3.0 |  | shipping |
 | `zlib-rs` | Zlib |  | shipping |
 | `zmij` | MIT |  | shipping |
 | `zopfli` | Apache-2.0 |  | shipping |
@@ -518,6 +678,17 @@ hashes and adaptations are recorded in `third_party/gridcraft/sources.json`.
 | `crates/engine/src/cmd/names.rs` | `crates/engine/src/cmd/formulas.rs` | selected name/R1C1 validation adapted to typed parameters and VietCell session commands |
 | `crates/model/src/lines.rs` | `crates/model/src/sheet.rs` and `crates/model/src/features/print.rs` | **design only, no code copied**: sparse per-line metadata in a `BTreeMap` with an optional size and a hidden flag, and the distinction between a row a filter hid and one a person hid. VietCell records the reason on the line as an enum instead of recovering it from a filter's range, so a hand hide inside a filtered block survives the filter being cleared |
 | `crates/engine/src/xlsx_formula.rs` | `crates/xlsx/src/fmla.rs` and `tables.rs` | selected LET/LAMBDA parameter and XLSX function/operator spelling; upstream app and Google Sheets wrapper handling omitted |
+| `crates/io/src/notes.rs` | `crates/xlsx/src/sheet_write/parts.rs` | classic-note VML shapes and relative anchors adapted to VietCell note data; worksheet relationships remain byte-oriented |
+| `crates/io/src/legacy_styles.rs` | `crates/xlsx/src/xls.rs` | font, alignment, fill, protection and border conversion adapted to VietCell core style types under MIT |
+| `crates/io/tests/foreign.rs` | `crates/xlsx/src/tests/xlsb_tests.rs` | original record and ZIP fixture builders adapted to Vietnamese sparse-data, formula, date-system and corruption tests under MIT |
+| `crates/core/src/paper.rs` (re-exported by model) | `crates/model/src/paper.rs`, `crates/xlsx/src/tables.rs` | paper names, dimensions, aliases and XLSX ids under MIT |
+| `crates/model/src/lines/index.rs` | `crates/model/src/sheet.rs` | MIT sparse axis prefix sums and logarithmic visible-line lookup, adapted to VietCell hidden reasons and bounded indices |
+| `crates/engine/src/cmd/file.rs` | `crates/engine/src/io.rs` | atomic staging/sync design and best-effort Unix directory sync under MIT; VietCell uses unique sibling names, byte verification and transactional command state |
+| `crates/io/fuzz/` | `crates/engine/tests/it/command_sequence_fuzz.rs` | design review only: reproducible seed/budget/replay controls; the package mutator and original hostile corpus are local implementations |
+| `crates/io/src/text/parse.rs`, `crates/io/tests/delimited.rs` | `crates/xlsx/src/csv.rs`, `crates/xlsx/src/tests/csv_tests.rs` | codec integration and quoting/date-order test design reviewed under MIT; delimiter inference calls pinned craft-csv with a local bounded coherence check for quoted-separator misdetection, while strict preflight and original Vietnamese/hostile cases remain VietCell code |
+| `crates/core/src/print.rs` (re-exported by model) | `crates/model/src/features/print.rs` | per-sheet settings adapted to the shared byte-codec vocabulary, multiple print areas and Vietnamese locale defaults under MIT |
+| `crates/engine/src/printing.rs`, `crates/io/src/layout.rs` | `crates/engine/src/cmd/print/layout.rs`, `crates/xlsx/src/tables.rs` | axis banding, print-fit design, area splitting and column unit conversion adapted to VietCell addresses and byte-only codecs under MIT |
+| `crates/pdf/src/font.rs`, `outline.rs` | `crates/pdf/src/arabic.rs` | shaping, cluster mapping, outline-to-PDF pen and Type3 subset serialization generalized to VietCell's bundled Vietnamese faces under MIT; no host-font discovery is copied |
 
 The compatibility theme is VietCell code. No GridCraft brand assets, application icon,
 fonts or update service is copied. The ODS reader depends on the MIT-licensed craft-ods
@@ -541,6 +712,37 @@ upstream notice also describes material outside the selected backend; retaining 
 not mean those assets are bundled by VietCell. The backend's `ratex-*` MIT dependencies
 contain generated KaTeX font metrics; the applicable KaTeX MIT notice is retained in
 `third_party/ratex/LICENSE-KaTeX`. No KaTeX font file is copied into VietCell's assets.
+
+## Native printing backend
+
+The binary-layer adapter in `apps/native_print.rs` calls `craft-print` from the same pinned
+craft-libs revision used by GridCraft. UI/framework features and the optional PDFium download
+feature are disabled. The engine holds only a plain-data printing trait; native spooler and
+driver dependencies remain in the desktop and CLI applications. The crate's CUPS and Windows
+spoolers are used without copying their implementation.
+
+Windows printing uses the BSD-3-Clause `winprint` fork at revision
+`8ae097ef941b432b0e7671b1ec3a506800e65e57` and MIT-option `craft-winprint-gdi` at revision
+`64e7afd4d1483512385012c340ecaaaf0f3beb7f`. Full notices and pinned hashes are preserved in
+`third_party/winprint/`. Both come from [storytold/winprint.rs](https://github.com/storytold/winprint.rs).
+
+The spooler's Windows build dependencies bring `webpki-root-certs` 1.0.12, Mozilla CA data under
+[CDLA-Permissive-2.0](https://cdla.dev/permissive-2-0/). Its data-sharing condition requires the
+agreement with shared data; the complete agreement and package/source hashes are retained in
+`third_party/webpki-root-certs/` and included in preview packages. This permissive data licence
+adds no source-disclosure or share-alike requirement. The licence policy explicitly permits it
+for this notice-preserving use. Build inputs are conservatively classified as shipping in the
+dependency table even though the optional PDFium downloader is disabled.
+
+## Reused Vietnamese encoding tables
+
+The 134 TCVN3 and 134 VNI mappings in `crates/io/src/text/tables/mod.rs` are adapted from
+[anhskohbo/u-convert](https://github.com/anhskohbo/u-convert) at revision
+`1197533f72ac6ecf152548e637c6693eba664eb6`, MIT, Copyright (c) 2014 Nguyễn Văn Ánh.
+`crates/io/src/text/tables/sources.json` records the original source hash and table counts.
+The complete notice is retained in `third_party/u-convert/LICENSE` and included in Windows
+preview packages. Only the mapping data is reused; byte conversion, detection estimates and
+VietCell command/UI integration are implemented here.
 
 ## CI-only tooling
 

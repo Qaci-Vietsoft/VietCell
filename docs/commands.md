@@ -45,6 +45,13 @@ assert!(!result.format(&Catalogue::source()).is_success);
 
 ## Outcomes and input requests
 
+Successful reports can use `DoneWithContext` to retain a translation template and separate
+untranslated arguments until presentation. `DoneWithText` remains literal caller data.
+File-open failures preserve their classification: exit 3 for corrupt content, 4 for an
+unsupported or unrecognized format and 5 for unsupported encryption. Other failures keep
+exit 1 and invocation/input errors keep exit 2. All three file failures remain `failed`
+machine outcomes; their visible messages are localized without translating parser details.
+
 | Outcome | Meaning | Shared formatter success / exit code |
 |---|---|---|
 | `Done` | Everything requested completed | true / 0 |

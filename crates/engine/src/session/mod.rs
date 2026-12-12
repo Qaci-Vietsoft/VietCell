@@ -81,6 +81,10 @@ impl Document {
     pub fn content(&self) -> &dyn Content {
         self.content.as_ref()
     }
+    /// An immutable snapshot lease for derived layout caches. Commands fork before writing.
+    pub fn content_snapshot(&self) -> Arc<dyn Content> {
+        self.content.clone()
+    }
     pub fn selection(&self) -> &Selection {
         &self.selection
     }
@@ -120,6 +124,7 @@ pub(crate) struct SessionState {
     /// `crate::assist_hook` for why this is a trait object defined here rather than a
     /// dependency on `vietcell-assist`.
     pub assist: Option<Arc<dyn crate::assist_hook::FormulaDraftHook>>,
+    pub print_service: Option<Arc<dyn crate::print_hook::PrintService>>,
 }
 
 /// Registry and state are private. A caller can inspect them but changes use `execute`.
@@ -159,6 +164,11 @@ impl Session {
     /// `assist.formula.draft` report the assistant as unconfigured, never silently working.
     pub fn with_assist_hook(mut self, hook: Arc<dyn crate::assist_hook::FormulaDraftHook>) -> Self {
         self.state.assist = Some(hook);
+        self
+    }
+    /// Install a native or test spooler before the session is handed to a client.
+    pub fn with_print_service(mut self, service: Arc<dyn crate::print_hook::PrintService>) -> Self {
+        self.state.print_service = Some(service);
         self
     }
     /// The active locale, if one has been chosen.

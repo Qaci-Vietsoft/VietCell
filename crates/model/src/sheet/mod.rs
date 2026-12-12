@@ -14,7 +14,11 @@ pub struct Sheet {
     pub(crate) visibility: Visibility,
     pub cells: SheetCells,
     pub tab_colour: Option<[u8; 3]>,
+    pub lines: crate::lines::Lines,
+    pub print: crate::print::PrintSettings,
     pub hyperlinks: std::collections::BTreeMap<vietcell_core::addr::CellAddr, String>,
+    pub notes:
+        std::collections::BTreeMap<vietcell_core::addr::CellAddr, crate::annotation::note::Note>,
     pub spill_ranges:
         std::collections::BTreeMap<vietcell_core::addr::CellAddr, vietcell_core::addr::RangeAddr>,
 }
@@ -35,7 +39,10 @@ impl Sheet {
             visibility: Visibility::Visible,
             cells: SheetCells::default(),
             tab_colour: None,
+            lines: Default::default(),
+            print: Default::default(),
             hyperlinks: Default::default(),
+            notes: Default::default(),
             spill_ranges: Default::default(),
         }
     }

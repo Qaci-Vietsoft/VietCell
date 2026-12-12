@@ -114,6 +114,25 @@ impl Dialog {
             .iter()
             .map(|spec| {
                 let value = match spec.name {
+                    key if command == "page.setup" => {
+                        vietcell_engine::cmd::print::values(&current.print)
+                            .remove(key)
+                            .unwrap_or_default()
+                    }
+                    key if command == "insert.note" => current
+                        .notes
+                        .get(&document.selection().active_cell)
+                        .map(|note| match key {
+                            "text" => note.text.clone(),
+                            "author" => note.author.clone(),
+                            "width" => note.box_geometry.width_px.to_string(),
+                            "height" => note.box_geometry.height_px.to_string(),
+                            "columnOffset" => note.box_geometry.from.col.to_string(),
+                            "rowOffset" => note.box_geometry.from.row.to_string(),
+                            "visible" => note.visible.to_string(),
+                            _ => spec.default.unwrap_or_default().to_owned(),
+                        })
+                        .unwrap_or_else(|| spec.default.unwrap_or_default().to_owned()),
                     "mode" if command == "formula.calculationMode" => if book.manual_calculation {
                         "manual"
                     } else {
@@ -240,87 +259,161 @@ impl Dialog {
                         });
                 });
             }
-            for field in &mut self.fields {
-                let label = ui.label(cat.translate(field.spec.label));
-                if self.command == "insert.symbol" {
-                    crate::gridcraft::widgets::symbol_choices(ui, &mut field.value);
-                }
-                if field.spec.name == "scope" {
-                    egui::ComboBox::from_id_salt((self.command, field.spec.name))
-                        .selected_text(if field.value.is_empty() {
-                            t!(cat, "Workbook scope")
-                        } else {
-                            &field.value
-                        })
-                        .show_ui(ui, |ui| {
-                            ui.selectable_value(
-                                &mut field.value,
-                                String::new(),
-                                t!(cat, "Workbook scope"),
-                            );
-                            for sheet in book.into_iter().flat_map(|b| b.sheets()) {
-                                ui.selectable_value(
-                                    &mut field.value,
-                                    sheet.name().to_owned(),
-                                    sheet.name(),
-                                );
-                            }
-                        })
-                        .response
-                        .labelled_by(label.id);
-                } else if field.spec.name == "sheet" {
-                    egui::ComboBox::from_id_salt((self.command, field.spec.name))
-                        .selected_text(&field.value)
-                        .show_ui(ui, |ui| {
-                            for sheet in book
-                                .into_iter()
-                                .flat_map(|b| b.sheets())
-                                .filter(|s| s.visibility() != Visibility::VeryHidden)
-                            {
-                                ui.selectable_value(
-                                    &mut field.value,
-                                    sheet.name().to_owned(),
-                                    sheet.name(),
-                                );
-                            }
-                        })
-                        .response
-                        .labelled_by(label.id);
-                } else if field.spec.kind == ParamKind::Logical {
-                    let mut value = field.value == "true";
-                    if ui
-                        .checkbox(&mut value, cat.translate(field.spec.label))
-                        .changed()
-                    {
-                        field.value = value.to_string();
+            let scroll_fields = self.command == "page.setup";
+            let mut picked_preset = None;
+            let mut draw_fields = |ui: &mut egui::Ui| {
+                for field in &mut self.fields {
+                    let label = ui.label(cat.translate(field.spec.label));
+                    if self.command == "insert.symbol" {
+                        crate::gridcraft::widgets::symbol_choices(ui, &mut field.value);
                     }
-                } else if field.spec.kind == ParamKind::Choice {
-                    egui::ComboBox::from_id_salt((self.command, field.spec.name))
-                        .selected_text(choice_label(cat, &field.value))
-                        .show_ui(ui, |ui| {
-                            for choice in field.spec.choices.iter().filter(|c| **c != "veryHidden")
-                            {
+                    if self.command == "page.setup" && field.spec.name == "paper" {
+                        egui::ComboBox::from_id_salt((self.command, field.spec.name))
+                            .selected_text(&field.value)
+                            .show_ui(ui, |ui| {
+                                for (name, width, height) in vietcell_model::paper::PAPERS {
+                                    let caption = t!(
+                                        cat,
+                                        "{paper} ({width} × {height} mm)",
+                                        paper = name,
+                                        width = format!("{:.1}", width / 72.0 * 25.4),
+                                        height = format!("{:.1}", height / 72.0 * 25.4)
+                                    )
+                                    .text;
+                                    ui.selectable_value(&mut field.value, name.to_owned(), caption);
+                                }
+                            })
+                            .response
+                            .labelled_by(label.id);
+                    } else if field.spec.name == "scope" {
+                        egui::ComboBox::from_id_salt((self.command, field.spec.name))
+                            .selected_text(if field.value.is_empty() {
+                                t!(cat, "Workbook scope")
+                            } else {
+                                &field.value
+                            })
+                            .show_ui(ui, |ui| {
                                 ui.selectable_value(
                                     &mut field.value,
-                                    (*choice).to_owned(),
-                                    choice_label(cat, choice),
+                                    String::new(),
+                                    t!(cat, "Workbook scope"),
                                 );
-                            }
-                        })
-                        .response
+                                for sheet in book.into_iter().flat_map(|b| b.sheets()) {
+                                    ui.selectable_value(
+                                        &mut field.value,
+                                        sheet.name().to_owned(),
+                                        sheet.name(),
+                                    );
+                                }
+                            })
+                            .response
+                            .labelled_by(label.id);
+                    } else if field.spec.name == "sheet" {
+                        egui::ComboBox::from_id_salt((self.command, field.spec.name))
+                            .selected_text(&field.value)
+                            .show_ui(ui, |ui| {
+                                for sheet in book
+                                    .into_iter()
+                                    .flat_map(|b| b.sheets())
+                                    .filter(|s| s.visibility() != Visibility::VeryHidden)
+                                {
+                                    ui.selectable_value(
+                                        &mut field.value,
+                                        sheet.name().to_owned(),
+                                        sheet.name(),
+                                    );
+                                }
+                            })
+                            .response
+                            .labelled_by(label.id);
+                    } else if field.spec.kind == ParamKind::Logical {
+                        let mut value = field.value == "true";
+                        if ui
+                            .checkbox(&mut value, cat.translate(field.spec.label))
+                            .changed()
+                        {
+                            field.value = value.to_string();
+                        }
+                    } else if field.spec.kind == ParamKind::Choice {
+                        egui::ComboBox::from_id_salt((self.command, field.spec.name))
+                            .selected_text(choice_label(
+                                cat,
+                                self.command,
+                                field.spec.name,
+                                &field.value,
+                            ))
+                            .show_ui(ui, |ui| {
+                                for choice in
+                                    field.spec.choices.iter().filter(|c| **c != "veryHidden")
+                                {
+                                    let response = ui.selectable_value(
+                                        &mut field.value,
+                                        (*choice).to_owned(),
+                                        choice_label(cat, self.command, field.spec.name, choice),
+                                    );
+                                    if field.spec.name == "preset" && response.changed() {
+                                        picked_preset = Some(field.value.clone());
+                                    }
+                                }
+                            })
+                            .response
+                            .labelled_by(label.id);
+                    } else if self.command == "insert.note" && field.spec.name == "text" {
+                        ui.add(
+                            egui::TextEdit::multiline(&mut field.value)
+                                .desired_rows(5)
+                                .desired_width(360.0)
+                                .id(Id::unique((self.command, field.spec.name))),
+                        )
                         .labelled_by(label.id);
-                } else {
-                    ui.add(
-                        egui::TextEdit::singleline(&mut field.value)
-                            .id(Id::unique((self.command, field.spec.name))),
-                    )
-                    .labelled_by(label.id);
+                    } else {
+                        ui.add(
+                            egui::TextEdit::singleline(&mut field.value)
+                                .id(Id::unique((self.command, field.spec.name))),
+                        )
+                        .labelled_by(label.id);
+                    }
+                    if field.spec.name == "colour" {
+                        ui.label(t!(
+                            cat,
+                            "Use six hexadecimal digits, or leave blank to clear"
+                        ));
+                    }
+                    if field.spec.name == "timestamp"
+                        && let Some(locale) = session.locale()
+                    {
+                        ui.label(crate::files::timestamp_hint(cat, &locale.locale));
+                    }
                 }
-                if field.spec.name == "colour" {
-                    ui.label(t!(
-                        cat,
-                        "Use six hexadecimal digits, or leave blank to clear"
-                    ));
+            };
+            if scroll_fields {
+                egui::ScrollArea::vertical()
+                    .id_salt("command-fields")
+                    .max_height((ctx.content_rect().height() - 190.0).clamp(120.0, 500.0))
+                    .show(ui, draw_fields);
+            } else {
+                draw_fields(ui);
+            }
+            if let Some(preset) = picked_preset
+                && let Some((headers, footers)) =
+                    vietcell_engine::cmd::print::preset_fields(&preset)
+            {
+                let keys = [
+                    "headerLeft",
+                    "headerCenter",
+                    "headerRight",
+                    "footerLeft",
+                    "footerCenter",
+                    "footerRight",
+                ];
+                let replacements: std::collections::BTreeMap<_, _> = keys
+                    .into_iter()
+                    .zip(headers.into_iter().chain(footers))
+                    .collect();
+                for field in &mut self.fields {
+                    if let Some(value) = replacements.get(field.spec.name) {
+                        field.value = value.clone();
+                    }
                 }
             }
             ui.add_space(8.0);
@@ -343,12 +436,32 @@ impl Dialog {
         action
     }
 }
-fn choice_label<'a>(cat: &'a Catalogue, value: &'a str) -> &'a str {
-    match value {
-        "visible" => t!(cat, "Visible"),
-        "hidden" => t!(cat, "Hidden"),
-        "manual" => t!(cat, "Manual calculation"),
-        "automatic" => t!(cat, "Automatic calculation"),
+fn choice_label<'a>(cat: &'a Catalogue, command: &str, field: &str, value: &'a str) -> &'a str {
+    match (command, field, value) {
+        ("sheet.visibility", "state", "visible") => t!(cat, "Visible"),
+        ("sheet.visibility", "state", "hidden") => t!(cat, "Hidden"),
+        ("formula.calculationMode", "mode", "manual") => t!(cat, "Manual calculation"),
+        ("formula.calculationMode", "mode", "automatic") => t!(cat, "Automatic calculation"),
+        ("page.setup", "orientation", "portrait") => t!(cat, "Portrait"),
+        ("page.setup", "orientation", "landscape") => t!(cat, "Landscape"),
+        ("page.setup", "pageOrder", "down") => t!(cat, "Down then across"),
+        ("page.setup", "pageOrder", "across") => t!(cat, "Across then down"),
+        ("page.setup", "errors", "display") => t!(cat, "As displayed"),
+        ("page.setup", "errors", "blank") => t!(cat, "Leave blank"),
+        ("page.setup", "errors", "dash") => t!(cat, "Show a dash"),
+        ("page.setup", "errors", "na") => t!(cat, "Show #N/A"),
+        ("page.setup", "notes", "none") => t!(cat, "Do not print"),
+        ("page.setup", "notes", "end") => t!(cat, "At the end of the sheet"),
+        ("page.setup", "notes", "shown") => t!(cat, "Where shown on the sheet"),
+        ("page.setup", "preset", "custom") => t!(cat, "Custom header/footer"),
+        ("page.setup", "preset", "none") => t!(cat, "No header or footer"),
+        ("page.setup", "preset", "page") => t!(cat, "Page numbers"),
+        ("page.setup", "preset", "date") => t!(cat, "Sheet name and date"),
+        ("page.setup", "preset", "file") => t!(cat, "File and sheet"),
+        ("print.submit", "duplex", "default") => t!(cat, "Printer default"),
+        ("print.submit", "duplex", "off") => t!(cat, "One-sided"),
+        ("print.submit", "duplex", "long") => t!(cat, "Two-sided, long edge"),
+        ("print.submit", "duplex", "short") => t!(cat, "Two-sided, short edge"),
         _ => value,
     }
 }

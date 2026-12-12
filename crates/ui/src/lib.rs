@@ -6,6 +6,7 @@ pub mod fonts;
 pub mod glyphs;
 pub mod grid;
 pub mod gridcraft;
+pub mod print;
 pub mod sheet_tabs;
 pub mod shell;
 pub mod theme;

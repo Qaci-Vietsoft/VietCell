@@ -193,6 +193,13 @@ const INSERT: &[Control] = &[
     control!(t!("Charts"), "insert.chart", t!("Chart"), Chart, large),
     control!(t!("Charts"), "insert.sparkline", t!("Sparkline"), ChartLine),
     control!(t!("Links and notes"), "insert.hyperlink", t!("Link"), Link),
+    control!(t!("Links and notes"), "insert.note", t!("Edit note"), Note),
+    control!(
+        t!("Links and notes"),
+        "insert.removeNote",
+        t!("Remove note"),
+        Note
+    ),
     control!(
         t!("Links and notes"),
         "insert.removeHyperlink",
@@ -215,6 +222,13 @@ const DRAW: &[Control] = &[
     control!(t!("Drawing"), "insert.shapes", t!("Shapes"), Shapes, large),
 ];
 const PAGE: &[Control] = &[
+    control!(
+        t!("Page setup"),
+        "page.setup",
+        t!("Page setup"),
+        PageLayout,
+        large
+    ),
     control!(
         t!("Page setup"),
         "page.orientation",
@@ -525,6 +539,11 @@ pub fn show(
                         ("file.save", t!("Save file"), Icon::Save),
                         ("file.saveAs", t!("Save workbook as"), Icon::Save),
                         ("data.setLocale", t!("Spreadsheet settings"), Icon::Format),
+                        ("file.formats", t!("Supported file formats"), Icon::Folder),
+                        ("print.preview", t!("Print preview"), Icon::Print),
+                        ("print.printers", t!("List system printers"), Icon::Print),
+                        ("print.submit", t!("Print"), Icon::Print),
+                        ("file.exportPdf", t!("Export PDF"), Icon::Paper),
                         ("file.exportCsv", t!("Export CSV or TSV"), Icon::Paper),
                         (
                             "file.exportOds",

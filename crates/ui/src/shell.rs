@@ -30,6 +30,8 @@ pub struct Shell {
     file_picker: Box<dyn crate::files::FilePicker>,
     conversion: Option<crate::files::Conversion>,
     text_import: Option<crate::files::Import>,
+    print_preview: Option<crate::print::Preview>,
+    pdf_export: Option<crate::files::PdfExport>,
     template: Option<&'static str>,
     settings_locale: Option<&'static str>,
     clipboard_output: Option<String>,
@@ -58,6 +60,8 @@ impl Shell {
             file_picker: Box::new(crate::files::NativePicker),
             conversion: None,
             text_import: None,
+            print_preview: None,
+            pdf_export: None,
             template: None,
             settings_locale: None,
             clipboard_output: None,
@@ -88,11 +92,15 @@ impl Shell {
         opened
     }
     fn invoke_file(&mut self, command: &str) {
+        self.invoke_file_at(command, "");
+    }
+    fn invoke_file_at(&mut self, command: &str, timestamp: &str) {
         use crate::files::Purpose;
         let purpose = match command {
             "file.open" => Purpose::Open,
             "file.exportCsv" => Purpose::ExportText,
             "file.exportOds" => Purpose::ExportOds,
+            "file.exportPdf" => Purpose::ExportPdf,
             _ => Purpose::Save,
         };
         let existing = if command == "file.save" {
@@ -108,10 +116,7 @@ impl Shell {
             return;
         };
         if purpose == Purpose::Open
-            && path
-                .extension()
-                .and_then(|e| e.to_str())
-                .is_some_and(|e| matches!(e.to_ascii_lowercase().as_str(), "csv" | "tsv" | "txt"))
+            && vietcell_engine::cmd::file::needs_text_preview(&path).unwrap_or(false)
         {
             self.text_import = Some(crate::files::Import::new(path));
             return;
@@ -121,8 +126,18 @@ impl Shell {
                 Purpose::Save => "xlsx",
                 Purpose::ExportOds => "ods",
                 Purpose::ExportText => "csv",
+                Purpose::ExportPdf => "pdf",
                 Purpose::Open => return,
             });
+        }
+        if purpose == Purpose::ExportPdf
+            && timestamp.is_empty()
+            && self
+                .active()
+                .is_some_and(|(sheet, _)| vietcell_engine::printing::needs_timestamp(&sheet.print))
+        {
+            self.pdf_export = Some(crate::files::PdfExport::new(path));
+            return;
         }
         let conversion = purpose == Purpose::Save
             && self.session.active_document().is_some_and(|d| {
@@ -139,10 +154,12 @@ impl Shell {
             });
             return;
         }
-        self.execute(
-            command,
-            ParamValues::new().with("path", ParamValue::Text(path.display().to_string())),
-        );
+        let mut params =
+            ParamValues::new().with("path", ParamValue::Text(path.display().to_string()));
+        if purpose == Purpose::ExportPdf {
+            params = params.with("timestamp", ParamValue::Text(timestamp.to_owned()));
+        }
+        self.execute(command, params);
         self.sync_editor();
         self.grid.reveal = true;
     }
@@ -247,6 +264,16 @@ impl Shell {
             self.template = Some("gradebook");
             return;
         }
+        if command == "page.setup" {
+            self.sheet_dialog = sheet_tabs::Dialog::new(command, &self.session, &self.catalogue);
+            return;
+        }
+        if command == "print.preview" {
+            if self.execute(command, ParamValues::new()) {
+                self.print_preview = crate::print::Preview::new(&self.session);
+            }
+            return;
+        }
         if command == "data.setLocale" {
             self.settings_locale = Some(
                 if self.session.locale().is_some_and(|s| s.tag() == "en-US") {
@@ -259,7 +286,12 @@ impl Shell {
         }
         if matches!(
             command,
-            "file.open" | "file.save" | "file.saveAs" | "file.exportCsv" | "file.exportOds"
+            "file.open"
+                | "file.save"
+                | "file.saveAs"
+                | "file.exportCsv"
+                | "file.exportOds"
+                | "file.exportPdf"
         ) {
             self.invoke_file(command);
             return;
@@ -291,6 +323,8 @@ impl Shell {
             || self.confirm_close
             || self.conversion.is_some()
             || self.text_import.is_some()
+            || self.print_preview.is_some()
+            || self.pdf_export.is_some()
             || self.template.is_some()
             || self.settings_locale.is_some()
         {
@@ -365,6 +399,7 @@ impl Shell {
                             sheet.cells.used_range(),
                         )
                     {
+                        let next = grid::selection::visible_destination(sheet, cell, next);
                         if next == cell {
                             self.bound_message = true;
                         } else {
@@ -631,6 +666,7 @@ impl Shell {
                 let action = if let Some(view) = grid_view(&self.session) {
                     grid::draw(ui, view, &mut self.editor, &mut self.grid, &self.catalogue)
                 } else {
+                    self.grid.clear_layout();
                     ui.centered_and_justified(|ui| {
                         ui.label(t!(&self.catalogue, "Create a workbook to begin"));
                     });
@@ -771,6 +807,29 @@ impl Shell {
                 None => {}
             }
         }
+        if let Some(preview) = self.print_preview.as_mut() {
+            match preview.show(ui.ctx(), &self.catalogue) {
+                Some(crate::print::Action::Close) => self.print_preview = None,
+                Some(crate::print::Action::Export(timestamp)) => {
+                    self.print_preview = None;
+                    self.invoke_file_at("file.exportPdf", &timestamp);
+                }
+                None => {}
+            }
+        }
+        if let Some(export) = self.pdf_export.as_mut()
+            && let Some(locale) = self.session.locale()
+        {
+            match export.show(ui.ctx(), &self.catalogue, &locale.locale) {
+                Some(crate::files::PdfAction::Cancel) => self.pdf_export = None,
+                Some(crate::files::PdfAction::Apply(params)) => {
+                    if self.execute("file.exportPdf", params) {
+                        self.pdf_export = None;
+                    }
+                }
+                None => {}
+            }
+        }
         if self.template.is_some() {
             egui::Modal::new(Id::unique("template-gallery")).show(ui.ctx(), |ui| {
                 ui.heading(t!(&self.catalogue, "New from template"));
@@ -819,6 +878,7 @@ fn grid_view(session: &Session) -> Option<grid::View<'_>> {
     let doc = session.active_document()?;
     let book = doc.content().as_any().downcast_ref::<Workbook>()?;
     Some(grid::View {
+        snapshot: doc.content_snapshot(),
         sheet: book.sheet_named(&doc.selection().sheet)?,
         selection: doc.selection(),
         styles: &book.styles,

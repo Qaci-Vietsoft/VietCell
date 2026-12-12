@@ -1,7 +1,13 @@
 //! Bounded delimited-text exchange. Imported fields are values or inert text, never formulas.
-use crate::{
-    Error, FileCell, FileSheet, FileWorkbook, MAX_CELLS, MAX_FILE_BYTES, ReadResult, SheetState,
-};
+mod check;
+mod decoding;
+mod detect;
+mod legacy;
+mod parse;
+mod tables;
+use crate::{Error, FileCell, FileSheet, FileWorkbook, MAX_CELLS, ReadResult, SheetState};
+pub use decoding::{DecodedText, MAX_DECODING_ERRORS, decode_with_warnings};
+pub use detect::{EncodingDetection, detect_encoding};
 use std::collections::BTreeMap;
 use vietcell_core::{
     addr::{CellAddr, MAX_COLUMN, MAX_ROW},
@@ -18,6 +24,8 @@ pub enum Encoding {
     Utf16Le,
     Utf16Be,
     Windows1258,
+    Tcvn3,
+    Vni,
 }
 impl Encoding {
     pub fn label(self) -> &'static str {
@@ -27,6 +35,8 @@ impl Encoding {
             Self::Utf16Le => "UTF-16LE",
             Self::Utf16Be => "UTF-16BE",
             Self::Windows1258 => "Windows-1258",
+            Self::Tcvn3 => "TCVN3 (ABC)",
+            Self::Vni => "VNI Windows",
         }
     }
 }
@@ -45,7 +55,7 @@ pub fn clipboard_rows(input: &str) -> Result<Vec<Vec<String>>, Error> {
     if input.contains('\0') {
         return Err(Error::Corrupt("NUL in clipboard text".into()));
     }
-    check_text(input, b'\t')?;
+    check::check(input, b'\t', &[])?;
     // CSV readers skip empty physical records. A blank spreadsheet row is meaningful,
     // so represent it as a quoted empty field before handing the text to the CSV reader.
     let mut normalized = String::with_capacity(input.len());
@@ -129,109 +139,21 @@ impl Default for TextOptions {
     }
 }
 pub fn decode(bytes: &[u8], encoding: Encoding) -> Result<(String, Encoding), Error> {
-    if bytes.len() > MAX_FILE_BYTES {
-        return Err(Error::Limit("128 MiB input"));
-    }
-    let selected = if encoding != Encoding::Auto {
-        encoding
-    } else if bytes.starts_with(&[0xff, 0xfe]) {
-        Encoding::Utf16Le
-    } else if bytes.starts_with(&[0xfe, 0xff]) {
-        Encoding::Utf16Be
-    } else if std::str::from_utf8(bytes).is_ok() {
-        Encoding::Utf8
-    } else {
-        Encoding::Windows1258
-    };
-    let decoder = match selected {
-        Encoding::Utf16Le => encoding_rs::UTF_16LE,
-        Encoding::Utf16Be => encoding_rs::UTF_16BE,
-        Encoding::Windows1258 => encoding_rs::WINDOWS_1258,
-        _ => encoding_rs::UTF_8,
-    };
-    let (text, _, errors) = decoder.decode(bytes);
-    if errors {
+    let decoded = decode_with_warnings(bytes, encoding)?;
+    if !decoded.replacement_offsets.is_empty() {
         return Err(Error::InvalidEncoding);
     }
-    let text = text.trim_start_matches('\u{feff}').to_owned();
-    if text.contains('\0') {
-        return Err(Error::Corrupt("NUL in delimited text".to_owned()));
-    }
-    Ok((text, selected))
+    Ok((decoded.text, decoded.encoding))
 }
 pub fn delimiter(text: &str) -> u8 {
-    let mut counts = [0usize; 3];
-    let mut quoted = false;
-    for c in text.chars().take(64_000) {
-        if c == '"' {
-            quoted = !quoted;
-        } else if !quoted {
-            match c {
-                ',' => {
-                    if let Some(n) = counts.get_mut(0) {
-                        *n += 1;
-                    }
-                }
-                ';' => {
-                    if let Some(n) = counts.get_mut(1) {
-                        *n += 1;
-                    }
-                }
-                '\t' => {
-                    if let Some(n) = counts.get_mut(2) {
-                        *n += 1;
-                    }
-                }
-                '\n' | '\r' => break,
-                _ => {}
-            }
-        }
-    }
-    (*b",;\t")
-        .into_iter()
-        .zip(counts)
-        .max_by_key(|(_, count)| *count)
-        .map_or(b',', |(d, _)| d)
-}
-fn check_text(text: &str, separator: u8) -> Result<(), Error> {
-    let mut quoted = false;
-    let mut field_len = 0usize;
-    let mut line_len = 0usize;
-    let mut chars = text.chars().peekable();
-    while let Some(c) = chars.next() {
-        if c == '"' {
-            if quoted && chars.peek() == Some(&'"') {
-                chars.next();
-            } else {
-                quoted = !quoted;
-            }
-        }
-        field_len = if !quoted && (c == char::from(separator) || matches!(c, '\n' | '\r')) {
-            0
-        } else {
-            field_len + 1
-        };
-        line_len = if c == '\n' {
-            0
-        } else {
-            line_len + c.len_utf8()
-        };
-        if field_len > 32767 {
-            return Err(Error::Limit("32767 characters per field"));
-        }
-        if line_len > 4 * 1024 * 1024 {
-            return Err(Error::Limit("4 MiB delimited line"));
-        }
-    }
-    if quoted {
-        return Err(Error::Corrupt("unclosed quoted field".to_owned()));
-    }
-    Ok(())
+    parse::delimiter(text)
 }
 pub fn read(bytes: &[u8], options: &TextOptions) -> Result<(ReadResult, Encoding, u8), Error> {
-    let (text, encoding) = decode(bytes, options.encoding)?;
+    let decoded = decode_with_warnings(bytes, options.encoding)?;
+    let text = decoded.text;
+    let encoding = decoded.encoding;
     let separator = options.delimiter.unwrap_or_else(|| delimiter(&text));
-    check_text(&text, separator)?;
+    let checked = check::check(&text, separator, &decoded.replacement_offsets)?;
     if !matches!(separator, b',' | b';' | b'\t' | b'|') {
         return Err(Error::Unsupported("delimiter".to_owned()));
     }
@@ -294,12 +216,48 @@ pub fn read(bytes: &[u8], options: &TextOptions) -> Result<(ReadResult, Encoding
             });
         }
     }
+    let mut warnings = vec![crate::Warning {
+        kind: crate::WarningKind::Notice,
+        location: if options.encoding == Encoding::Auto {
+            format!(
+                "{} ({}%)",
+                encoding.label(),
+                detect_encoding(bytes)?.confidence
+            )
+        } else {
+            encoding.label().to_owned()
+        },
+        detail_key: if options.encoding == Encoding::Auto {
+            "Text encoding used (detection confidence is an estimate)"
+        } else {
+            "Text encoding chosen"
+        },
+    }];
+    if let Some((row, column)) = checked.mixed_line_endings {
+        let at = CellAddr::new(row, column).map_err(|e| Error::Corrupt(e.to_string()))?;
+        warnings.push(crate::Warning {
+            kind: crate::WarningKind::Notice,
+            location: format!("Trang 1!{at}"),
+            detail_key: "Mixed line endings were accepted in this text file",
+        });
+    }
+    for (row, col) in checked.replacement_cells {
+        let at = CellAddr::new(row, col).map_err(|e| Error::Corrupt(e.to_string()))?;
+        warnings.push(crate::Warning {
+            kind: crate::WarningKind::Unreadable,
+            location: format!("Trang 1!{at}"),
+            detail_key: "Undecodable input was replaced in this cell",
+        });
+    }
     Ok((
         ReadResult {
+            form: None,
             workbook: FileWorkbook {
                 names: Vec::new(),
                 manual_calculation: false,
                 sheets: vec![FileSheet {
+                    layout: Default::default(),
+                    notes: Default::default(),
                     name: "Trang 1".to_owned(),
                     cells,
                     state: SheetState::Visible,
@@ -309,7 +267,7 @@ pub fn read(bytes: &[u8], options: &TextOptions) -> Result<(ReadResult, Encoding
                 theme: Theme::default(),
                 styles,
             },
-            warnings: Vec::new(),
+            warnings,
             format: "csv",
         },
         encoding,

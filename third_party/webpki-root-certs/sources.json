@@ -1,0 +1,14 @@
+{
+  "package": "webpki-root-certs",
+  "version": "1.0.12",
+  "source": "https://github.com/rustls/webpki-roots",
+  "revision": "b5d2438fce188490ae60193c187a3b0b02f61d54",
+  "path": "webpki-root-certs",
+  "licence": "CDLA-Permissive-2.0",
+  "terms": "https://cdla.dev/permissive-2-0/",
+  "cargo_checksum": "293198dcebfb821155b5092ab94b5a82ff180eddd7241df3bd6e66a4ffd1a585",
+  "files": {
+    "LICENSE": "e271993808fec50ab29350b39539cdec611a9103f827e0aa26d61da70e2d33f8",
+    "src/lib.rs": "2db0ee650946b2aece5d7ee76655e39be10562fe93d5b9565a8f0b46e9cb82a9"
+  }
+}

@@ -12,3 +12,6 @@ workspace = true
 [dependencies]
 eframe.workspace = true
 vietcell-ui = { path = "../../crates/ui" }
+vietcell-engine = { path = "../../crates/engine" }
+vietcell-i18n = { path = "../../crates/i18n" }
+craft-print = { git = "https://github.com/storytold/craft-libs", rev = "8fa4db64a9bb943520259ea95331a303ba788f21", default-features = false }

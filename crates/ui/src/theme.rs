@@ -13,8 +13,15 @@ pub const WARNING: Color32 = Color32::from_rgb(138, 75, 8);
 pub const SUCCESS: Color32 = Color32::from_rgb(22, 101, 52);
 pub const SELECTION_FILL: Color32 = Color32::from_rgb(239, 247, 242);
 pub const GRID_LINE: Color32 = Color32::from_rgb(225, 230, 234);
-pub const ROW_HEIGHT: f32 = 24.0;
-pub const COLUMN_WIDTH: f32 = 108.0;
+pub const NOTE_BACKGROUND: Color32 = Color32::from_rgb(255, 255, 210);
+/// Glyph coverage is an alpha mask, tinted by the text colour when painted.
+pub fn glyph_coverage(opaque: bool) -> Color32 {
+    if opaque {
+        Color32::WHITE
+    } else {
+        Color32::TRANSPARENT
+    }
+}
 pub const HEADER_WIDTH: f32 = 46.0;
 pub const HEADER_HEIGHT: f32 = 26.0;
 
@@ -64,11 +71,12 @@ pub const FOREGROUNDS: [(&str, Color32); 7] = [
 ];
 
 /// Every colour a foreground is drawn on.
-pub const BACKGROUNDS: [(&str, Color32); 4] = [
+pub const BACKGROUNDS: [(&str, Color32); 5] = [
     ("BACKGROUND", BACKGROUND),
     ("CARD", CARD),
     ("MUTED", MUTED),
     ("SELECTION_FILL", SELECTION_FILL),
+    ("NOTE_BACKGROUND", NOTE_BACKGROUND),
 ];
 
 /// Relative luminance, as WCAG 2.1 defines it.
@@ -147,7 +155,7 @@ mod tests {
                 checked += 1;
             }
         }
-        assert_eq!(checked, 28, "every pair of the two lists was checked");
+        assert_eq!(checked, 35, "every pair of the two lists was checked");
     }
 
     #[test]

@@ -166,6 +166,8 @@ Home controls are exercised against document styles, values and undo: `reaches_h
 
 `reaches_file_from_template` creates the class-list workbook through the template gallery.
 `csv_preview_can_preserve_columns_as_text_and_cancel_without_opening_a_document` checks preview cancellation and text typing before commit.
+`csv_preview_reads_defaults_in_the_active_data_locale` checks that an English data locale reads
+dot decimals and month-first dates identically in the preview and the imported workbook.
 `csv_separator_preview_reports_warnings_and_rechecks_an_override_before_commit` checks
 quoted-separator inference, a located mixed-line-ending warning, disabled import for a delimiter
 that makes quoting invalid, and re-reading after the user returns to automatic detection.

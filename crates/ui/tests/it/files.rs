@@ -109,6 +109,45 @@ fn reaches_file_open() {
 }
 
 #[test]
+fn csv_preview_reads_defaults_in_the_active_data_locale() {
+    use vietcell_engine::{
+        Session,
+        cmd::{self, ParamValue, ParamValues},
+    };
+    let dir = Directory::new();
+    let target = dir.0.join("English.csv");
+    std::fs::write(&target, "8.75;03/04/2026;123").unwrap();
+    let mut session = Session::new(cmd::workbook::registry().unwrap()).unwrap();
+    session.execute("file.new", ParamValues::new());
+    session.execute(
+        "data.setLocale",
+        ParamValues::new().with("locale", ParamValue::Text("en-US".into())),
+    );
+    let shell = vietcell_ui::Shell::from_session(session, Catalogue::vietnamese().unwrap())
+        .with_file_picker(Picker(VecDeque::from([(Purpose::Open, Some(target))])));
+    let mut h = harness_over(shell);
+    h.get_by_label(&label("File")).click();
+    h.run();
+    h.get_by_label(&label("Open file")).click();
+    h.run();
+    h.get_by_label("8.75");
+    h.get_by_label("03/04/2026");
+    h.get_by_label(&label("Import")).click();
+    h.run();
+    assert_eq!(value_at(h.state(), "A1"), Value::Number(8.75));
+    let Value::Number(n) = value_at(h.state(), "B1") else {
+        panic!("date must be numeric");
+    };
+    assert_eq!(
+        vietcell_core::serial::split(n, vietcell_core::serial::DateSystem::Y1900)
+            .unwrap()
+            .0
+            .written(),
+        "2026-03-04"
+    );
+}
+
+#[test]
 fn csv_separator_preview_reports_warnings_and_rechecks_an_override_before_commit() {
     let dir = Directory::new();
     let path = dir.0.join("Dấu phân cách.csv");

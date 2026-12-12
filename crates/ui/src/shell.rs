@@ -118,7 +118,10 @@ impl Shell {
         if purpose == Purpose::Open
             && vietcell_engine::cmd::file::needs_text_preview(&path).unwrap_or(false)
         {
-            self.text_import = Some(crate::files::Import::new(path));
+            self.text_import = Some(crate::files::Import::with_locale(
+                path,
+                self.session.locale().map(|s| s.locale.clone()),
+            ));
             return;
         }
         if purpose != Purpose::Open && path.extension().is_none() {

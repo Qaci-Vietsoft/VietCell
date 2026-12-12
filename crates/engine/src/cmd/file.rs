@@ -1,4 +1,5 @@
 //! Filesystem transactions belong here; codecs only receive bytes.
+mod text_options;
 use super::*;
 use crate::session::{FileInfo, Selection};
 use std::{
@@ -437,73 +438,40 @@ pub struct TextPreview {
 }
 /// Read-only preview. Path access stays in the engine; committing still uses `file.open`.
 pub fn preview_text(values: &ParamValues) -> Result<TextPreview, String> {
+    let selected = crate::locale::select(None, None).map_err(|e| e.to_string())?;
+    preview_text_with_locale(values, &selected.locale)
+}
+pub fn preview_text_with_locale(
+    values: &ParamValues,
+    locale: &vietcell_i18n::Locale,
+) -> Result<TextPreview, String> {
     let p = values.validate(OPEN).map_err(|e| e.to_string())?;
     let path = p.text("path").map_err(|e| e.to_string())?;
     let bytes = read_file(Path::new(path.value())).map_err(|e| e.to_string())?;
-    let encoding = match p.choice("encoding").map(|p| p.value()) {
-        Ok("utf16le") => text::Encoding::Utf16Le,
-        Ok("utf16be") => text::Encoding::Utf16Be,
-        Ok("windows1258") => text::Encoding::Windows1258,
-        Ok("tcvn3") => text::Encoding::Tcvn3,
-        Ok("vni") => text::Encoding::Vni,
-        Ok("utf8") => text::Encoding::Utf8,
-        _ => text::Encoding::Auto,
-    };
-    let delimiter = match p.choice("delimiter").map(|p| p.value()) {
-        Ok("comma") => Some(b','),
-        Ok("semicolon") => Some(b';'),
-        Ok("tab") => Some(b'\t'),
-        _ => None,
-    };
-    let options = text::TextOptions {
-        encoding,
-        delimiter,
-        all_text: p.logical("allText").is_ok_and(|b| b.value()),
-        text_columns: parse_columns(p.text("textColumns").map(|p| p.value()).unwrap_or_default())
-            .map_err(str::to_owned)?,
-        ..Default::default()
-    };
-    let (read, encoding, separator) = text::read(&bytes, &options).map_err(|e| e.to_string())?;
+    let options = text_options::options(&p, Some(locale))?;
+    let imported = text::read_with_details(&bytes, &options).map_err(|e| e.to_string())?;
+    let (read, encoding, separator) = (imported.read, imported.encoding, imported.separator);
     let sheet = read
         .workbook
         .sheets
         .first()
         .ok_or(t!("No worksheet is available"))?;
-    let columns = sheet
-        .cells
-        .iter()
-        .map(|c| c.address.column() as usize)
-        .max()
-        .unwrap_or(0);
-    let row_count = sheet
-        .cells
-        .iter()
-        .map(|c| c.address.row() as usize)
-        .max()
-        .unwrap_or(0);
+    let columns = imported.source_columns;
+    let row_count = imported.source_rows;
     let mut rows = vec![vec![String::new(); columns.min(16)]; row_count.min(10)];
-    // A preview is drawn before the file is opened, so there is no document and no user
-    // setting to read. The documented default is used through the one function that decides
-    // defaults, rather than naming a locale here.
-    let chosen = crate::locale::select(None, None).ok();
-    let borrowed = chosen
-        .as_ref()
-        .map(|selection| vietcell_model::display::Borrowed::new(&selection.locale));
-    let conventions = borrowed.as_ref().map(|b| b.conventions());
+    let borrowed = vietcell_model::display::Borrowed::new(locale);
+    let conventions = borrowed.conventions();
     for cell in &sheet.cells {
         if let Some(field) = rows
             .get_mut(cell.address.row() as usize - 1)
             .and_then(|r| r.get_mut(cell.address.column() as usize - 1))
         {
-            *field = match &conventions {
-                Some(conventions) => vietcell_model::display::value(
-                    &cell.value,
-                    read.workbook.styles.get(cell.style).num_fmt.as_str(),
-                    read.workbook.date_system,
-                    conventions,
-                ),
-                None => vietcell_model::display::plain(&cell.value),
-            };
+            *field = vietcell_model::display::value(
+                &cell.value,
+                read.workbook.styles.get(cell.style).num_fmt.as_str(),
+                read.workbook.date_system,
+                &conventions,
+            );
             if field.chars().count() > 256 {
                 *field = field.chars().take(256).collect::<String>() + "…";
             }
@@ -555,42 +523,16 @@ fn open(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
             Ok(detection) => detection,
             Err(error) => return io_failure(error),
         };
-    let encoding = match p.choice("encoding").map(|p| p.value()) {
-        Ok("utf16le") => text::Encoding::Utf16Le,
-        Ok("utf16be") => text::Encoding::Utf16Be,
-        Ok("windows1258") => text::Encoding::Windows1258,
-        Ok("tcvn3") => text::Encoding::Tcvn3,
-        Ok("vni") => text::Encoding::Vni,
-        Ok("utf8") => text::Encoding::Utf8,
-        _ => text::Encoding::Auto,
-    };
-    let delimiter = match p.choice("delimiter").map(|p| p.value()) {
-        Ok("comma") => Some(b','),
-        Ok("semicolon") => Some(b';'),
-        Ok("tab") => Some(b'\t'),
-        _ => None,
-    };
-    let text_columns =
-        match parse_columns(p.text("textColumns").map(|p| p.value()).unwrap_or_default()) {
-            Ok(c) => c,
-            Err(e) => return Outcome::failed(e),
-        };
     let result = if detection.format == vietcell_io::sniff::Format::Xls {
         vietcell_io::foreign::read_xls(&bytes)
     } else if detection.format != vietcell_io::sniff::Format::Delimited {
         vietcell_io::read_package(&bytes)
     } else {
-        text::read(
-            &bytes,
-            &text::TextOptions {
-                encoding,
-                delimiter,
-                all_text: p.logical("allText").is_ok_and(|b| b.value()),
-                text_columns,
-                ..Default::default()
-            },
-        )
-        .map(|r| r.0)
+        let options = match text_options::options(p, w.locale().map(|s| &s.locale)) {
+            Ok(options) => options,
+            Err(error) => return Outcome::failed(error),
+        };
+        text::read(&bytes, &options).map(|r| r.0)
     };
     let mut input = match result {
         Ok(r) => r,
@@ -933,6 +875,12 @@ const OPEN: &[ParamSpec] = &[
         "textColumns",
         ParamKind::Text,
         t!("Columns imported as text"),
+        "",
+    ),
+    ParamSpec::optional(
+        "columnTypes",
+        ParamKind::Text,
+        t!("Column types (for example 1:text,2:date-dmy)"),
         "",
     ),
 ];

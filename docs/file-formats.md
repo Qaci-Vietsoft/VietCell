@@ -94,7 +94,8 @@ The byte API now accepts per-column text, number, ordered-date and skip choices 
 numeric/date conventions. Skipped columns keep their original positions and are left blank.
 Invalid typed values and digit strings too long for exact numeric conversion remain text with
 located warnings, capped at 10,000. Source row/column counts survive even if every column is
-skipped. Wiring these choices into the command and preview is still pending at this checkpoint.
+skipped. `file.open` and its read-only preview share `columnTypes` parsing and caller-supplied
+locale conventions; the GUI type picker is still pending at this checkpoint.
 Delimiter inference uses the pinned craft-csv scan with a local quote-coherence check over at most 65,536 characters
 and twenty content records per candidate (comma, semicolon and tab). The user may override it.
 Equal candidate scores prefer tab, then semicolon, to retain the Vietnamese decimal-comma default.

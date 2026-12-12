@@ -5,6 +5,17 @@ document-target variant, `execute_for(document, id, params)`. The default target
 document. Explicit targeting does not change the active document. Menus, CLI and agent clients
 use the same registered declaration; no GUI toolkit is needed to discover or run it.
 
+Delimited `file.open` accepts `columnTypes`, for example `1:text,2:number,3:date-dmy,4:skip`.
+Columns are numbered from one; choices are `auto`, `text`, `number`, `date-dmy`, `date-mdy`,
+`date-ymd` and `skip`. A skipped column stays blank at its original position. `allText` and
+`textColumns` force text for the remaining columns. Unspecified columns follow the session's
+numeric/date conventions. A new text import uses the 1900 date system. Invalid type declarations
+fail before a document is opened; invalid values remain exact text with located warnings.
+
+```powershell
+vietcell-cli run file.open path=Class.csv delimiter=semicolon columnTypes=1:text,3:date-dmy --json
+```
+
 An identifier has at least two dot-separated segments, each starting with an ASCII lowercase
 letter. Remaining characters may be ASCII letters or digits: `cell.set`, `data.sortAscending`.
 Identifiers, parameter names, choice names, addresses and machine outcome tags are not translated.

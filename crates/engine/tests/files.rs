@@ -502,6 +502,130 @@ fn preview_and_commit_share_column_types_and_identifier_preservation() {
         &Value::Number(8.75)
     );
 }
+
+#[test]
+fn ordered_csv_columns_override_session_locale_and_preview_matches_commit() {
+    let dir = Directory::new();
+    let target = dir.0.join("Ordered.csv");
+    std::fs::write(
+        &target,
+        "0912345678;8.75;03/04/2026;bad;hidden;03/04/2026\n",
+    )
+    .unwrap();
+    let mut s = session();
+    assert!(
+        s.execute(
+            "data.setLocale",
+            ParamValues::new().with("locale", ParamValue::Text("en-US".into()))
+        )
+        .outcome
+        .is_complete()
+    );
+    let params = path(&target)
+        .with("delimiter", ParamValue::Choice("semicolon".into()))
+        .with(
+            "columnTypes",
+            ParamValue::Text("1:text,3:date-dmy,4:number,5:skip".into()),
+        );
+    let preview =
+        cmd::file::preview_text_with_locale(&params, &s.locale().unwrap().locale).unwrap();
+    assert_eq!((preview.row_count, preview.columns), (1, 6));
+    assert_eq!(preview.rows.first().unwrap().get(1).unwrap(), "8.75");
+    assert_eq!(preview.rows.first().unwrap().get(4).unwrap(), "");
+    assert!(preview.warnings.iter().any(|w| w.location == "Trang 1!D1"));
+    let result = s.execute("file.open", params);
+    assert!(result.outcome.is_complete());
+    assert!(
+        result
+            .format(&vietcell_i18n::Catalogue::vietnamese().unwrap())
+            .warnings
+            .iter()
+            .any(|w| w.contains("Trang 1!D1") && w.contains("kiểu cột"))
+    );
+    let book = s
+        .active_document()
+        .unwrap()
+        .content()
+        .as_any()
+        .downcast_ref::<Workbook>()
+        .unwrap();
+    let sheet = book.sheets().first().unwrap();
+    assert_eq!(
+        sheet.cells.get("A1".parse().unwrap()).cached_value(),
+        &Value::text("0912345678")
+    );
+    assert_eq!(
+        sheet.cells.get("B1".parse().unwrap()).cached_value(),
+        &Value::Number(8.75)
+    );
+    assert_eq!(
+        sheet.cells.get("E1".parse().unwrap()).cached_value(),
+        &Value::Blank
+    );
+    for (address, expected) in [("C1", "2026-04-03"), ("F1", "2026-03-04")] {
+        let Value::Number(serial) = sheet.cells.get(address.parse().unwrap()).cached_value() else {
+            panic!("expected a date");
+        };
+        assert_eq!(
+            vietcell_core::serial::split(*serial, vietcell_core::serial::DateSystem::Y1900)
+                .unwrap()
+                .0
+                .written(),
+            expected
+        );
+    }
+}
+
+#[test]
+fn malformed_column_choices_fail_without_opening_or_modifying_a_document() {
+    let dir = Directory::new();
+    let target = dir.0.join("Choice.csv");
+    std::fs::write(&target, "7;8").unwrap();
+    let mut s = session();
+    set(&mut s, "42");
+    let before = s.active_document().unwrap().content_snapshot();
+    let count = s.documents().count();
+    let selection = s.active_document().unwrap().selection().clone();
+    let undo = s.active_document().unwrap().history().undo_len();
+    for invalid in [
+        "0:text",
+        "16385:text",
+        "1:unknown",
+        "1:text,1:number",
+        "1:date",
+        "1:text,",
+    ] {
+        let params = path(&target).with("columnTypes", ParamValue::Text(invalid.into()));
+        assert!(cmd::file::preview_text(&params).is_err());
+        assert!(!s.execute("file.open", params).outcome.is_complete());
+        let doc = s.active_document().unwrap();
+        assert!(std::sync::Arc::ptr_eq(&before, &doc.content_snapshot()));
+        assert_eq!(doc.selection(), &selection);
+        assert_eq!(doc.history().undo_len(), undo);
+        assert_eq!(s.documents().count(), count);
+    }
+    let params = path(&target).with("columnTypes", ParamValue::Text("x".repeat(65_537)));
+    assert!(
+        cmd::file::preview_text(&params)
+            .err()
+            .unwrap()
+            .contains("65536")
+    );
+}
+
+#[test]
+fn skipping_every_column_retains_preview_controls_and_imports_a_valid_empty_sheet() {
+    let dir = Directory::new();
+    let target = dir.0.join("Skip.csv");
+    std::fs::write(&target, "one;two\nthree;four").unwrap();
+    let params = path(&target).with("columnTypes", ParamValue::Text("1:skip,2:skip".into()));
+    let preview = cmd::file::preview_text(&params).unwrap();
+    assert_eq!((preview.row_count, preview.columns), (2, 2));
+    assert!(preview.rows.iter().flatten().all(String::is_empty));
+    let mut s = session();
+    assert!(s.execute("file.open", params).outcome.is_complete());
+    assert_eq!(value(&s), Value::Blank);
+}
 #[test]
 fn classroom_templates_have_real_styles_and_survive_exchange() {
     for kind in ["gradebook", "classList"] {

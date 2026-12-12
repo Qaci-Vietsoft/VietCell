@@ -135,6 +135,7 @@ impl PdfExport {
 
 pub struct Import {
     path: PathBuf,
+    locale: Option<vietcell_i18n::Locale>,
     encoding: &'static str,
     delimiter: &'static str,
     all_text: bool,
@@ -147,6 +148,9 @@ pub enum ImportAction {
 }
 impl Import {
     pub fn new(path: PathBuf) -> Self {
+        Self::with_locale(path, None)
+    }
+    pub fn with_locale(path: PathBuf, locale: Option<vietcell_i18n::Locale>) -> Self {
         let delimiter = if path
             .extension()
             .and_then(|e| e.to_str())
@@ -158,6 +162,7 @@ impl Import {
         };
         let mut result = Self {
             path,
+            locale,
             encoding: "auto",
             delimiter,
             all_text: false,
@@ -186,7 +191,12 @@ impl Import {
             )
     }
     fn reload(&mut self) {
-        self.preview = vietcell_engine::cmd::file::preview_text(&self.params());
+        self.preview = match &self.locale {
+            Some(locale) => {
+                vietcell_engine::cmd::file::preview_text_with_locale(&self.params(), locale)
+            }
+            None => vietcell_engine::cmd::file::preview_text(&self.params()),
+        };
     }
     pub fn show(&mut self, ctx: &egui::Context, cat: &Catalogue) -> Option<ImportAction> {
         let mut action = None;

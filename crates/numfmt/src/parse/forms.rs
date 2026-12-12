@@ -204,21 +204,39 @@ pub fn render_scientific(form: &ScientificForm, value: f64, decimal: char) -> Op
         ));
     }
 
-    let magnitude = value.abs();
-    let mut exponent = magnitude.log10().floor() as i64;
+    // Decimal decomposition avoids dividing by 10^-324 (which underflows to zero for the
+    // smallest subnormals). Seventeen significant digits retain the f64's precision even
+    // when its shortest spelling, such as 5e-324, has only one digit.
+    let scientific = format!("{:.16e}", value.abs());
+    let (coefficient, power) = scientific.split_once('e')?;
+    let coefficient = coefficient.parse::<f64>().ok()?;
+    let base_exponent = power.parse::<i64>().ok()?;
+    let mut exponent = base_exponent;
     // More than one integer placeholder is engineering notation: the exponent moves in steps,
     // so the mantissa carries the extra digits instead.
-    let step = form.mantissa_integer() as i64;
+    let step = i64::try_from(form.mantissa_integer()).ok()?;
     if step > 1 {
         exponent = exponent.div_euclid(step) * step;
     }
-    let mantissa = value / 10f64.powi(exponent as i32);
+    let shift = i32::try_from(base_exponent - exponent).ok()?;
+    let mantissa = coefficient * 10f64.powi(shift);
+    if !mantissa.is_finite() {
+        return None;
+    }
+    let mut rendered = form.mantissa.render(mantissa, decimal);
+    // Rounding 9.99 to one digit carries into the exponent. Engineering notation carries
+    // after its whole group of integer places, for example 999.99 -> 1.0E+03.
+    let integer = rendered.split(decimal).next()?;
+    if integer.chars().filter(char::is_ascii_digit).count() > form.mantissa_integer() {
+        exponent = exponent.checked_add(step)?;
+        rendered = form.mantissa.render(1.0, decimal);
+    }
 
     let mut out = String::new();
     if value < 0.0 {
         out.push('-');
     }
-    out.push_str(&form.mantissa.render(mantissa, decimal));
+    out.push_str(&rendered);
     out.push('E');
     if exponent < 0 {
         out.push('-');
@@ -465,5 +483,40 @@ mod tests {
             Some("12,3E+3"),
             "the exponent steps by three, so the mantissa carries two integer digits",
         );
+    }
+
+    #[test]
+    fn scientific_keeps_a_mantissa_at_both_finite_extremes() {
+        let form = scientific("0.00E+00").expect("scientific code");
+        for (value, expected) in [
+            (f64::from_bits(1), "4,94E-324"),
+            (-f64::from_bits(1), "-4,94E-324"),
+            (f64::MIN_POSITIVE, "2,23E-308"),
+            (f64::MAX, "1,80E+308"),
+        ] {
+            assert_eq!(
+                render_scientific(&form, value, ',').as_deref(),
+                Some(expected)
+            );
+        }
+    }
+
+    #[test]
+    fn scientific_rounding_carries_into_the_exponent() {
+        for (code, value, expected) in [
+            ("0E+00", 9.99, "1E+01"),
+            ("0.0E+00", -9.99, "-1,0E+01"),
+            ("0.0E+00", 0.09999, "1,0E-01"),
+            ("##0.0E+00", 999.99, "1,0E+03"),
+            ("000.0E+00", 999.99, "001,0E+03"),
+            ("##0.0E+00", 99.99, "100,0E+00"),
+        ] {
+            let form = scientific(code).expect("scientific code");
+            assert_eq!(
+                render_scientific(&form, value, ',').as_deref(),
+                Some(expected),
+                "value {value} under {code}",
+            );
+        }
     }
 }

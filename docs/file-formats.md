@@ -90,6 +90,11 @@ Literal U+FFFD text is not misreported as a decoding error. A virtualized warnin
 the import action reachable. The strict byte decoding API still rejects malformed input;
 the import API returns replacements and warnings. Additional per-column date-order choices
 remain pending.
+The byte API now accepts per-column text, number, ordered-date and skip choices plus caller-supplied
+numeric/date conventions. Skipped columns keep their original positions and are left blank.
+Invalid typed values and digit strings too long for exact numeric conversion remain text with
+located warnings, capped at 10,000. Source row/column counts survive even if every column is
+skipped. Wiring these choices into the command and preview is still pending at this checkpoint.
 Delimiter inference uses the pinned craft-csv scan with a local quote-coherence check over at most 65,536 characters
 and twenty content records per candidate (comma, semicolon and tab). The user may override it.
 Equal candidate scores prefer tab, then semicolon, to retain the Vietnamese decimal-comma default.
@@ -126,6 +131,7 @@ Current enforced bounds:
 | XLSX dense import rectangle | 2,000,000 cells per sheet |
 | Imported stored cells | 2,000,000 per workbook |
 | CSV field length | 32,767 characters |
+| CSV column-typing warnings | 10,000 |
 | CSV physical line | 4 MiB |
 | Undecodable input sequences | 10,000 |
 | Delimited export rectangle | 2,000,000 fields |

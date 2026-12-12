@@ -23,6 +23,7 @@ const _: &[&str] = &[
     t!("Text encoding chosen"),
     t!("Undecodable input was replaced in this cell"),
     t!("Mixed line endings were accepted in this text file"),
+    t!("Value does not match the chosen column type; kept as text"),
     t!(
         "Imported sheet layout, rules, drawings and print settings are not yet carried into VietCell."
     ),
@@ -460,6 +461,7 @@ pub fn preview_text(values: &ParamValues) -> Result<TextPreview, String> {
         all_text: p.logical("allText").is_ok_and(|b| b.value()),
         text_columns: parse_columns(p.text("textColumns").map(|p| p.value()).unwrap_or_default())
             .map_err(str::to_owned)?,
+        ..Default::default()
     };
     let (read, encoding, separator) = text::read(&bytes, &options).map_err(|e| e.to_string())?;
     let sheet = read
@@ -585,6 +587,7 @@ fn open(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
                 delimiter,
                 all_text: p.logical("allText").is_ok_and(|b| b.value()),
                 text_columns,
+                ..Default::default()
             },
         )
         .map(|r| r.0)

@@ -459,6 +459,7 @@
 "Mixed line endings were accepted in this text file" = "Đã chấp nhận các kiểu xuống dòng khác nhau trong tệp văn bản này"
 "Separator used: {separator}" = "Dấu phân cách sử dụng: {separator}"
 "Import warnings: {count}" = "Cảnh báo nhập: {count}"
+"Value does not match the chosen column type; kept as text" = "Giá trị không khớp kiểu cột đã chọn; giữ nguyên dưới dạng văn bản"
 "Unrecognized file content in the first {count} bytes" = "Không nhận dạng được nội dung file trong {count} byte đầu tiên"
 "Text encoding used (detection confidence is an estimate)" = "Bảng mã được dùng (độ tin cậy phát hiện là ước lượng)"
 "Text encoding chosen" = "Bảng mã đã chọn"

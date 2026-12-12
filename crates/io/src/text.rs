@@ -5,15 +5,16 @@ mod detect;
 mod legacy;
 mod parse;
 mod tables;
+mod typing;
 use crate::{Error, FileCell, FileSheet, FileWorkbook, MAX_CELLS, ReadResult, SheetState};
 pub use decoding::{DecodedText, MAX_DECODING_ERRORS, decode_with_warnings};
 pub use detect::{EncodingDetection, detect_encoding};
 use std::collections::BTreeMap;
+pub use typing::{ColumnType, MAX_TYPING_WARNINGS};
 use vietcell_core::{
     addr::{CellAddr, MAX_COLUMN, MAX_ROW},
-    serial::DateSystem,
     style::{Style, StyleTable, Theme},
-    typed_input::{self, EntryConventions, FormatHint, TypedEntry},
+    typed_input::EntryConventions,
     value::Value,
 };
 
@@ -45,6 +46,15 @@ pub struct TextOptions {
     pub delimiter: Option<u8>,
     pub all_text: bool,
     pub text_columns: Vec<usize>,
+    pub column_types: BTreeMap<usize, ColumnType>,
+    pub conventions: EntryConventions,
+}
+pub struct TextImport {
+    pub read: ReadResult,
+    pub encoding: Encoding,
+    pub separator: u8,
+    pub source_rows: usize,
+    pub source_columns: usize,
 }
 
 /// Tab-separated clipboard cells. Quoted tabs, line breaks and trailing blank fields survive.
@@ -135,6 +145,8 @@ impl Default for TextOptions {
             delimiter: None,
             all_text: false,
             text_columns: Vec::new(),
+            column_types: BTreeMap::new(),
+            conventions: EntryConventions::VIETNAMESE,
         }
     }
 }
@@ -149,6 +161,10 @@ pub fn delimiter(text: &str) -> u8 {
     parse::delimiter(text)
 }
 pub fn read(bytes: &[u8], options: &TextOptions) -> Result<(ReadResult, Encoding, u8), Error> {
+    let result = read_with_details(bytes, options)?;
+    Ok((result.read, result.encoding, result.separator))
+}
+pub fn read_with_details(bytes: &[u8], options: &TextOptions) -> Result<TextImport, Error> {
     let decoded = decode_with_warnings(bytes, options.encoding)?;
     let text = decoded.text;
     let encoding = decoded.encoding;
@@ -164,6 +180,8 @@ pub fn read(bytes: &[u8], options: &TextOptions) -> Result<(ReadResult, Encoding
         .from_reader(text.as_bytes());
     let mut cells = Vec::new();
     let mut styles = StyleTable::default();
+    let mut typing_warnings = Vec::new();
+    let (mut source_rows, mut source_columns) = (0, 0);
     for (row, record) in reader.records().enumerate() {
         if row >= MAX_ROW as usize {
             return Err(Error::Limit("worksheet rows"));
@@ -172,6 +190,8 @@ pub fn read(bytes: &[u8], options: &TextOptions) -> Result<(ReadResult, Encoding
         if record.len() > MAX_COLUMN as usize {
             return Err(Error::Limit("worksheet columns"));
         }
+        source_rows = row + 1;
+        source_columns = source_columns.max(record.len());
         for (col, field) in record.iter().enumerate() {
             if field.chars().count() > 32767 {
                 return Err(Error::Limit("32767 characters per field"));
@@ -182,33 +202,38 @@ pub fn read(bytes: &[u8], options: &TextOptions) -> Result<(ReadResult, Encoding
             if cells.len() >= MAX_CELLS {
                 return Err(Error::Limit("2000000 imported cells"));
             }
-            let identifier = field.bytes().all(|b| b.is_ascii_digit())
-                && (field.len() > 15 || (field.len() > 1 && field.starts_with('0')));
-            let (entry, hint) = if options.all_text
-                || options.text_columns.contains(&(col + 1))
-                || identifier
-                || field.starts_with('=')
-                || field.starts_with('@')
-            {
-                (Value::text(field), FormatHint::General)
-            } else {
-                match typed_input::resolve(field, EntryConventions::VIETNAMESE) {
-                    TypedEntry::Value { value, hint } => (value, hint),
-                    TypedEntry::Formula { .. } => (Value::text(field), FormatHint::General),
-                }
+            let kind = options
+                .column_types
+                .get(&(col + 1))
+                .copied()
+                .unwrap_or_default();
+            let Some(typed) = typing::field(
+                field,
+                kind,
+                options.conventions,
+                options.all_text || options.text_columns.contains(&(col + 1)),
+            ) else {
+                continue;
             };
-            let mut style = Style::default();
-            style.num_fmt = match hint {
-                FormatHint::Date(_) => vietcell_core::style::NumFmt::new("dd/mm/yyyy"),
-                FormatHint::Time => vietcell_core::style::NumFmt::new("hh:mm:ss"),
-                FormatHint::DateTime(_) => vietcell_core::style::NumFmt::new("dd/mm/yyyy hh:mm:ss"),
-                FormatHint::Percent => vietcell_core::style::NumFmt::new("0.00%"),
-                _ => Default::default(),
+            let address = CellAddr::new(row as u32 + 1, col as u32 + 1)
+                .map_err(|e| Error::Corrupt(e.to_string()))?;
+            if typed.mismatch {
+                if typing_warnings.len() >= MAX_TYPING_WARNINGS {
+                    return Err(Error::Limit("10000 column typing warnings"));
+                }
+                typing_warnings.push(crate::Warning {
+                    kind: crate::WarningKind::Unreadable,
+                    location: format!("Trang 1!{address}"),
+                    detail_key: "Value does not match the chosen column type; kept as text",
+                });
+            }
+            let style = Style {
+                num_fmt: vietcell_core::style::NumFmt::new(typing::format_code(typed.hint)),
+                ..Style::default()
             };
             cells.push(FileCell {
-                address: CellAddr::new(row as u32 + 1, col as u32 + 1)
-                    .map_err(|e| Error::Corrupt(e.to_string()))?,
-                value: entry,
+                address,
+                value: typed.value,
                 formula: None,
                 array_range: None,
                 style: styles.intern(style),
@@ -233,6 +258,7 @@ pub fn read(bytes: &[u8], options: &TextOptions) -> Result<(ReadResult, Encoding
             "Text encoding chosen"
         },
     }];
+    warnings.extend(typing_warnings);
     if let Some((row, column)) = checked.mixed_line_endings {
         let at = CellAddr::new(row, column).map_err(|e| Error::Corrupt(e.to_string()))?;
         warnings.push(crate::Warning {
@@ -249,8 +275,8 @@ pub fn read(bytes: &[u8], options: &TextOptions) -> Result<(ReadResult, Encoding
             detail_key: "Undecodable input was replaced in this cell",
         });
     }
-    Ok((
-        ReadResult {
+    Ok(TextImport {
+        read: ReadResult {
             form: None,
             workbook: FileWorkbook {
                 names: Vec::new(),
@@ -263,7 +289,7 @@ pub fn read(bytes: &[u8], options: &TextOptions) -> Result<(ReadResult, Encoding
                     state: SheetState::Visible,
                     tab_colour: None,
                 }],
-                date_system: DateSystem::Y1900,
+                date_system: options.conventions.date_system,
                 theme: Theme::default(),
                 styles,
             },
@@ -272,7 +298,9 @@ pub fn read(bytes: &[u8], options: &TextOptions) -> Result<(ReadResult, Encoding
         },
         encoding,
         separator,
-    ))
+        source_rows,
+        source_columns,
+    })
 }
 pub fn write(sheet: &FileSheet, separator: u8, bom: bool) -> Result<Vec<u8>, Error> {
     let bottom = sheet

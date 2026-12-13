@@ -4,11 +4,14 @@ use std::io::ErrorKind;
 
 fn shown(path: &Path) -> String {
     let path = path.to_string_lossy();
-    let mut shown: String = path
-        .chars()
-        .take(1024)
-        .flat_map(char::escape_debug)
-        .collect();
+    let mut shown = String::new();
+    for c in path.chars().take(1024) {
+        if c.is_control() {
+            shown.extend(c.escape_debug());
+        } else {
+            shown.push(c);
+        }
+    }
     if path.chars().nth(1024).is_some() {
         shown.push('…');
     }

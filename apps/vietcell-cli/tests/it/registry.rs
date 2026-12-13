@@ -35,13 +35,13 @@ fn script_preserves_quoted_vietnamese_values_and_windows_paths() {
         "file.open path=\"C:\\Missing Folder\\Danh sách.xlsx\"",
     )
     .unwrap();
+    let shown = result.first().unwrap().format(&catalogue);
+    assert!(!shown.is_success);
+    assert!(shown.text.contains("không tồn tại"), "{}", shown.text);
     assert!(
-        result
-            .first()
-            .unwrap()
-            .format(&catalogue)
-            .text
-            .contains("Thao tác tệp thất bại")
+        shown.text.contains(r"C:\Missing Folder\Danh sách.xlsx"),
+        "{}",
+        shown.text
     );
     let error = vietcell_cli::script(&mut session, &catalogue, "cell.set cell=B1 text=\"unclosed")
         .unwrap_err();

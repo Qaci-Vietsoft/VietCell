@@ -40,8 +40,8 @@ actual native locking/sharing, source aliases, explicit opt-in, UI cancellation 
 Paths retain Vietnamese characters and spaces and use native filesystem APIs; no 260-character
 application limit is imposed. Invalid names, missing parents, access denial and filesystem name
 limits receive localized reasons with the path. NUL is rejected before filesystem access, and
-control characters in diagnostics are escaped. Error-path display is bounded to 1,024 characters;
-this display bound does not restrict usable input paths.
+control characters in diagnostics are escaped while ordinary Windows separators stay readable.
+Error paths show at most 1,024 source characters; this display bound does not restrict usable paths.
 
 Save checks a resolved existing target against the actual parent-directory spelling. A name
 differing only in letter case requires `allowCaseOverwrite=true` before serialization or file

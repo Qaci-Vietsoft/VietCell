@@ -54,6 +54,8 @@ impl FilePicker for NativePicker {
 pub struct Conversion {
     pub command: &'static str,
     pub path: PathBuf,
+    pub allow_conversion: bool,
+    pub case_collision: Option<PathBuf>,
 }
 pub fn timestamp_hint<'a>(cat: &'a Catalogue, locale: &vietcell_i18n::Locale) -> &'a str {
     match locale.date_order {

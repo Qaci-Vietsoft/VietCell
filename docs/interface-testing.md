@@ -161,6 +161,9 @@ The file ribbon dispatches real commands through an injected native picker:
 `reaches_file_open`, `reaches_file_save`, `reaches_file_save_as`, and
 `reaches_file_export_csv` check imported values and the bytes written on disk.
 `cancelling_native_path_selection_keeps_changes_and_creates_no_file` checks cancellation.
+`case_only_save_confirmation_can_cancel_then_replace_on_a_folded_filesystem` checks actual
+filesystem behavior: cancel and explicit replacement on a case-insensitive volume, or a separate
+file with the original intact on a case-sensitive volume. Hosted Windows and Linux cover both.
 `reopening_csv_in_the_interface_keeps_edits_and_skips_a_second_import` checks activation,
 document count and retained edits through the same path picker. `read_only_open_can_cancel_then_import_and_save_to_a_different_file`
 cancels a read-only offer, accepts a second offer, imports with typing options and saves edits

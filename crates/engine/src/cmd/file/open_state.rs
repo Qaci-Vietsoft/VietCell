@@ -8,7 +8,11 @@ pub(crate) const READ_ONLY_REQUIRED: &str =
 pub(super) fn requires_read_only(path: &Path) -> std::io::Result<bool> {
     let metadata = fs::metadata(path)?;
     if !metadata.is_file() {
-        return Err(std::io::Error::other("source is not a regular file"));
+        return Err(if metadata.is_dir() {
+            std::io::ErrorKind::IsADirectory.into()
+        } else {
+            std::io::Error::other("source is not a regular file")
+        });
     }
     if metadata.permissions().readonly() {
         return Ok(true);

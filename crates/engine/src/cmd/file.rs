@@ -1,5 +1,6 @@
 //! Filesystem transactions belong here; codecs only receive bytes.
 mod open_state;
+mod paths;
 mod text_export;
 mod text_formulas;
 mod text_options;
@@ -542,6 +543,14 @@ pub fn needs_text_preview(path: &Path) -> Result<bool, String> {
 pub fn needs_read_only(path: &Path) -> Result<bool, String> {
     open_state::requires_read_only(path).map_err(|e| e.to_string())
 }
+pub fn case_collision(path: &Path) -> Result<Option<PathBuf>, String> {
+    paths::validate(path).map_err(|o| {
+        crate::cmd::CommandOutcome::from(o)
+            .format(&vietcell_i18n::Catalogue::source())
+            .text
+    })?;
+    paths::case_collision(path).map_err(|e| e.to_string())
+}
 pub fn is_already_open(session: &crate::Session, path: &Path) -> bool {
     open_state::identity(path).is_ok_and(|path| {
         session.documents().any(|(_, doc)| {
@@ -570,9 +579,12 @@ fn open(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         Ok(p) => PathBuf::from(p.value()),
         Err(e) => return failure(e),
     };
+    if let Err(failed) = paths::validate(&path) {
+        return failed;
+    }
     let identity = match open_state::identity(&path) {
         Ok(path) => path,
-        Err(e) => return failure(e),
+        Err(e) => return paths::failure(&path, e),
     };
     if let Some(id) = w.document_for_source(&identity) {
         return match w.command_activate_document(id) {
@@ -592,12 +604,12 @@ fn open(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         match open_state::requires_read_only(&path) {
             Ok(true) => return Outcome::failed(open_state::READ_ONLY_REQUIRED),
             Ok(false) => {}
-            Err(e) => return failure(e),
+            Err(e) => return paths::failure(&path, e),
         }
     }
     let bytes = match read_file(&path) {
         Ok(b) => b,
-        Err(e) => return failure(e),
+        Err(e) => return paths::failure(&path, e),
     };
     let detection =
         match vietcell_io::sniff::detect(&bytes, path.extension().and_then(|e| e.to_str())) {
@@ -689,10 +701,11 @@ impl Drop for Temporary {
 /// Check path access before expensive pagination/rendering, without changing the destination.
 pub(crate) fn preflight_destination(path: &Path) -> std::io::Result<()> {
     if let Ok(metadata) = fs::metadata(path) {
-        if metadata.is_dir() || metadata.permissions().readonly() {
-            return Err(std::io::Error::other(
-                "destination is a directory or read-only",
-            ));
+        if metadata.is_dir() {
+            return Err(std::io::ErrorKind::IsADirectory.into());
+        }
+        if metadata.permissions().readonly() {
+            return Err(std::io::ErrorKind::PermissionDenied.into());
         }
         drop(OpenOptions::new().write(true).open(path)?);
     }
@@ -797,6 +810,9 @@ fn save(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     } else {
         PathBuf::from(supplied)
     };
+    if let Err(failed) = paths::validate(&path) {
+        return failed;
+    }
     if !path
         .extension()
         .and_then(|e| e.to_str())
@@ -811,6 +827,20 @@ fn save(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     if let Some(failed) = refuse_read_only_destination(w, &path) {
         return failed;
     }
+    let collision = match paths::case_collision(&path) {
+        Ok(collision) => collision,
+        Err(e) => return paths::failure(&path, e),
+    };
+    if let Some(existing) = &collision
+        && !p.logical("allowCaseOverwrite").is_ok_and(|v| v.value())
+    {
+        return Outcome::failed_with(
+            t!(
+                "An existing file differs only in letter case: {path}. Confirm replacement before saving."
+            ),
+            [("path", existing.display().to_string())],
+        );
+    }
     let changed = w.state().modified;
     let info = w.file().cloned();
     let allow = p.logical("allowConversion").is_ok_and(|b| b.value());
@@ -820,7 +850,7 @@ fn save(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         ));
     }
     if let Err(error) = preflight_destination(&path) {
-        return failure(error);
+        return paths::failure(&path, error);
     }
     let original = if !changed {
         info.as_ref().and_then(|f| f.original.clone())
@@ -846,7 +876,7 @@ fn save(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         return io_failure(e);
     }
     if let Err(e) = atomic_write(&path, &bytes) {
-        return failure(e);
+        return paths::failure(&path, e);
     }
     if let Err(e) = w.command_set_file(FileInfo {
         source_path: open_state::identity(&path).ok(),
@@ -859,14 +889,20 @@ fn save(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     }
     match w.command_mark_saved() {
         Ok(()) => {
+            let mut warnings = Vec::new();
             if changed && allow {
-                Outcome::done_with(vec![outcome::Warning::about(
+                warnings.push(outcome::Warning::about(
                     t!("The saved workbook contains cell values and basic formatting only"),
                     String::new(),
-                )])
-            } else {
-                Outcome::Done
+                ));
             }
+            if let Some(existing) = collision {
+                warnings.push(outcome::Warning::about(
+                    t!("Replaced the file whose name differed only in letter case"),
+                    existing.display().to_string(),
+                ));
+            }
+            Outcome::done_with(warnings)
         }
         Err(e) => failure(e),
     }
@@ -971,6 +1007,12 @@ const OPEN: &[ParamSpec] = &[
 const SAVE: &[ParamSpec] = &[
     ParamSpec::optional("path", ParamKind::Text, t!("File path"), ""),
     ParamSpec::optional(
+        "allowCaseOverwrite",
+        ParamKind::Logical,
+        t!("Confirm replacement when letter case differs"),
+        "false",
+    ),
+    ParamSpec::optional(
         "allowConversion",
         ParamKind::Logical,
         t!("Confirm conversion of unsupported content"),
@@ -979,6 +1021,12 @@ const SAVE: &[ParamSpec] = &[
 ];
 const SAVE_AS: &[ParamSpec] = &[
     ParamSpec::required("path", ParamKind::Text, t!("File path")),
+    ParamSpec::optional(
+        "allowCaseOverwrite",
+        ParamKind::Logical,
+        t!("Confirm replacement when letter case differs"),
+        "false",
+    ),
     ParamSpec::optional(
         "allowConversion",
         ParamKind::Logical,

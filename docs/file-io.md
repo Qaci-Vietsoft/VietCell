@@ -37,5 +37,19 @@ or the original file is removed. Save As to another path creates a normal editab
 Read-only CSV keeps the usual encoding and column-type preview before opening. Tests exercise
 actual native locking/sharing, source aliases, explicit opt-in, UI cancellation and Save As.
 
-Damaged-file recovery, periodic recovery records and case-collision confirmation remain under
-implementation. This page does not claim those mechanisms exist.
+Paths retain Vietnamese characters and spaces and use native filesystem APIs; no 260-character
+application limit is imposed. Invalid names, missing parents, access denial and filesystem name
+limits receive localized reasons with the path. NUL is rejected before filesystem access, and
+control characters in diagnostics are escaped. Error-path display is bounded to 1,024 characters;
+this display bound does not restrict usable input paths.
+
+Save checks a resolved existing target against the actual parent-directory spelling. A name
+differing only in letter case requires `allowCaseOverwrite=true` before serialization or file
+replacement. The UI shows the existing path with Cancel and an explicit replacement action,
+combined with conversion confirmation when both apply. The successful outcome reports the
+replacement. Case-sensitive filesystems can create a separate name without this confirmation.
+Tests use the actual filesystem behavior and preserve previous bytes, content and history on
+refusal or cancellation. A nested Vietnamese directory with spaces saves and reopens unchanged.
+
+Damaged-file recovery and periodic recovery records remain under implementation. This page
+does not claim those mechanisms exist.

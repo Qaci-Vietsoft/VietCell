@@ -176,7 +176,14 @@ impl Shell {
             && self.session.active_document().is_some_and(|d| {
                 d.is_modified() && d.file().is_some_and(|f| f.requires_conversion)
             });
-        if conversion {
+        let case_collision = if purpose == Purpose::Save {
+            vietcell_engine::cmd::file::case_collision(&path)
+                .ok()
+                .flatten()
+        } else {
+            None
+        };
+        if conversion || case_collision.is_some() {
             self.conversion = Some(crate::files::Conversion {
                 command: if command == "file.saveAs" {
                     "file.saveAs"
@@ -184,6 +191,8 @@ impl Shell {
                     "file.save"
                 },
                 path,
+                allow_conversion: conversion,
+                case_collision,
             });
             return;
         }
@@ -770,11 +779,14 @@ impl Shell {
         if self.conversion.is_some() {
             egui::Modal::new(Id::unique("file-conversion")).show(ui.ctx(),|ui|{
                 ui.set_max_width(480.0);
-                ui.label(t!(&self.catalogue,"Saving edits will keep cell values and basic formatting only. Confirm conversion or save the original unchanged."));
+                let Some(confirmation)=self.conversion.as_ref() else { return; };
+                if confirmation.allow_conversion { ui.label(t!(&self.catalogue,"Saving edits will keep cell values and basic formatting only. Confirm conversion or save the original unchanged.")); }
+                if let Some(path)=&confirmation.case_collision { ui.label(t!(&self.catalogue,"An existing file differs only in letter case: {path}. Confirm replacement before saving.",path=path.display()).text); }
+                let button = if confirmation.allow_conversion { t!(&self.catalogue,"Save converted workbook") } else { t!(&self.catalogue,"Replace existing file") }.to_owned();
                 ui.horizontal(|ui|{
-                    if ui.button(t!(&self.catalogue,"Save converted workbook")).clicked()
+                    if ui.button(button).clicked()
                         && let Some(conversion)=self.conversion.take(){
-                            self.execute(conversion.command,ParamValues::new().with("path",ParamValue::Text(conversion.path.display().to_string())).with("allowConversion",ParamValue::Logical(true)));
+                            self.execute(conversion.command,ParamValues::new().with("path",ParamValue::Text(conversion.path.display().to_string())).with("allowConversion",ParamValue::Logical(conversion.allow_conversion)).with("allowCaseOverwrite",ParamValue::Logical(conversion.case_collision.is_some())));
                             self.sync_editor();
                     }
                     if ui.button(t!(&self.catalogue,"Cancel")).clicked()||ui.input(|i|i.key_pressed(Key::Escape)){self.conversion=None;}

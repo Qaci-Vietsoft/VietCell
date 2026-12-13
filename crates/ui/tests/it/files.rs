@@ -113,6 +113,41 @@ fn reaches_file_save_as() {
     assert!(!h.state().session().active_document().unwrap().is_modified());
 }
 #[test]
+fn case_only_save_confirmation_can_cancel_then_replace_on_a_folded_filesystem() {
+    let dir = Directory::new();
+    let original = dir.0.join("Report.xlsx");
+    let requested = dir.0.join("report.xlsx");
+    std::fs::write(&original, b"previous bytes").unwrap();
+    let insensitive = requested.exists();
+    let shell = shell_with("A1", "Báo cáo").with_file_picker(Picker(VecDeque::from([
+        (Purpose::Save, Some(requested.clone())),
+        (Purpose::Save, Some(requested.clone())),
+    ])));
+    let mut h = harness_over(shell);
+    h.get_by_label(&label("File")).click();
+    h.run();
+    h.get_by_label(&label("Save workbook as")).click();
+    h.run();
+    if insensitive {
+        h.get_by_label(&label("Replace existing file"));
+        assert_eq!(std::fs::read(&original).unwrap(), b"previous bytes");
+        h.get_by_label(&label("Cancel")).click();
+        h.run();
+        assert!(h.state().session().active_document().unwrap().is_modified());
+        h.get_by_label(&label("Save workbook as")).click();
+        h.run();
+        h.get_by_label(&label("Replace existing file")).click();
+        h.run();
+        assert_ne!(std::fs::read(&original).unwrap(), b"previous bytes");
+    } else {
+        assert_eq!(std::fs::read(&original).unwrap(), b"previous bytes");
+        assert!(requested.is_file());
+    }
+    assert!(h.state().last_outcome().unwrap().outcome.is_complete());
+    assert!(!h.state().session().active_document().unwrap().is_modified());
+    assert_eq!(value_at(h.state(), "A1"), Value::text("Báo cáo"));
+}
+#[test]
 fn reaches_file_save() {
     let dir = Directory::new();
     let path = dir.0.join("Sổ tính.xlsx");

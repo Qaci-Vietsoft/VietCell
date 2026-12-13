@@ -63,6 +63,134 @@ fn value(s: &Session) -> Value {
         .clone()
 }
 #[test]
+fn native_vietnamese_directories_with_spaces_save_and_reopen_with_their_paths_intact() {
+    let dir = Directory::new();
+    let mut folder = dir.0.join("Hồ sơ lớp 12").join("Học kỳ một");
+    for _ in 0..8 {
+        folder = folder.join("Tài liệu bổ sung cho lớp 12");
+    }
+    std::fs::create_dir_all(&folder).unwrap();
+    let target = folder.join("Điểm Nguyễn Thị Ánh.xlsx");
+    assert!(target.to_string_lossy().chars().count() > 260);
+    let mut s = session();
+    set(&mut s, "Tiếng Việt đủ dấu");
+    let result = s.execute("file.saveAs", path(&target));
+    assert!(result.outcome.is_complete(), "{result:?}");
+    assert_eq!(
+        s.active_document().unwrap().file().unwrap().path.as_ref(),
+        Some(&target)
+    );
+    let mut reopened = session();
+    assert!(
+        reopened
+            .execute("file.open", path(&target))
+            .outcome
+            .is_complete()
+    );
+    assert_eq!(value(&reopened), Value::text("Tiếng Việt đủ dấu"));
+    assert_eq!(
+        reopened
+            .active_document()
+            .unwrap()
+            .file()
+            .unwrap()
+            .path
+            .as_ref(),
+        Some(&target)
+    );
+}
+#[test]
+fn case_only_save_obeys_the_actual_filesystem_and_requires_explicit_replacement() {
+    let dir = Directory::new();
+    let original = dir.0.join("Report.xlsx");
+    let requested = dir.0.join("report.xlsx");
+    let mut s = session();
+    set(&mut s, "1");
+    assert!(
+        s.execute("file.saveAs", path(&original))
+            .outcome
+            .is_complete()
+    );
+    let old = std::fs::read(&original).unwrap();
+    set(&mut s, "42");
+    let before = s.active_document().unwrap().content_snapshot();
+    let undo = s.active_document().unwrap().history().undo_len();
+    let insensitive = requested.exists();
+    assert_eq!(
+        cmd::file::case_collision(&requested).unwrap().is_some(),
+        insensitive
+    );
+    let result = s.execute("file.saveAs", path(&requested));
+    if insensitive {
+        let shown = result.format(&vietcell_i18n::Catalogue::vietnamese().unwrap());
+        assert!(!shown.is_success);
+        assert!(shown.text.contains("chữ hoa/thường"));
+        assert_eq!(std::fs::read(&original).unwrap(), old);
+        assert!(std::sync::Arc::ptr_eq(
+            &before,
+            &s.active_document().unwrap().content_snapshot()
+        ));
+        assert!(s.active_document().unwrap().is_modified());
+        let result = s.execute(
+            "file.saveAs",
+            path(&requested).with("allowCaseOverwrite", ParamValue::Logical(true)),
+        );
+        assert!(result.outcome.is_complete(), "{result:?}");
+        assert!(
+            result
+                .outcome
+                .warnings()
+                .iter()
+                .any(|w| w.message == "Replaced the file whose name differed only in letter case")
+        );
+        assert_ne!(std::fs::read(&original).unwrap(), old);
+    } else {
+        assert!(result.outcome.is_complete(), "{result:?}");
+        assert_eq!(std::fs::read(&original).unwrap(), old);
+        assert!(requested.is_file());
+    }
+    assert_eq!(s.active_document().unwrap().history().undo_len(), undo);
+    assert_eq!(value(&s), Value::Number(42.0));
+    assert!(!s.active_document().unwrap().is_modified());
+    assert!(
+        s.execute("file.save", ParamValues::new())
+            .outcome
+            .is_complete(),
+        "a confirmed path must remain usable by normal Save"
+    );
+}
+#[test]
+fn unusable_paths_report_localized_reasons_without_mutating_or_creating_files() {
+    let dir = Directory::new();
+    let mut s = session();
+    set(&mut s, "Giữ nguyên");
+    let before = s.active_document().unwrap().content_snapshot();
+    let undo = s.active_document().unwrap().history().undo_len();
+    let mut cases = vec![
+        (dir.0.join("bad\0.xlsx"), "NUL"),
+        (dir.0.join("missing").join("report.xlsx"), "không tồn tại"),
+        (dir.0.join(format!("{}.xlsx", "x".repeat(1000))), "giới hạn"),
+    ];
+    #[cfg(windows)]
+    cases.push((dir.0.join("bad?.xlsx"), "không hợp lệ"));
+    // Keep the vector mutable on both platforms without suppressing unused-mut lint.
+    cases.push((dir.0.join("folder.xlsx"), "không đúng kiểu"));
+    std::fs::create_dir(dir.0.join("folder.xlsx")).unwrap();
+    for (target, reason) in cases {
+        let result = s.execute("file.saveAs", path(&target));
+        let shown = result.format(&vietcell_i18n::Catalogue::vietnamese().unwrap());
+        assert!(!shown.is_success);
+        assert!(shown.text.contains(reason), "{}", shown.text);
+        assert!(!shown.text.contains('\0'));
+        let doc = s.active_document().unwrap();
+        assert!(std::sync::Arc::ptr_eq(&before, &doc.content_snapshot()));
+        assert_eq!(doc.history().undo_len(), undo);
+        assert!(doc.is_modified());
+        assert!(doc.file().is_none());
+    }
+    assert_eq!(std::fs::read_dir(&dir.0).unwrap().count(), 1);
+}
+#[test]
 fn reopening_a_canonical_file_activates_its_existing_unsaved_document() {
     let dir = Directory::new();
     let source = dir.0.join("Sổ đang mở.xlsx");

@@ -14,6 +14,11 @@ F9, dynamic arrays, relative fill/copy, AutoSum, defined names and a searchable 
 remain the full scope; this runnable shell is an early milestone, not feature parity.
 See [demo progress](docs/demo-progress.md) for verified behaviour and remaining work.
 
+VietSoft delivery follows [the repository process](docs/process/README.md). The
+[M1 readiness review](docs/process/m1-readiness.md) reconciles the supplied WBS with code
+evidence and the 16/17/18 December submission, security and deployment gates. VietCell's
+assignment to M1 still awaits PM confirmation; a portable preview is not market acceptance.
+
 Run the desktop app with `cargo run -p vietcell`. List headless commands with
 `cargo run -p vietcell-cli -- list --json`.
 Pass a workbook path to the desktop executable to open it on launch. Ctrl+F1 toggles the
@@ -35,13 +40,16 @@ ribbon. Windows preview downloads and packaging instructions are described in
 ## Verifying it
 
 ```bash
-npm install -g openspec                      # or: openspec install
+npm ci --ignore-scripts                      # OpenSpec 2.3.0 pinned; Node >=22.20
+npx --no-install openspec validate --all --strict
 openspec validate --specs --strict            # expect 52 passed, 0 failed
-openspec list                                 # 17 changes; implementation progress per checklist
+openspec list                                 # active plans; task completion is not acceptance
 cargo xtask ci --no-skips                      # Rust, layering, provenance, boundary and translation gates
 python tools/check-vietsoft-design.py          # recorded design colours in both themes
 python tools/build-spec-book.py --check       # SPEC.md matches openspec/specs/
 python tools/check-feature-matrix.py --check   # the matrix cites no capability that does not exist
+python tools/process/check.py --json           # structural consistency; reports pending gates
+python tools/process/check.py --release --json # requires every release gate's acceptance evidence
 ```
 
 ## Project constraints

@@ -1,0 +1,3 @@
+﻿Mã lỗi,Change,Mức đề nghị,Mô tả,Bước tái hiện,Trạng thái,Test tái hiện,Người xác nhận,Bằng chứng
+PROC-001,legacy-migration,Cao,WBS đánh dấu nhóm hoàn thành khác trạng thái CEL có bằng chứng,Đối chiếu WBS & Gantt H27:H38 với wbs.csv,Chờ PIC/PM đối soát,,,docs/process/m1-readiness.md
+PROC-002,release-M1,Cao,Lịch test/đóng gói WBS sau hạn G2,WBS E39:F40 so với v1.3 mục 6,Chờ PM điều chỉnh lịch,,,docs/process/m1-readiness.md

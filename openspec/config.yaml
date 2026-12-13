@@ -40,12 +40,17 @@ context: |
   Accessibility. Every UI requirement must be operable by keyboard with no focus trap,
   expose role, name and state, and meet WCAG 2 contrast (4.5:1 text, 3:1 glyphs).
 
-  Artifact language: write artifacts in English. Vietnamese appears as product behaviour
-  (locale requirements, translated user-facing strings), not as the language of the
-  specification text.
+  Process: follow docs/quy-trinh/ and docs/process/README.md. New artifacts use Vietnamese;
+  retain Requirement, Scenario, SHALL, MUST, GIVEN, WHEN, THEN and delta headings in English.
+  Existing English artifacts are legacy migration debt, not evidence of acceptance.
+  Product implementation needs human G1 approval; independent scenario testing and a human
+  report/PR review precede merge. Do not manufacture historical approvals or release evidence.
+  User data stays on the user's machine. Cloud AI calls require Shield AI processing first;
+  never put API keys, signing keys or real user data in repository test fixtures.
 
 rules:
   proposal:
+    - Record the app, VS-FEAT-01/CEL rows, WBS group, owner and explicit exclusions.
     - State explicitly what is out of scope and which other VietCell changes own it.
     - Name the dependency on other changes rather than restating their requirements.
   specs:
@@ -53,4 +58,6 @@ rules:
       trademarked feature names as VietCell's own feature names.
     - Every user-facing requirement must state its Vietnamese-locale obligation.
   tasks:
+    - Scenario tests belong to a separate testing agent; never modify or disable them to pass.
+    - Record independent build verification and human acceptance before archive.
     - Each task must name the crate or file it lands in and how it is verified.

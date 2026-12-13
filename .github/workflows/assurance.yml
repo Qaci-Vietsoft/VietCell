@@ -1,0 +1,87 @@
+name: VietSoft assurance
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '20 17 * * *' # 00:20 Asia/Ho_Chi_Minh
+
+permissions:
+  contents: read
+
+concurrency:
+  group: assurance-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: '0'
+  CARGO_PROFILE_DEV_DEBUG: '0'
+  CARGO_PROFILE_TEST_DEBUG: '0'
+
+jobs:
+  macos:
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/rust-env
+      - name: Build real macOS application and CLI
+        run: cargo build --locked -p vietcell -p vietcell-cli
+      - name: Run every gate on macOS
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p evidence
+          cargo xtask ci --no-skips 2>&1 | tee evidence/macos.log
+      - name: Preserve macOS evidence and comparison failures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: macOS-evidence-${{ github.sha }}
+          path: |
+            evidence/
+            crates/ui/tests/recorded/*.new.png
+            crates/ui/tests/recorded/*.diff.png
+          if-no-files-found: warn
+          retention-days: 14
+
+  coverage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/rust-env
+        with:
+          cache-profile: none
+      - name: Install pinned coverage tool and software rendering
+        run: |
+          rustup component add llvm-tools-preview
+          cargo install cargo-llvm-cov --version 0.9.1 --locked
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers libvulkan1 libwayland-dev libxkbcommon-dev pkg-config
+          mkdir -p "$RUNNER_TEMP/vietcell-render"
+          chmod 700 "$RUNNER_TEMP/vietcell-render"
+          echo "XDG_RUNTIME_DIR=$RUNNER_TEMP/vietcell-render" >> "$GITHUB_ENV"
+          echo "WGPU_BACKEND=vulkan" >> "$GITHUB_ENV"
+      - name: Measure every workspace crate with a real 70 percent threshold
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p evidence
+          cargo llvm-cov --workspace --lcov --output-path evidence/coverage.lcov --fail-under-lines 70 2>&1 | tee evidence/coverage.log
+      - name: Preserve coverage even when the threshold fails
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-evidence-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14

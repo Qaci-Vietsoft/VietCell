@@ -124,7 +124,32 @@ cargo xtask ci --no-skips
 cargo check --locked -p vietcell-io -p vietcell-pdf --target wasm32-unknown-unknown
 ```
 
-The repository's built-in auto-merge setting is currently disabled. The available credential has
-Write access, so repository protection and auto-merge settings need an administrator. Until those
-are configured, the maintainer/agent performs the checked-head merge through `gh pr merge --merge
---match-head-commit <sha>`. A `ci-gate` success is required by the integration procedure.
+## VietSoft acceptance
+
+The pinned OpenSpec CLI is 2.3.0 (`npm ci --ignore-scripts`, Node >=22.20). Preflight validates
+all specs/changes, the generated spec book, the feature matrix and the tracked VietSoft records,
+and runs the independent process-tool scenario tests. Main regression also runs nightly at
+00:00 Asia/Ho_Chi_Minh. Preview eligibility still requires successful push-to-main evidence;
+nightly and PR runs do not publish previews.
+
+`VietSoft assurance` separately builds the real macOS app/CLI and runs all ten gates on
+`macos-15-intel`. Its Linux coverage job installs cargo-llvm-cov 0.9.1 and measures the entire
+workspace with a 70% line threshold. No crate is excluded to raise the result. Logs/LCOV and
+failed macOS comparisons are retained for 14 days even when the jobs fail. These results remain
+pending until the hosted run finishes; they do not prove fresh installation or human acceptance.
+The tooling choices are grounded in the [OpenSpec installation guide](https://github.com/Fission-AI/OpenSpec/blob/main/docs/installation.md),
+[cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov) and
+[GitHub runner labels](https://docs.github.com/en/actions/reference/runners/github-hosted-runners).
+
+The available credential has Write access and no administrator permission. An administrator must
+require `ci-gate`, `macos`, `coverage`, at least one independent human approval, stale-approval
+dismissal and no force-push/bypass on main. Until then, enforce the same conditions procedurally.
+The maintainer/agent may use `gh pr merge --merge --match-head-commit <sha>` only after G1,
+independent QA/report review, current human PR approval, task completion and technical gates all
+pass. A technical CI success alone does not authorize merging an unaccepted change.
+
+See [M1 readiness](process/m1-readiness.md) for 16/17/18 December gates and the still-proposed
+VietCell milestone assignment. `python tools/process/check.py --release --json` must fail while
+required acceptance evidence is pending. SSO, code signing, user trials, security review and
+market deployment require their actual owners; neither a GitHub Release nor this checker
+certifies G2/G3/G4. The bootstrap PR stays draft pending human acceptance.

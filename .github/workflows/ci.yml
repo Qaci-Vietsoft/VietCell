@@ -7,6 +7,8 @@ on:
     branches: [main]
   merge_group:
   workflow_dispatch:
+  schedule:
+    - cron: '0 17 * * *' # 00:00 Asia/Ho_Chi_Minh: nightly main regression
 
 permissions:
   contents: read
@@ -36,6 +38,20 @@ jobs:
           cache-profile: none
       - name: Check formatting before starting native builds
         run: cargo fmt --all --check
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Validate pinned OpenSpec and VietSoft records
+        env:
+          OPENSPEC_TELEMETRY: '0'
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx --no-install openspec validate --all --strict
+          python tools/build-spec-book.py --check
+          python tools/check-feature-matrix.py --check
+          python tools/process/check.py --json
+          python -m unittest discover -s tests/scenario/process -p "test_*.py"
       - name: Validate workflows and CI policy tests
         run: |
           python tools/ci/lint_workflows.py

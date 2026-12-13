@@ -9,6 +9,19 @@ licence must be satisfiable from that list as well.
 > fails on an unrecorded entry, on a row for something that no longer exists, and on a
 > recorded licence that no longer matches what the crate declares.
 
+## Repository tooling
+
+These tools run only in development/CI and are not bundled into the desktop application.
+OpenSpec is pinned to 2.3.0 in `package.json`/`package-lock.json`; npm verifies the recorded
+registry integrity and lifecycle scripts are disabled. It is MIT-licensed and comes from
+[Fission-AI/OpenSpec](https://github.com/Fission-AI/OpenSpec). Its transitive npm package
+identities and integrity records are in the lockfile, separate from the Cargo graph below.
+Coverage uses the pinned [cargo-llvm-cov 0.9.1](https://github.com/taiki-e/cargo-llvm-cov),
+installed with `cargo install --locked`; it is a measurement tool, not a shipping dependency.
+The supplied organizational VietSoft knowledge base is preserved byte-for-byte under
+`docs/quy-trinh/`, with source identities in `SOURCE.json`; it is project process documentation,
+not part of the spreadsheet runtime or a claim of licensing external product assets.
+
 ## Dependencies
 
 Scope is computed from the resolved graph, with shipping taking precedence over development.

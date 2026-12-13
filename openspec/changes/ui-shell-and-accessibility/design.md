@@ -194,3 +194,11 @@ its own command dispatch, catalogue, theme tokens, font family aliases and docum
 No internal craft-* dependency or brand asset is imported. Unimplemented command controls
 are disabled. The full ribbon/overflow task acceptance criteria remain open until every
 planned command, minimum-width layout and keyboard path is implemented and verified.
+
+The next MVP checkpoint exposes Find all, Replace, series fill, Sort and Remove duplicates
+through schema-derived forms and the existing generic CLI. Their five interface debts now
+have AccessKit interaction evidence. Optional-parameter destructive commands still open forms;
+errors preserve inputs, and a partial command that committed an edit closes with its warnings.
+Row-reordering regressions also keep notes/links and relative formula references with their
+rows. This is incremental evidence for shell/dialog work; the broader tasks in `tasks.md`
+remain unchecked until every stated acceptance criterion is met.

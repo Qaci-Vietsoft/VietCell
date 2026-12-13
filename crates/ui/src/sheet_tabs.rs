@@ -6,7 +6,7 @@ use crate::{
 use egui::{Id, RichText};
 use vietcell_engine::{
     Session,
-    cmd::{ParamError, ParamKind, ParamSpec, ParamValues},
+    cmd::{CommandOutcome, ParamError, ParamKind, ParamSpec, ParamValues},
 };
 use vietcell_i18n::{Catalogue, t};
 use vietcell_model::{Workbook, sheet::visibility::Visibility};
@@ -89,6 +89,8 @@ pub struct Dialog {
     label: &'static str,
     fields: Vec<Field>,
     function_filter: String,
+    focus_pending: bool,
+    report: Option<CommandOutcome>,
 }
 struct Field {
     spec: ParamSpec,
@@ -175,7 +177,12 @@ impl Dialog {
             label: spec.label,
             fields,
             function_filter: String::new(),
+            focus_pending: true,
+            report: None,
         })
+    }
+    pub(crate) fn report(&mut self, outcome: CommandOutcome) {
+        self.report = Some(outcome);
     }
     pub fn show(
         &mut self,
@@ -190,6 +197,15 @@ impl Dialog {
         let modal = egui::Modal::new(Id::unique("sheet-dialog")).show(ctx, |ui| {
             ui.set_min_width(360.0);
             ui.heading(cat.translate(self.label));
+            match self.command {
+                "edit.findAll" => { ui.label(t!(cat, "Search this sheet, or enter a range. The result lists up to 100 matching cells; searching formulas uses their stored expressions.")); }
+                "edit.replace" => { ui.label(t!(cat, "Replace matching text cells in one undo step. Number and formula cells are kept and reported. Leave replacement text empty to remove matches.")); }
+                "edit.fill" => { ui.label(t!(cat, "Select a block including its starting cells. Two numbers extend a series; dates and built-in Vietnamese day/month lists also continue.")); }
+                "data.sort" => { ui.label(t!(cat, "Rows move together inside the chosen block. Choose the key columns and whether to preserve a header; expanding a narrow selection requires your choice.")); }
+                "data.removeDuplicates" => { ui.label(t!(cat, "Keep the first matching row and move later rows up within the block. Letter case is ignored, Vietnamese accents are kept. Choose the comparison columns and header before applying.")); }
+                _ => {}
+            }
+            if let Some(report) = &self.report { crate::shell::status::draw(ui, Some(report), false, cat); }
             if matches!(self.command, "formula.defineName" | "formula.deleteName") {
                 ui.label(t!(cat, "Select a name to load its definition"));
                 egui::ScrollArea::vertical()
@@ -367,11 +383,15 @@ impl Dialog {
                         )
                         .labelled_by(label.id);
                     } else {
-                        ui.add(
+                        let response = ui.add(
                             egui::TextEdit::singleline(&mut field.value)
                                 .id(Id::unique((self.command, field.spec.name))),
                         )
                         .labelled_by(label.id);
+                        if self.focus_pending {
+                            response.request_focus();
+                            self.focus_pending = false;
+                        }
                     }
                     if field.spec.name == "colour" {
                         ui.label(t!(
@@ -442,6 +462,13 @@ fn choice_label<'a>(cat: &'a Catalogue, command: &str, field: &str, value: &'a s
         ("sheet.visibility", "state", "hidden") => t!(cat, "Hidden"),
         ("formula.calculationMode", "mode", "manual") => t!(cat, "Manual calculation"),
         ("formula.calculationMode", "mode", "automatic") => t!(cat, "Automatic calculation"),
+        ("edit.fill", "direction", "down") => t!(cat, "Fill down"),
+        ("edit.fill", "direction", "up") => t!(cat, "Fill up"),
+        ("edit.fill", "direction", "right") => t!(cat, "Fill right"),
+        ("edit.fill", "direction", "left") => t!(cat, "Fill left"),
+        ("data.sort", "expand", "ask") => t!(cat, "Ask before expanding"),
+        ("data.sort", "expand", "yes") => t!(cat, "Expand to adjacent columns"),
+        ("data.sort", "expand", "no") => t!(cat, "Keep selected columns only"),
         ("page.setup", "orientation", "portrait") => t!(cat, "Portrait"),
         ("page.setup", "orientation", "landscape") => t!(cat, "Landscape"),
         ("page.setup", "pageOrder", "down") => t!(cat, "Down then across"),

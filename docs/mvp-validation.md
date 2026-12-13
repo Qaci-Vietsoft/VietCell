@@ -4,8 +4,8 @@ Verified on Windows, 2026-12-12. This records a working milestone, not completio
 
 The completed CSV checkpoint of `cargo xtask ci` passes all ten gates: formatting, Clippy, workspace tests, layers, dependency and
 asset provenance, glyph coverage, guarded lints, command boundaries, reachability and translations.
-The checkpoint executes 1,064 tests including doctests, with no ignored tests or
-skipped CI gates (`plan/mvp-delimited-ci.log`).
+The column-typing checkpoint executes 1,075 tests including doctests, with no ignored tests or
+skipped CI gates (`plan/mvp-column-ci.log`). The IO/PDF wasm build also passes at this revision.
 The registry has 75 commands and 65 demonstrated interface bindings; three absences are deliberate
 history controls and seven remain owed by named changes. Vietnamese coverage is 100 percent.
 
@@ -33,6 +33,16 @@ NUL, a million fields, lone invalid UTF-8 bytes and bounded mutations. The previ
 separator and located warnings, rechecks overrides and prevents invalid-quote imports. Regressions
 cover quoted semicolons being mistaken for separators and a one-row `name;8,75` decimal-comma
 tie. Failed imports preserve the open document, selection and history.
+Column choices now cover text, number, three explicit date orders and skip through the same
+command and preview pipeline. Tests preserve exact long identifiers, override English date order,
+retain invalid values with cell warnings, reject malformed declarations without mutation and
+retain preview controls when columns are skipped. AccessKit tests select actual controls and
+reach column 17 through a bounded preview window. The 512 KiB declaration budget accepts choices
+for all 16,384 source columns. Preview scrollbars reserve stable space when a separator changes.
+
+Hosted Linux and Windows checks pass for command/locale commit `736c8df` in
+[QACI CI run 48984285732](https://github.com/Qaci-Vietsoft/VietCell/actions/runs/48984285732).
+This hosted result precedes the per-column GUI controls; those have the local checkpoint above.
 
 The first CSV CI attempt hit Windows disk-space error 112. After explicit user authorization,
 the Cargo dry run was checked to contain only generated paths under this workspace's

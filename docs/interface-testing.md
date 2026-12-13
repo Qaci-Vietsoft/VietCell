@@ -168,6 +168,10 @@ Home controls are exercised against document styles, values and undo: `reaches_h
 `csv_preview_can_preserve_columns_as_text_and_cancel_without_opening_a_document` checks preview cancellation and text typing before commit.
 `csv_preview_reads_defaults_in_the_active_data_locale` checks that an English data locale reads
 dot decimals and month-first dates identically in the preview and the imported workbook.
+`csv_column_type_pickers_keep_identifiers_override_dates_and_skip_values` selects the actual
+column controls, checks exact phone/identifier text, day-first override under an English locale,
+located mismatch warnings and skipped values. `csv_preview_can_type_columns_beyond_the_first_window`
+changes the preview start, skips and restores column 17, then commits it as text without moving it.
 `csv_separator_preview_reports_warnings_and_rechecks_an_override_before_commit` checks
 quoted-separator inference, a located mixed-line-ending warning, disabled import for a delimiter
 that makes quoting invalid, and re-reading after the user returns to automatic detection.

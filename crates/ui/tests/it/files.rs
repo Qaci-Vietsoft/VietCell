@@ -37,6 +37,33 @@ impl FilePicker for Picker {
 fn label(key: &str) -> String {
     Catalogue::vietnamese().unwrap().translate(key).to_owned()
 }
+fn choose_column_type(
+    h: &mut egui_kittest::Harness<'static, vietcell_ui::Shell>,
+    column: usize,
+    choice: &str,
+) {
+    let name = label("Column {number} type").replace("{number}", &column.to_string());
+    h.get_by_role_and_label(egui::Role::ComboBox, &name)
+        .scroll_to_me();
+    h.run();
+    h.get_by_role_and_label(egui::Role::ComboBox, &name).click();
+    h.run();
+    h.get_by_label(&label(choice)).scroll_to_me();
+    h.run();
+    h.get_by_label(&label(choice)).click();
+    h.run();
+    assert_eq!(
+        h.get_by_role_and_label(egui::Role::ComboBox, &name)
+            .accesskit_node()
+            .value(),
+        Some(label(choice))
+    );
+    assert_eq!(
+        value_at(h.state(), "A1"),
+        Value::text("cũ"),
+        "choosing a type must not activate Import"
+    );
+}
 #[test]
 fn reaches_file_formats() {
     let mut h = harness_over(shell_with("A1", "Nội dung không đổi"));
@@ -145,6 +172,114 @@ fn csv_preview_reads_defaults_in_the_active_data_locale() {
             .written(),
         "2026-03-04"
     );
+}
+
+#[test]
+fn csv_column_type_pickers_keep_identifiers_override_dates_and_skip_values() {
+    use vietcell_engine::{
+        Session,
+        cmd::{self, ParamValue, ParamValues},
+    };
+    let dir = Directory::new();
+    let target = dir.0.join("Typed.csv");
+    std::fs::write(
+        &target,
+        "0912345678;1234567890123456789;03/04/2026;bad;drop",
+    )
+    .unwrap();
+    let mut session = Session::new(cmd::workbook::registry().unwrap()).unwrap();
+    session.execute("file.new", ParamValues::new());
+    session.execute(
+        "cell.set",
+        ParamValues::new()
+            .with("cell", ParamValue::Cell("A1".parse().unwrap()))
+            .with("text", ParamValue::Text("cũ".into())),
+    );
+    session.execute(
+        "data.setLocale",
+        ParamValues::new().with("locale", ParamValue::Text("en-US".into())),
+    );
+    let shell = vietcell_ui::Shell::from_session(session, Catalogue::vietnamese().unwrap())
+        .with_file_picker(Picker(VecDeque::from([(Purpose::Open, Some(target))])));
+    let mut h = harness_over(shell);
+    h.set_size(egui::vec2(1400.0, 900.0));
+    h.run();
+    h.get_by_label(&label("File")).click();
+    h.run();
+    h.get_by_label(&label("Open file")).click();
+    h.run();
+    for (column, choice) in [
+        (1, "Text"),
+        (2, "Text"),
+        (3, "Date (day/month/year)"),
+        (4, "Number"),
+        (5, "Skip column"),
+    ] {
+        choose_column_type(&mut h, column, choice);
+    }
+    h.get_by_label(&label("Import")).click();
+    h.run();
+    assert_eq!(value_at(h.state(), "A1"), Value::text("0912345678"));
+    assert_eq!(
+        value_at(h.state(), "B1"),
+        Value::text("1234567890123456789")
+    );
+    assert_eq!(value_at(h.state(), "D1"), Value::text("bad"));
+    assert_eq!(value_at(h.state(), "E1"), Value::Blank);
+    let Value::Number(n) = value_at(h.state(), "C1") else {
+        panic!("expected a date");
+    };
+    assert_eq!(
+        vietcell_core::serial::split(n, vietcell_core::serial::DateSystem::Y1900)
+            .unwrap()
+            .0
+            .written(),
+        "2026-04-03"
+    );
+    assert!(
+        h.state()
+            .last_outcome()
+            .unwrap()
+            .format(&Catalogue::vietnamese().unwrap())
+            .warnings
+            .iter()
+            .any(|w| w.contains("Trang 1!D1"))
+    );
+}
+
+#[test]
+fn csv_preview_can_type_columns_beyond_the_first_window() {
+    let dir = Directory::new();
+    let target = dir.0.join("Wide.csv");
+    let source = std::iter::repeat_n("1", 16)
+        .chain(std::iter::once("42"))
+        .collect::<Vec<_>>()
+        .join(";");
+    std::fs::write(&target, source).unwrap();
+    let shell = shell_with("A1", "cũ")
+        .with_file_picker(Picker(VecDeque::from([(Purpose::Open, Some(target))])));
+    let mut h = harness_over(shell);
+    h.set_size(egui::vec2(1400.0, 900.0));
+    h.run();
+    h.get_by_label(&label("File")).click();
+    h.run();
+    h.get_by_label(&label("Open file")).click();
+    h.run();
+    h.get_by_role_and_label(egui::Role::TextInput, &label("First preview column"))
+        .focus();
+    h.run();
+    h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
+    h.get_by_role_and_label(egui::Role::TextInput, &label("First preview column"))
+        .type_text("17");
+    h.run();
+    h.get_by_label(&label("Show columns")).click();
+    h.run();
+    choose_column_type(&mut h, 17, "Skip column");
+    choose_column_type(&mut h, 17, "Text");
+    h.get_by_label(&label("Import")).click();
+    h.run();
+    assert_eq!(value_at(h.state(), "A1"), Value::Number(1.0));
+    assert_eq!(value_at(h.state(), "Q1"), Value::text("42"));
 }
 
 #[test]

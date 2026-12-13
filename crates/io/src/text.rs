@@ -199,9 +199,6 @@ pub fn read_with_details(bytes: &[u8], options: &TextOptions) -> Result<TextImpo
             if field.is_empty() {
                 continue;
             }
-            if cells.len() >= MAX_CELLS {
-                return Err(Error::Limit("2000000 imported cells"));
-            }
             let kind = options
                 .column_types
                 .get(&(col + 1))
@@ -215,6 +212,9 @@ pub fn read_with_details(bytes: &[u8], options: &TextOptions) -> Result<TextImpo
             ) else {
                 continue;
             };
+            if cells.len() >= MAX_CELLS {
+                return Err(Error::Limit("2000000 imported cells"));
+            }
             let address = CellAddr::new(row as u32 + 1, col as u32 + 1)
                 .map_err(|e| Error::Corrupt(e.to_string()))?;
             if typed.mismatch {

@@ -9,8 +9,8 @@ use vietcell_i18n::{Locale, t};
 use vietcell_io::text::{ColumnType, Encoding, TextOptions};
 
 fn columns(input: &str) -> Result<BTreeMap<usize, ColumnType>, String> {
-    if input.len() > 65_536 {
-        return Err(t!("Column type choices exceed 65536 bytes").to_owned());
+    if input.len() > 512 * 1024 {
+        return Err(t!("Column type choices exceed 524288 bytes").to_owned());
     }
     let invalid = || {
         t!("Column types require unique columns and auto, text, number, date-dmy, date-mdy, date-ymd or skip").to_owned()

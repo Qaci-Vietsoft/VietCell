@@ -80,22 +80,24 @@ and estimated confidence from a bounded 64 KiB sample; the percentage is a heuri
 statistical guarantee. BOMs are consumed once. Legacy choices decode their original bytes,
 not UTF-8 text which already contains mojibake. Windows-1258 combining tone marks normalize
 to NFC. Mapping sources, pinned hashes and licences live in `crates/io/src/text/tables/`.
-Comma decimals and day-first dates use Vietnamese entry conventions. An `allText` override
+Comma decimals and day-first dates use Vietnamese entry conventions; other sessions use their
+active locale. An `allText` override
 preserves identifiers as text. Fields beginning with `=` or `@` remain inert text.
-The GUI previews ten rows and sixteen columns, re-decodes after encoding/separator changes,
-and allows individual columns to be preserved as text. Leading-zero integers and digit
+The GUI previews ten rows and a window of sixteen columns, re-decodes after encoding/separator changes,
+and offers per-column text, number, ordered-date and skip choices. The first preview column
+can be changed to reach any source column. Leading-zero integers and digit
 sequences longer than fifteen digits are preserved as text automatically. Malformed sequences
 become U+FFFD and warnings name their actual cells, including inside multiline quoted fields.
 Literal U+FFFD text is not misreported as a decoding error. A virtualized warning list keeps
 the import action reachable. The strict byte decoding API still rejects malformed input;
-the import API returns replacements and warnings. Additional per-column date-order choices
-remain pending.
+the import API returns replacements and warnings.
 The byte API now accepts per-column text, number, ordered-date and skip choices plus caller-supplied
 numeric/date conventions. Skipped columns keep their original positions and are left blank.
 Invalid typed values and digit strings too long for exact numeric conversion remain text with
 located warnings, capped at 10,000. Source row/column counts survive even if every column is
 skipped. `file.open` and its read-only preview share `columnTypes` parsing and caller-supplied
-locale conventions; the GUI type picker is still pending at this checkpoint.
+locale conventions. The GUI uses the same choices and displays mismatch warnings before commit.
+Type declarations are limited to 512 KiB, enough to name every supported source column.
 Delimiter inference uses the pinned craft-csv scan with a local quote-coherence check over at most 65,536 characters
 and twenty content records per candidate (comma, semicolon and tab). The user may override it.
 Equal candidate scores prefer tab, then semicolon, to retain the Vietnamese decimal-comma default.

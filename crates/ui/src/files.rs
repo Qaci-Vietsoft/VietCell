@@ -139,7 +139,9 @@ pub struct Import {
     encoding: &'static str,
     delimiter: &'static str,
     all_text: bool,
-    text_columns: std::collections::BTreeSet<usize>,
+    column_types: std::collections::BTreeMap<usize, &'static str>,
+    first_column: usize,
+    first_column_text: String,
     preview: Result<vietcell_engine::cmd::file::TextPreview, String>,
 }
 pub enum ImportAction {
@@ -166,7 +168,9 @@ impl Import {
             encoding: "auto",
             delimiter,
             all_text: false,
-            text_columns: Default::default(),
+            column_types: Default::default(),
+            first_column: 1,
+            first_column_text: "1".into(),
             preview: Err(String::new()),
         };
         result.reload();
@@ -180,11 +184,11 @@ impl Import {
             .with("delimiter", ParamValue::Choice(self.delimiter.to_owned()))
             .with("allText", ParamValue::Logical(self.all_text))
             .with(
-                "textColumns",
+                "columnTypes",
                 ParamValue::Text(
-                    self.text_columns
+                    self.column_types
                         .iter()
-                        .map(usize::to_string)
+                        .map(|(column, kind)| format!("{column}:{kind}"))
                         .collect::<Vec<_>>()
                         .join(","),
                 ),
@@ -192,11 +196,25 @@ impl Import {
     }
     fn reload(&mut self) {
         self.preview = match &self.locale {
-            Some(locale) => {
-                vietcell_engine::cmd::file::preview_text_with_locale(&self.params(), locale)
-            }
-            None => vietcell_engine::cmd::file::preview_text(&self.params()),
+            Some(locale) => vietcell_engine::cmd::file::preview_text_window(
+                &self.params(),
+                locale,
+                self.first_column,
+            ),
+            None => vietcell_engine::locale::select(None, None)
+                .map_err(|e| e.to_string())
+                .and_then(|selected| {
+                    vietcell_engine::cmd::file::preview_text_window(
+                        &self.params(),
+                        &selected.locale,
+                        self.first_column,
+                    )
+                }),
         };
+        if let Ok(preview) = &self.preview {
+            self.first_column = preview.first_column;
+            self.first_column_text = self.first_column.to_string();
+        }
     }
     pub fn show(&mut self, ctx: &egui::Context, cat: &Catalogue) -> Option<ImportAction> {
         let mut action = None;
@@ -233,12 +251,39 @@ impl Import {
                                 }}
                             });
                     }
-                    ui.label(t!(cat,"Preview shows the first 10 rows and 16 columns. Select Text to preserve identifiers."));
-                    egui::ScrollArea::both().max_height(240.0).show(ui,|ui|{
+                    ui.label(t!(cat,"Preview shows up to 10 rows and 16 columns. Select Text to preserve identifiers."));
+                    ui.horizontal(|ui|{
+                        let label=ui.label(t!(cat,"First preview column"));
+                        let input=ui.add(egui::TextEdit::singleline(&mut self.first_column_text).desired_width(65.0).char_limit(5)).labelled_by(label.id);
+                        let chosen=self.first_column_text.parse::<usize>().ok().filter(|c| (1..=preview.columns.max(1)).contains(c));
+                        let enter=input.lost_focus() && ui.input(|i|i.key_pressed(egui::Key::Enter));
+                        if (ui.add_enabled(chosen.is_some(),egui::Button::new(t!(cat,"Show columns"))).clicked() || enter)
+                            && let Some(column)=chosen {
+                            self.first_column=column; changed=true;
+                        }
+                    });
+                    egui::ScrollArea::both().max_height(240.0).auto_shrink([false,true])
+                        .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible)
+                        .animated(false).show(ui,|ui|{
                         egui::Grid::new("import-preview-table").striped(true).show(ui,|ui|{
-                            for col in 1..=preview.columns.min(16){ui.label(t!(cat,"Column {number}",number=col).text);}ui.end_row();
-                            for col in 1..=preview.columns.min(16){let mut text=self.text_columns.contains(&col);
-                                if ui.checkbox(&mut text,t!(cat,"Column {number} as text",number=col).text).changed(){if text{self.text_columns.insert(col);}else{self.text_columns.remove(&col);}changed=true;}
+                            let end=preview.first_column.saturating_add(15).min(preview.columns);
+                            for col in preview.first_column..=end {
+                                ui.vertical(|ui|{
+                                    ui.set_width(170.0);
+                                    let label=ui.label(t!(cat,"Column {number} type",number=col).text);
+                                    let mut chosen=self.column_types.get(&col).copied().unwrap_or("auto");
+                                    let picker=ui.add_enabled_ui(!self.all_text,|ui|
+                                        egui::ComboBox::from_id_salt(("import-column-type",col)).width(160.0).truncate().selected_text(cat.translate(column_type_label(chosen))).show_ui(ui,|ui|{
+                                            for key in ["auto","text","number","date-dmy","date-mdy","date-ymd","skip"] {
+                                                if ui.selectable_value(&mut chosen,key,cat.translate(column_type_label(key))).changed() {
+                                                    if chosen=="auto" { self.column_types.remove(&col); }
+                                                    else { self.column_types.insert(col,chosen); }
+                                                    changed=true;
+                                                }
+                                            }
+                                        })).inner;
+                                    choosing_options|=picker.inner.is_some(); picker.response.labelled_by(label.id);
+                                });
                             }ui.end_row();
                             for row in &preview.rows{for field in row{ui.label(field);}ui.end_row();}
                         });
@@ -258,6 +303,17 @@ impl Import {
             action = Some(ImportAction::Cancel);
         }
         action
+    }
+}
+fn column_type_label(key: &str) -> &'static str {
+    match key {
+        "text" => t!("Text"),
+        "number" => t!("Number"),
+        "date-dmy" => t!("Date (day/month/year)"),
+        "date-mdy" => t!("Date (month/day/year)"),
+        "date-ymd" => t!("Date (year/month/day)"),
+        "skip" => t!("Skip column"),
+        _ => t!("Automatic"),
     }
 }
 fn separator_label(key: &str) -> &'static str {

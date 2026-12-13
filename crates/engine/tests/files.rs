@@ -604,12 +604,12 @@ fn malformed_column_choices_fail_without_opening_or_modifying_a_document() {
         assert_eq!(doc.history().undo_len(), undo);
         assert_eq!(s.documents().count(), count);
     }
-    let params = path(&target).with("columnTypes", ParamValue::Text("x".repeat(65_537)));
+    let params = path(&target).with("columnTypes", ParamValue::Text("x".repeat(512 * 1024 + 1)));
     assert!(
         cmd::file::preview_text(&params)
             .err()
             .unwrap()
-            .contains("65536")
+            .contains("524288")
     );
 }
 
@@ -625,6 +625,36 @@ fn skipping_every_column_retains_preview_controls_and_imports_a_valid_empty_shee
     let mut s = session();
     assert!(s.execute("file.open", params).outcome.is_complete());
     assert_eq!(value(&s), Value::Blank);
+}
+
+#[test]
+fn preview_windows_reach_late_columns_and_accept_choices_for_the_full_sheet_width() {
+    let dir = Directory::new();
+    let target = dir.0.join("Wide.csv");
+    let source = (1..=20)
+        .map(|n| n.to_string())
+        .collect::<Vec<_>>()
+        .join(";");
+    std::fs::write(&target, source).unwrap();
+    let params = path(&target).with("columnTypes", ParamValue::Text("17:text,20:skip".into()));
+    let locale = vietcell_engine::locale::select(None, None).unwrap().locale;
+    let preview = cmd::file::preview_text_window(&params, &locale, 17).unwrap();
+    assert_eq!((preview.first_column, preview.columns), (17, 20));
+    assert_eq!(preview.rows.first().unwrap(), &["17", "18", "19", ""]);
+    assert_eq!(
+        cmd::file::preview_text_window(&params, &locale, usize::MAX)
+            .unwrap()
+            .first_column,
+        20
+    );
+    let all = (1..=16384)
+        .map(|n| format!("{n}:skip"))
+        .collect::<Vec<_>>()
+        .join(",");
+    let params = path(&target).with("columnTypes", ParamValue::Text(all));
+    let preview = cmd::file::preview_text(&params).unwrap();
+    assert_eq!(preview.columns, 20);
+    assert!(preview.rows.iter().flatten().all(String::is_empty));
 }
 #[test]
 fn classroom_templates_have_real_styles_and_survive_exchange() {

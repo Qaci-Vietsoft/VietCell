@@ -101,7 +101,7 @@
   cell, a quoted field spanning two lines imports with a line break, and the hostile delimited
   corpus (unterminated quotes, mixed line endings, embedded NUL, a million columns, lone high
   bytes) errors or warns without panicking.
-- [ ] 4.5 Implement column typing behaviour in `crates/io/src/text/typing.rs`; verify a text
+- [x] 4.5 Implement column typing behaviour in `crates/io/src/text/typing.rs`; verify a text
   column preserves leading zeros on Vietnamese phone numbers, nineteen-digit identifiers keep every
   digit, a day-month-year choice overrides the locale, and default typing under vi-VN reads comma
   decimals and day-first dates.

@@ -431,6 +431,7 @@ pub struct TextPreview {
     pub rows: Vec<Vec<String>>,
     pub columns: usize,
     pub row_count: usize,
+    pub first_column: usize,
     pub encoding: &'static str,
     pub confidence: Option<u8>,
     pub warnings: Vec<vietcell_io::Warning>,
@@ -445,6 +446,14 @@ pub fn preview_text_with_locale(
     values: &ParamValues,
     locale: &vietcell_i18n::Locale,
 ) -> Result<TextPreview, String> {
+    preview_text_window(values, locale, 1)
+}
+/// A bounded horizontal preview window; column choices still use original source positions.
+pub fn preview_text_window(
+    values: &ParamValues,
+    locale: &vietcell_i18n::Locale,
+    first_column: usize,
+) -> Result<TextPreview, String> {
     let p = values.validate(OPEN).map_err(|e| e.to_string())?;
     let path = p.text("path").map_err(|e| e.to_string())?;
     let bytes = read_file(Path::new(path.value())).map_err(|e| e.to_string())?;
@@ -458,13 +467,16 @@ pub fn preview_text_with_locale(
         .ok_or(t!("No worksheet is available"))?;
     let columns = imported.source_columns;
     let row_count = imported.source_rows;
-    let mut rows = vec![vec![String::new(); columns.min(16)]; row_count.min(10)];
+    let first_column = first_column.clamp(1, columns.max(1));
+    let width = columns.saturating_sub(first_column - 1).min(16);
+    let mut rows = vec![vec![String::new(); width]; row_count.min(10)];
     let borrowed = vietcell_model::display::Borrowed::new(locale);
     let conventions = borrowed.conventions();
     for cell in &sheet.cells {
-        if let Some(field) = rows
-            .get_mut(cell.address.row() as usize - 1)
-            .and_then(|r| r.get_mut(cell.address.column() as usize - 1))
+        if let Some(column) = (cell.address.column() as usize).checked_sub(first_column)
+            && let Some(field) = rows
+                .get_mut(cell.address.row() as usize - 1)
+                .and_then(|r| r.get_mut(column))
         {
             *field = vietcell_model::display::value(
                 &cell.value,
@@ -481,6 +493,7 @@ pub fn preview_text_with_locale(
         rows,
         columns,
         row_count,
+        first_column,
         encoding: encoding.label(),
         warnings: read
             .warnings

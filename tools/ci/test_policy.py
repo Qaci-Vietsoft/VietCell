@@ -93,6 +93,12 @@ class CachePolicy(unittest.TestCase):
                   cache(2, "Linux-cargo-v1-old"), cache(3, "ci-v4-native-Linux-X64-rust-1.100.1-new")]
         self.assertEqual(deletion_plan(caches, set()), [2])
 
+    def test_release_cache_keeps_one_snapshot_without_pruning_native(self):
+        caches = [cache(1, "ci-v4-release-Windows-X64-rust-1.100.1-old"),
+                  cache(2, "ci-v4-release-Windows-X64-rust-1.100.1-new"),
+                  cache(3, "ci-v4-native-Windows-X64-rust-1.100.1-current")]
+        self.assertEqual(deletion_plan(caches, set()), [1])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -55,6 +55,20 @@ fn dispatch() -> Result<i32, Error> {
     };
 
     let (mut session, catalogue) = open()?;
+    match vietcell_engine::io::autosave::Store::platform_directory()
+        .and_then(vietcell_engine::io::autosave::Store::at)
+    {
+        Ok(store) => session = session.with_recovery_store(store),
+        Err(error) => eprintln!(
+            "{}",
+            t!(
+                &catalogue,
+                "Automatic recovery is unavailable: {detail}",
+                detail = error.to_string()
+            )
+            .text
+        ),
+    }
     let Some((verb, rest)) = arguments.split_first() else {
         println!("{}", usage(&catalogue));
         return Ok(2);

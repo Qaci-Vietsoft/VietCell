@@ -24,6 +24,15 @@ The native shell opens an empty workbook. It supports Vietnamese cell entry, key
 pointer selection, a formula bar sharing the cell editor's draft, and undo/redo. The grid
 reads only the viewport, including when data exists at the last cell of a sheet.
 
+The File workflow now records committed unsaved changes to per-user recovery storage every
+60 seconds, on focus loss and on exit. Startup lists retained copies with last-record times;
+Restore opens a new unsaved document, and Keep all for later retains copies for seven more days.
+Normal save clears the matching record. File also exposes manual capture and the recovery list;
+all four commands run through the CLI registry. Recovery preserves supported model content
+without XLSX conversion and does not write beside or replace the source workbook.
+See [recovery behavior and limits](file-io.md). This completes recovery recording, not the
+broader version-history WBS item or salvage of damaged external files.
+
 The sheet action menu supports adding, renaming, copying, reordering, hiding/showing, deleting
 and colouring tabs. Visible sheets can be selected by their tabs. Hidden sheets appear in
 the visibility dialog; very hidden sheets remain accessible through the headless command.
@@ -132,11 +141,11 @@ characters, including the entire Vietnamese precomposed block and decomposed mar
 
 `cargo xtask ci --no-skips` checks formatting, clippy, tests, layers, provenance, glyphs,
 guarded lints, command boundaries, feature reachability and translations. The full Windows
-File/CSV/PDF milestone run passes all ten checks (1,082 tests including doctests). Package mutation smoke runs in CI; an extended 10,000-case campaign also passes. Truncated ZIP/XML errors report byte positions without altering the current document. CSV quote, delimiter, mixed-line-ending and hostile-input cases also pass through IO, engine and interface tests. UI tests drive controls through AccessKit and compare two drawings;
+File/recovery milestone run passes all ten checks (1,133 tests including doctests). Package mutation smoke runs in CI; an extended 10,000-case campaign also passes. Truncated ZIP/XML errors report byte positions without altering the current document. CSV quote, delimiter, mixed-line-ending and hostile-input cases also pass through IO, engine and interface tests. UI tests drive controls through AccessKit and compare two drawings;
 engine tests cover selection consistency, undo and translated failures.
 
 The foundation checklist is 44/44 and the initial runnable-shell checklist is 39/39. The
-workbook-model checklist is 8/57 because its broader acceptance criteria still include
+workbook-model checklist is 12/57 because its broader acceptance criteria still include
 complete name semantics, styles and column widths that have not landed. Formula integration
 is a partial implementation of the separate formula-engine change; broad acceptance tasks
 are not marked complete merely because the loaded backend exposes those functions.

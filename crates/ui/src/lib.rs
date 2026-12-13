@@ -7,6 +7,7 @@ pub mod glyphs;
 pub mod grid;
 pub mod gridcraft;
 pub mod print;
+pub mod recovery;
 pub mod sheet_tabs;
 pub mod shell;
 pub mod theme;

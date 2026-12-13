@@ -25,6 +25,7 @@ pub mod names;
 pub mod outcome;
 pub mod params;
 pub mod print;
+pub mod recovery;
 pub mod registry;
 pub mod remove_duplicates;
 pub mod sheet;

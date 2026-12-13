@@ -31,7 +31,10 @@
     "crates/model/src/sheet.rs": "e36bc1f1691935b5bcdf104a75b4c01d3c5a2b720f245cda55b628ec7bd72032",
     "crates/engine/src/io.rs": "64cd9841f5faecccf6af22451b4dd28582cefca14c3edd026978779340c544c8",
     "crates/xlsx/src/csv.rs": "430b14f68b83f6530f1e7b4acc9cfb5b95afc93dd1889dd5ec61b78afe83ea0d",
-    "crates/xlsx/src/tests/csv_tests.rs": "bd98c2d6e3f3ad3dfd1ad8a4e5ea607b9f69b9be5f2fe3c2d637c886a6bb15e5"
+    "crates/xlsx/src/tests/csv_tests.rs": "bd98c2d6e3f3ad3dfd1ad8a4e5ea607b9f69b9be5f2fe3c2d637c886a6bb15e5",
+    "crates/ui-egui/src/app/files.rs": "484cd4e5679f0104e954a4617deb76a412643eaf0601ae92051427cbb99f6501",
+    "crates/ui-egui/src/clock.rs": "736fa369e9ad2237b8fda288ba573524d562d8f539a669352948a6a8b2dc31f8",
+    "crates/ui-egui/tests/it/autosave_persist.rs": "bf2868d2d5baf627763eb00fca2630c6d9d9af7ec3c8d1c96093665ad812dc40"
   },
   "adaptations": [
     "Already-open document activation and read-only source/save-as design adapted to canonical source identity even for imported data. VietCell adds nonblocking standard-library file lock probes and protects source paths across save and data exports; tests exercise actual OS locks, explicit read-only choice and retained edits.",
@@ -49,6 +52,7 @@
     "Paper dimensions and XLSX ids, per-sheet print vocabulary, axis banding, fit-to-page design, multi-area splitting, shaping and Type3 glyph subsets adapted to VietCell layers; no host font search or GridCraft app services copied.",
     "Sparse LineIndex prefix sums and hidden-run lookup adapted from model/src/sheet.rs to VietCell hidden reasons, safe bounds and previous-visible keyboard navigation; grid and PDF share VietCell shaped text layout.",
     "CSV import uses pinned craft-csv delimiter inference after reviewing GridCraft integration; local strict quote preflight and original hostile Vietnamese tests retain bounded field allocation. A Vietnamese regression revealed the pinned detector selecting quoted semicolons; a bounded local coherence fallback preserves the comma candidate.",
-    "CSV export adapts lazy cell formatting and quoting design to a byte-only writer with explicit six-encoding options, output budgets and located no-substitution failures. New exports quote every field to keep delimiter inference unambiguous; the compatibility API uses pinned craft-csv field quoting."
+    "CSV export adapts lazy cell formatting and quoting design to a byte-only writer with explicit six-encoding options, output budgets and located no-substitution failures. New exports quote every field to keep delimiter inference unambiguous; the compatibility API uses pinned craft-csv field quoting.",
+    "Recovery scheduling reviewed against app/files.rs autosave and clock.rs, with restart-preference tests reviewed in autosave_persist.rs. VietCell keeps engine-owned bounded private snapshots, separate per-user recovery records, instance leases and explicit restore/defer commands instead of overwriting the user workbook."
   ]
 }

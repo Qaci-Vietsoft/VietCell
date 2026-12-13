@@ -634,3 +634,47 @@
 "Example: 12/31/2026 19:30" = "Ví dụ: 12/31/2026 19:30"
 "Example: 2026/12/31 19:30" = "Ví dụ: 2026/12/31 19:30"
 "Read: {read}. Save: {save}. Export: {export}. XLS and XLSB are import-only; imported coverage is reported when opening." = "Đọc: {read}. Lưu: {save}. Xuất: {export}. XLS và XLSB chỉ hỗ trợ nhập; phạm vi dữ liệu được giữ sẽ được thông báo khi mở."
+
+"Recovery operation failed: {detail}" = "Thao tác khôi phục thất bại: {detail}"
+
+"Recovery storage is not configured for this session" = "Phiên làm việc này chưa được cấu hình kho khôi phục"
+
+"Finish or roll back the undo group before recording recovery" = "Hoàn tất hoặc quay lại nhóm hoàn tác trước khi ghi bản khôi phục"
+
+"Finish or roll back the undo group before restoring recovery" = "Hoàn tất hoặc quay lại nhóm hoàn tác trước khi khôi phục"
+
+"Unsaved workbook" = "Sổ làm việc chưa lưu"
+
+"A recovery copy was recorded without changing the workbook file" = "Đã ghi bản khôi phục mà không thay đổi tệp sổ làm việc"
+
+"A recovery record could not be read; it was retained" = "Không đọc được một bản khôi phục; dữ liệu vẫn được giữ lại"
+
+"Recovered unsaved changes into a new workbook. Save a copy; the original file was not changed." = "Đã khôi phục thay đổi chưa lưu vào một sổ mới. Hãy lưu bản sao; tệp gốc không bị thay đổi."
+
+"The older recovery copy could not be removed and was retained" = "Không xóa được bản khôi phục cũ nên dữ liệu vẫn được giữ lại"
+
+"The recovery copy was kept for another seven days" = "Bản khôi phục được giữ thêm bảy ngày"
+
+"Record changed content before the periodic interval is due" = "Ghi thay đổi ngay mà không đợi đến kỳ tự lưu"
+
+"Recovery copy identifier" = "Mã bản khôi phục"
+
+"Record recovery copy" = "Ghi bản khôi phục"
+
+"Recover unsaved work" = "Khôi phục công việc chưa lưu"
+
+"Restore recovery copy" = "Mở bản khôi phục"
+
+"Keep recovery copy for later" = "Giữ bản khôi phục cho lần sau"
+
+"The workbook was saved, but its recovery copy could not be removed" = "Sổ làm việc đã được lưu nhưng chưa xóa được bản khôi phục"
+
+"Automatic recovery is unavailable: {detail}" = "Tự lưu bản khôi phục hiện không khả dụng: {detail}"
+
+"Recovery opens a new unsaved copy. Your original files stay unchanged." = "Khôi phục sẽ mở một bản sao chưa lưu. Các tệp gốc được giữ nguyên."
+
+"Restore {name}" = "Khôi phục {name}"
+
+"Copies kept for later remain available for another seven days." = "Các bản giữ cho lần sau vẫn có thể khôi phục trong bảy ngày nữa."
+
+"Keep all for later" = "Giữ tất cả cho lần sau"

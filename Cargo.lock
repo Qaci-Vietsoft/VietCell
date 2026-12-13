@@ -5945,6 +5945,8 @@ dependencies = [
  "gridcraft-formula",
  "gridcraft-functions",
  "gridcraft-model",
+ "serde",
+ "serde_json",
  "vietcell-core",
  "vietcell-i18n",
  "vietcell-io",

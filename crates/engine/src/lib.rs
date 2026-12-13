@@ -12,6 +12,7 @@
 pub mod assist_hook;
 pub mod cmd;
 pub mod history;
+pub mod io;
 pub mod locale;
 pub mod session;
 pub use session::Session;

@@ -9,6 +9,7 @@ pub enum PathKind {
     SheetTab,
     FileMenu,
     Ribbon,
+    RecoveryDialog,
 }
 #[derive(Clone, Copy, Debug)]
 pub struct Binding {
@@ -17,6 +18,26 @@ pub struct Binding {
     pub kind: PathKind,
 }
 pub const BINDINGS: &[Binding] = &[
+    Binding {
+        command: "file.recoveryRecord",
+        label: t!("Record recovery copy"),
+        kind: PathKind::FileMenu,
+    },
+    Binding {
+        command: "file.recoveryList",
+        label: t!("Recover unsaved work"),
+        kind: PathKind::FileMenu,
+    },
+    Binding {
+        command: "file.recoveryRestore",
+        label: t!("Restore recovery copy"),
+        kind: PathKind::RecoveryDialog,
+    },
+    Binding {
+        command: "file.recoveryDefer",
+        label: t!("Keep recovery copy for later"),
+        kind: PathKind::RecoveryDialog,
+    },
     Binding {
         command: "print.printers",
         label: t!("List system printers"),

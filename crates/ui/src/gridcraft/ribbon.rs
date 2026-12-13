@@ -550,6 +550,16 @@ pub fn show(
                             t!("Export active sheet as ODS"),
                             Icon::Sheet,
                         ),
+                        (
+                            "file.recoveryRecord",
+                            t!("Record recovery copy"),
+                            Icon::Save,
+                        ),
+                        (
+                            "file.recoveryList",
+                            t!("Recover unsaved work"),
+                            Icon::Folder,
+                        ),
                     ] {
                         let enabled = session
                             .registry()

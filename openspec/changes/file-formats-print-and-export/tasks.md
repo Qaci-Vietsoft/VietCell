@@ -162,7 +162,7 @@
   `crates/engine/src/io/atomic.rs`; verify an interrupted save leaves the original intact, the
   output is validated before replacing, and an unwritable target or directory fails early with a
   translated message.
-- [ ] 6.4 Implement periodic recovery recording and the start-up restore offer in
+- [x] 6.4 Implement periodic recovery recording and the start-up restore offer in
   `crates/engine/src/io/autosave.rs`, writing to the per-user application data location; verify an
   abnormal exit leads to a listed offer with last-record times, declining retains the data for the
   documented period, a normal save clears the record, and nothing is written beside the user's
@@ -174,7 +174,7 @@
   reopen through a Vietnamese directory name with spaces succeeds with the correct stored path, a
   case-only collision on a case-insensitive filesystem requires confirmation, and an unusable path
   fails naming the reason.
-- [ ] 6.7 Document detection, the failure kinds, recovery and the atomic save guarantee in
+- [x] 6.7 Document detection, the failure kinds, recovery and the atomic save guarantee in
   `docs/file-io.md`; verify the documented recovery interval and retention period match the
   constants with a test.
 

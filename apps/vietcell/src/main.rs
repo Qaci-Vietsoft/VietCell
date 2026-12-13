@@ -20,9 +20,19 @@ fn main() -> eframe::Result {
             let mut session = native_print::install(vietcell_engine::Session::new(
                 vietcell_engine::cmd::workbook::registry()?,
             )?);
+            let recovery = vietcell_engine::io::autosave::Store::platform_directory()
+                .and_then(vietcell_engine::io::autosave::Store::at);
+            let mut recovery_error = None;
+            match recovery {
+                Ok(store) => session = session.with_recovery_store(store),
+                Err(error) => recovery_error = Some(error.to_string()),
+            }
             session.execute("file.new", vietcell_engine::cmd::ParamValues::new());
             let mut shell =
                 vietcell_ui::Shell::from_session(session, vietcell_i18n::Catalogue::vietnamese()?);
+            if let Some(error) = recovery_error {
+                shell.recovery_unavailable(error);
+            }
             if let Some(path) = &startup_file {
                 shell.open_file(path);
             }

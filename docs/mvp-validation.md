@@ -2,13 +2,13 @@
 
 Verified locally on Windows. This records a working milestone, not completion of all MVP rows.
 
-The completed CSV checkpoint of `cargo xtask ci` passes all ten gates: formatting, Clippy, workspace tests, layers, dependency and
+The recovery checkpoint of `cargo xtask ci --no-skips` passes all ten gates: formatting, Clippy, workspace tests, layers, dependency and
 asset provenance, glyph coverage, guarded lints, command boundaries, reachability and translations.
-The integrated file-workflow checkpoint executes 1,111 tests including doctests, with no ignored
-tests or skipped CI gates (`plan/mvp-file-workflow-ci.log`). The byte codecs last passed their IO/PDF wasm
-build at the text-export checkpoint (`plan/mvp-text-export-wasm.log`); open-state changes affect
-the native engine and UI only.
-The registry has 75 commands and 65 demonstrated interface bindings; three absences are deliberate
+The integrated recovery checkpoint executes 1,133 Windows tests including doctests, with no ignored
+tests or skipped CI gates (`plan/recovery-ci-complete.log`). The IO/PDF byte codecs also pass
+`cargo check --locked -p vietcell-io -p vietcell-pdf --target wasm32-unknown-unknown`
+(`plan/recovery-wasm.log`).
+The registry has 79 commands and 69 demonstrated interface bindings; three absences are deliberate
 history controls and seven remain owed by named changes. Vietnamese coverage is 100 percent.
 
 `cargo build -p vietcell-io -p vietcell-pdf --target wasm32-unknown-unknown` succeeds. Neither
@@ -19,6 +19,21 @@ File evidence is in `crates/io/tests/{exchange,foreign,sniff,legacy_encoding,tex
 `crates/engine/tests/{files,text_export,insert,printing}.rs` and `apps/vietcell-cli/tests/file_failures.rs`.
 Tests cover content detection, XLS/XLSB imports, Vietnamese encodings, cell-specific replacements,
 bounded hostile inputs, notes, atomic file operations and distinct CLI file failure exit codes.
+
+Recovery evidence is in `crates/engine/src/io/autosave/tests.rs`,
+`crates/engine/tests/recovery.rs`, `crates/ui/tests/it/recovery.rs`, the shell's logic tests and
+`apps/vietcell-cli/tests/recovery.rs`. A child process exits without running destructors, then
+another session lists the exact last-record time, defers the copy, restores it with no save path
+and saves a new file without changing the original. Tests also cover timed capture without
+painting, focus loss, exit with an uncommitted editor draft, live-instance exclusion, failed
+restore rollback, malformed records, bounded storage and successful-save cleanup. The snapshot
+round trip covers Vietnamese text, formulas/cached values, scoped names, style/theme, notes,
+links, print settings, sparse axes, selection and manual calculation. AccessKit drives a
+Vietnamese startup offer through keyboard restoration, Later and Escape; actual CLI processes
+exercise all four commands. Documentation agreement checks the 60-second interval and
+604,800-second retention period. Unix CI additionally verifies private directory/file modes.
+Full-quota restoration atomically transfers a record without changing its bytes or needing a
+129th slot; a long-running unchanged document refreshes its snapshot before retention expires.
 Strict/Transitional XLSX fixtures retain their tested content, report their form through engine
 and actual CLI results, and have provenance, integrity and semantic round-trip gates. A corpus
 regression exposed a solid-fill color-role swap; repeated solid/patterned saves now retain colors.

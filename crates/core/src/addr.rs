@@ -16,6 +16,7 @@
 pub mod a1;
 pub mod r1c1;
 pub mod range;
+mod serde_addr;
 pub mod sheet_ref;
 
 /// The last row of a worksheet. Rows are numbered from 1.

@@ -50,3 +50,6 @@ mod insert;
 
 #[cfg(test)]
 mod clipboard;
+
+#[cfg(test)]
+mod recovery;

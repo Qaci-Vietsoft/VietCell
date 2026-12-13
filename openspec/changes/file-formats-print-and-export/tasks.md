@@ -244,7 +244,7 @@
 
 ## 9. Integration checks
 
-- [ ] 9.1 Add an end-to-end test in `crates/engine/tests/it/main.rs` that builds a Vietnamese
+- [x] 9.1 Add an end-to-end test in `crates/engine/tests/it/main.rs` that builds a Vietnamese
   workbook from commands, saves it, reopens it, imports a legacy-encoded delimited file into it,
   paginates on A4 and exports to PDF; verify every stage reports its warnings and the final text is
   extractable from the PDF unchanged.

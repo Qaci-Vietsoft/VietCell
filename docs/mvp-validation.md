@@ -4,8 +4,8 @@ Verified locally on Windows. This records a working milestone, not completion of
 
 The completed CSV checkpoint of `cargo xtask ci` passes all ten gates: formatting, Clippy, workspace tests, layers, dependency and
 asset provenance, glyph coverage, guarded lints, command boundaries, reachability and translations.
-The native-path checkpoint executes 1,110 tests including doctests, with no ignored tests or
-skipped CI gates (`plan/mvp-paths-ci-verified.log`). The byte codecs last passed their IO/PDF wasm
+The integrated file-workflow checkpoint executes 1,111 tests including doctests, with no ignored
+tests or skipped CI gates (`plan/mvp-file-workflow-ci.log`). The byte codecs last passed their IO/PDF wasm
 build at the text-export checkpoint (`plan/mvp-text-export-wasm.log`); open-state changes affect
 the native engine and UI only.
 The registry has 75 commands and 65 demonstrated interface bindings; three absences are deliberate
@@ -72,6 +72,14 @@ targets produce localized failures without mutation. All 33 UI file tests pass. 
 path run exposed an obsolete generic CLI-error assertion; the next exposed timestamp collisions
 between parallel CLI fixture directories. Exact-path assertions and an atomic directory suffix
 fix both without skipping tests or reducing concurrency.
+
+`crates/engine/tests/it/file_workflow.rs` builds a Vietnamese workbook entirely through commands,
+saves and reopens XLSX, opens independent synthetic TCVN3 bytes and transfers their typed cells
+into the original workbook using clipboard commands. It calculates a total, paginates on A4 and
+exports deterministic PDF. Every command's warnings reach the shared formatter. A test reader
+decodes PDF UTF-16 ActualText and compares names, diacritics, identifiers and decimal-comma values;
+it does not claim to be a general PDF conformance validator. PDF export preserves both source
+files, the workbook save path, modified state and undo history.
 
 Hosted Linux and Windows checks pass for column-control commit `b1fd525` in
 [QACI CI run 49053239196](https://github.com/Qaci-Vietsoft/VietCell/actions/runs/49053239196).

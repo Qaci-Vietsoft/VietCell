@@ -345,3 +345,23 @@ pub fn recalculate(
         })
         .collect())
 }
+
+/// Move a stored formula's relative references by `rows` and `columns`, as copying or filling
+/// it does.
+///
+/// `None` when the formula cannot be read back, which leaves the caller to copy it unchanged
+/// rather than to write a formula nobody parsed. A reference pushed off the grid comes back as
+/// a reference error inside the formula, which is what the user sees in Excel too: the fill
+/// happened, and the cell says the reference is broken.
+pub fn shift_formula(source: &str, rows: i64, columns: i64) -> Option<String> {
+    if rows == 0 && columns == 0 {
+        return Some(source.to_owned());
+    }
+    if source.chars().count() > gridcraft_formula::MAX_FORMULA_LEN || source.contains('\0') {
+        return None;
+    }
+    let tokens = gridcraft_formula::lexer::tokenize(source).ok()?;
+    let expr = gridcraft_formula::parse_tokens(tokens).ok()?;
+    let moved = gridcraft_formula::adjust::shift_relative(expr, rows, columns);
+    Some(gridcraft_formula::print(&moved))
+}

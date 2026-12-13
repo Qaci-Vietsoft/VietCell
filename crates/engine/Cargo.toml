@@ -22,3 +22,6 @@ vietcell-i18n = { path = "../i18n" }
 vietcell-model = { path = "../model" }
 vietcell-io = { path = "../io" }
 vietcell-numfmt = { path = "../numfmt" }
+# Month and year steps in a date fill: calendar arithmetic belongs to chrono, not to a
+# hand-rolled table of month lengths.
+chrono = { version = "0.4.45", default-features = false }

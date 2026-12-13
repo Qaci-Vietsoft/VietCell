@@ -15,6 +15,7 @@ pub mod clipboard;
 pub(crate) mod context;
 pub mod data_locale;
 pub mod file;
+pub mod fill;
 pub mod find;
 pub mod formula;
 pub mod home;

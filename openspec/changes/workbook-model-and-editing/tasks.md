@@ -216,7 +216,7 @@
 - [ ] 7.4 Implement paste outcome reporting in `crates/engine/src/cmd/paste/outcome.rs`; verify a
   shape mismatch fails writing nothing and explaining the mismatch, and a paste spanning locked
   cells reports a partial outcome naming them.
-- [ ] 7.5 Implement fill with series detection and custom lists in
+- [x] 7.5 Implement fill with series detection and custom lists in
   `crates/engine/src/cmd/fill.rs`; verify two seeds of 2 and 4 continue 6, 8, 10, consecutive
   month-start dates continue by month under locale calendar arithmetic, a Vietnamese custom list
   extends and wraps, and fill-without-formatting keeps destination formats.

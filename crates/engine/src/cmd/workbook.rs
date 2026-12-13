@@ -291,5 +291,6 @@ pub fn registry() -> Result<Registry, RegistryError> {
     super::assist_formula::register(&mut registry)?;
     super::sort::register(&mut registry)?;
     super::find::register(&mut registry)?;
+    super::fill::register(&mut registry)?;
     Ok(registry)
 }

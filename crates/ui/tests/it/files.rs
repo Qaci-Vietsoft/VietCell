@@ -26,6 +26,21 @@ impl Drop for Directory {
         std::fs::remove_dir_all(&self.0).unwrap();
     }
 }
+struct RestorePermissions(PathBuf, std::fs::Permissions);
+impl RestorePermissions {
+    fn make_read_only(path: &std::path::Path) -> Self {
+        let previous = std::fs::metadata(path).unwrap().permissions();
+        let mut permissions = previous.clone();
+        permissions.set_readonly(true);
+        std::fs::set_permissions(path, permissions).unwrap();
+        Self(path.to_path_buf(), previous)
+    }
+}
+impl Drop for RestorePermissions {
+    fn drop(&mut self) {
+        std::fs::set_permissions(&self.0, self.1.clone()).unwrap();
+    }
+}
 struct Picker(VecDeque<(Purpose, Option<PathBuf>)>);
 impl FilePicker for Picker {
     fn choose(&mut self, p: Purpose, _: &Catalogue) -> Option<PathBuf> {
@@ -287,10 +302,12 @@ fn csv_formula_checkbox_is_opt_in_and_imports_without_calculation() {
     use vietcell_model::{Workbook, cells::CellContent};
     let dir = Directory::new();
     let target = dir.0.join("Formula.tsv");
+    let second = dir.0.join("Formula-opt-in.tsv");
     std::fs::write(&target, "=SUM(1;2)").unwrap();
+    std::fs::write(&second, "=SUM(1;2)").unwrap();
     let shell = shell_with("A1", "cũ").with_file_picker(Picker(VecDeque::from([
         (Purpose::Open, Some(target.clone())),
-        (Purpose::Open, Some(target)),
+        (Purpose::Open, Some(second)),
     ])));
     let mut h = harness_over(shell);
     h.set_size(egui::vec2(1400.0, 900.0));
@@ -343,6 +360,87 @@ fn csv_formula_checkbox_is_opt_in_and_imports_without_calculation() {
             .iter()
             .any(|w| w.contains("chưa được tính toán"))
     );
+}
+#[test]
+fn reopening_csv_in_the_interface_keeps_edits_and_skips_a_second_import() {
+    let dir = Directory::new();
+    let target = dir.0.join("Đang mở.csv");
+    std::fs::write(&target, "12").unwrap();
+    let shell = shell_with("A1", "cũ").with_file_picker(Picker(VecDeque::from([
+        (Purpose::Open, Some(target.clone())),
+        (Purpose::Open, Some(target)),
+    ])));
+    let mut h = harness_over(shell);
+    h.get_by_label(&label("File")).click();
+    h.run();
+    h.get_by_label(&label("Open file")).click();
+    h.run();
+    h.get_by_label(&label("Import")).click();
+    h.run();
+    type_and_commit(&mut h, "99");
+    let id = h.state().session().active_id();
+    let count = h.state().session().documents().count();
+    h.get_by_label(&label("Open file")).click();
+    h.run();
+    assert!(h.query_by_label(&label("Import text preview")).is_none());
+    assert_eq!(h.state().session().active_id(), id);
+    assert_eq!(h.state().session().documents().count(), count);
+    assert_eq!(value_at(h.state(), "A1"), Value::Number(99.0));
+}
+#[test]
+fn read_only_open_can_cancel_then_import_and_save_to_a_different_file() {
+    let dir = Directory::new();
+    let target = dir.0.join("Chỉ đọc.csv");
+    let copy = dir.0.join("Bản sao.xlsx");
+    let original = "Nguyễn Thị Ánh;8,75";
+    std::fs::write(&target, original).unwrap();
+    let _restore = RestorePermissions::make_read_only(&target);
+    let shell = shell_with("A1", "cũ").with_file_picker(Picker(VecDeque::from([
+        (Purpose::Open, Some(target.clone())),
+        (Purpose::Open, Some(target.clone())),
+        (Purpose::Save, Some(copy.clone())),
+    ])));
+    let mut h = harness_over(shell);
+    let id = h.state().session().active_id();
+    h.get_by_label(&label("File")).click();
+    h.run();
+    h.get_by_label(&label("Open file")).click();
+    h.run();
+    h.get_by_label(&label("Open a read-only copy"));
+    h.get_by_label(&label("Cancel")).click();
+    h.run();
+    assert_eq!(h.state().session().active_id(), id);
+    assert_eq!(value_at(h.state(), "A1"), Value::text("cũ"));
+    h.get_by_label(&label("Open file")).click();
+    h.run();
+    h.get_by_label(&label("Open a read-only copy")).click();
+    h.run();
+    h.get_by_label(&label("Import")).click();
+    h.run();
+    assert!(
+        h.state()
+            .session()
+            .active_document()
+            .unwrap()
+            .file()
+            .unwrap()
+            .read_only
+    );
+    assert_eq!(value_at(h.state(), "A1"), Value::text("Nguyễn Thị Ánh"));
+    type_and_commit(&mut h, "Sửa bản sao");
+    h.get_by_label(&label("Save file")).click();
+    h.run();
+    assert!(copy.is_file());
+    assert!(
+        !h.state()
+            .session()
+            .active_document()
+            .unwrap()
+            .file()
+            .unwrap()
+            .read_only
+    );
+    assert_eq!(std::fs::read_to_string(&target).unwrap(), original);
 }
 
 #[test]

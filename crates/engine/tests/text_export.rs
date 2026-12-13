@@ -158,7 +158,8 @@ fn csv_export_six_encodings_and_unicode_boms_reopen_through_file_open() {
                 "{key}"
             );
             assert!(cmd::file::needs_text_preview(&target).unwrap(), "{key}");
-            let result = s.execute(
+            let mut reopened = session();
+            let result = reopened.execute(
                 "file.open",
                 path(&target)
                     .with("encoding", ParamValue::Choice(key.into()))
@@ -166,7 +167,7 @@ fn csv_export_six_encodings_and_unicode_boms_reopen_through_file_open() {
             );
             assert!(result.outcome.is_complete(), "{key} {result:?}");
             assert_eq!(
-                book(&s)
+                book(&reopened)
                     .sheets()
                     .first()
                     .unwrap()

@@ -1,4 +1,5 @@
 //! Filesystem transactions belong here; codecs only receive bytes.
+mod open_state;
 mod text_export;
 mod text_formulas;
 mod text_options;
@@ -538,11 +539,62 @@ pub fn needs_text_preview(path: &Path) -> Result<bool, String> {
         .map(|d| d.format == vietcell_io::sniff::Format::Delimited)
         .map_err(|e| e.to_string())
 }
+pub fn needs_read_only(path: &Path) -> Result<bool, String> {
+    open_state::requires_read_only(path).map_err(|e| e.to_string())
+}
+pub fn is_already_open(session: &crate::Session, path: &Path) -> bool {
+    open_state::identity(path).is_ok_and(|path| {
+        session.documents().any(|(_, doc)| {
+            doc.file()
+                .is_some_and(|f| f.source_path.as_ref() == Some(&path))
+        })
+    })
+}
+pub(crate) fn refuse_read_only_destination(w: &dyn Workspace, path: &Path) -> Option<Outcome> {
+    w.file()
+        .filter(|info| {
+            info.read_only
+                && info
+                    .source_path
+                    .as_ref()
+                    .is_some_and(|source| open_state::is_source(path, source))
+        })
+        .map(|_| {
+            Outcome::failed(t!(
+                "This is a read-only source. Save the copy to a different file."
+            ))
+        })
+}
 fn open(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let path = match p.text("path") {
         Ok(p) => PathBuf::from(p.value()),
         Err(e) => return failure(e),
     };
+    let identity = match open_state::identity(&path) {
+        Ok(path) => path,
+        Err(e) => return failure(e),
+    };
+    if let Some(id) = w.document_for_source(&identity) {
+        return match w.command_activate_document(id) {
+            Ok(()) => Outcome::DoneWithContext {
+                message: t!("Activated the already-open document: {path}"),
+                arguments: vec![("path", path.display().to_string())],
+                warnings: Vec::new(),
+            },
+            Err(e) => failure(e),
+        };
+    }
+    let read_only = match p.logical("readOnly") {
+        Ok(p) => p.value(),
+        Err(e) => return failure(e),
+    };
+    if !read_only {
+        match open_state::requires_read_only(&path) {
+            Ok(true) => return Outcome::failed(open_state::READ_ONLY_REQUIRED),
+            Ok(false) => {}
+            Err(e) => return failure(e),
+        }
+    }
     let bytes = match read_file(&path) {
         Ok(b) => b,
         Err(e) => return failure(e),
@@ -596,7 +648,13 @@ fn open(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         return failure(e);
     }
     if let Err(e) = w.command_set_file(FileInfo {
-        path: if is_xlsx { Some(path) } else { None },
+        source_path: Some(identity),
+        read_only,
+        path: if is_xlsx && !read_only {
+            Some(path)
+        } else {
+            None
+        },
         original: if is_xlsx {
             Some(Arc::from(bytes))
         } else {
@@ -605,6 +663,13 @@ fn open(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         requires_conversion: is_xlsx,
     }) {
         return failure(e);
+    }
+    if read_only {
+        input.warnings.push(vietcell_io::Warning {
+            kind: vietcell_io::WarningKind::Notice,
+            location: String::new(),
+            detail_key: t!("Opened a read-only copy; save to a different file"),
+        });
     }
     Outcome::done_with(
         input
@@ -743,6 +808,9 @@ fn save(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
             arguments: Vec::new(),
         };
     }
+    if let Some(failed) = refuse_read_only_destination(w, &path) {
+        return failed;
+    }
     let changed = w.state().modified;
     let info = w.file().cloned();
     let allow = p.logical("allowConversion").is_ok_and(|b| b.value());
@@ -781,6 +849,8 @@ fn save(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         return failure(e);
     }
     if let Err(e) = w.command_set_file(FileInfo {
+        source_path: open_state::identity(&path).ok(),
+        read_only: false,
         path: Some(path),
         original: Some(bytes),
         requires_conversion: !changed && info.is_some_and(|f| f.requires_conversion),
@@ -817,6 +887,9 @@ fn export_ods(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         Ok(p) => Path::new(p.value()),
         Err(e) => return failure(e),
     };
+    if let Some(failed) = refuse_read_only_destination(w, path) {
+        return failed;
+    }
     if !path
         .extension()
         .and_then(|v| v.to_str())
@@ -844,6 +917,12 @@ fn export_ods(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
 }
 const OPEN: &[ParamSpec] = &[
     ParamSpec::required("path", ParamKind::Text, t!("File path")),
+    ParamSpec::optional(
+        "readOnly",
+        ParamKind::Logical,
+        t!("Open a read-only copy"),
+        "false",
+    ),
     ParamSpec::choice(
         "encoding",
         t!("Text encoding"),

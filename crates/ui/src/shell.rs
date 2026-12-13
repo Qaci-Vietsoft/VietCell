@@ -30,6 +30,7 @@ pub struct Shell {
     file_picker: Box<dyn crate::files::FilePicker>,
     conversion: Option<crate::files::Conversion>,
     text_import: Option<crate::files::Import>,
+    read_only_open: Option<std::path::PathBuf>,
     text_export: Option<crate::files::TextExport>,
     print_preview: Option<crate::print::Preview>,
     pdf_export: Option<crate::files::PdfExport>,
@@ -61,6 +62,7 @@ impl Shell {
             file_picker: Box::new(crate::files::NativePicker),
             conversion: None,
             text_import: None,
+            read_only_open: None,
             text_export: None,
             print_preview: None,
             pdf_export: None,
@@ -85,9 +87,31 @@ impl Shell {
         if !self.commit() {
             return false;
         }
+        self.prepare_open(path.to_path_buf(), false)
+    }
+    fn prepare_open(&mut self, path: std::path::PathBuf, read_only: bool) -> bool {
+        use vietcell_engine::cmd::file;
+        if !file::is_already_open(&self.session, &path) {
+            if !read_only && file::needs_read_only(&path).unwrap_or(false) {
+                self.read_only_open = Some(path);
+                return true;
+            }
+            if file::needs_text_preview(&path).unwrap_or(false) {
+                self.text_import = Some(
+                    crate::files::Import::with_locale(
+                        path,
+                        self.session.locale().map(|s| s.locale.clone()),
+                    )
+                    .with_read_only(read_only),
+                );
+                return true;
+            }
+        }
         let opened = self.execute(
             "file.open",
-            ParamValues::new().with("path", ParamValue::Text(path.display().to_string())),
+            ParamValues::new()
+                .with("path", ParamValue::Text(path.display().to_string()))
+                .with("readOnly", ParamValue::Logical(read_only)),
         );
         self.sync_editor();
         self.grid.reveal = true;
@@ -117,13 +141,8 @@ impl Shell {
         else {
             return;
         };
-        if purpose == Purpose::Open
-            && vietcell_engine::cmd::file::needs_text_preview(&path).unwrap_or(false)
-        {
-            self.text_import = Some(crate::files::Import::with_locale(
-                path,
-                self.session.locale().map(|s| s.locale.clone()),
-            ));
+        if purpose == Purpose::Open {
+            self.prepare_open(path, false);
             return;
         }
         if purpose != Purpose::Open && path.extension().is_none() {
@@ -337,6 +356,7 @@ impl Shell {
             || self.confirm_close
             || self.conversion.is_some()
             || self.text_import.is_some()
+            || self.read_only_open.is_some()
             || self.text_export.is_some()
             || self.print_preview.is_some()
             || self.pdf_export.is_some()
@@ -807,6 +827,30 @@ impl Shell {
             });
             if modal.should_close() {
                 self.settings_locale = None;
+            }
+        }
+        if let Some(path) = self.read_only_open.clone() {
+            let mut open_copy = false;
+            let mut cancel = false;
+            let modal = egui::Modal::new(Id::unique("read-only-open")).show(ui.ctx(), |ui| {
+                ui.set_width(420.0);
+                ui.label(t!(
+                    &self.catalogue,
+                    "The file is locked or read-only. Open a read-only copy or choose another file."
+                ));
+                ui.label(
+                    path.file_name()
+                        .map_or_else(String::new, |s| s.to_string_lossy().into_owned()),
+                );
+                ui.horizontal(|ui| {
+                    open_copy = ui
+                        .button(t!(&self.catalogue, "Open a read-only copy"))
+                        .clicked();
+                    cancel = ui.button(t!(&self.catalogue, "Cancel")).clicked();
+                });
+            });
+            if cancel || modal.should_close() || (open_copy && self.prepare_open(path, true)) {
+                self.read_only_open = None;
             }
         }
         if let Some(import) = self.text_import.as_mut() {

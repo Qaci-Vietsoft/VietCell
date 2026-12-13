@@ -63,6 +63,178 @@ fn value(s: &Session) -> Value {
         .clone()
 }
 #[test]
+fn reopening_a_canonical_file_activates_its_existing_unsaved_document() {
+    let dir = Directory::new();
+    let source = dir.0.join("Sổ đang mở.xlsx");
+    let mut s = session();
+    set(&mut s, "1");
+    assert!(
+        s.execute("file.saveAs", path(&source))
+            .outcome
+            .is_complete()
+    );
+    let id = s.active_id();
+    set(&mut s, "99");
+    let snapshot = s.active_document().unwrap().content_snapshot();
+    let history = s.active_document().unwrap().history().undo_len();
+    assert!(
+        s.execute("file.new", ParamValues::new())
+            .outcome
+            .is_complete()
+    );
+    let count = s.documents().count();
+    std::fs::write(&source, b"external changed bytes").unwrap();
+    let alias = dir.0.join(".").join("Sổ đang mở.xlsx");
+    let result = s.execute("file.open", path(&alias));
+    assert!(result.outcome.is_complete(), "{result:?}");
+    assert_eq!(s.active_id(), id);
+    assert_eq!(s.documents().count(), count);
+    assert_eq!(value(&s), Value::Number(99.0));
+    let doc = s.active_document().unwrap();
+    assert!(std::sync::Arc::ptr_eq(&snapshot, &doc.content_snapshot()));
+    assert_eq!(doc.history().undo_len(), history);
+    assert!(doc.is_modified());
+    assert!(
+        result
+            .format(&vietcell_i18n::Catalogue::vietnamese().unwrap())
+            .text
+            .contains("đang mở")
+    );
+}
+#[test]
+fn reopening_an_imported_csv_keeps_its_unsaved_changes_without_a_second_document() {
+    let dir = Directory::new();
+    let source = dir.0.join("Nguồn.csv");
+    let mut s = session();
+    std::fs::write(&source, "12").unwrap();
+    assert!(s.execute("file.open", path(&source)).outcome.is_complete());
+    let id = s.active_id();
+    set(&mut s, "42");
+    s.execute("file.new", ParamValues::new());
+    let count = s.documents().count();
+    assert!(s.execute("file.open", path(&source)).outcome.is_complete());
+    assert_eq!(s.active_id(), id);
+    assert_eq!(s.documents().count(), count);
+    assert_eq!(value(&s), Value::Number(42.0));
+    assert!(s.active_document().unwrap().file().unwrap().path.is_none());
+}
+#[test]
+fn locked_files_require_explicit_read_only_open_and_keep_the_source_protected() {
+    let dir = Directory::new();
+    let source = dir.0.join("Có khóa.xlsx");
+    let copy = dir.0.join("Bản sao.xlsx");
+    let mut writer = session();
+    set(&mut writer, "17");
+    assert!(
+        writer
+            .execute("file.saveAs", path(&source))
+            .outcome
+            .is_complete()
+    );
+    let original = std::fs::read(&source).unwrap();
+    let mut options = std::fs::OpenOptions::new();
+    options.read(true).write(true);
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        options.share_mode(1);
+    }
+    let lock = options.open(&source).unwrap();
+    #[cfg(not(windows))]
+    lock.try_lock().unwrap();
+    assert!(cmd::file::needs_read_only(&source).unwrap());
+    let mut s = session();
+    set(&mut s, "5");
+    let before = s.active_document().unwrap().content_snapshot();
+    let count = s.documents().count();
+    let result = s.execute("file.open", path(&source));
+    assert!(!result.outcome.is_complete());
+    assert!(
+        result
+            .format(&vietcell_i18n::Catalogue::vietnamese().unwrap())
+            .text
+            .contains("chỉ đọc")
+    );
+    assert!(std::sync::Arc::ptr_eq(
+        &before,
+        &s.active_document().unwrap().content_snapshot()
+    ));
+    assert_eq!(s.documents().count(), count);
+    let result = s.execute(
+        "file.open",
+        path(&source).with("readOnly", ParamValue::Logical(true)),
+    );
+    assert!(result.outcome.is_complete(), "{result:?}");
+    assert_eq!(value(&s), Value::Number(17.0));
+    assert!(s.active_document().unwrap().file().unwrap().read_only);
+    assert!(s.active_document().unwrap().file().unwrap().path.is_none());
+    drop(lock);
+    set(&mut s, "23");
+    assert!(
+        !s.execute(
+            "file.saveAs",
+            path(&source).with("allowConversion", ParamValue::Logical(true))
+        )
+        .outcome
+        .is_complete()
+    );
+    let alias = dir.0.join(".").join("Có khóa.xlsx");
+    assert!(
+        !s.execute(
+            "file.saveAs",
+            path(&alias).with("allowConversion", ParamValue::Logical(true))
+        )
+        .outcome
+        .is_complete()
+    );
+    assert_eq!(std::fs::read(&source).unwrap(), original);
+    assert!(
+        s.execute(
+            "file.saveAs",
+            path(&copy).with("allowConversion", ParamValue::Logical(true))
+        )
+        .outcome
+        .is_complete()
+    );
+    assert!(!s.active_document().unwrap().file().unwrap().read_only);
+    assert_ne!(std::fs::read(&copy).unwrap(), original);
+}
+#[test]
+fn read_only_imports_cannot_overwrite_their_source_through_export() {
+    let dir = Directory::new();
+    let source = dir.0.join("Nguồn chỉ đọc.csv");
+    let target = dir.0.join("Bản xuất.csv");
+    let mut s = session();
+    std::fs::write(&source, "001;Nguyễn Thị Ánh").unwrap();
+    let original = std::fs::read(&source).unwrap();
+    assert!(
+        s.execute(
+            "file.open",
+            path(&source).with("readOnly", ParamValue::Logical(true))
+        )
+        .outcome
+        .is_complete()
+    );
+    assert!(
+        !s.execute("file.exportCsv", path(&source))
+            .outcome
+            .is_complete()
+    );
+    assert_eq!(std::fs::read(&source).unwrap(), original);
+    assert!(
+        s.execute("file.exportCsv", path(&target))
+            .outcome
+            .is_complete()
+    );
+    std::fs::remove_file(&source).unwrap();
+    assert!(
+        !s.execute("file.exportCsv", path(&source))
+            .outcome
+            .is_complete()
+    );
+    assert!(!source.exists());
+}
+#[test]
 fn format_listing_matches_import_only_save_refusals() {
     let dir = Directory::new();
     let mut s = session();
@@ -169,6 +341,11 @@ fn open_edit_save_undo_and_conversion_keep_original_bytes_until_explicitly_conve
             .is_complete()
     );
     assert_eq!(bytes, std::fs::read(&target).unwrap());
+    assert!(
+        s.execute("document.close", ParamValues::new())
+            .outcome
+            .is_complete()
+    );
     assert!(s.execute("file.open", path(&target)).outcome.is_complete());
     assert_eq!(value(&s), Value::text("Nguyễn Vũ Huy"));
     set(&mut s, "8,75");
@@ -195,6 +372,14 @@ fn open_edit_save_undo_and_conversion_keep_original_bytes_until_explicitly_conve
     );
     assert_eq!(value(&s), Value::text("Nguyễn Vũ Huy"));
     assert!(s.active_document().unwrap().is_modified());
+    assert!(
+        s.execute(
+            "document.close",
+            ParamValues::new().with("decision", ParamValue::Choice("discard".into()))
+        )
+        .outcome
+        .is_complete()
+    );
     assert!(s.execute("file.open", path(&target)).outcome.is_complete());
     assert_eq!(value(&s), Value::Number(8.75));
 }
@@ -683,6 +868,11 @@ fn csv_formula_interpretation_is_explicit_and_does_not_evaluate_or_resolve_links
         w.detail_key
             .starts_with("Formula interpretation was enabled")
     }));
+    assert!(
+        s.execute("document.close", ParamValues::new())
+            .outcome
+            .is_complete()
+    );
     let result = s.execute("file.open", params);
     assert!(result.outcome.is_complete());
     assert!(

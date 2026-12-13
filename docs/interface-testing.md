@@ -161,6 +161,10 @@ The file ribbon dispatches real commands through an injected native picker:
 `reaches_file_open`, `reaches_file_save`, `reaches_file_save_as`, and
 `reaches_file_export_csv` check imported values and the bytes written on disk.
 `cancelling_native_path_selection_keeps_changes_and_creates_no_file` checks cancellation.
+`reopening_csv_in_the_interface_keeps_edits_and_skips_a_second_import` checks activation,
+document count and retained edits through the same path picker. `read_only_open_can_cancel_then_import_and_save_to_a_different_file`
+cancels a read-only offer, accepts a second offer, imports with typing options and saves edits
+to another path while preserving the source.
 `csv_export_options_write_chosen_unicode_encoding_bom_and_separator` chooses UTF-16BE,
 BOM and comma through the actual controls and checks bytes, reimport and the shared report.
 `csv_export_legacy_failure_preserves_file_and_can_retry_with_utf8` checks a located unrepresentable-letter

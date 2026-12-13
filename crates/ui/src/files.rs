@@ -137,6 +137,7 @@ impl PdfExport {
 
 pub struct Import {
     path: PathBuf,
+    read_only: bool,
     locale: Option<vietcell_i18n::Locale>,
     encoding: &'static str,
     delimiter: &'static str,
@@ -167,6 +168,7 @@ impl Import {
         };
         let mut result = Self {
             path,
+            read_only: false,
             locale,
             encoding: "auto",
             delimiter,
@@ -180,9 +182,14 @@ impl Import {
         result.reload();
         result
     }
+    pub fn with_read_only(mut self, read_only: bool) -> Self {
+        self.read_only = read_only;
+        self
+    }
     fn params(&self) -> vietcell_engine::cmd::ParamValues {
         use vietcell_engine::cmd::{ParamValue, ParamValues};
         ParamValues::new()
+            .with("readOnly", ParamValue::Logical(self.read_only))
             .with("path", ParamValue::Text(self.path.display().to_string()))
             .with("encoding", ParamValue::Choice(self.encoding.to_owned()))
             .with("delimiter", ParamValue::Choice(self.delimiter.to_owned()))

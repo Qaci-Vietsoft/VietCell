@@ -394,6 +394,9 @@ pub trait Workspace {
     fn file(&self) -> Option<&crate::session::FileInfo> {
         None
     }
+    fn document_for_source(&self, _path: &std::path::Path) -> Option<crate::session::DocumentId> {
+        None
+    }
     fn locale(&self) -> Option<&crate::locale::Selection> {
         None
     }

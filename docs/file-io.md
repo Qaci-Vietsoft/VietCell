@@ -19,5 +19,23 @@ an interruption between staged-file verification and commit, then checks the old
 and a subsequent successful replacement. Read-only and missing-directory command tests also
 check unchanged document values, selection, history and saved state.
 
-Damaged-file recovery, periodic recovery records, locked-file read-only mode and case-collision
-confirmation remain under implementation. This page does not claim those mechanisms exist.
+Opening an already-open canonical path activates its existing document without reading or
+replacing its contents. This preserves unsaved edits, selection, history and document count,
+including CSV and other imports with no XLSX save path. Relative aliases and symbolic links
+resolve through the filesystem. A successful Save As updates the document's source identity.
+
+Before a new open, the engine checks write permissions and probes an exclusive OS lock without
+waiting or changing bytes, using [`File::try_lock`](https://doc.rust-lang.org/std/fs/struct.File.html#method.try_lock).
+An inaccessible write handle or busy lock produces a failure without a document; the interface
+offers a read-only copy or cancellation. Automation must supply `readOnly=true` explicitly.
+The probe is released immediately; advisory locks depend on other applications participating,
+and a lock that also denies reading can prevent even a read-only import.
+
+A read-only copy retains its canonical source separately from its unset save path. It can be
+edited in memory, but Save and data exports refuse that source even after the OS lock is released
+or the original file is removed. Save As to another path creates a normal editable document.
+Read-only CSV keeps the usual encoding and column-type preview before opening. Tests exercise
+actual native locking/sharing, source aliases, explicit opt-in, UI cancellation and Save As.
+
+Damaged-file recovery, periodic recovery records and case-collision confirmation remain under
+implementation. This page does not claim those mechanisms exist.

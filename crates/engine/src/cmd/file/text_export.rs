@@ -116,6 +116,9 @@ pub(super) fn run(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         .extension()
         .and_then(|e| e.to_str())
         .unwrap_or_default();
+    if let Some(failed) = refuse_read_only_destination(w, path) {
+        return failed;
+    }
     if !extension.eq_ignore_ascii_case("csv") && !extension.eq_ignore_ascii_case("tsv") {
         return Outcome::failed(t!("Choose a .csv or .tsv file for text export"));
     }

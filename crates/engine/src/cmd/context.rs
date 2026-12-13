@@ -65,6 +65,14 @@ impl Workspace for Context<'_> {
     fn file(&self) -> Option<&crate::session::FileInfo> {
         self.doc().and_then(Document::file)
     }
+    fn document_for_source(&self, path: &std::path::Path) -> Option<DocumentId> {
+        self.state.documents.iter().find_map(|(id, doc)| {
+            doc.file
+                .as_ref()
+                .filter(|f| f.source_path.as_deref() == Some(path))
+                .map(|_| *id)
+        })
+    }
     fn locale(&self) -> Option<&crate::locale::Selection> {
         self.state.locale.as_ref()
     }

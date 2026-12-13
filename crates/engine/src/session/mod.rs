@@ -69,6 +69,9 @@ pub struct Document {
 
 #[derive(Clone, Debug)]
 pub struct FileInfo {
+    /// Canonical source identity also survives a data import whose save path is unset.
+    pub source_path: Option<std::path::PathBuf>,
+    pub read_only: bool,
     pub path: Option<std::path::PathBuf>,
     pub original: Option<Arc<[u8]>>,
     pub requires_conversion: bool,

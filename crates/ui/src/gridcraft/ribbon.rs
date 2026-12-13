@@ -159,13 +159,11 @@ const HOME: &[Control] = &[
         Eraser
     ),
     control!(t!("Editing"), "home.clear", t!("Clear"), Eraser),
-    control!(
-        t!("Editing"),
-        "data.sort",
-        t!("Sort and filter"),
-        SortFilter
-    ),
+    control!(t!("Editing"), "data.sort", t!("Sort rows"), SortFilter),
     control!(t!("Editing"), "edit.find", t!("Find"), Find),
+    control!(t!("Editing"), "edit.findAll", t!("Find all"), Find),
+    control!(t!("Editing"), "edit.replace", t!("Replace"), Find),
+    control!(t!("Editing"), "edit.fill", t!("Fill series"), FillDown),
 ];
 const INSERT: &[Control] = &[
     control!(

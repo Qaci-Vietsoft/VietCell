@@ -19,6 +19,31 @@ pub struct Binding {
 }
 pub const BINDINGS: &[Binding] = &[
     Binding {
+        command: "edit.findAll",
+        label: t!("Find all"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "edit.replace",
+        label: t!("Replace"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "edit.fill",
+        label: t!("Fill series"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "data.sort",
+        label: t!("Sort rows"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "data.removeDuplicates",
+        label: t!("Remove duplicates"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
         command: "file.recoveryRecord",
         label: t!("Record recovery copy"),
         kind: PathKind::FileMenu,

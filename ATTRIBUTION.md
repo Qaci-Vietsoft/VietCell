@@ -765,3 +765,10 @@ Recovery scheduling was reviewed against GridCraft `crates/ui-egui/src/app/files
 VietCell retains its command boundary and uses separate per-user recovery records,
 checked native snapshots and instance leases; automatic recovery never overwrites
 the source workbook. The inspected source hashes are in `third_party/gridcraft/sources.json`.
+### Home and Data dialog reference
+
+The Find/Replace, Sort and Data forms in GridCraft's `crates/ui-egui/src/dialogs/`
+were reviewed at the pinned MIT revision. VietCell reuses its existing ported ribbon widgets
+and retains its own schema-derived forms and command parameters. The one-time initial field
+focus follows GridCraft's Find form; dialog error/partial-outcome handling remains VietCell code.
+Canonical source hashes are recorded in `third_party/gridcraft/sources.json`.

@@ -53,3 +53,6 @@ mod clipboard;
 
 #[cfg(test)]
 mod recovery;
+
+#[cfg(test)]
+mod editing_tools;

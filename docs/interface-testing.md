@@ -271,6 +271,20 @@ Separate shell logic tests exercise the timer without painting, focus loss and e
 uncommitted editor draft. Recovery uses read-only document/storage access and `execute_for`,
 which enters the same registry validation and transaction path as `execute`.
 
+`reaches_edit_find_all` searches Vietnamese names without accents and preserves workbook content.
+`find_all_formula_search_keeps_failed_parameters_and_retries_from_the_dialog` retains an unmatched
+query, switches to stored-formula search and retries without changing calculated values.
+`reaches_edit_replace` replaces multiple text cells and undoes the whole replacement once.
+`replace_shortcut_can_remove_text_and_escape_cancels_without_changing_the_sheet` exercises Ctrl+H,
+empty replacement, an explicit search range and Escape cancellation.
+`partial_replace_closes_after_a_real_edit_and_preserves_formula_cells_and_one_step_undo` checks
+the partial outcome, retained formula results, dialog closure and a single undo.
+`reaches_edit_fill` extends two numeric seeds from the dialog and undoes all added cells.
+`reaches_data_sort` preserves a header, sorts Vietnamese names and keeps row values together.
+`reaches_data_remove_duplicates` explicitly chooses comparison columns and a header, ignores case,
+keeps Vietnamese accent distinctions and undoes the row compaction. These controls are activated
+through AccessKit focus and Enter; Apply is also confirmed by keyboard.
+
 ## Checked by hand
 No automated test in this repository covers these. A contributor changing the interface is
 responsible for them.

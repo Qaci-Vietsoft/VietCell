@@ -29,6 +29,7 @@
     "Horizontal ribbon overflow retains upstream arrow and per-tab offset behaviour",
     "Style vocabulary and interning shared at VietCell core layer for model and file codecs",
     "Selected defined-name and R1C1 validation adapted to VietCell typed commands; calculation uses pinned backend crates rather than copied application state",
-    "Selected XLSX formula-spelling helpers and future-function table; LET/LAMBDA parameters, spill and implicit-intersection operators convert at the VietCell file boundary"
+    "Selected XLSX formula-spelling helpers and future-function table; LET/LAMBDA parameters, spill and implicit-intersection operators convert at the VietCell file boundary",
+    "Row and column metadata: sparse line storage with optional sizes and a hidden flag adapted as a design; VietCell stores why a line is hidden on the line, so clearing a filter cannot reveal a row hidden by hand. No source file copied, so no hash is listed"
   ]
 }

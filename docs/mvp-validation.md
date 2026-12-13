@@ -4,9 +4,10 @@ Verified locally on Windows. This records a working milestone, not completion of
 
 The completed CSV checkpoint of `cargo xtask ci` passes all ten gates: formatting, Clippy, workspace tests, layers, dependency and
 asset provenance, glyph coverage, guarded lints, command boundaries, reachability and translations.
-The text export checkpoint executes 1,099 tests including doctests, with no ignored tests or
-skipped CI gates (`plan/mvp-text-export-ci.log`). The IO/PDF wasm build also passes at this revision
-(`plan/mvp-text-export-wasm.log`).
+The open-state checkpoint executes 1,105 tests including doctests, with no ignored tests or
+skipped CI gates (`plan/mvp-open-state-ci.log`). The byte codecs last passed their IO/PDF wasm
+build at the text-export checkpoint (`plan/mvp-text-export-wasm.log`); open-state changes affect
+the native engine and UI only.
 The registry has 75 commands and 65 demonstrated interface bindings; three absences are deliberate
 history controls and seven remain owed by named changes. Vietnamese coverage is 100 percent.
 
@@ -55,6 +56,13 @@ UTF-16 reopens even with CJK text or a surrogate pair split by the sniff prefix.
 name cells and preserve existing files, document state and history. AccessKit tests choose actual
 encoding/BOM/separator controls, cancel and retry failed legacy output as UTF-8. The export does
 not recalculate formulas or mark the workbook saved. The broader File WBS row remains partial.
+
+Already-open canonical paths now activate the existing document, preserving unsaved content,
+selection and undo without reimporting. Source identity also covers CSV imports that have no
+XLSX save path. Real OS lock/sharing tests require explicit read-only opt-in; GUI tests cancel,
+accept, import and save a copy to another path. Save and data exports refuse the read-only source
+even after its lock is released or its file is removed. A successful Save As detaches the copy.
+All 32 interface file tests pass, including reopening without a second import or lost edits.
 
 Hosted Linux and Windows checks pass for column-control commit `b1fd525` in
 [QACI CI run 49053239196](https://github.com/Qaci-Vietsoft/VietCell/actions/runs/49053239196).

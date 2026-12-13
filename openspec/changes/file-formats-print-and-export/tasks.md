@@ -167,7 +167,7 @@
   abnormal exit leads to a listed offer with last-record times, declining retains the data for the
   documented period, a normal save clears the record, and nothing is written beside the user's
   file.
-- [ ] 6.5 Implement already-open and locked-file handling in
+- [x] 6.5 Implement already-open and locked-file handling in
   `crates/engine/src/io/open_state.rs`; verify reopening activates the existing document with no
   second copy, and a locked file is reported with a read-only option.
 - [ ] 6.6 Implement platform path handling in `crates/engine/src/io/paths.rs`; verify a save and

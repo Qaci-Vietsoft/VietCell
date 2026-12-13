@@ -370,7 +370,10 @@ impl Shell {
             self.template = Some("gradebook");
             return;
         }
-        if matches!(command, "page.setup" | "row.format" | "column.format") {
+        if matches!(
+            command,
+            "page.setup" | "edit.fill" | "data.removeDuplicates" | "row.format" | "column.format"
+        ) {
             self.sheet_dialog = sheet_tabs::Dialog::new(command, &self.session, &self.catalogue);
             return;
         }
@@ -490,6 +493,10 @@ impl Shell {
                     }
                     if modifiers.command && key == Key::F {
                         self.invoke_control("edit.find");
+                        continue;
+                    }
+                    if modifiers.command && key == Key::H {
+                        self.invoke_control("edit.replace");
                         continue;
                     }
                     if key == Key::F2 || key == Key::Enter {
@@ -825,14 +832,31 @@ impl Shell {
                 if let Some(command) = self.sheet_dialog.as_ref().map(|d| d.command) {
                     match params {
                         Ok(params) => {
-                            if self.execute(command, params) {
+                            let before =
+                                self.session.active_document().map(|d| d.content_snapshot());
+                            let complete = self.execute(command, params);
+                            let partial_change =
+                                self.last.as_ref().is_some_and(|result| {
+                                    matches!(result.outcome, cmd::Outcome::Partial { .. })
+                                }) && before.zip(self.session.active_document()).is_some_and(
+                                    |(before, after)| !before.same_content(after.content()),
+                                );
+                            if complete || partial_change {
                                 self.sheet_dialog = None;
                                 self.sync_editor();
                                 self.grid.reveal = true;
+                            } else if let Some(result) = &self.last
+                                && let Some(dialog) = &mut self.sheet_dialog
+                            {
+                                dialog.report(result.clone());
                             }
                         }
                         Err(error) => {
-                            self.last = Some(CommandOutcome::parameter_error(error));
+                            let result = CommandOutcome::parameter_error(error);
+                            if let Some(dialog) = &mut self.sheet_dialog {
+                                dialog.report(result.clone());
+                            }
+                            self.last = Some(result);
                         }
                     }
                 }

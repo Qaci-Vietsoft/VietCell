@@ -63,6 +63,12 @@ Formula copies preserve formulas and adjust relative references, including mixed
 Copying a complete dynamic array recreates its children. Cutting formula cells is refused.
 HTML clipboard styles, cut/move reference rewriting and cross-date-system paste remain pending.
 
+Home now exposes Find all (including stored-formula search), Replace with Ctrl+H, Fill series
+and Sort rows. Data exposes the deduplication form with explicit comparison columns and header
+choice. All use their existing headless commands, with retained fields after errors and one undo
+for edits. Sort/deduplication move notes and hyperlinks with rows; sort adjusts moved formula
+references. Blocks intersecting array results are refused unchanged. See [editing tools](editing-tools.md).
+
 
 Home also copies formatting from a named source cell onto the selection, clears formatting
 while retaining values, and fills values and styles to the right. These edits support undo.
@@ -141,7 +147,7 @@ characters, including the entire Vietnamese precomposed block and decomposed mar
 
 `cargo xtask ci --no-skips` checks formatting, clippy, tests, layers, provenance, glyphs,
 guarded lints, command boundaries, feature reachability and translations. The full Windows
-File/recovery milestone run passes all ten checks (1,133 tests including doctests). Package mutation smoke runs in CI; an extended 10,000-case campaign also passes. Truncated ZIP/XML errors report byte positions without altering the current document. CSV quote, delimiter, mixed-line-ending and hostile-input cases also pass through IO, engine and interface tests. UI tests drive controls through AccessKit and compare two drawings;
+Home/Data milestone run passes all ten checks (1,147 tests including doctests). Package mutation smoke runs in CI; an extended 10,000-case campaign also passes. Truncated ZIP/XML errors report byte positions without altering the current document. CSV quote, delimiter, mixed-line-ending and hostile-input cases also pass through IO, engine and interface tests. UI tests drive controls through AccessKit and compare two drawings;
 engine tests cover selection consistency, undo and translated failures.
 
 The foundation checklist is 44/44 and the initial runnable-shell checklist is 39/39. The
@@ -155,7 +161,7 @@ UTF-16LE/BE, Windows-1258, TCVN3 and VNI with an overridable detection estimate,
 identifier preservation and cell-specific decoding warnings. The same import runs from Data.
 
 CEL-01.1, CEL-01.4, CEL-02.1, CEL-02.2, CEL-02.3, CEL-02.5, CEL-02.6, CEL-03.7,
-CEL-03.8, CEL-06.1, CEL-06.3 and CEL-06.5 are partial, with
+CEL-03.8, CEL-06.1, CEL-06.3, CEL-06.5, CEL-07.2 and CEL-07.3 are partial, with
 source/test evidence in the scope JSON. XLS/XLSB import is now implemented with explicit
 conversion warnings; classic notes exchange text, author, visibility and geometry through XLSX.
 Full ODS fidelity, advanced CSV typing, row/column operations, full formula conformance and Vietnamese function

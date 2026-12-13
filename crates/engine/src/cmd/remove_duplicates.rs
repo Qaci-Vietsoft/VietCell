@@ -163,6 +163,13 @@ fn remove_duplicates(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let Some(sheet) = book.sheet_named(&selection.sheet) else {
         return Outcome::failed(t!("No worksheet is available"));
     };
+    if super::row_tools::intersects_array(sheet, block) {
+        return Outcome::Unsupported {
+            what: t!(
+                "This block intersects an array result. Choose a block outside the array before reordering rows."
+            ),
+        };
+    }
 
     // Read every row first. Deciding what to keep while writing would compare some rows against
     // rows that had already moved.
@@ -212,9 +219,11 @@ fn remove_duplicates(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let remaining = kept.len();
     let mut updates: Vec<(CellAddr, Cell)> = Vec::new();
     let mut moved_formulas = 0usize;
+    let mut permutation = std::collections::BTreeMap::new();
 
     for (offset, (from_row, line)) in kept.into_iter().enumerate() {
         let to_row = first_row.saturating_add(offset as u32);
+        permutation.insert(from_row, to_row);
         let shift = i64::from(to_row) - i64::from(from_row);
         for (index, mut cell) in line.into_iter().enumerate() {
             let column = block.left_column().saturating_add(index as u32);
@@ -270,6 +279,9 @@ fn remove_duplicates(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     };
     if let Err(e) = sheet.cells.write_batch(updates) {
         return Outcome::failed(e.to_string());
+    }
+    if let Err(e) = super::row_tools::move_annotations(sheet, block, first_row, &permutation) {
+        return Outcome::failed(e);
     }
 
     let mut warnings = vec![outcome::Warning::about(

@@ -223,9 +223,16 @@
         "crates/engine/src/cmd/workbook.rs",
         "crates/ui/tests/it/home.rs",
         "crates/engine/src/cmd/formula.rs",
-        "crates/engine/tests/formulas.rs"
+        "crates/engine/tests/formulas.rs",
+        "crates/ui/tests/it/editing_tools.rs",
+        "apps/vietcell-cli/tests/editing_tools.rs",
+        "crates/engine/src/cmd/find.rs",
+        "crates/engine/src/cmd/fill.rs",
+        "crates/engine/src/cmd/sort.rs",
+        "crates/engine/tests/row_tools.rs",
+        "docs/editing-tools.md"
       ],
-      "implementation_note": "Fill down/right adjusts formula references; AutoSum inserts totals without overwriting content. Clear and active-sheet Find next work; search optionally ignores Vietnamese accents. Sort/filter, Find by formula and workbook-wide search remain pending."
+      "implementation_note": "Fill down/right and AutoSum are joined by Home Find all, formula-source search, Replace (Ctrl+H), four-direction series fill and multi-key Vietnamese sorting with explicit header/expansion choices. UI/CLI use the same registry commands; edits undo once and partial replacement warnings are retained. Row tools move notes/links and adjust moved formulas; array intersections are refused unchanged. Filters and workbook-wide search remain pending."
     },
     {
       "id": "CEL-02.7",
@@ -493,8 +500,17 @@
       "source_marker": "C+V",
       "release": "MVP",
       "priority": "Must",
-      "status": "planned",
-      "evidence": []
+      "status": "partial",
+      "evidence": [
+        "crates/engine/src/cmd/sort.rs",
+        "crates/engine/src/cmd/row_tools.rs",
+        "crates/engine/tests/sort.rs",
+        "crates/engine/tests/row_tools.rs",
+        "crates/ui/tests/it/editing_tools.rs",
+        "apps/vietcell-cli/tests/editing_tools.rs",
+        "docs/editing-tools.md"
+      ],
+      "implementation_note": "Multi-key ascending/descending sorting, explicit range expansion, header preservation and active-locale Vietnamese alphabet ordering are available in Home/Data and CLI. Tests preserve row values, notes and links, adjust relative formulas and undo once. Array-result intersections are explicitly unsupported. Colour/custom-list/personal-name sorting and ordinary/advanced filters remain pending."
     },
     {
       "id": "CEL-07.3",
@@ -504,8 +520,17 @@
       "source_marker": "C",
       "release": "MVP",
       "priority": "Must",
-      "status": "planned",
-      "evidence": []
+      "status": "partial",
+      "evidence": [
+        "crates/engine/src/cmd/remove_duplicates.rs",
+        "crates/engine/src/cmd/row_tools.rs",
+        "crates/engine/tests/remove_duplicates.rs",
+        "crates/engine/tests/row_tools.rs",
+        "crates/ui/tests/it/editing_tools.rs",
+        "apps/vietcell-cli/tests/editing_tools.rs",
+        "docs/editing-tools.md"
+      ],
+      "implementation_note": "Remove duplicates now has a Data dialog for range, comparison columns and header, backed by the same CLI command. It ignores case while preserving Vietnamese accent and type distinctions, compacts survivors with notes/links and adjusted relative formulas, and undoes as one edit. Array-result intersections are refused unchanged. Text to Columns and pattern-based filling remain pending."
     },
     {
       "id": "CEL-08.1",

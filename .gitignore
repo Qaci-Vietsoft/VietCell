@@ -2,6 +2,8 @@ target/
 plan/
 .claude/
 .cursor/
+__pycache__/
+*.py[cod]
 
 # What a failed drawing comparison leaves behind for inspection. The recordings themselves are
 # committed; these three are produced by a run and must not be.

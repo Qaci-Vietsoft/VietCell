@@ -1,0 +1,35 @@
+name: Cache maintenance
+
+on:
+  schedule:
+    - cron: "23 2 * * *"
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Delete stale generated caches (otherwise show the plan)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: write
+  pull-requests: read
+
+concurrency:
+  group: cache-maintenance
+  cancel-in-progress: false
+
+jobs:
+  prune:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Keep active PRs and recent main build caches
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRUNE_APPLY: ${{ github.event_name == 'schedule' || inputs.apply }}
+        run: python tools/ci/cache_maintenance.py

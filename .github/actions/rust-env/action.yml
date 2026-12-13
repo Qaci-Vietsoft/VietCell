@@ -1,0 +1,48 @@
+name: Rust environment
+description: Install the pinned compiler and restore an OS/profile-scoped cache.
+inputs:
+  cache-profile:
+    description: native, wasm or none
+    default: native
+outputs:
+  cache-key:
+    description: Exact key for an optional successful-main cache save.
+    value: ${{ steps.cache.outputs.cache-primary-key }}
+  cache-hit:
+    description: Whether the exact key was restored.
+    value: ${{ steps.cache.outputs.cache-hit }}
+runs:
+  using: composite
+  steps:
+    - name: Install pinned Rust
+      id: info
+      shell: python
+      env:
+        CACHE_PROFILE: ${{ inputs.cache-profile }}
+      run: |
+        import os, pathlib, subprocess, tomllib
+        channel = tomllib.loads(pathlib.Path("rust-toolchain.toml").read_text())["toolchain"]["channel"]
+        profile = os.environ["CACHE_PROFILE"]
+        if profile not in ("native", "wasm", "none"):
+            raise ValueError("unsupported cache profile")
+        subprocess.run(["rustup", "toolchain", "install", channel, "--profile", "minimal", "--component", "rustfmt,clippy"], check=True)
+        subprocess.run(["rustc", "--version"], check=True)
+        revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+        prefix = f"ci-v4-{profile}-{os.environ['RUNNER_OS']}-{os.environ['RUNNER_ARCH']}-rust-{channel}"
+        legacy = f"{os.environ['RUNNER_OS']}-rust-{channel}-cargo-v3-" if profile == "native" else "ci-no-legacy-wasm-"
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+            output.write(f"prefix={prefix}\nrevision={revision}\nlegacy={legacy}\n")
+    - name: Restore Rust cache
+      if: inputs.cache-profile != 'none'
+      id: cache
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ~/.cargo/registry
+          ~/.cargo/git
+          target
+        key: ${{ steps.info.outputs.prefix }}-${{ hashFiles('Cargo.lock', '**/Cargo.toml', 'rust-toolchain.toml', '.cargo/config*') }}-${{ steps.info.outputs.revision }}
+        restore-keys: |
+          ${{ steps.info.outputs.prefix }}-${{ hashFiles('Cargo.lock', '**/Cargo.toml', 'rust-toolchain.toml', '.cargo/config*') }}-
+          ${{ steps.info.outputs.prefix }}-
+          ${{ steps.info.outputs.legacy }}

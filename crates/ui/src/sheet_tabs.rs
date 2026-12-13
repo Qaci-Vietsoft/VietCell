@@ -190,6 +190,10 @@ impl Dialog {
         let modal = egui::Modal::new(Id::unique("sheet-dialog")).show(ctx, |ui| {
             ui.set_min_width(360.0);
             ui.heading(cat.translate(self.label));
+            if matches!(self.command, "row.format" | "column.format") {
+                let limit = if self.command == "row.format" { vietcell_model::lines::MAX_ROW_HEIGHT } else { vietcell_model::lines::MAX_COL_WIDTH };
+                ui.label(t!(cat, "Use row ranges like 2:5, column ranges like B:D, or cell ranges. Separate areas with commas. Sizes use the spreadsheet locale: zero hides, 1 to {limit} pixels sets a size. Empty keeps existing sizes.", limit=limit).text);
+            }
             if matches!(self.command, "formula.defineName" | "formula.deleteName") {
                 ui.label(t!(cat, "Select a name to load its definition"));
                 egui::ScrollArea::vertical()
@@ -440,6 +444,11 @@ fn choice_label<'a>(cat: &'a Catalogue, command: &str, field: &str, value: &'a s
     match (command, field, value) {
         ("sheet.visibility", "state", "visible") => t!(cat, "Visible"),
         ("sheet.visibility", "state", "hidden") => t!(cat, "Hidden"),
+        ("row.format" | "column.format", "visibility", "keep") => {
+            t!(cat, "Keep current visibility")
+        }
+        ("row.format" | "column.format", "visibility", "hidden") => t!(cat, "Hidden"),
+        ("row.format" | "column.format", "visibility", "visible") => t!(cat, "Visible"),
         ("formula.calculationMode", "mode", "manual") => t!(cat, "Manual calculation"),
         ("formula.calculationMode", "mode", "automatic") => t!(cat, "Automatic calculation"),
         ("page.setup", "orientation", "portrait") => t!(cat, "Portrait"),

@@ -149,6 +149,8 @@ const HOME: &[Control] = &[
     control!(t!("Cells"), "sheet.copy", t!("Duplicate sheet"), Copy),
     control!(t!("Cells"), "sheet.delete", t!("Remove sheet"), Delete),
     control!(t!("Cells"), "sheet.rename", t!("Change sheet name"), Format),
+    control!(t!("Cells"), "row.format", t!("Format rows"), Format),
+    control!(t!("Cells"), "column.format", t!("Format columns"), Format),
     control!(t!("Editing"), "home.autoSum", t!("Auto sum"), Sum),
     control!(t!("Editing"), "home.fillDown", t!("Fill down"), FillDown),
     control!(t!("Editing"), "home.fillRight", t!("Fill right"), FillDown),

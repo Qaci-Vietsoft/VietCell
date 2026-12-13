@@ -370,7 +370,7 @@ impl Shell {
             self.template = Some("gradebook");
             return;
         }
-        if command == "page.setup" {
+        if matches!(command, "page.setup" | "row.format" | "column.format") {
             self.sheet_dialog = sheet_tabs::Dialog::new(command, &self.session, &self.catalogue);
             return;
         }

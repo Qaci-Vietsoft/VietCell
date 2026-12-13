@@ -19,6 +19,16 @@ pub struct Binding {
 }
 pub const BINDINGS: &[Binding] = &[
     Binding {
+        command: "row.format",
+        label: t!("Format rows"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "column.format",
+        label: t!("Format columns"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
         command: "file.recoveryRecord",
         label: t!("Record recovery copy"),
         kind: PathKind::FileMenu,

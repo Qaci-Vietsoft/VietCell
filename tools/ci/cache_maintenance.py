@@ -15,7 +15,7 @@ def deletion_plan(caches, open_prs):
         if pull and int(pull[1]) not in open_prs:
             delete.add(cache["id"])
         if ref == "refs/heads/main":
-            match = re.match(r"ci-v4-(native|wasm)-(Linux|Windows)-", key)
+            match = re.match(r"ci-v4-(native|wasm|release)-(Linux|Windows)-", key)
             if match:
                 groups.setdefault(match.groups(), []).append(cache)
     for (profile, _os), entries in groups.items():

@@ -72,14 +72,50 @@ def published(release, tag, revision):
     return True
 
 
-def resolve(repository, tag, dry_run, request=api):
+def reusable_package(repository, tag, revision, request):
+    """Promote a successful main rehearsal's exact artifact; never rebuild it for the tag."""
+    query = urlencode({"branch": "main", "head_sha": revision, "status": "success", "event": "workflow_dispatch", "per_page": 100})
+    runs = request(f"repos/{repository}/actions/workflows/release.yml/runs?{query}")["workflow_runs"]
+    for candidate in runs:
+        run_id = int(candidate["id"])
+        run = request(f"repos/{repository}/actions/runs/{run_id}")
+        if (run.get("path") != ".github/workflows/release.yml" or run.get("head_sha") != revision
+                or run.get("event") != "workflow_dispatch" or run.get("head_branch") != "main"
+                or run.get("head_repository", {}).get("full_name") != repository
+                or run.get("status") != "completed" or run.get("conclusion") != "success"):
+            continue
+        jobs = request(f"repos/{repository}/actions/runs/{run_id}/jobs?per_page=100")["jobs"]
+        if not any(job.get("name") == "deliver" and job.get("status") == "completed"
+                   and job.get("conclusion") == "success" for job in jobs):
+            continue
+        artifacts = request(f"repos/{repository}/actions/runs/{run_id}/artifacts?per_page=100")["artifacts"]
+        pattern = re.escape(f"VietCell-release-{tag}-{revision}-") + r"[0-9]+"
+        for artifact in sorted(artifacts, key=lambda item: item["id"], reverse=True):
+            if (re.fullmatch(pattern, artifact["name"]) and not artifact["expired"]
+                    and re.fullmatch(r"sha256:[0-9a-f]{64}", artifact.get("digest") or "")):
+                return str(artifact["id"]), str(run_id)
+    return "", ""
+
+
+def ci_evidence(repository, revision, run_id, request):
+    run_id = int(run_id)
+    run = request(f"repos/{repository}/actions/runs/{run_id}")
+    if run.get("path") != ".github/workflows/ci.yml":
+        return False
+    jobs = request(f"repos/{repository}/actions/runs/{run_id}/jobs?per_page=100")["jobs"]
+    return eligible(run, revision, repository, jobs)
+
+
+def resolve(repository, tag, dry_run, request=api, candidate_revision=None):
     base_version, prerelease = version(tag)
     revision = tag_revision(repository, tag, request)
     exists = revision is not None
     if revision is None:
         if not dry_run:
             raise ValueError("Create the version tag on a verified main commit before publishing.")
-        revision = request(f"repos/{repository}/branches/main")["commit"]["sha"]
+        revision = candidate_revision or request(f"repos/{repository}/branches/main")["commit"]["sha"]
+    if not re.fullmatch(r"[0-9a-f]{40}", revision):
+        raise ValueError("The release source must be an exact commit SHA.")
     comparison = request(f"repos/{repository}/compare/{revision}...main")
     if comparison.get("status") not in ("ahead", "identical"):
         raise ValueError("The release commit must belong to main history.")
@@ -93,11 +129,7 @@ def resolve(repository, tag, dry_run, request=api):
     ci_run = None
     for candidate in candidates:
         run_id = int(candidate["id"])
-        run = request(f"repos/{repository}/actions/runs/{run_id}")
-        if run.get("path") != ".github/workflows/ci.yml":
-            continue
-        jobs = request(f"repos/{repository}/actions/runs/{run_id}/jobs?per_page=100")["jobs"]
-        if eligible(run, revision, repository, jobs):
+        if ci_evidence(repository, revision, run_id, request):
             ci_run = run_id
             break
     if ci_run is None:
@@ -106,8 +138,11 @@ def resolve(repository, tag, dry_run, request=api):
     if tag_revision(repository, tag, request) != (revision if exists else None):
         raise ValueError("The release tag changed during verification.")
     release = request(f"repos/{repository}/releases/tags/{quote(tag, safe='')}", missing=True)
+    already = published(release, tag, revision)
+    artifact_id, artifact_run_id = ("", "") if already else reusable_package(repository, tag, revision, request)
     return {"tag": tag, "revision": revision, "prerelease": prerelease, "tag_exists": exists,
-            "ci_run_id": ci_run, "already_published": published(release, tag, revision)}
+            "ci_run_id": ci_run, "already_published": already,
+            "artifact_id": artifact_id, "artifact_run_id": artifact_run_id}
 
 
 def main():
@@ -117,7 +152,8 @@ def main():
     if event not in ("push", "workflow_dispatch"):
         raise SystemExit("Release accepts version tag pushes or manual dispatch only.")
     dry_run = event == "workflow_dispatch" and os.environ.get("DRY_RUN") == "true"
-    plan = resolve(os.environ["GITHUB_REPOSITORY"], os.environ["RELEASE_TAG"], dry_run)
+    plan = resolve(os.environ["GITHUB_REPOSITORY"], os.environ["RELEASE_TAG"], dry_run,
+                   candidate_revision=os.environ["GITHUB_SHA"] if dry_run else None)
     if event == "push" and (os.environ["GITHUB_REF"] != "refs/tags/" + plan["tag"]
                             or os.environ["GITHUB_SHA"] != plan["revision"]):
         raise SystemExit("The tag push must match the verified release commit.")

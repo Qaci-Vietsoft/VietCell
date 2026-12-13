@@ -67,15 +67,19 @@ def main():
     parser.add_argument("--directory", type=Path, required=True)
     parser.add_argument("--tag", required=True)
     parser.add_argument("--revision", required=True)
-    parser.add_argument("--ci-run-id", type=int, required=True)
+    parser.add_argument("--ci-run-id", type=int)
     parser.add_argument("--check-manifest", action="store_true")
     args = parser.parse_args()
-    manifest = verify(args.directory, args.tag, args.revision, args.ci_run_id)
     path = args.directory / names(args.tag)[2]
     if args.check_manifest:
-        if json.loads(path.read_text(encoding="utf-8")) != manifest:
+        expected = json.loads(path.read_text(encoding="utf-8"))
+        manifest = verify(args.directory, args.tag, args.revision, expected["ci_run_id"])
+        if expected != manifest:
             raise SystemExit("Release manifest differs from the verified artifact.")
     else:
+        if not args.ci_run_id or args.ci_run_id < 1:
+            parser.error("--ci-run-id is required when creating a manifest")
+        manifest = verify(args.directory, args.tag, args.revision, args.ci_run_id)
         path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(manifest, indent=2))
 

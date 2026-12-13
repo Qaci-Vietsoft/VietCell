@@ -17,6 +17,12 @@ flowchart LR
   Gate --> Merge[Maintainer or agent merges the checked head]
   Merge --> Main[CI on main]
   Main --> Preview[Separate Windows preview, CLI demo and checksums]
+  Main --> Rehearse[Optional versioned release rehearsal]
+  Rehearse --> Artifact[Verified optimized Windows artifact]
+  Tag[Version tag on a verified main commit] --> Release[Release resolver]
+  Artifact --> Release
+  Release --> Draft[Complete draft with ZIP, checksum and manifest]
+  Draft --> Publish[GitHub Release or pre-release]
 ```
 
 `ci.yml` runs on PR updates, main pushes, merge groups and manual dispatch. New PR commits cancel
@@ -37,6 +43,9 @@ cancelled/failed PRs no longer create immutable partial snapshots. During migrat
 can restore an existing v3 cache. Daily maintenance removes caches of closed PRs, retains two
 recent main native snapshots per OS and one wasm snapshot, and retires a legacy main cache only
 after the same OS has a successful v4 native replacement. Unrecognized branch caches are retained.
+Release builds use a separate `release` cache containing `target/release` rather than native test
+outputs. A rehearsal dispatched from main saves a shared snapshot; maintenance keeps one release
+snapshot per OS. Tag runs restore the default-branch cache and do not save isolated tag snapshots.
 Manual maintenance defaults to a dry run:
 
 ```powershell
@@ -55,6 +64,56 @@ an older CI cannot cancel the current verified package. Main is checked again af
 Artifacts include the source SHA, notices, CLI demo, sample workbook and SHA-256 checksums;
 retention is 14 days. Failed UI comparisons remain available
 for seven days. This is preview distribution; `BUILD-INFO.json` keeps `mvp_complete=false`.
+
+## Versioned CD
+
+`Release` publishes portable Windows x64 packages when a SemVer tag is pushed. Examples:
+`v0.1.0-rc.1` creates a GitHub pre-release; `v0.1.0` creates a regular release. Both desktop and
+CLI package versions must match the tag's base version (or its exact prerelease version).
+Tags with leading-zero numeric identifiers or build metadata are rejected.
+
+Release verification is independent of current main: an older commit is eligible if it belongs
+to main history and that exact SHA has successful same-repository main `ci.yml` evidence with
+`ci-gate` passed. PR/fork evidence, unrelated workflows, moving tags and missing gates fail before
+building. CI is not repeated for a version tag. If a tag arrives while main CI is still running,
+the workflow fails with an instruction to rerun after CI completes.
+
+For the fastest delivery, rehearse the candidate **after main CI passes**, then push a tag to
+the same revision. Manual dispatch runs from main and defaults to `dry_run=true`; a missing tag
+then means the current main candidate. Dry runs create neither a tag nor a GitHub Release.
+
+```powershell
+gh workflow run release.yml --repo Qaci-Vietsoft/VietCell --ref main -f tag=v0.1.0-rc.1 -f dry_run=true
+# After the rehearsal passes, tag its recorded source SHA, not a later main revision.
+git tag -a v0.1.0-rc.1 <verified-source-sha> -m 'VietCell v0.1.0-rc.1'
+git push upstream refs/tags/v0.1.0-rc.1
+```
+
+A successful rehearsal builds only the desktop and CLI with `cargo build --locked --release
+-p vietcell -p vietcell-cli`, runs the actual CLI demo, checks notices and all binary/ZIP hashes,
+and uploads a versioned artifact and source/CI manifest for 30 days. The tag workflow selects an
+unexpired successful same-repository main rehearsal for that exact tag and SHA, downloads it by
+artifact ID, verifies its digest and rechecks its contents and original CI run. Promotion skips
+the Windows build. If no suitable artifact remains, the workflow builds and verifies it once.
+The fast development preview remains separate and is never promoted as an optimized release.
+
+Only the delivery job has `contents: write`; source checkouts do not persist credentials. Files
+are uploaded to a draft, existing asset names are accepted only when size and SHA-256 match, and
+the draft becomes public after all three assets and the tag/CI evidence are checked again.
+Release notes include source, CI evidence, package checksum and generated changes. Prereleases
+do not replace the latest stable release. Completed published versions are skipped on rerun;
+conflicting or incomplete published releases are refused rather than overwritten.
+
+If an upload fails, use **Re-run failed jobs**, which reuses the successful package artifact and
+resumes matching draft assets. Do not rebuild and clobber a partial draft: ZIP timestamps can
+change its digest. A rerun with conflicting bytes stops and leaves the draft unchanged.
+For manual publication after a tag already exists, dispatch `Release` on main with the exact tag
+and `dry_run=false`. Tags created by another workflow's `GITHUB_TOKEN` do not trigger a push run;
+that workflow must explicitly dispatch `Release` instead.
+
+These packages use Cargo's optimized release profile but still carry `mvp_complete=false`.
+Publishing a version does not certify all WBS/MVP work complete. Installers, code signing and
+in-app automatic updates are outside this portable package delivery workflow.
 
 Local equivalents:
 

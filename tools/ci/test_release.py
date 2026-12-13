@@ -10,7 +10,8 @@ import unittest
 import zipfile
 
 from release_package import verify
-from release_policy import marker, names, published, resolve, version
+from release_policy import marker, names, published, resolve, reusable_package, version
+from publish_release import deliver, expected_assets
 
 REPO = "Qaci-Vietsoft/VietCell"
 SHA = "a" * 40
@@ -46,6 +47,8 @@ class Evidence:
             return {"content": base64.b64encode(cargo).decode()}
         if "/workflows/ci.yml/runs?" in endpoint:
             return {"workflow_runs": [{"id": 7}]}
+        if "/workflows/release.yml/runs?" in endpoint:
+            return {"workflow_runs": []}
         if "/jobs?" in endpoint:
             return {"jobs": copy.deepcopy(self.jobs)}
         if "/actions/runs/" in endpoint:
@@ -78,6 +81,16 @@ class ReleaseEvidence(unittest.TestCase):
         self.assertFalse(resolve(REPO, TAG, True, evidence)["tag_exists"])
         with self.assertRaises(ValueError):
             resolve(REPO, TAG, False, evidence)
+
+    def test_main_advancing_during_a_rehearsal_does_not_change_the_selected_source(self):
+        evidence = Evidence()
+        evidence.sha = None
+        def advanced_main(endpoint, **kwargs):
+            if endpoint.endswith("/branches/main"):
+                return {"commit": {"sha": "b" * 40}}
+            return evidence(endpoint, **kwargs)
+        plan = resolve(REPO, TAG, True, advanced_main, candidate_revision=SHA)
+        self.assertEqual(plan["revision"], SHA)
 
     def test_unmerged_or_diverged_commits_cannot_release(self):
         for status in ("behind", "diverged"):
@@ -121,6 +134,29 @@ class ReleaseEvidence(unittest.TestCase):
             candidate[field] = value
             with self.subTest(field=field), self.assertRaises(ValueError):
                 published(candidate, TAG, SHA)
+
+    def test_only_verified_unexpired_same_tag_and_source_rehearsal_can_be_promoted(self):
+        run = {"path": ".github/workflows/release.yml", "head_sha": SHA, "event": "workflow_dispatch",
+               "head_branch": "main", "head_repository": {"full_name": REPO}, "status": "completed", "conclusion": "success"}
+        artifact = {"id": 9, "name": f"VietCell-release-{TAG}-{SHA}-1", "expired": False, "digest": "sha256:" + "c" * 64}
+        gate = {"name": "deliver", "status": "completed", "conclusion": "success"}
+        def request(endpoint):
+            if "/workflows/" in endpoint:
+                return {"workflow_runs": [{"id": 8}]}
+            if "/jobs?" in endpoint:
+                return {"jobs": [gate]}
+            if "/artifacts?" in endpoint:
+                return {"artifacts": [artifact]}
+            return run
+        self.assertEqual(reusable_package(REPO, TAG, SHA, request), ("9", "8"))
+        for obj, field, value in ((artifact, "expired", True), (artifact, "name", "wrong-version"),
+                                  (run, "head_sha", "b" * 40), (gate, "conclusion", "skipped"),
+                                  (run, "head_repository", {"full_name": "fork/repo"})):
+            original = obj[field]
+            obj[field] = value
+            with self.subTest(field=field):
+                self.assertEqual(reusable_package(REPO, TAG, SHA, request), ("", ""))
+            obj[field] = original
 
 
 def fixture(directory, change=None, corrupt_checksum=False, unsafe=False):
@@ -182,6 +218,99 @@ class ReleaseArtifact(unittest.TestCase):
             fixture(directory, lambda info: info["binaries"].update({"vietcell.exe": "0" * 64}))
             with self.assertRaises(ValueError):
                 verify(directory, TAG, SHA, 7)
+
+
+class ReleaseServer:
+    def __init__(self, directory):
+        self.evidence = Evidence()
+        self.release = None
+        self.mutations = []
+        self.directory = directory
+
+    def request(self, endpoint, method="GET", data=None, **kwargs):
+        if method == "POST":
+            self.mutations.append("POST")
+            self.release = {**data, "id": 17, "html_url": "https://example.test/release", "assets": []}
+            return copy.deepcopy(self.release)
+        if method == "PATCH":
+            self.mutations.append("PATCH")
+            if len(self.release["assets"]) != 3:
+                raise AssertionError("Publishing before every asset is uploaded")
+            self.release.update(data)
+            return copy.deepcopy(self.release)
+        if "/releases/" in endpoint:
+            return copy.deepcopy(self.release)
+        return self.evidence(endpoint, **kwargs)
+
+    def upload(self, arguments):
+        self.mutations.append("upload")
+        self.assert_upload(arguments)
+        name = Path(arguments[4]).name
+        metadata = expected_assets(self.directory, TAG)[name]
+        self.release["assets"].append({"name": name, "state": "uploaded", **metadata})
+
+    @staticmethod
+    def assert_upload(arguments):
+        if arguments[:4] != ["gh", "release", "upload", TAG] or "--clobber" in arguments:
+            raise AssertionError("Unexpected upload or overwrite")
+
+
+class ReleaseDelivery(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.directory = Path(self.temp.name)
+        fixture(self.directory)
+        manifest = verify(self.directory, TAG, SHA, 7)
+        (self.directory / names(TAG)[2]).write_text(json.dumps(manifest), encoding="utf-8")
+        self.server = ReleaseServer(self.directory)
+
+    def deliver(self, dry_run=False, upload=None):
+        return deliver(REPO, self.directory, TAG, SHA, dry_run, self.server.request, upload or self.server.upload)
+
+    def test_dry_run_verifies_everything_without_tag_release_or_asset_writes(self):
+        self.server.evidence.sha = None
+        self.assertTrue(self.deliver(dry_run=True)["dry_run"])
+        self.assertEqual(self.server.mutations, [])
+        self.assertIsNone(self.server.release)
+        self.assertIsNone(self.server.evidence.sha)
+
+    def test_release_publishes_only_after_all_assets_and_repeat_is_read_only(self):
+        self.assertFalse(self.deliver()["already_published"])
+        self.assertEqual(self.server.mutations, ["POST", "upload", "upload", "upload", "PATCH"])
+        self.assertTrue(self.server.release["prerelease"])
+        self.assertEqual(self.server.release["make_latest"], "false")
+        self.server.mutations.clear()
+        self.assertTrue(self.deliver()["already_published"])
+        self.assertEqual(self.server.mutations, [])
+
+    def test_partial_upload_retries_use_the_same_artifact_and_keep_the_existing_asset(self):
+        def interrupted(arguments):
+            self.server.upload(arguments)
+            raise RuntimeError("Simulated interrupted upload")
+        with self.assertRaises(RuntimeError):
+            self.deliver(upload=interrupted)
+        self.assertTrue(self.server.release["draft"])
+        self.assertEqual(len(self.server.release["assets"]), 1)
+        self.deliver()
+        self.assertEqual(self.server.mutations.count("POST"), 1)
+        self.assertEqual(self.server.mutations.count("upload"), 3)
+        self.assertFalse(self.server.release["draft"])
+
+    def test_conflicting_asset_or_moving_tag_never_publishes(self):
+        self.server.release = {"id": 17, "draft": True, "body": marker(SHA), "assets": [
+            {"name": names(TAG)[0], "state": "uploaded", "digest": "sha256:" + "0" * 64, "size": 1}]}
+        with self.assertRaises(ValueError):
+            self.deliver()
+        self.assertEqual(self.server.mutations, [])
+        self.server.release = None
+        def moved(arguments):
+            self.server.upload(arguments)
+            self.server.evidence.sha = "b" * 40
+        with self.assertRaises(ValueError):
+            self.deliver(upload=moved)
+        self.assertNotIn("PATCH", self.server.mutations)
+        self.assertTrue(self.server.release["draft"])
 
 
 if __name__ == "__main__":

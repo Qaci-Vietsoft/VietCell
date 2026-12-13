@@ -3975,6 +3975,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "vietcell-functions"
+version = "0.1.0"
+dependencies = [
+ "vietcell-core",
+ "vietcell-i18n",
+]
+
+[[package]]
 name = "vietcell-i18n"
 version = "0.1.0"
 dependencies = [

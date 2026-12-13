@@ -1,6 +1,6 @@
 # Demo progress
 
-Verified file/CSV/PDF milestone locally on Windows, 2026-12-12. The complete requested scope remains the 48 rows in
+File/CSV/PDF milestone verified locally on Windows. The complete requested scope remains the 48 rows in
 [`reference/cel-demo-scope.json`](reference/cel-demo-scope.json). A source marker in that list
 is not evidence that a feature has been implemented here.
 
@@ -132,7 +132,7 @@ characters, including the entire Vietnamese precomposed block and decomposed mar
 
 `cargo xtask ci --no-skips` checks formatting, clippy, tests, layers, provenance, glyphs,
 guarded lints, command boundaries, feature reachability and translations. The full Windows
-File/CSV/PDF milestone run passes all ten checks (1,075 tests including doctests). Package mutation smoke runs in CI; an extended 10,000-case campaign also passes. Truncated ZIP/XML errors report byte positions without altering the current document. CSV quote, delimiter, mixed-line-ending and hostile-input cases also pass through IO, engine and interface tests. UI tests drive controls through AccessKit and compare two drawings;
+File/CSV/PDF milestone run passes all ten checks (1,082 tests including doctests). Package mutation smoke runs in CI; an extended 10,000-case campaign also passes. Truncated ZIP/XML errors report byte positions without altering the current document. CSV quote, delimiter, mixed-line-ending and hostile-input cases also pass through IO, engine and interface tests. UI tests drive controls through AccessKit and compare two drawings;
 engine tests cover selection consistency, undo and translated failures.
 
 The foundation checklist is 44/44 and the initial runnable-shell checklist is 39/39. The

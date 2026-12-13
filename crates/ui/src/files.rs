@@ -139,6 +139,7 @@ pub struct Import {
     encoding: &'static str,
     delimiter: &'static str,
     all_text: bool,
+    interpret_formulas: bool,
     column_types: std::collections::BTreeMap<usize, &'static str>,
     first_column: usize,
     first_column_text: String,
@@ -168,6 +169,7 @@ impl Import {
             encoding: "auto",
             delimiter,
             all_text: false,
+            interpret_formulas: false,
             column_types: Default::default(),
             first_column: 1,
             first_column_text: "1".into(),
@@ -183,6 +185,10 @@ impl Import {
             .with("encoding", ParamValue::Choice(self.encoding.to_owned()))
             .with("delimiter", ParamValue::Choice(self.delimiter.to_owned()))
             .with("allText", ParamValue::Logical(self.all_text))
+            .with(
+                "interpretFormulas",
+                ParamValue::Logical(self.interpret_formulas),
+            )
             .with(
                 "columnTypes",
                 ParamValue::Text(
@@ -234,6 +240,9 @@ impl Import {
                 }); choosing_options|=picker.inner.is_some(); picker.response.labelled_by(label.id);
             });
             changed|=ui.checkbox(&mut self.all_text,t!(cat,"Import every column as text")).changed();
+            ui.add_enabled_ui(!self.all_text,|ui|{
+                changed|=ui.checkbox(&mut self.interpret_formulas,t!(cat,"Interpret formulas in automatic columns (without calculating)")).changed();
+            });
             match &self.preview{
                 Ok(preview)=>{
                     ui.label(t!(cat,"Detected {encoding}; {rows} rows and {columns} columns",encoding=preview.encoding,rows=preview.row_count,columns=preview.columns).text);

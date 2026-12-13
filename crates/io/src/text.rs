@@ -2,6 +2,7 @@
 mod check;
 mod decoding;
 mod detect;
+mod formulas;
 mod legacy;
 mod parse;
 mod tables;
@@ -9,6 +10,7 @@ mod typing;
 use crate::{Error, FileCell, FileSheet, FileWorkbook, MAX_CELLS, ReadResult, SheetState};
 pub use decoding::{DecodedText, MAX_DECODING_ERRORS, decode_with_warnings};
 pub use detect::{EncodingDetection, detect_encoding};
+pub use formulas::candidate as formula_candidate;
 use std::collections::BTreeMap;
 pub use typing::{ColumnType, MAX_TYPING_WARNINGS};
 use vietcell_core::{

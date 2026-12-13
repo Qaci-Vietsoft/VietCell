@@ -42,7 +42,7 @@ pub(super) fn field(
     }
     let digits = source.bytes().all(|b| b.is_ascii_digit());
     // Even an explicit numeric choice must not silently round an identifier.
-    if (digits && source.len() > 15) || source.starts_with(['=', '@']) {
+    if (digits && source.len() > 15) || super::formulas::literal_input(source) {
         return Some(text(source, kind != ColumnType::Auto));
     }
     if kind == ColumnType::Auto && digits && source.len() > 1 && source.starts_with('0') {

@@ -1,11 +1,11 @@
 # MVP implementation evidence
 
-Verified on Windows, 2026-12-12. This records a working milestone, not completion of all MVP rows.
+Verified locally on Windows. This records a working milestone, not completion of all MVP rows.
 
 The completed CSV checkpoint of `cargo xtask ci` passes all ten gates: formatting, Clippy, workspace tests, layers, dependency and
 asset provenance, glyph coverage, guarded lints, command boundaries, reachability and translations.
-The column-typing checkpoint executes 1,075 tests including doctests, with no ignored tests or
-skipped CI gates (`plan/mvp-column-ci.log`). The IO/PDF wasm build also passes at this revision.
+The formula import checkpoint executes 1,082 tests including doctests, with no ignored tests or
+skipped CI gates (`plan/mvp-csv-formula-ci.log`). The IO/PDF wasm build also passes at this revision.
 The registry has 75 commands and 65 demonstrated interface bindings; three absences are deliberate
 history controls and seven remain owed by named changes. Vietnamese coverage is 100 percent.
 
@@ -40,9 +40,15 @@ retain preview controls when columns are skipped. AccessKit tests select actual 
 reach column 17 through a bounded preview window. The 512 KiB declaration budget accepts choices
 for all 16,384 source columns. Preview scrollbars reserve stable space when a separator changes.
 
-Hosted Linux and Windows checks pass for command/locale commit `736c8df` in
-[QACI CI run 48984285732](https://github.com/Qaci-Vietsoft/VietCell/actions/runs/48984285732).
-This hosted result precedes the per-column GUI controls; those have the local checkpoint above.
+Formula-looking text stays inert by default. The optional checkbox/command flag parses automatic
+columns without calculation or link resolution, reports the opt-in and preserves invalid syntax
+as exact text with cell warnings. Tests retain blank cached results for arithmetic, random and
+hyperlink formulas, preserve explicit column types, bound candidates at 10,000 and verify that
+an explicit later recalculation produces the expected value. Input files stay unchanged.
+
+Hosted Linux and Windows checks pass for column-control commit `b1fd525` in
+[QACI CI run 49053239196](https://github.com/Qaci-Vietsoft/VietCell/actions/runs/49053239196).
+This hosted result precedes formula opt-in; that addition has the local checkpoint above.
 
 The first CSV CI attempt hit Windows disk-space error 112. After explicit user authorization,
 the Cargo dry run was checked to contain only generated paths under this workspace's

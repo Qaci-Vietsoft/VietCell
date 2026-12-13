@@ -1,4 +1,5 @@
 //! Filesystem transactions belong here; codecs only receive bytes.
+mod text_formulas;
 mod text_options;
 use super::*;
 use crate::session::{FileInfo, Selection};
@@ -459,7 +460,13 @@ pub fn preview_text_window(
     let bytes = read_file(Path::new(path.value())).map_err(|e| e.to_string())?;
     let options = text_options::options(&p, Some(locale))?;
     let imported = text::read_with_details(&bytes, &options).map_err(|e| e.to_string())?;
-    let (read, encoding, separator) = (imported.read, imported.encoding, imported.separator);
+    let (mut read, encoding, separator) = (imported.read, imported.encoding, imported.separator);
+    if p.logical("interpretFormulas")
+        .map_err(|e| e.to_string())?
+        .value()
+    {
+        text_formulas::interpret(&mut read, &options).map_err(|e| e.to_string())?;
+    }
     let sheet = read
         .workbook
         .sheets
@@ -478,12 +485,18 @@ pub fn preview_text_window(
                 .get_mut(cell.address.row() as usize - 1)
                 .and_then(|r| r.get_mut(column))
         {
-            *field = vietcell_model::display::value(
-                &cell.value,
-                read.workbook.styles.get(cell.style).num_fmt.as_str(),
-                read.workbook.date_system,
-                &conventions,
-            );
+            *field = match &cell.formula {
+                Some(source) => crate::calculation::display_formula(
+                    source,
+                    options.conventions.numeric.decimal == ',',
+                ),
+                None => vietcell_model::display::value(
+                    &cell.value,
+                    read.workbook.styles.get(cell.style).num_fmt.as_str(),
+                    read.workbook.date_system,
+                    &conventions,
+                ),
+            };
             if field.chars().count() > 256 {
                 *field = field.chars().take(256).collect::<String>() + "…";
             }
@@ -501,6 +514,8 @@ pub fn preview_text_window(
             .filter(|w| {
                 w.kind == vietcell_io::WarningKind::Unreadable
                     || w.detail_key == "Mixed line endings were accepted in this text file"
+                    || w.detail_key
+                        == "Formula interpretation was enabled; imported content was not evaluated"
             })
             .collect(),
         confidence: if options.encoding == text::Encoding::Auto {
@@ -545,7 +560,16 @@ fn open(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
             Ok(options) => options,
             Err(error) => return Outcome::failed(error),
         };
-        text::read(&bytes, &options).map(|r| r.0)
+        let enabled = match p.logical("interpretFormulas") {
+            Ok(enabled) => enabled.value(),
+            Err(error) => return failure(error),
+        };
+        text::read(&bytes, &options).and_then(|(mut read, _, _)| {
+            if enabled {
+                text_formulas::interpret(&mut read, &options)?;
+            }
+            Ok(read)
+        })
     };
     let mut input = match result {
         Ok(r) => r,
@@ -882,6 +906,12 @@ const OPEN: &[ParamSpec] = &[
         "allText",
         ParamKind::Logical,
         t!("Import every column as text"),
+        "false",
+    ),
+    ParamSpec::optional(
+        "interpretFormulas",
+        ParamKind::Logical,
+        t!("Interpret formulas in automatic columns (without calculating)"),
         "false",
     ),
     ParamSpec::optional(

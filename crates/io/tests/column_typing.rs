@@ -164,3 +164,30 @@ fn forced_text_stays_exact_and_warning_allocation_is_bounded() {
         Err(Error::Limit("10000 column typing warnings"))
     ));
 }
+
+#[test]
+fn formula_candidates_are_borrowed_only_from_unforced_automatic_text() {
+    let value = Value::text("=SUM(1;2)");
+    assert_eq!(
+        text::formula_candidate(&value, ColumnType::Auto, false),
+        Some("SUM(1;2)")
+    );
+    for kind in [
+        ColumnType::Text,
+        ColumnType::Number,
+        ColumnType::Date(DateOrder::DayMonthYear),
+        ColumnType::Skip,
+    ] {
+        assert!(text::formula_candidate(&value, kind, false).is_none());
+    }
+    assert!(text::formula_candidate(&value, ColumnType::Auto, true).is_none());
+    assert!(text::formula_candidate(&Value::Number(3.0), ColumnType::Auto, false).is_none());
+    assert!(
+        text::formula_candidate(
+            &Value::text("https://example.invalid"),
+            ColumnType::Auto,
+            false
+        )
+        .is_none()
+    );
+}

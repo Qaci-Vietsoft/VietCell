@@ -656,6 +656,187 @@ fn preview_windows_reach_late_columns_and_accept_choices_for_the_full_sheet_widt
     assert_eq!(preview.columns, 20);
     assert!(preview.rows.iter().flatten().all(String::is_empty));
 }
+
+#[test]
+fn csv_formula_interpretation_is_explicit_and_does_not_evaluate_or_resolve_links() {
+    use vietcell_model::cells::CellContent;
+    let dir = Directory::new();
+    let target = dir.0.join("Formulas.tsv");
+    let source = "=SUM(1;2)\t=RAND()\t=cmd|' /C calc'!A1\thttps://example.invalid\t=HYPERLINK(\"https://example.invalid\";\"mở\")";
+    std::fs::write(&target, source).unwrap();
+    let params = path(&target).with("delimiter", ParamValue::Choice("tab".into()));
+    let mut s = session();
+    assert!(s.execute("file.open", params.clone()).outcome.is_complete());
+    assert_eq!(value(&s), Value::text("=SUM(1;2)"));
+    let params = params.with("interpretFormulas", ParamValue::Logical(true));
+    let preview = cmd::file::preview_text(&params).unwrap();
+    assert!(
+        preview
+            .rows
+            .first()
+            .unwrap()
+            .first()
+            .unwrap()
+            .starts_with("=SUM(")
+    );
+    assert!(preview.warnings.iter().any(|w| {
+        w.detail_key
+            .starts_with("Formula interpretation was enabled")
+    }));
+    let result = s.execute("file.open", params);
+    assert!(result.outcome.is_complete());
+    assert!(
+        result
+            .format(&vietcell_i18n::Catalogue::vietnamese().unwrap())
+            .warnings
+            .iter()
+            .any(|w| w.contains("chưa được tính toán"))
+    );
+    let book = s
+        .active_document()
+        .unwrap()
+        .content()
+        .as_any()
+        .downcast_ref::<Workbook>()
+        .unwrap();
+    let sheet = book.sheets().first().unwrap();
+    for address in ["A1", "B1", "E1"] {
+        let CellContent::Formula { cached, .. } =
+            &sheet.cells.get(address.parse().unwrap()).content
+        else {
+            panic!("opt-in must parse a formula");
+        };
+        assert_eq!(cached, &Value::Blank, "import must not evaluate {address}");
+    }
+    assert_eq!(
+        sheet.cells.get("C1".parse().unwrap()).cached_value(),
+        &Value::text("=cmd|' /C calc'!A1")
+    );
+    assert_eq!(
+        sheet.cells.get("D1".parse().unwrap()).cached_value(),
+        &Value::text("https://example.invalid")
+    );
+    assert!(sheet.hyperlinks.is_empty());
+    assert_eq!(std::fs::read_to_string(&target).unwrap(), source);
+    assert_eq!(std::fs::read_dir(&dir.0).unwrap().count(), 1);
+}
+
+#[test]
+fn csv_formula_interpretation_respects_forced_column_types() {
+    use vietcell_model::cells::CellContent;
+    let dir = Directory::new();
+    let target = dir.0.join("Forced.tsv");
+    std::fs::write(&target, "=1+2").unwrap();
+    for (name, extra) in [
+        ("allText", ParamValue::Logical(true)),
+        ("textColumns", ParamValue::Text("1".into())),
+        ("columnTypes", ParamValue::Text("1:text".into())),
+        ("columnTypes", ParamValue::Text("1:number".into())),
+    ] {
+        let params = path(&target)
+            .with("interpretFormulas", ParamValue::Logical(true))
+            .with(name, extra);
+        let mut s = session();
+        assert!(s.execute("file.open", params).outcome.is_complete());
+        assert_eq!(value(&s), Value::text("=1+2"));
+        let book = s
+            .active_document()
+            .unwrap()
+            .content()
+            .as_any()
+            .downcast_ref::<Workbook>()
+            .unwrap();
+        assert!(matches!(
+            book.sheets()
+                .first()
+                .unwrap()
+                .cells
+                .get("A1".parse().unwrap())
+                .content,
+            CellContent::Value(_)
+        ));
+    }
+}
+
+#[test]
+fn csv_formula_syntax_failures_remain_text_without_panicking() {
+    let dir = Directory::new();
+    let target = dir.0.join("Syntax.tsv");
+    for source in [
+        "=SUM(".to_owned(),
+        "=".to_owned() + &"(".repeat(300) + "1" + &")".repeat(299),
+        "=".to_owned() + &"x".repeat(8193),
+    ] {
+        std::fs::write(&target, &source).unwrap();
+        let params = path(&target).with("interpretFormulas", ParamValue::Logical(true));
+        let preview = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            cmd::file::preview_text(&params)
+        }));
+        assert!(preview.is_ok());
+        assert!(preview.unwrap().is_ok());
+        let mut s = session();
+        let result = s.execute("file.open", params);
+        assert!(result.outcome.is_complete());
+        assert_eq!(value(&s), Value::text(&source));
+        assert!(
+            result
+                .outcome
+                .warnings()
+                .iter()
+                .any(|w| w.message == "Imported formula could not be parsed; kept as text")
+        );
+    }
+}
+
+#[test]
+fn csv_formula_candidate_limit_preserves_the_open_session() {
+    let dir = Directory::new();
+    let target = dir.0.join("Many.tsv");
+    std::fs::write(
+        &target,
+        "=1\n".repeat(vietcell_engine::calculation::MAX_FORMULAS + 1),
+    )
+    .unwrap();
+    let mut s = session();
+    set(&mut s, "42");
+    let before = s.active_document().unwrap().content_snapshot();
+    let selection = s.active_document().unwrap().selection().clone();
+    let undo = s.active_document().unwrap().history().undo_len();
+    let count = s.documents().count();
+    let params = path(&target).with("interpretFormulas", ParamValue::Logical(true));
+    assert!(
+        cmd::file::preview_text(&params)
+            .err()
+            .unwrap()
+            .contains("10000")
+    );
+    assert!(!s.execute("file.open", params).outcome.is_complete());
+    let doc = s.active_document().unwrap();
+    assert!(std::sync::Arc::ptr_eq(&before, &doc.content_snapshot()));
+    assert_eq!(doc.selection(), &selection);
+    assert_eq!(doc.history().undo_len(), undo);
+    assert_eq!(s.documents().count(), count);
+    assert_eq!(value(&s), Value::Number(42.0));
+}
+
+#[test]
+fn csv_formula_is_calculated_only_after_an_explicit_command() {
+    let dir = Directory::new();
+    let target = dir.0.join("Calculate.tsv");
+    std::fs::write(&target, "=SUM(1;2)").unwrap();
+    let params = path(&target)
+        .with("delimiter", ParamValue::Choice("tab".into()))
+        .with("interpretFormulas", ParamValue::Logical(true));
+    let mut s = session();
+    assert!(s.execute("file.open", params).outcome.is_complete());
+    assert_eq!(value(&s), Value::Blank);
+    assert!(
+        s.execute("formula.recalculate", ParamValues::new())
+            .outcome
+            .is_complete()
+    );
+    assert_eq!(value(&s), Value::Number(3.0));
+}
 #[test]
 fn classroom_templates_have_real_styles_and_survive_exchange() {
     for kind in ["gradebook", "classList"] {

@@ -706,6 +706,10 @@ reference adjuster and evaluator through `crates/engine/src/calculation.rs`. Its
 commands, history and interface remain VietCell code. GridCraft UI, file services,
 automation, updater and branding are not dependencies of this calculation integration.
 
+CSV formula opt-in calls the lexer/parser and canonical printer through this adapter. The import
+does not call the evaluator or resolve links; eligibility, limits and translated reporting are
+VietCell code.
+
 `third_party/gridcraft/NOTICE-upstream` preserves the upstream notices, including the
 CLDR-derived locale data and formula aliases used by the parser dependency. This full
 upstream notice also describes material outside the selected backend; retaining it does

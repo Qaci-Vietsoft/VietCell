@@ -83,6 +83,12 @@ to NFC. Mapping sources, pinned hashes and licences live in `crates/io/src/text/
 Comma decimals and day-first dates use Vietnamese entry conventions; other sessions use their
 active locale. An `allText` override
 preserves identifiers as text. Fields beginning with `=` or `@` remain inert text.
+`interpretFormulas` is an explicit engine-side opt-in for `=` fields in automatic columns.
+The byte reader always decodes inert values; the engine then parses eligible formulas through
+the existing bounded parser, without evaluation, address resolution or external actions. Valid
+formulas have blank cached values on import; a separate recalculation can fill them. Invalid syntax stays exact
+text with a located warning. Text overrides and explicit column types take precedence, the import
+result states the opt-in, and more than 10,000 candidates fails without opening a document.
 The GUI previews ten rows and a window of sixteen columns, re-decodes after encoding/separator changes,
 and offers per-column text, number, ordered-date and skip choices. The first preview column
 can be changed to reach any source column. Leading-zero integers and digit

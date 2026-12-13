@@ -105,7 +105,7 @@
   column preserves leading zeros on Vietnamese phone numbers, nineteen-digit identifiers keep every
   digit, a day-month-year choice overrides the locale, and default typing under vi-VN reads comma
   decimals and day-first dates.
-- [ ] 4.6 Implement the no-evaluation rule and its reported opt-in in
+- [x] 4.6 Implement the no-evaluation rule and its reported opt-in in
   `crates/io/src/text/formulas.rs`; verify a field beginning with an equals sign imports as text
   by default, enabling interpretation parses it and is stated in the result, and command-like
   content causes no action.

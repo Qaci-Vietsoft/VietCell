@@ -172,6 +172,9 @@ dot decimals and month-first dates identically in the preview and the imported w
 column controls, checks exact phone/identifier text, day-first override under an English locale,
 located mismatch warnings and skipped values. `csv_preview_can_type_columns_beyond_the_first_window`
 changes the preview start, skips and restores column 17, then commits it as text without moving it.
+`csv_formula_checkbox_is_opt_in_and_imports_without_calculation` imports formula-looking text
+with defaults, explicitly enables interpretation on a second import, sees the no-evaluation
+notice, and checks that the resulting formula still has a blank cached value.
 `csv_separator_preview_reports_warnings_and_rechecks_an_override_before_commit` checks
 quoted-separator inference, a located mixed-line-ending warning, disabled import for a delimiter
 that makes quoting invalid, and re-reading after the user returns to automatic detection.

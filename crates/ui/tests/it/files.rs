@@ -283,6 +283,69 @@ fn csv_preview_can_type_columns_beyond_the_first_window() {
 }
 
 #[test]
+fn csv_formula_checkbox_is_opt_in_and_imports_without_calculation() {
+    use vietcell_model::{Workbook, cells::CellContent};
+    let dir = Directory::new();
+    let target = dir.0.join("Formula.tsv");
+    std::fs::write(&target, "=SUM(1;2)").unwrap();
+    let shell = shell_with("A1", "cũ").with_file_picker(Picker(VecDeque::from([
+        (Purpose::Open, Some(target.clone())),
+        (Purpose::Open, Some(target)),
+    ])));
+    let mut h = harness_over(shell);
+    h.set_size(egui::vec2(1400.0, 900.0));
+    h.run();
+    h.get_by_label(&label("File")).click();
+    h.run();
+    h.get_by_label(&label("Open file")).click();
+    h.run();
+    h.get_by_label(&label("Import")).click();
+    h.run();
+    assert_eq!(value_at(h.state(), "A1"), Value::text("=SUM(1;2)"));
+    h.get_by_label(&label("Open file")).click();
+    h.run();
+    h.get_by_label(&label(
+        "Interpret formulas in automatic columns (without calculating)",
+    ))
+    .click();
+    h.run();
+    assert_eq!(value_at(h.state(), "A1"), Value::text("=SUM(1;2)"));
+    h.get_by_label(&label(
+        "Formula interpretation was enabled; imported content was not evaluated",
+    ));
+    h.get_by_label(&label("Import")).click();
+    h.run();
+    assert_eq!(value_at(h.state(), "A1"), Value::Blank);
+    let book = h
+        .state()
+        .session()
+        .active_document()
+        .unwrap()
+        .content()
+        .as_any()
+        .downcast_ref::<Workbook>()
+        .unwrap();
+    assert!(matches!(
+        book.sheets()
+            .first()
+            .unwrap()
+            .cells
+            .get("A1".parse().unwrap())
+            .content,
+        CellContent::Formula { .. }
+    ));
+    assert!(
+        h.state()
+            .last_outcome()
+            .unwrap()
+            .format(&Catalogue::vietnamese().unwrap())
+            .warnings
+            .iter()
+            .any(|w| w.contains("chưa được tính toán"))
+    );
+}
+
+#[test]
 fn csv_separator_preview_reports_warnings_and_rechecks_an_override_before_commit() {
     let dir = Directory::new();
     let path = dir.0.join("Dấu phân cách.csv");

@@ -11,6 +11,10 @@ Columns are numbered from one; choices are `auto`, `text`, `number`, `date-dmy`,
 `textColumns` force text for the remaining columns. Unspecified columns follow the session's
 numeric/date conventions. A new text import uses the 1900 date system. Invalid type declarations
 fail before a document is opened; invalid values remain exact text with located warnings.
+`interpretFormulas=true` opts automatic columns into syntax parsing only. Text/number/date/skip
+choices and text overrides retain their treatment. Invalid formulas remain text with cell
+warnings, and the result reports that interpretation was enabled without evaluating the input.
+At most 10,000 formula candidates are parsed; exceeding that limit leaves the session unchanged.
 
 ```powershell
 vietcell-cli run file.open path=Class.csv delimiter=semicolon columnTypes=1:text,3:date-dmy --json

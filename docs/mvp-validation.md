@@ -11,6 +11,12 @@ tests or skipped CI gates (`plan/recovery-ci-complete.log`). The IO/PDF byte cod
 The registry has 79 commands and 69 demonstrated interface bindings; three absences are deliberate
 history controls and seven remain owed by named changes. Vietnamese coverage is 100 percent.
 
+The following Home/Data checkpoint adds ten AccessKit tests and an actual CLI script for Find all,
+Replace, Fill series, Sort and Remove duplicates. Three engine regressions verify that row
+reordering moves notes/links, shifts relative formulas, undoes the full change and refuses array
+intersections unchanged. See [editing tools](editing-tools.md). All five interface debts owed
+by `ui-shell-and-accessibility` are now demonstrated; its broader acceptance tasks remain open.
+
 `cargo build -p vietcell-io -p vietcell-pdf --target wasm32-unknown-unknown` succeeds. Neither
 byte-format crate imports filesystem/path APIs or a toolkit. Native spooler dependencies exist only
 in the two application binaries and cross the engine boundary through `print_hook::PrintService`.

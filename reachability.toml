@@ -65,4 +65,3 @@ of it would put a button on a draft nobody can read or refuse. Reachable meanwhi
 command line and an agent, which is where the drafting loop is exercised.
 """
 until = "ai-assistant"
-

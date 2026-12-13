@@ -1,5 +1,8 @@
 use crate::support::{harness_over, value_at};
-use egui_kittest::{Harness, kittest::Queryable};
+use egui_kittest::{
+    Harness,
+    kittest::{NodeT, Queryable},
+};
 use vietcell_core::value::Value;
 use vietcell_engine::{
     Session,
@@ -256,4 +259,51 @@ fn reaches_data_remove_duplicates() {
     assert_eq!(value_at(h.state(), "A4"), Value::Blank);
     undo(&mut h);
     assert_eq!(value_at(h.state(), "A3"), Value::text("HOA"));
+}
+
+#[test]
+fn sorting_a_narrow_column_waits_for_an_explicit_expansion_choice() {
+    let mut h = harness(&[
+        ("A1", "Đinh"),
+        ("B1", "row 1"),
+        ("A2", "An"),
+        ("B2", "row 2"),
+    ]);
+    open(&mut h, "Sort rows");
+    field(&mut h, "data.sort", "keys", "A:asc");
+    field(&mut h, "data.sort", "range", "A1:A2");
+    apply(&mut h);
+    assert_eq!(value_at(h.state(), "A1"), Value::text("Đinh"));
+    assert!(
+        h.query_by_role_and_label(egui::Role::TextInput, &parameter("data.sort", "keys"))
+            .is_some()
+    );
+    h.get_by_role_and_label(egui::Role::ComboBox, &parameter("data.sort", "expand"))
+        .click();
+    h.run();
+    h.get_by_label(&label("Expand to adjacent columns")).click();
+    h.run();
+    apply(&mut h);
+    assert_eq!(value_at(h.state(), "A1"), Value::text("An"));
+    assert_eq!(value_at(h.state(), "B1"), Value::text("row 2"));
+}
+
+#[test]
+fn filling_right_continues_the_vietnamese_weekday_list_across_the_week_boundary() {
+    let mut h = harness(&[("A1", "Thứ Bảy")]);
+    open(&mut h, "Fill series");
+    field(&mut h, "edit.fill", "range", "A1:D1");
+    h.get_by_role_and_label(egui::Role::ComboBox, &parameter("edit.fill", "direction"))
+        .click();
+    h.run();
+    // The ribbon also has a Fill right button; select the option exposing toggle state.
+    h.query_all_by_label(&label("Fill right"))
+        .find(|node| node.accesskit_node().toggled().is_some())
+        .unwrap()
+        .click();
+    h.run();
+    apply(&mut h);
+    assert_eq!(value_at(h.state(), "B1"), Value::text("Chủ Nhật"));
+    assert_eq!(value_at(h.state(), "C1"), Value::text("Thứ Hai"));
+    assert_eq!(value_at(h.state(), "D1"), Value::text("Thứ Ba"));
 }

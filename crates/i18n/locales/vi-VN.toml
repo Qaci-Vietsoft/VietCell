@@ -690,3 +690,6 @@
 "Rows move together inside the chosen block. Choose the key columns and whether to preserve a header; expanding a narrow selection requires your choice." = "Các hàng được di chuyển cùng nhau trong vùng đã chọn. Chọn cột sắp xếp và cách giữ hàng tiêu đề; bạn quyết định việc mở rộng vùng chọn hẹp."
 "Keep the first matching row and move later rows up within the block. Letter case is ignored, Vietnamese accents are kept. Choose the comparison columns and header before applying." = "Giữ hàng khớp đầu tiên và dồn các hàng sau lên trong vùng. Bỏ qua hoa thường, giữ phân biệt dấu tiếng Việt. Chọn các cột so sánh và hàng tiêu đề trước khi áp dụng."
 "Sort rows" = "Sắp xếp hàng"
+"The moved block leaves the grid" = "Vùng di chuyển vượt khỏi trang tính"
+"This block intersects an array result. Choose a block outside the array before reordering rows." = "Vùng này giao với kết quả mảng. Hãy chọn vùng ngoài mảng trước khi sắp xếp lại hàng."
+"A moved formula could not be adjusted; the original block was kept" = "Không thể điều chỉnh công thức khi di chuyển; vùng ban đầu được giữ nguyên"

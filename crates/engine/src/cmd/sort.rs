@@ -22,7 +22,10 @@ use vietcell_core::{
     value::Value,
 };
 use vietcell_i18n::t;
-use vietcell_model::{Workbook, cells::Cell};
+use vietcell_model::{
+    Workbook,
+    cells::{Cell, CellContent},
+};
 
 /// Rows of this many cells are the most one sort may move, so a mistaken whole-sheet selection
 /// is refused before it rewrites a million cells rather than part-way through.
@@ -238,6 +241,13 @@ fn sort(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     if first_sorted_row > block.bottom_row() {
         return Outcome::done_with(warnings);
     }
+    if super::row_tools::intersects_array(sheet, block) {
+        return Outcome::Unsupported {
+            what: t!(
+                "This block intersects an array result. Choose a block outside the array before reordering rows."
+            ),
+        };
+    }
 
     // Each row travels whole: its cells, in the block's column order, move together.
     let mut rows: Vec<(u32, Vec<Cell>)> = Vec::new();
@@ -292,13 +302,32 @@ fn sort(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     });
 
     let mut updates = Vec::with_capacity(rows.len().saturating_mul(block.column_count() as usize));
-    for (offset, (_, line)) in rows.into_iter().enumerate() {
+    let mut permutation = std::collections::BTreeMap::new();
+    let mut moved_formulas = 0usize;
+    for (offset, (from_row, line)) in rows.into_iter().enumerate() {
         let row = first_sorted_row.saturating_add(offset as u32);
-        for (index, cell) in line.into_iter().enumerate() {
+        permutation.insert(from_row, row);
+        for (index, mut cell) in line.into_iter().enumerate() {
             let column = block.left_column().saturating_add(index as u32);
             let Ok(address) = CellAddr::new(row, column) else {
                 return Outcome::failed(t!("The sorted block leaves the grid"));
             };
+            if row != from_row
+                && let CellContent::Formula { source, .. } = &cell.content
+            {
+                let shift = i64::from(row) - i64::from(from_row);
+                let Some(source) = crate::calculation::shift_formula(source, shift, 0) else {
+                    return Outcome::failed(t!(
+                        "A moved formula could not be adjusted; the original block was kept"
+                    ));
+                };
+                cell.content = CellContent::Formula {
+                    source,
+                    cached: Value::Blank,
+                    dirty: true,
+                };
+                moved_formulas += 1;
+            }
             updates.push((address, cell));
         }
     }
@@ -317,6 +346,16 @@ fn sort(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     };
     if let Err(e) = sheet.cells.write_batch(updates) {
         return Outcome::failed(e.to_string());
+    }
+    if let Err(e) = super::row_tools::move_annotations(sheet, block, first_sorted_row, &permutation)
+    {
+        return Outcome::failed(e);
+    }
+    if moved_formulas > 0 {
+        warnings.push(outcome::Warning::about(
+            t!("Formulas in the moved rows were adjusted; formulas outside the block were not"),
+            moved_formulas.to_string(),
+        ));
     }
 
     // Which alphabet was used is part of the result, not a detail: the same rows under another

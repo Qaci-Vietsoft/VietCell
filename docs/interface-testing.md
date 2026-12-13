@@ -284,6 +284,10 @@ the partial outcome, retained formula results, dialog closure and a single undo.
 `reaches_data_remove_duplicates` explicitly chooses comparison columns and a header, ignores case,
 keeps Vietnamese accent distinctions and undoes the row compaction. These controls are activated
 through AccessKit focus and Enter; Apply is also confirmed by keyboard.
+`sorting_a_narrow_column_waits_for_an_explicit_expansion_choice` preserves the original rows
+until expansion is chosen, then moves adjacent values with the sort key.
+`filling_right_continues_the_vietnamese_weekday_list_across_the_week_boundary` exercises the
+translated direction picker and the Saturday/Sunday/Monday sequence.
 
 ## Checked by hand
 No automated test in this repository covers these. A contributor changing the interface is

@@ -63,6 +63,12 @@ Formula copies preserve formulas and adjust relative references, including mixed
 Copying a complete dynamic array recreates its children. Cutting formula cells is refused.
 HTML clipboard styles, cut/move reference rewriting and cross-date-system paste remain pending.
 
+Home now exposes Find all (including stored-formula search), Replace with Ctrl+H, Fill series
+and Sort rows. Data exposes the deduplication form with explicit comparison columns and header
+choice. All use their existing headless commands, with retained fields after errors and one undo
+for edits. Sort/deduplication move notes and hyperlinks with rows; sort adjusts moved formula
+references. Blocks intersecting array results are refused unchanged. See [editing tools](editing-tools.md).
+
 
 Home also copies formatting from a named source cell onto the selection, clears formatting
 while retaining values, and fills values and styles to the right. These edits support undo.

@@ -28,6 +28,7 @@ pub mod print;
 pub mod recovery;
 pub mod registry;
 pub mod remove_duplicates;
+mod row_tools;
 pub mod sheet;
 pub mod sort;
 pub mod spec;

@@ -194,6 +194,12 @@ CI runs `cargo xtask ci --no-skips` on an Ubuntu and a Windows runner. Two platf
 checks walk directories and normalise path separators, while the project is developed on Windows
 and CI would otherwise only ever run on Linux.
 
+The compiler is pinned in `rust-toolchain.toml`. Formatting, workflow validation and CI policy
+tests run before the native matrix; a separate wasm check verifies the byte codecs. `ci-gate`
+requires all of these jobs to succeed, including both native platforms. Windows preview packaging
+runs separately after successful CI on the current main revision. See [CI/CD](ci-cd.md) for cache
+retention, artifacts and the small-PR integration process.
+
 ## Reachability
 
 Every command the registry holds must be reachable from a surface, or carry a recorded reason it

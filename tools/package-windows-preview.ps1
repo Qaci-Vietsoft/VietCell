@@ -1,5 +1,7 @@
 param(
     [string]$OutputDirectory = 'plan/releases',
+    [ValidateSet('dev', 'release')][string]$Profile = 'dev',
+    [string]$Version = '',
     [switch]$AllowDirty
 )
 $ErrorActionPreference = 'Stop'
@@ -7,6 +9,10 @@ $repoRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 Push-Location -LiteralPath $repoRoot
 try {
+    if ($Profile -eq 'release' -and $Version -notmatch '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$') {
+        throw 'Release packaging requires a version tag such as v0.1.0 or v0.1.0-rc.1.'
+    }
+    if ($Profile -eq 'dev' -and $Version) { throw 'Versioned releases require -Profile release.' }
     $revision = (git rev-parse HEAD).Trim()
     if ($LASTEXITCODE -ne 0) { throw 'Cannot identify the source revision.' }
     $dirty = [bool](git status --porcelain)
@@ -21,7 +27,8 @@ try {
     $packageRoot = Join-Path $staging 'VietCell'
     [System.IO.Directory]::CreateDirectory($packageRoot) | Out-Null
     foreach ($binary in @('vietcell.exe', 'vietcell-cli.exe')) {
-        $source = Join-Path $repoRoot ('target/debug/' + $binary)
+        $binaryProfile = if ($Profile -eq 'release') { 'release' } else { 'debug' }
+        $source = Join-Path $repoRoot ("target/$binaryProfile/" + $binary)
         if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "Build the Windows binaries first: $binary is missing." }
         Copy-Item -LiteralPath $source -Destination (Join-Path $packageRoot $binary)
     }
@@ -32,7 +39,8 @@ try {
     $fontNotices = Join-Path $packageRoot 'third_party/be-vietnam-pro'
     [System.IO.Directory]::CreateDirectory($fontNotices) | Out-Null
     Copy-Item -LiteralPath (Join-Path $repoRoot 'assets/fonts/OFL.txt') -Destination $fontNotices
-    Copy-Item -LiteralPath (Join-Path $repoRoot 'docs/windows-preview.md') -Destination (Join-Path $packageRoot 'README.md')
+    $readme = if ($Profile -eq 'release') { 'docs/windows-release.md' } else { 'docs/windows-preview.md' }
+    Copy-Item -LiteralPath (Join-Path $repoRoot $readme) -Destination (Join-Path $packageRoot 'README.md')
     Copy-Item -LiteralPath (Join-Path $repoRoot 'docs/demo-progress.md') -Destination $packageRoot
     Copy-Item -LiteralPath (Join-Path $repoRoot 'examples/demo-formulas.vcs') -Destination $packageRoot
 
@@ -66,20 +74,22 @@ try {
     $sample = Join-Path $packageRoot 'Demo.xlsx'
     if (-not (Test-Path -LiteralPath $sample -PathType Leaf)) { throw 'The demo workbook was not created.' }
     $buildInfo = [ordered]@{
-        channel = 'windows-preview'
+        channel = $(if ($Profile -eq 'release') { 'windows-release' } else { 'windows-preview' })
         commit = $revision
         dirty_worktree = $dirty
-        build_profile = 'dev (workspace opt-level 1; dependencies opt-level 2)'
+        build_profile = $(if ($Profile -eq 'release') { 'release' } else { 'dev (workspace opt-level 1; dependencies opt-level 2)' })
         mvp_complete = $false
         demo_cli_scenario_passed = $true
         binaries = @{}
     }
+    if ($Profile -eq 'release') { $buildInfo.version = $Version }
     foreach ($binary in @('vietcell.exe', 'vietcell-cli.exe')) {
         $buildInfo.binaries[$binary] = (Get-FileHash -LiteralPath (Join-Path $packageRoot $binary) -Algorithm SHA256).Hash.ToLowerInvariant()
     }
     [System.IO.File]::WriteAllText((Join-Path $packageRoot 'BUILD-INFO.json'), ($buildInfo | ConvertTo-Json -Depth 4), $utf8)
     $suffix = if ($dirty) { '-worktree' } else { '' }
-    $zipPath = Join-Path $outputRoot ("VietCell-Windows-Preview-$shortRevision$suffix.zip")
+    $zipName = if ($Profile -eq 'release') { "VietCell-$Version-Windows-x64$suffix.zip" } else { "VietCell-Windows-Preview-$shortRevision$suffix.zip" }
+    $zipPath = Join-Path $outputRoot $zipName
     Compress-Archive -LiteralPath $packageRoot -DestinationPath $zipPath -Force
     $checksum = (Get-FileHash -LiteralPath $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
     [System.IO.File]::WriteAllText(($zipPath + '.sha256'), ($checksum + '  ' + [System.IO.Path]::GetFileName($zipPath) + "`n"), $utf8)

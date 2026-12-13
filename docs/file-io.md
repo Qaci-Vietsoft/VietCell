@@ -55,7 +55,8 @@ The desktop records committed changes to a separate recovery copy every 60 secon
 (`INTERVAL_SECONDS = 60`). Losing window focus or exiting also records pending changes.
 The timer runs in the application logic callback, including when painting is suspended.
 An unfinished cell-editor draft is not committed by recovery. Unchanged documents are not
-serialized again. File > Record recovery copy forces a checkpoint before the interval is due.
+serialized again unless retention needs refreshing before expiry in a long-running session.
+File > Record recovery copy forces a checkpoint before the interval is due.
 Capturing does not recalculate, change the save path, clear the modified flag or add undo history.
 An open undo group must be finished or rolled back before capture or restore.
 
@@ -73,8 +74,9 @@ and snapshot files use private Unix modes (0700 and 0600); Windows uses inherite
 At startup, or through File > Recover unsaved work, the desktop lists inactive copies with their
 last-record times (explicitly UTC). Other running instances hold an OS lease and their copies are
 excluded. Restore opens a new modified workbook with no save path; the original path is only
-informational and is never opened, replaced or deleted by recovery. A replacement checkpoint is
-written under the restoring instance before the older copy is removed. Restoring an invalid copy
+informational and is never opened, replaced or deleted by recovery. After validation, a same-directory
+rename transfers the checkpoint to the restoring instance without copying its bytes or needing
+a spare storage slot. Restoring an invalid copy
 or failing to claim it leaves already-open workbooks, selections and undo history unchanged.
 
 Copies expire seven days after recording (`RETENTION_SECONDS = 604800`). Keep all for later or

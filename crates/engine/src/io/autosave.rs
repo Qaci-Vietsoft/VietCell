@@ -338,6 +338,37 @@ impl Store {
         info.expires_at = record::retained_until(self.now());
         self.write(&info, &bytes)
     }
+    /// Transfer a validated inactive copy without needing a spare quota slot or duplicating it.
+    pub(crate) fn claim(&self, previous: &str, next: &str) -> io::Result<Info> {
+        if self.active(previous)? {
+            return Err(io::Error::new(
+                io::ErrorKind::WouldBlock,
+                "the recovery document is still open in another session",
+            ));
+        }
+        let (file, mut info, _) = self.open(previous)?;
+        drop(file);
+        if info.expires_at < self.now() {
+            return Err(io::Error::new(
+                io::ErrorKind::NotFound,
+                "the recovery record has expired",
+            ));
+        }
+        let destination = self.path(next)?;
+        match fs::symlink_metadata(&destination) {
+            Err(e) if e.kind() == io::ErrorKind::NotFound => {}
+            Err(e) => return Err(e),
+            Ok(_) => {
+                return Err(io::Error::new(
+                    io::ErrorKind::AlreadyExists,
+                    "the recovery destination already exists",
+                ));
+            }
+        }
+        fs::rename(self.path(previous)?, destination)?;
+        info.id = next.to_owned();
+        Ok(info)
+    }
     pub(crate) fn remove(&self, id: &str) -> io::Result<()> {
         let path = self.path(id)?;
         match fs::symlink_metadata(&path) {

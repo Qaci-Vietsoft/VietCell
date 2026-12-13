@@ -2,13 +2,13 @@
 
 Verified locally on Windows. This records a working milestone, not completion of all MVP rows.
 
-The completed CSV checkpoint of `cargo xtask ci` passes all ten gates: formatting, Clippy, workspace tests, layers, dependency and
+The recovery checkpoint of `cargo xtask ci --no-skips` passes all ten gates: formatting, Clippy, workspace tests, layers, dependency and
 asset provenance, glyph coverage, guarded lints, command boundaries, reachability and translations.
-The integrated file-workflow checkpoint executes 1,111 tests including doctests, with no ignored
-tests or skipped CI gates (`plan/mvp-file-workflow-ci.log`). The byte codecs last passed their IO/PDF wasm
-build at the text-export checkpoint (`plan/mvp-text-export-wasm.log`); open-state changes affect
-the native engine and UI only.
-The registry has 75 commands and 65 demonstrated interface bindings; three absences are deliberate
+The integrated recovery checkpoint executes 1,133 Windows tests including doctests, with no ignored
+tests or skipped CI gates (`plan/recovery-ci-complete.log`). The IO/PDF byte codecs also pass
+`cargo check --locked -p vietcell-io -p vietcell-pdf --target wasm32-unknown-unknown`
+(`plan/recovery-wasm.log`).
+The registry has 79 commands and 69 demonstrated interface bindings; three absences are deliberate
 history controls and seven remain owed by named changes. Vietnamese coverage is 100 percent.
 
 `cargo build -p vietcell-io -p vietcell-pdf --target wasm32-unknown-unknown` succeeds. Neither
@@ -32,6 +32,8 @@ links, print settings, sparse axes, selection and manual calculation. AccessKit 
 Vietnamese startup offer through keyboard restoration, Later and Escape; actual CLI processes
 exercise all four commands. Documentation agreement checks the 60-second interval and
 604,800-second retention period. Unix CI additionally verifies private directory/file modes.
+Full-quota restoration atomically transfers a record without changing its bytes or needing a
+129th slot; a long-running unchanged document refreshes its snapshot before retention expires.
 Strict/Transitional XLSX fixtures retain their tested content, report their form through engine
 and actual CLI results, and have provenance, integrity and semantic round-trip gates. A corpus
 regression exposed a solid-fill color-role swap; repeated solid/patterned saves now retain colors.

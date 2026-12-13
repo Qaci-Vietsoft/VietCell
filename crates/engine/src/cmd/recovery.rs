@@ -48,6 +48,7 @@ fn capture(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     if let Some(last) = w.recovery_checkpoint() {
         if store.has_record(&last.info.id)
             && (Arc::ptr_eq(&last.content, &content) || last.content.same_content(content.as_ref()))
+            && last.info.expires_at > store.now().saturating_add(autosave::INTERVAL_SECONDS)
         {
             return Outcome::Done;
         }
@@ -148,7 +149,7 @@ fn restore(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         Ok(v) => v.value(),
         Err(e) => return failed(e),
     };
-    let (old_info, bytes) = match store.read(requested) {
+    let (_, bytes) = match store.read(requested) {
         Ok(record) => record,
         Err(e) => return failed(e),
     };
@@ -161,33 +162,21 @@ fn restore(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         Ok(id) => id,
         Err(e) => return failed(e),
     };
-    let mut info = store.info(
-        store.key(id.0),
-        old_info.title,
-        old_info.source,
-        &selection,
-        old_info.locale,
-    );
+    // One same-directory rename claims the existing validated bytes, even at full quota.
     // Keep the actual last-record time rather than pretending restore recorded newer edits.
-    info.recorded_at = old_info.recorded_at;
-    if let Err(e) = store.write(&info, &bytes) {
-        return failed(e);
-    }
+    let info = match store.claim(requested, &store.key(id.0)) {
+        Ok(info) => info,
+        Err(e) => return failed(e),
+    };
     if let Err(e) = w
         .command_mark_recovered()
         .and_then(|_| w.command_set_recovery_checkpoint(Some(Checkpoint { info, content })))
     {
         return failed(e);
     }
-    let mut warnings = vec![outcome::Warning::plain(t!(
+    let warnings = vec![outcome::Warning::plain(t!(
         "Recovered unsaved changes into a new workbook. Save a copy; the original file was not changed."
     ))];
-    if let Err(e) = store.remove(requested) {
-        warnings.push(outcome::Warning::about(
-            t!("The older recovery copy could not be removed and was retained"),
-            e.to_string(),
-        ));
-    }
     Outcome::done_with(warnings)
 }
 fn defer(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {

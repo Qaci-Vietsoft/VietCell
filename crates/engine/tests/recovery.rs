@@ -319,3 +319,100 @@ fn failed_restore_and_live_other_instances_leave_the_current_document_untouched(
         Value::text("Giữ nguyên tài liệu đang mở")
     );
 }
+
+#[test]
+fn full_recovery_storage_still_allows_restoration_without_a_spare_record() {
+    let root = Directory::new();
+    let mut writer = session(root.store());
+    for index in 0..vietcell_engine::io::autosave::MAX_RECORDS {
+        if index > 0 {
+            done(&mut writer, "file.new", ParamValues::new());
+        }
+        set(&mut writer, "A1", &format!("record {index}"));
+        done(&mut writer, "file.recoveryRecord", ParamValues::new());
+    }
+    done(&mut writer, "file.new", ParamValues::new());
+    set(&mut writer, "A1", "over quota");
+    assert!(
+        !writer
+            .execute("file.recoveryRecord", ParamValues::new())
+            .outcome
+            .is_complete()
+    );
+    drop(writer);
+    let mut reader = session(root.store());
+    let records = list(&mut reader);
+    assert_eq!(
+        records.as_array().unwrap().len(),
+        vietcell_engine::io::autosave::MAX_RECORDS
+    );
+    let id = records[0]["id"].as_str().unwrap();
+    let before = fs::read(root.0.join("recovery").join(format!("{id}.vcr"))).unwrap();
+    done(&mut reader, "file.recoveryRestore", params_id(id));
+    let checkpoint = &reader
+        .active_document()
+        .unwrap()
+        .recovery_checkpoint()
+        .unwrap()
+        .info;
+    assert_eq!(
+        fs::read(
+            root.0
+                .join("recovery")
+                .join(format!("{}.vcr", checkpoint.id))
+        )
+        .unwrap(),
+        before
+    );
+    assert!(!root.0.join("recovery").join(format!("{id}.vcr")).exists());
+    assert_eq!(
+        list(&mut reader).as_array().unwrap().len(),
+        vietcell_engine::io::autosave::MAX_RECORDS - 1
+    );
+}
+
+#[test]
+fn unchanged_unsaved_content_is_refreshed_before_retention_expires() {
+    let root = Directory::new();
+    let time = Arc::new(Time(AtomicU64::new(1_800_000_000)));
+    let mut writer = session(Store::with_clock(root.0.join("recovery"), time.clone()).unwrap());
+    set(&mut writer, "A1", "long-running unsaved workbook");
+    done(&mut writer, "file.recoveryRecord", ParamValues::new());
+    let expiry = writer
+        .active_document()
+        .unwrap()
+        .recovery_checkpoint()
+        .unwrap()
+        .info
+        .expires_at;
+    time.0.store(expiry - 30, Ordering::Relaxed);
+    done(
+        &mut writer,
+        "file.recoveryRecord",
+        ParamValues::new().with("force", ParamValue::Logical(false)),
+    );
+    assert_eq!(
+        writer
+            .active_document()
+            .unwrap()
+            .recovery_checkpoint()
+            .unwrap()
+            .info
+            .recorded_at,
+        time.now()
+    );
+    drop(writer);
+    time.0.store(expiry + 1, Ordering::Relaxed);
+    let mut reader = session(Store::with_clock(root.0.join("recovery"), time).unwrap());
+    let records = list(&mut reader);
+    assert_eq!(records.as_array().unwrap().len(), 1);
+    done(
+        &mut reader,
+        "file.recoveryRestore",
+        params_id(records[0]["id"].as_str().unwrap()),
+    );
+    assert_eq!(
+        value(&reader, "A1"),
+        Value::text("long-running unsaved workbook")
+    );
+}

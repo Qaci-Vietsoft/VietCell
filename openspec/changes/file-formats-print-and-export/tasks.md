@@ -170,7 +170,7 @@
 - [x] 6.5 Implement already-open and locked-file handling in
   `crates/engine/src/io/open_state.rs`; verify reopening activates the existing document with no
   second copy, and a locked file is reported with a read-only option.
-- [ ] 6.6 Implement platform path handling in `crates/engine/src/io/paths.rs`; verify a save and
+- [x] 6.6 Implement platform path handling in `crates/engine/src/io/paths.rs`; verify a save and
   reopen through a Vietnamese directory name with spaces succeeds with the correct stored path, a
   case-only collision on a case-insensitive filesystem requires confirmation, and an unusable path
   fails naming the reason.

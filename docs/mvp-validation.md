@@ -4,8 +4,8 @@ Verified locally on Windows. This records a working milestone, not completion of
 
 The completed CSV checkpoint of `cargo xtask ci` passes all ten gates: formatting, Clippy, workspace tests, layers, dependency and
 asset provenance, glyph coverage, guarded lints, command boundaries, reachability and translations.
-The open-state checkpoint executes 1,105 tests including doctests, with no ignored tests or
-skipped CI gates (`plan/mvp-open-state-ci.log`). The byte codecs last passed their IO/PDF wasm
+The native-path checkpoint executes 1,110 tests including doctests, with no ignored tests or
+skipped CI gates (`plan/mvp-paths-ci-verified.log`). The byte codecs last passed their IO/PDF wasm
 build at the text-export checkpoint (`plan/mvp-text-export-wasm.log`); open-state changes affect
 the native engine and UI only.
 The registry has 75 commands and 65 demonstrated interface bindings; three absences are deliberate
@@ -63,6 +63,15 @@ XLSX save path. Real OS lock/sharing tests require explicit read-only opt-in; GU
 accept, import and save a copy to another path. Save and data exports refuse the read-only source
 even after its lock is released or its file is removed. A successful Save As detaches the copy.
 All 32 interface file tests pass, including reopening without a second import or lost edits.
+
+Native-path tests save and reopen Vietnamese directories with spaces beyond 260 characters.
+Case-only replacement requires an explicit command flag and a cancellable UI confirmation on
+a case-insensitive filesystem; case-sensitive volumes create distinct files. Normal Save works
+after confirmation. Invalid names, NUL, missing parents, excessive filename length and directory
+targets produce localized failures without mutation. All 33 UI file tests pass. The first full
+path run exposed an obsolete generic CLI-error assertion; the next exposed timestamp collisions
+between parallel CLI fixture directories. Exact-path assertions and an atomic directory suffix
+fix both without skipping tests or reducing concurrency.
 
 Hosted Linux and Windows checks pass for column-control commit `b1fd525` in
 [QACI CI run 49053239196](https://github.com/Qaci-Vietsoft/VietCell/actions/runs/49053239196).

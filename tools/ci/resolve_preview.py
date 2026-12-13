@@ -47,7 +47,9 @@ def resolve(repository, event_name, event, api):
             continue
         jobs = api(f"repos/{repository}/actions/runs/{int(run_id)}/jobs?per_page=100")["jobs"]
         if eligible(run, main_sha, repository, jobs):
-            return main_sha
+            # Main may advance while the run/jobs API requests are in flight.
+            latest = api(f"repos/{repository}/branches/main")["commit"]["sha"]
+            return main_sha if latest == main_sha else None
     return None
 
 

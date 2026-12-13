@@ -54,6 +54,18 @@ class PreviewPolicy(unittest.TestCase):
             return run()
         self.assertEqual(resolve(REPO, "workflow_dispatch", {}, api), SHA)
 
+    def test_main_advancing_during_verification_does_not_publish_the_stale_run(self):
+        branch_reads = 0
+        def api(endpoint):
+            nonlocal branch_reads
+            if endpoint.endswith("/branches/main"):
+                branch_reads += 1
+                return {"commit": {"sha": SHA if branch_reads == 1 else "b" * 40}}
+            if "/jobs?" in endpoint:
+                return {"jobs": copy.deepcopy(GATE)}
+            return run()
+        self.assertIsNone(resolve(REPO, "workflow_run", {"workflow_run": {"id": 7}}, api))
+
 
 def cache(cache_id, key, ref="refs/heads/main"):
     return {"id": cache_id, "key": key, "ref": ref, "created_at": f"2026-12-{cache_id:02d}T00:00:00Z"}

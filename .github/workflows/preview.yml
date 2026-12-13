@@ -12,7 +12,8 @@ permissions:
   actions: read
 
 concurrency:
-  group: windows-preview-main
+  # Stale CI completions must not cancel a newer, already-verified preview.
+  group: preview-plan-${{ github.event.workflow_run.head_sha || github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -43,6 +44,9 @@ jobs:
   package:
     needs: resolve
     if: needs.resolve.outputs.eligible == 'true'
+    concurrency:
+      group: windows-preview-main
+      cancel-in-progress: true
     runs-on: windows-2025
     timeout-minutes: 45
     env:

@@ -48,8 +48,12 @@ python tools/ci/cache_maintenance.py --apply
 `Windows preview` is a separate workflow, so packaging does not delay PR checks. It resolves a
 successful `ci-gate` for the current main SHA before checking out the source to package. Stale
 main runs, PR/fork runs and unrelated workflow successes cannot publish a preview. Manual dispatch
-also requires successful current-main CI. Artifacts include the source SHA, notices, CLI demo,
-sample workbook and SHA-256 checksums; retention is 14 days. Failed UI comparisons remain available
+also requires successful current-main CI.
+
+Stale completions are filtered before joining the preview-build concurrency group, so rerunning
+an older CI cannot cancel the current verified package. Main is checked again after evidence lookup.
+Artifacts include the source SHA, notices, CLI demo, sample workbook and SHA-256 checksums;
+retention is 14 days. Failed UI comparisons remain available
 for seven days. This is preview distribution; `BUILD-INFO.json` keeps `mvp_complete=false`.
 
 Local equivalents:

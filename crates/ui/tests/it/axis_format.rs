@@ -85,7 +85,7 @@ fn reaches_column_format() {
     field(&mut h, "column.format", "size", "120,5");
     apply(&mut h);
     for col in 2..=4 {
-        assert_eq!(book(&h).sheets()[0].lines.cols.get(col).size, Some(120.5));
+        assert_eq!(book(&h).sheets()[0].lines.cols.get(col).size, Some(121.0));
     }
     open(&mut h, "Format columns");
     field(&mut h, "column.format", "range", "B:D");
@@ -108,7 +108,7 @@ fn reaches_column_format() {
     );
     undo(&mut h);
     assert!(!book(&h).sheets()[0].lines.cols.is_hidden(3));
-    assert_eq!(book(&h).sheets()[0].lines.cols.get(3).size, Some(120.5));
+    assert_eq!(book(&h).sheets()[0].lines.cols.get(3).size, Some(121.0));
 }
 
 #[test]

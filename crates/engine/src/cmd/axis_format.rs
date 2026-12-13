@@ -8,11 +8,13 @@ use vietcell_core::{
 use vietcell_i18n::t;
 use vietcell_model::{
     Workbook,
-    lines::{Hidden, MAX_COL_WIDTH, MAX_ROW_HEIGHT},
+    lines::{Hidden, MAX_ROW_HEIGHT},
 };
 
 pub const MAX_FORMATTED_LINES: u64 = 100_000;
 pub const MIN_LINE_SIZE: f32 = 1.0;
+/// Largest whole-pixel width whose XLSX encoding stays within the 255-character field limit.
+pub const MAX_COLUMN_SIZE: f32 = 1785.0;
 const PARAMS: &[ParamSpec] = &[
     ParamSpec::optional(
         "range",
@@ -110,7 +112,11 @@ fn format(w: &mut dyn Workspace, p: &ValidatedParams, rows: bool) -> Outcome {
         );
     }
     let size_text = p.text("size").map_or("", |v| v.value()).trim();
-    let limit = if rows { MAX_ROW_HEIGHT } else { MAX_COL_WIDTH };
+    let limit = if rows {
+        MAX_ROW_HEIGHT
+    } else {
+        MAX_COLUMN_SIZE
+    };
     let size = if size_text.is_empty() {
         None
     } else {
@@ -155,6 +161,18 @@ fn format(w: &mut dyn Workspace, p: &ValidatedParams, rows: bool) -> Outcome {
     if size.is_none() && !reset && visibility == "keep" {
         return Outcome::failed(t!("Choose a size or visibility change before applying"));
     }
+    let mut warnings = Vec::new();
+    let size = size.map(|value| {
+        if rows { return value; }
+        let rounded = value.round();
+        if rounded != value {
+            warnings.push(outcome::Warning::about(
+                t!("Column widths use whole pixels; the requested width was rounded for XLSX compatibility"),
+                format!("{size_text} -> {rounded}"),
+            ));
+        }
+        rounded
+    });
     let Some(book) = w
         .command_content_mut()
         .and_then(|b| b.as_any_mut().downcast_mut::<Workbook>())
@@ -203,7 +221,7 @@ fn format(w: &mut dyn Workspace, p: &ValidatedParams, rows: bool) -> Outcome {
             t!("Formatted {count} columns")
         },
         arguments: vec![("count", count.to_string())],
-        warnings: Vec::new(),
+        warnings,
     }
 }
 fn rows(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {

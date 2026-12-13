@@ -198,8 +198,11 @@ impl Dialog {
             ui.set_min_width(360.0);
             ui.heading(cat.translate(self.label));
             if matches!(self.command, "row.format" | "column.format") {
-                let limit = if self.command == "row.format" { vietcell_model::lines::MAX_ROW_HEIGHT } else { vietcell_model::lines::MAX_COL_WIDTH };
+                let limit = if self.command == "row.format" { vietcell_model::lines::MAX_ROW_HEIGHT } else { vietcell_engine::cmd::axis_format::MAX_COLUMN_SIZE };
                 ui.label(t!(cat, "Use row ranges like 2:5, column ranges like B:D, or cell ranges. Separate areas with commas. Sizes use the spreadsheet locale: zero hides, 1 to {limit} pixels sets a size. Empty keeps existing sizes.", limit=limit).text);
+                if self.command == "column.format" {
+                    ui.label(t!(cat, "Column widths use whole pixels; fractional input is rounded and reported before saving."));
+                }
             }
             match self.command {
                 "edit.findAll" => { ui.label(t!(cat, "Search this sheet, or enter a range. The result lists up to 100 matching cells; searching formulas uses their stored expressions.")); }

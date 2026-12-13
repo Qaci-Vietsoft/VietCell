@@ -710,3 +710,5 @@
 "The moved block leaves the grid" = "Vùng di chuyển vượt khỏi trang tính"
 "This block intersects an array result. Choose a block outside the array before reordering rows." = "Vùng này giao với kết quả mảng. Hãy chọn vùng ngoài mảng trước khi sắp xếp lại hàng."
 "A moved formula could not be adjusted; the original block was kept" = "Không thể điều chỉnh công thức khi di chuyển; vùng ban đầu được giữ nguyên"
+"Column widths use whole pixels; the requested width was rounded for XLSX compatibility" = "Chiều rộng cột dùng pixel nguyên; kích thước đã được làm tròn để tương thích XLSX"
+"Column widths use whole pixels; fractional input is rounded and reported before saving." = "Chiều rộng cột dùng pixel nguyên; số thập phân được làm tròn và báo lại trước khi lưu."

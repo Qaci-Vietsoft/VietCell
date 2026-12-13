@@ -204,9 +204,14 @@
       "evidence": [
         "crates/engine/src/cmd/sheet.rs",
         "crates/ui/src/sheet_tabs.rs",
-        "crates/ui/tests/it/reachability.rs"
+        "crates/ui/tests/it/reachability.rs",
+        "crates/engine/src/cmd/axis_format.rs",
+        "crates/engine/tests/axis_format.rs",
+        "crates/ui/tests/it/axis_format.rs",
+        "apps/vietcell-cli/tests/axis_format.rs",
+        "docs/axis-formatting.md"
       ],
-      "implementation_note": "Sheet operations are available in UI and CLI; row/column operations remain pending."
+      "implementation_note": "Sheet operations plus locale-aware multi-area row-height/column-width, manual hide/show and automatic/default reset are available in Home and CLI. Changes undo once, preserve cell data and selection, and reject bad/oversized requests before mutation. Column widths report whole-pixel normalization for stable XLSX exchange; actual CLI save/reopen verifies layout boundaries and hidden rows. Row/column insertion/deletion, pointer resizing and column content fitting remain pending."
     },
     {
       "id": "CEL-02.6",

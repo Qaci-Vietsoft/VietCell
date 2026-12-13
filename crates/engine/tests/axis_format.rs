@@ -1,12 +1,13 @@
 #![cfg(test)]
 use vietcell_core::value::Value;
+use vietcell_engine::cmd::axis_format::MAX_COLUMN_SIZE;
 use vietcell_engine::{
     Session,
     cmd::{self, ParamValue, ParamValues},
 };
 use vietcell_model::{
     Workbook,
-    lines::{Hidden, MAX_COL_WIDTH, MAX_ROW_HEIGHT},
+    lines::{Hidden, MAX_ROW_HEIGHT},
 };
 fn run(s: &mut Session, id: &str, p: ParamValues) {
     let o = s.execute(id, p);
@@ -65,14 +66,14 @@ fn zero_hides_without_losing_column_width_and_explicit_show_and_reset_are_undoab
         book(&s).sheets()[0].lines.cols.get(3).hidden,
         Hidden::ByHand
     );
-    assert_eq!(book(&s).sheets()[0].lines.cols.get(3).size, Some(120.5));
+    assert_eq!(book(&s).sheets()[0].lines.cols.get(3).size, Some(121.0));
     run(
         &mut s,
         "column.format",
         parameters("C:C", "").with("visibility", ParamValue::Choice("visible".into())),
     );
     assert!(!book(&s).sheets()[0].lines.cols.is_hidden(3));
-    assert_eq!(book(&s).sheets()[0].lines.col_width(3), 120.5);
+    assert_eq!(book(&s).sheets()[0].lines.col_width(3), 121.0);
     run(
         &mut s,
         "column.format",
@@ -80,7 +81,7 @@ fn zero_hides_without_losing_column_width_and_explicit_show_and_reset_are_undoab
     );
     assert_eq!(book(&s).sheets()[0].lines.cols.get(3).size, None);
     run(&mut s, "history.undo", ParamValues::new());
-    assert_eq!(book(&s).sheets()[0].lines.cols.get(3).size, Some(120.5));
+    assert_eq!(book(&s).sheets()[0].lines.cols.get(3).size, Some(121.0));
 }
 
 #[test]
@@ -116,9 +117,9 @@ fn english_locale_and_the_last_grid_column_use_the_same_validation_contract() {
         ParamValues::new().with("locale", ParamValue::Text("en-US".into())),
     );
     run(&mut s, "column.format", parameters("XFD:XFD", "120.5"));
-    assert_eq!(book(&s).sheets()[0].lines.cols.get(16384).size, Some(120.5));
+    assert_eq!(book(&s).sheets()[0].lines.cols.get(16384).size, Some(121.0));
     assert!(
-        !s.execute("column.format", parameters("XFD:XFD", "1788"))
+        !s.execute("column.format", parameters("XFD:XFD", "1786"))
             .outcome
             .is_complete()
     );
@@ -153,7 +154,7 @@ fn axis_formatting_limits_match_the_documented_contract() {
         ),
         ("MIN_LINE_SIZE", cmd::axis_format::MIN_LINE_SIZE.to_string()),
         ("MAX_ROW_HEIGHT", MAX_ROW_HEIGHT.to_string()),
-        ("MAX_COL_WIDTH", MAX_COL_WIDTH.to_string()),
+        ("MAX_COLUMN_SIZE", MAX_COLUMN_SIZE.to_string()),
     ] {
         assert!(docs.contains(&format!("{name} = {value}")), "{name}");
     }

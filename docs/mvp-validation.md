@@ -2,13 +2,13 @@
 
 Verified locally on Windows. This records a working milestone, not completion of all MVP rows.
 
-The Home/Data checkpoint of `cargo xtask ci --no-skips` passes all ten gates: formatting, Clippy, workspace tests, layers, dependency and
+The row/column checkpoint of `cargo xtask ci --no-skips` passes all ten gates: formatting, Clippy, workspace tests, layers, dependency and
 asset provenance, glyph coverage, guarded lints, command boundaries, reachability and translations.
-The integrated Home/Data checkpoint executes 1,147 Windows tests including doctests, with no ignored
-tests or skipped CI gates (`plan/home-tools-ci-verified.log`). The IO/PDF byte codecs also pass
+The integrated row/column checkpoint executes 1,157 Windows tests including doctests, with no ignored
+tests or skipped CI gates (`plan/axis-format-ci-verified.log`). The IO/PDF byte codecs also pass
 `cargo check --locked -p vietcell-io -p vietcell-pdf --target wasm32-unknown-unknown`
-(`plan/home-tools-wasm.log`).
-The registry has 79 commands and 74 demonstrated interface bindings; three absences are deliberate
+(`plan/axis-format-wasm.log`).
+The registry has 81 commands and 76 demonstrated interface bindings; three absences are deliberate
 history controls and two remain owed by named changes. Vietnamese coverage is 100 percent.
 
 The following Home/Data checkpoint adds ten AccessKit tests and an actual CLI script for Find all,
@@ -16,6 +16,14 @@ Replace, Fill series, Sort and Remove duplicates. Three engine regressions verif
 reordering moves notes/links, shifts relative formulas, undoes the full change and refuses array
 intersections unchanged. See [editing tools](editing-tools.md). All five interface debts owed
 by `ui-shell-and-accessibility` are now demonstrated; its broader acceptance tasks remain open.
+
+Row/column evidence adds six engine tests, three AccessKit flows and an actual CLI/XLSX reopen
+in `crates/engine/tests/axis_format.rs`, `crates/ui/tests/it/axis_format.rs` and
+`apps/vietcell-cli/tests/axis_format.rs`. It covers locale parsing, overlapping/default targets,
+hide/show/reset, one-step undo, bad/oversized input, last-column addressing and preserved cell data.
+XLSX coverage verifies 31.5/546-pixel rows, 1/121/1785-pixel columns and hidden rows. Fractional
+column requests report their whole-pixel adjustment before saving. The documented limits have
+an agreement test. Pointer resize, column fitting and row/column insertion/deletion remain pending.
 
 `cargo build -p vietcell-io -p vietcell-pdf --target wasm32-unknown-unknown` succeeds. Neither
 byte-format crate imports filesystem/path APIs or a toolkit. Native spooler dependencies exist only

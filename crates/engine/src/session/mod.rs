@@ -65,6 +65,8 @@ pub struct Document {
     pub(crate) history: History,
     pub(crate) date_system: DateSystem,
     pub(crate) file: Option<FileInfo>,
+    pub(crate) recovery: Option<crate::io::autosave::Checkpoint>,
+    pub(crate) recovered: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -98,7 +100,10 @@ impl Document {
         self.date_system
     }
     pub fn is_modified(&self) -> bool {
-        !self.content.same_content(self.saved.as_ref())
+        self.recovered || !self.content.same_content(self.saved.as_ref())
+    }
+    pub fn recovery_checkpoint(&self) -> Option<&crate::io::autosave::Checkpoint> {
+        self.recovery.as_ref()
     }
     pub(crate) fn snapshot(&self) -> Snapshot {
         Snapshot {
@@ -114,6 +119,7 @@ impl Document {
 
 #[derive(Clone, Debug, Default)]
 pub(crate) struct SessionState {
+    pub recovery: Option<Arc<crate::io::autosave::Store>>,
     pub clipboard: Option<Arc<crate::cmd::clipboard::Clipboard>>,
     pub documents: BTreeMap<DocumentId, Document>,
     pub active: Option<DocumentId>,
@@ -139,6 +145,15 @@ pub struct Session {
 }
 
 impl Session {
+    /// Configure native recovery before handing the session to a client. Recording and restore
+    /// still run exclusively through the registry; ordinary test/headless sessions write nothing.
+    pub fn with_recovery_store(mut self, store: crate::io::autosave::Store) -> Self {
+        self.state.recovery = Some(Arc::new(store));
+        self
+    }
+    pub fn recovery_store(&self) -> Option<&crate::io::autosave::Store> {
+        self.state.recovery.as_deref()
+    }
     /// A read-only snapshot of the last copied cell block.
     pub fn clipboard(&self) -> Option<&crate::cmd::clipboard::Clipboard> {
         self.state.clipboard.as_deref()

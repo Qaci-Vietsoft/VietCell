@@ -78,7 +78,7 @@ pub(super) fn encode(info: &Info, workbook: &[u8]) -> io::Result<Vec<u8>> {
         write_text(&mut output, field)?;
     }
     output.extend_from_slice(&info.cell.row().to_le_bytes());
-    output.extend_from_slice(&u32::from(info.cell.column()).to_le_bytes());
+    output.extend_from_slice(&info.cell.column().to_le_bytes());
     output.extend_from_slice(&(workbook.len() as u32).to_le_bytes());
     output.extend_from_slice(workbook);
     Ok(output)

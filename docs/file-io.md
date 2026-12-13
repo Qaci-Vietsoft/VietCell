@@ -51,5 +51,54 @@ replacement. Case-sensitive filesystems can create a separate name without this 
 Tests use the actual filesystem behavior and preserve previous bytes, content and history on
 refusal or cancellation. A nested Vietnamese directory with spaces saves and reopens unchanged.
 
-Damaged-file recovery and periodic recovery records remain under implementation. This page
-does not claim those mechanisms exist.
+The desktop records committed changes to a separate recovery copy every 60 seconds
+(`INTERVAL_SECONDS = 60`). Losing window focus or exiting also records pending changes.
+The timer runs in the application logic callback, including when painting is suspended.
+An unfinished cell-editor draft is not committed by recovery. Unchanged documents are not
+serialized again. File > Record recovery copy forces a checkpoint before the interval is due.
+Capturing does not recalculate, change the save path, clear the modified flag or add undo history.
+An open undo group must be finished or rolled back before capture or restore.
+
+Recovery data lives in the current user's application-data directory:
+
+- Windows: `%LOCALAPPDATA%/VietCell/recovery`.
+- macOS: `$HOME/Library/Application Support/VietCell/recovery`.
+- Linux: `$XDG_DATA_HOME/VietCell/recovery`, falling back to `$HOME/.local/share/VietCell/recovery`.
+
+`VIETCELL_RECOVERY_DIR` can select an absolute directory for a portable installation or an isolated
+CLI session. Missing/unusable application data and relative overrides produce a translated error;
+the application never falls back to writing beside the source workbook. New recovery directories
+and snapshot files use private Unix modes (0700 and 0600); Windows uses inherited user-directory ACLs.
+
+At startup, or through File > Recover unsaved work, the desktop lists inactive copies with their
+last-record times (explicitly UTC). Other running instances hold an OS lease and their copies are
+excluded. Restore opens a new modified workbook with no save path; the original path is only
+informational and is never opened, replaced or deleted by recovery. A replacement checkpoint is
+written under the restoring instance before the older copy is removed. Restoring an invalid copy
+or failing to claim it leaves already-open workbooks, selections and undo history unchanged.
+
+Copies expire seven days after recording (`RETENTION_SECONDS = 604800`). Keep all for later or
+Escape extends retention by seven days from that choice; the offer remains available on the next
+startup. Expired inactive copies are pruned when listing or recording. Unreadable records are
+retained with a warning, and cannot hide other readable offers. Saving a document successfully
+clears its associated recovery copy. A cleanup failure is reported after the successful save.
+
+Each versioned internal `.vcr` snapshot retains supported current model content, formulas and cached
+values without XLSX conversion: sheets, styles/theme, names, notes, links, print settings, cell
+attributes, row/column settings, date system, manual-calculation state and selection. It does not
+restore undo history or transient editor state. Bounds are 64 MiB of estimated model content,
+128 MiB of serialized workbook data, 2,000,000 cells, 256 sheets, 65,536 styles, 1,024 selection
+areas, 128 records and 512 MiB of record storage per directory. Metadata scanning is bounded at
+4,096 directory entries. Bounds and malformed records report errors instead of replacing a good
+copy. Records use the same verified atomic replacement as normal saves.
+
+The generic CLI exposes `file.recoveryRecord [force=true]`, `file.recoveryList`,
+`file.recoveryRestore id=<id>` and `file.recoveryDefer id=<id>`. List returns JSON data in the normal
+command outcome's `text` field, including IDs and epoch-second recording/expiry timestamps. A CLI
+script must explicitly record its changes; the desktop timer does not run in a headless process.
+Tests cover an actual process exiting without destructors, startup/keyboard restoration, retention,
+active-instance exclusion, failed-restore rollback, normal-save cleanup and actual CLI invocations.
+An agreement test keeps the documented interval and retention constants synchronized.
+
+Partial salvage of damaged external files remains under implementation; a recovery snapshot is
+not a damaged-file salvage mechanism.

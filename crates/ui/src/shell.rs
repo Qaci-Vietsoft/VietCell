@@ -18,6 +18,7 @@ use vietcell_i18n::{Catalogue, t};
 use vietcell_model::{Workbook, sheet::Sheet};
 
 pub struct Shell {
+    pub(crate) recovery: crate::recovery::State,
     session: Session,
     catalogue: Catalogue,
     editor: Editor,
@@ -50,6 +51,7 @@ impl Shell {
     }
     pub fn from_session(session: Session, catalogue: Catalogue) -> Self {
         let mut shell = Self {
+            recovery: crate::recovery::State::default(),
             session,
             catalogue,
             editor: Editor::default(),
@@ -73,6 +75,7 @@ impl Shell {
             window_title: String::new(),
         };
         shell.sync_editor();
+        shell.offer_recovery();
         shell
     }
     pub fn session(&self) -> &Session {
@@ -237,6 +240,67 @@ impl Shell {
         self.bound_message = false;
         success
     }
+    pub fn recovery_unavailable(&mut self, detail: String) {
+        self.last = Some(
+            vietcell_engine::cmd::Outcome::failed_with(
+                t!("Automatic recovery is unavailable: {detail}"),
+                [("detail", detail)],
+            )
+            .into(),
+        );
+    }
+    fn offer_recovery(&mut self) {
+        if self.session.recovery_store().is_none() {
+            return;
+        }
+        let result = self
+            .session
+            .execute("file.recoveryList", ParamValues::new());
+        if !result.outcome.is_complete() {
+            self.last = Some(result);
+        } else if !result.outcome.warnings().is_empty() {
+            self.last = Some(
+                vietcell_engine::cmd::Outcome::done_with(result.outcome.warnings().to_vec()).into(),
+            );
+        }
+        if let Some(store) = self.session.recovery_store() {
+            match store.list() {
+                Ok(list) => self.recovery.records = list.records,
+                Err(e) => self.recovery_unavailable(e.to_string()),
+            }
+        }
+    }
+    fn record_recovery(&mut self, force: bool) {
+        if self.session.recovery_store().is_none() {
+            return;
+        }
+        let ids: Vec<_> = self.session.documents().map(|(id, _)| id).collect();
+        for id in ids {
+            let outcome = self.session.execute_for(
+                id,
+                "file.recoveryRecord",
+                ParamValues::new().with("force", ParamValue::Logical(force)),
+            );
+            if !outcome.outcome.is_complete() || !outcome.outcome.warnings().is_empty() {
+                self.last = Some(outcome);
+            }
+        }
+    }
+    pub fn recovery_logic(&mut self, ctx: &egui::Context) {
+        if self.session.recovery_store().is_none() {
+            return;
+        }
+        let interval =
+            std::time::Duration::from_secs(vietcell_engine::io::autosave::INTERVAL_SECONDS);
+        let focused = ctx.input(|input| input.viewport().focused.unwrap_or(true));
+        let focus_lost = self.recovery.focused && !focused;
+        if focus_lost || self.recovery.last_tick.elapsed() >= interval {
+            self.record_recovery(focus_lost);
+            self.recovery.last_tick = std::time::Instant::now();
+        }
+        self.recovery.focused = focused;
+        ctx.request_repaint_after(interval.saturating_sub(self.recovery.last_tick.elapsed()));
+    }
     fn commit(&mut self) -> bool {
         if !self.editor.dirty {
             self.editor.surface = None;
@@ -338,6 +402,10 @@ impl Shell {
             self.invoke_file(command);
             return;
         }
+        if command == "file.recoveryList" {
+            self.offer_recovery();
+            return;
+        }
         if command == "document.close"
             && self
                 .session
@@ -362,6 +430,7 @@ impl Shell {
     }
     fn keyboard(&mut self, ui: &egui::Ui) {
         if self.sheet_dialog.is_some()
+            || !self.recovery.records.is_empty()
             || self.confirm_close
             || self.conversion.is_some()
             || self.text_import.is_some()
@@ -478,6 +547,7 @@ impl Shell {
         }
     }
     pub fn show(&mut self, ui: &mut egui::Ui) {
+        self.recovery_logic(ui.ctx());
         self.keyboard(ui);
         egui::Panel::top("title-and-commands")
             .frame(
@@ -493,6 +563,18 @@ impl Shell {
                     .and_then(|f| f.path.as_ref())
                     .and_then(|p| p.file_name())
                     .map(|n| n.to_string_lossy().into_owned())
+                    .or_else(|| {
+                        self.session
+                            .active_document()
+                            .and_then(|d| d.recovery_checkpoint())
+                            .map(|c| {
+                                if c.info.source.is_empty() {
+                                    self.catalogue.translate(t!("Unsaved workbook")).to_owned()
+                                } else {
+                                    c.info.title.clone()
+                                }
+                            })
+                    })
                     .unwrap_or_else(|| self.catalogue.translate(t!("Workbook")).to_owned());
                 let modified = self
                     .session
@@ -805,6 +887,39 @@ impl Shell {
 }
 impl Shell {
     fn show_file_dialogs(&mut self, ui: &egui::Ui) {
+        let recovering = !self.recovery.records.is_empty();
+        let vietnamese = self.session.locale().is_none_or(|l| l.tag() == "vi-VN");
+        match crate::recovery::show(
+            ui.ctx(),
+            &self.catalogue,
+            &self.recovery.records,
+            vietnamese,
+        ) {
+            Some(crate::recovery::Action::Restore(id)) => {
+                if self.execute(
+                    "file.recoveryRestore",
+                    ParamValues::new().with("id", ParamValue::Text(id.clone())),
+                ) {
+                    self.recovery.records.retain(|r| r.id != id);
+                    self.sync_editor();
+                    self.grid.reveal = true;
+                }
+            }
+            Some(crate::recovery::Action::Later(ids)) => {
+                for id in ids {
+                    if self.execute(
+                        "file.recoveryDefer",
+                        ParamValues::new().with("id", ParamValue::Text(id.clone())),
+                    ) {
+                        self.recovery.records.retain(|r| r.id != id);
+                    }
+                }
+            }
+            None => {}
+        }
+        if recovering {
+            return;
+        }
         if let Some(mut locale) = self.settings_locale {
             let modal = egui::Modal::new(Id::unique("spreadsheet-settings")).show(ui.ctx(), |ui| {
                 ui.heading(t!(&self.catalogue, "Spreadsheet settings"));
@@ -945,6 +1060,12 @@ impl Shell {
     }
 }
 impl eframe::App for Shell {
+    fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        self.recovery_logic(ctx);
+    }
+    fn on_exit(&mut self) {
+        self.record_recovery(true);
+    }
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         self.show(ui);
     }
@@ -981,4 +1102,136 @@ fn state(session: &Session) -> State {
             can_redo: d.history().can_redo(),
             selected_cells: d.selection().selected_cells(),
         })
+}
+
+#[cfg(test)]
+mod recovery_tests {
+    use super::*;
+    use crate::Shell;
+    use std::{
+        fs,
+        path::PathBuf,
+        sync::{
+            Arc,
+            atomic::{AtomicU64, Ordering},
+        },
+        time::{Duration, Instant, SystemTime, UNIX_EPOCH},
+    };
+    use vietcell_engine::{
+        Session,
+        cmd::{self, ParamValue, ParamValues},
+        io::autosave::{Clock, INTERVAL_SECONDS, Store},
+    };
+
+    struct Directory(PathBuf);
+    impl Drop for Directory {
+        fn drop(&mut self) {
+            let path = fs::canonicalize(&self.0).unwrap();
+            assert_eq!(
+                path.parent(),
+                Some(fs::canonicalize(std::env::temp_dir()).unwrap().as_path())
+            );
+            assert!(
+                path.file_name()
+                    .unwrap()
+                    .to_string_lossy()
+                    .starts_with("vietcell-recovery-logic-")
+            );
+            fs::remove_dir_all(path).unwrap();
+        }
+    }
+    #[derive(Debug)]
+    struct Time(AtomicU64);
+    impl Clock for Time {
+        fn now(&self) -> u64 {
+            self.0.load(Ordering::Relaxed)
+        }
+    }
+    fn fixture() -> (Directory, Arc<Time>, Shell) {
+        let root = Directory(std::env::temp_dir().join(format!(
+            "vietcell-recovery-logic-{}-{}", std::process::id(),
+            SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()
+        )));
+        let time = Arc::new(Time(AtomicU64::new(1000)));
+        let store = Store::with_clock(root.0.clone(), time.clone()).unwrap();
+        let mut session = Session::new(cmd::workbook::registry().unwrap())
+            .unwrap()
+            .with_recovery_store(store);
+        assert!(
+            session
+                .execute("file.new", ParamValues::new())
+                .outcome
+                .is_complete()
+        );
+        edit(&mut session, "committed");
+        (
+            root,
+            time,
+            Shell::from_session(session, Catalogue::vietnamese().unwrap()),
+        )
+    }
+    fn edit(session: &mut Session, text: &str) {
+        assert!(
+            session
+                .execute(
+                    "cell.set",
+                    ParamValues::new()
+                        .with(
+                            "cell",
+                            ParamValue::Cell(vietcell_core::addr::CellAddr::new(1, 1).unwrap())
+                        )
+                        .with("text", ParamValue::Text(text.to_owned()))
+                )
+                .outcome
+                .is_complete()
+        );
+    }
+    fn tick(shell: &mut Shell, focused: bool) {
+        let mut input = egui::RawInput::default();
+        input
+            .viewports
+            .get_mut(&egui::ViewportId::ROOT)
+            .unwrap()
+            .focused = Some(focused);
+        let mut output = egui::Context::default().run_ui(input, |ui| {
+            shell.recovery_logic(ui.ctx());
+        });
+        output.textures_delta.clear();
+    }
+    fn recorded(shell: &Shell) -> Option<u64> {
+        shell
+            .session()
+            .active_document()
+            .unwrap()
+            .recovery_checkpoint()
+            .map(|c| c.info.recorded_at)
+    }
+
+    #[test]
+    fn recovery_logic_records_on_interval_without_painting_and_on_focus_loss() {
+        let (_root, time, mut shell) = fixture();
+        tick(&mut shell, true);
+        assert_eq!(recorded(&shell), None);
+        shell.recovery.last_tick = Instant::now() - Duration::from_secs(INTERVAL_SECONDS);
+        tick(&mut shell, true);
+        assert_eq!(recorded(&shell), Some(1000));
+        edit(&mut shell.session, "newer");
+        time.0.store(1001, Ordering::Relaxed);
+        tick(&mut shell, true);
+        assert_eq!(recorded(&shell), Some(1000));
+        tick(&mut shell, false);
+        assert_eq!(recorded(&shell), Some(1001));
+    }
+
+    #[test]
+    fn recovery_exit_records_committed_state_and_preserves_editor_draft() {
+        let (_root, _time, mut shell) = fixture();
+        shell.editor.draft = "incomplete formula".to_owned();
+        shell.editor.dirty = true;
+        eframe::App::on_exit(&mut shell);
+        assert_eq!(recorded(&shell), Some(1000));
+        assert_eq!(shell.editor.draft, "incomplete formula");
+        assert!(shell.editor.dirty);
+        assert!(shell.session().active_document().unwrap().is_modified());
+    }
 }

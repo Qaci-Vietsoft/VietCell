@@ -1,4 +1,4 @@
-//! Private, versioned recovery data. Unlike XLSX conversion, this keeps every current model field.
+//! Private recovery data preserves current workbook content without the XLSX conversion path.
 use crate::session::Selection;
 use serde::{Deserialize, Serialize};
 use std::{

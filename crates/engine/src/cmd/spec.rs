@@ -365,6 +365,27 @@ impl Enabled {
 /// arrive: every method here is a capability some command needed, which is the opposite of an
 /// interface assembled in advance against guesses.
 pub trait Workspace {
+    fn document_id(&self) -> Option<crate::session::DocumentId> {
+        None
+    }
+    fn content_snapshot(&self) -> Option<std::sync::Arc<dyn crate::session::content::Content>> {
+        None
+    }
+    fn recovery_store(&self) -> Option<std::sync::Arc<crate::io::autosave::Store>> {
+        None
+    }
+    fn recovery_checkpoint(&self) -> Option<&crate::io::autosave::Checkpoint> {
+        None
+    }
+    fn command_set_recovery_checkpoint(
+        &mut self,
+        _checkpoint: Option<crate::io::autosave::Checkpoint>,
+    ) -> Result<(), &'static str> {
+        Err(t!("No workbook is open"))
+    }
+    fn command_mark_recovered(&mut self) -> Result<(), &'static str> {
+        Err(t!("No workbook is open"))
+    }
     fn clipboard(&self) -> Option<&std::sync::Arc<crate::cmd::clipboard::Clipboard>> {
         None
     }

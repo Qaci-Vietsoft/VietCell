@@ -19,6 +19,19 @@ File evidence is in `crates/io/tests/{exchange,foreign,sniff,legacy_encoding,tex
 `crates/engine/tests/{files,text_export,insert,printing}.rs` and `apps/vietcell-cli/tests/file_failures.rs`.
 Tests cover content detection, XLS/XLSB imports, Vietnamese encodings, cell-specific replacements,
 bounded hostile inputs, notes, atomic file operations and distinct CLI file failure exit codes.
+
+Recovery evidence is in `crates/engine/src/io/autosave/tests.rs`,
+`crates/engine/tests/recovery.rs`, `crates/ui/tests/it/recovery.rs`, the shell's logic tests and
+`apps/vietcell-cli/tests/recovery.rs`. A child process exits without running destructors, then
+another session lists the exact last-record time, defers the copy, restores it with no save path
+and saves a new file without changing the original. Tests also cover timed capture without
+painting, focus loss, exit with an uncommitted editor draft, live-instance exclusion, failed
+restore rollback, malformed records, bounded storage and successful-save cleanup. The snapshot
+round trip covers Vietnamese text, formulas/cached values, scoped names, style/theme, notes,
+links, print settings, sparse axes, selection and manual calculation. AccessKit drives a
+Vietnamese startup offer through keyboard restoration, Later and Escape; actual CLI processes
+exercise all four commands. Documentation agreement checks the 60-second interval and
+604,800-second retention period. Unix CI additionally verifies private directory/file modes.
 Strict/Transitional XLSX fixtures retain their tested content, report their form through engine
 and actual CLI results, and have provenance, integrity and semantic round-trip gates. A corpus
 regression exposed a solid-fill color-role swap; repeated solid/patterned saves now retain colors.

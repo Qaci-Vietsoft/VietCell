@@ -2,18 +2,24 @@
 //!
 //! The repository-wide boundary check already refuses a `command_*` call outside a command
 //! module. This is the other half, stated for the interface itself: of everything the shell asks
-//! of its session, only `execute` may change anything.
+//! of its session, only registered command execution may change anything.
 
 use std::{collections::BTreeSet, path::Path};
 
 /// Session methods the interface is allowed to call, and why each is harmless.
-const ALLOWED: [&str; 5] = [
+const ALLOWED: [&str; 8] = [
     // Read-only snapshot of copied cells, for the host clipboard text.
     "clipboard",
     // The one path that changes a document. Everything a control does arrives here.
     "execute",
+    // The same registry validation/transaction path, targeting a background document for recovery.
+    "execute_for",
     // Read-only: hands back a shared reference for drawing.
     "active_document",
+    // Read-only document IDs/references, used to checkpoint every open workbook.
+    "documents",
+    // Read-only storage metadata for recovery offers; writes remain registered commands.
+    "recovery_store",
     // Read-only: parameter schemas used to build dialogs for registered commands.
     "registry",
     // Read-only: the active locale, so the grid draws numbers under the conventions the

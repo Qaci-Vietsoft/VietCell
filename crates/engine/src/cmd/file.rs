@@ -743,11 +743,15 @@ pub(crate) fn preflight_destination(path: &Path) -> std::io::Result<()> {
 }
 /// The destination changes only after the complete temporary file is synced and re-read.
 pub fn atomic_write(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
-    atomic_write_before_commit(path, bytes, |_| Ok(()))
+    atomic_write_before_commit(path, bytes, false, |_| Ok(()))
+}
+pub(crate) fn atomic_write_private(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    atomic_write_before_commit(path, bytes, true, |_| Ok(()))
 }
 fn atomic_write_before_commit(
     path: &Path,
     bytes: &[u8],
+    private: bool,
     before_commit: impl FnOnce(&Path) -> std::io::Result<()>,
 ) -> std::io::Result<()> {
     let parent = path
@@ -766,11 +770,15 @@ fn atomic_write_before_commit(
             std::process::id(),
             id
         ));
-        match OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .open(&candidate)
-        {
+        let mut options = OpenOptions::new();
+        options.write(true).create_new(true);
+        #[cfg(unix)]
+        if private {
+            use std::os::unix::fs::OpenOptionsExt;
+            options.mode(0o600);
+        }
+        let _ = private;
+        match options.open(&candidate) {
             Ok(file) => {
                 temporary = Some((Temporary(candidate), file));
                 break;
@@ -890,6 +898,12 @@ fn save(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     match w.command_mark_saved() {
         Ok(()) => {
             let mut warnings = Vec::new();
+            if let Err(error) = super::recovery::clear(w) {
+                warnings.push(outcome::Warning::about(
+                    t!("The workbook was saved, but its recovery copy could not be removed"),
+                    error.to_string(),
+                ));
+            }
             if changed && allow {
                 warnings.push(outcome::Warning::about(
                     t!("The saved workbook contains cell values and basic formatting only"),
@@ -1130,13 +1144,14 @@ mod atomic_tests {
         fs::create_dir(&folder).unwrap();
         let target = folder.join("Bảng điểm.xlsx");
         fs::write(&target, b"original workbook").unwrap();
-        let failed = atomic_write_before_commit(&target, b"complete replacement", |staged| {
-            assert_eq!(fs::read(staged).unwrap(), b"complete replacement");
-            Err(std::io::Error::new(
-                std::io::ErrorKind::Interrupted,
-                "injected interruption before commit",
-            ))
-        });
+        let failed =
+            atomic_write_before_commit(&target, b"complete replacement", false, |staged| {
+                assert_eq!(fs::read(staged).unwrap(), b"complete replacement");
+                Err(std::io::Error::new(
+                    std::io::ErrorKind::Interrupted,
+                    "injected interruption before commit",
+                ))
+            });
         assert_eq!(failed.unwrap_err().kind(), std::io::ErrorKind::Interrupted);
         assert_eq!(fs::read(&target).unwrap(), b"original workbook");
         assert_eq!(fs::read_dir(&folder).unwrap().count(), 1);

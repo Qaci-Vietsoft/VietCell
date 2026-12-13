@@ -75,7 +75,7 @@ impl Drop for Lease {
         let _ = fs::remove_file(&self.path);
     }
 }
-#[derive(Clone, Debug)]
+#[derive(Debug)]
 pub struct Store {
     root: PathBuf,
     owner: String,
@@ -86,6 +86,11 @@ pub struct Store {
 pub struct Listing {
     pub records: Vec<Info>,
     pub problems: Vec<String>,
+}
+#[derive(Clone, Debug)]
+pub struct Checkpoint {
+    pub info: Info,
+    pub(crate) content: Arc<dyn crate::session::content::Content>,
 }
 fn invalid(message: &str) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, message)
@@ -103,7 +108,14 @@ impl Store {
         Self::with_clock(root, Arc::new(SystemClock))
     }
     pub fn with_clock(root: PathBuf, clock: Arc<dyn Clock>) -> io::Result<Self> {
-        fs::create_dir_all(&root)?;
+        let mut directory = fs::DirBuilder::new();
+        directory.recursive(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::DirBuilderExt;
+            directory.mode(0o700);
+        }
+        directory.create(&root)?;
         let root = fs::canonicalize(root)?;
         for _ in 0..32 {
             let owner = format!(
@@ -144,6 +156,17 @@ impl Store {
         Err(io::Error::other("recovery instance identifier collision"))
     }
     pub fn platform_directory() -> io::Result<PathBuf> {
+        if let Some(path) = std::env::var_os("VIETCELL_RECOVERY_DIR") {
+            let path = PathBuf::from(path);
+            return if path.is_absolute() {
+                Ok(path)
+            } else {
+                Err(io::Error::new(
+                    io::ErrorKind::InvalidInput,
+                    "VIETCELL_RECOVERY_DIR must be an absolute directory",
+                ))
+            };
+        }
         let nonempty = |key| {
             std::env::var_os(key)
                 .filter(|value| !value.is_empty())
@@ -175,6 +198,9 @@ impl Store {
     }
     pub(crate) fn key(&self, document: u64) -> String {
         format!("{}-{document:x}", self.owner)
+    }
+    pub(crate) fn has_record(&self, id: &str) -> bool {
+        self.open(id).is_ok()
     }
     fn path(&self, id: &str) -> io::Result<PathBuf> {
         if !valid_id(id) {
@@ -305,7 +331,7 @@ impl Store {
         if fs::symlink_metadata(&path).is_ok_and(|m| !m.file_type().is_file()) {
             return Err(invalid("recovery record is not a regular file"));
         }
-        crate::cmd::file::atomic_write(&path, &encoded)
+        crate::cmd::file::atomic_write_private(&path, &encoded)
     }
     pub(crate) fn defer(&self, id: &str) -> io::Result<()> {
         let (mut info, bytes) = self.read(id)?;
@@ -327,13 +353,13 @@ impl Store {
     pub(crate) fn prune(&self) -> io::Result<usize> {
         let mut removed = 0;
         for (id, _, _) in self.entries()? {
-            if self.active(&id)? {
+            if !matches!(self.active(&id), Ok(false)) {
                 continue;
             }
             if let Ok((_, info, _)) = self.open(&id)
                 && info.expires_at < self.now()
+                && self.remove(&id).is_ok()
             {
-                self.remove(&id)?;
                 removed += 1;
             }
         }

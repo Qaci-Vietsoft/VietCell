@@ -56,6 +56,46 @@ fn selection() -> crate::session::Selection {
 }
 
 #[test]
+fn documented_recovery_interval_and_retention_match_the_store() {
+    let docs = include_str!("../../../../../docs/file-io.md");
+    for (name, value) in [
+        ("INTERVAL_SECONDS", INTERVAL_SECONDS),
+        ("RETENTION_SECONDS", RETENTION_SECONDS),
+    ] {
+        assert!(docs.contains(&format!("{name} = {value}")), "{name}");
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn new_recovery_directories_and_records_are_private() {
+    use std::os::unix::fs::PermissionsExt;
+    let root = Directory::new();
+    let directory = root.0.join("private");
+    let store = Store::at(directory.clone()).unwrap();
+    let info = store.info(
+        store.key(1),
+        "private".into(),
+        String::new(),
+        &selection(),
+        "vi-VN".into(),
+    );
+    store.write(&info, b"snapshot").unwrap();
+    assert_eq!(
+        fs::metadata(&directory).unwrap().permissions().mode() & 0o777,
+        0o700
+    );
+    assert_eq!(
+        fs::metadata(directory.join(format!("{}.vcr", info.id)))
+            .unwrap()
+            .permissions()
+            .mode()
+            & 0o777,
+        0o600
+    );
+}
+
+#[test]
 fn live_instances_are_excluded_and_a_terminated_instance_is_recoverable() {
     let root = Directory::new();
     let time = Arc::new(Time(AtomicU64::new(1_800_000_000)));
@@ -75,7 +115,7 @@ fn live_instances_are_excluded_and_a_terminated_instance_is_recoverable() {
         io::ErrorKind::WouldBlock
     );
     drop(store);
-    assert_eq!(next.list().unwrap().records, [info.clone()]);
+    assert_eq!(next.list().unwrap().records, std::slice::from_ref(&info));
     assert_eq!(
         next.read(&info.id).unwrap(),
         (info, b"snapshot bytes".to_vec())

@@ -262,6 +262,15 @@ tests check custom imported sizes, hidden runs and keyboard movement across them
 U+FFFD has a VietCell procedural fallback glyph; strict checks for all other missing glyphs
 remain enabled. Long warning lists use a bounded scrolling view.
 
+`reaches_file_recovery_record` captures from the File ribbon and preserves the modified document.
+`reaches_file_recovery_restore` focuses the Vietnamese startup action through AccessKit, presses
+Enter, and verifies restored content, an unset save path and unchanged original bytes.
+`reaches_file_recovery_defer` keeps the copy for later without replacing current cells.
+`reaches_file_recovery_list` dismisses with Escape and reopens the offer from File.
+Separate shell logic tests exercise the timer without painting, focus loss and exit with an
+uncommitted editor draft. Recovery uses read-only document/storage access and `execute_for`,
+which enters the same registry validation and transaction path as `execute`.
+
 ## Checked by hand
 No automated test in this repository covers these. A contributor changing the interface is
 responsible for them.

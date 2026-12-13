@@ -31,6 +31,29 @@ impl Context<'_> {
 }
 
 impl Workspace for Context<'_> {
+    fn document_id(&self) -> Option<DocumentId> {
+        self.target
+    }
+    fn content_snapshot(&self) -> Option<Arc<dyn Content>> {
+        self.doc().map(Document::content_snapshot)
+    }
+    fn recovery_store(&self) -> Option<Arc<crate::io::autosave::Store>> {
+        self.state.recovery.clone()
+    }
+    fn recovery_checkpoint(&self) -> Option<&crate::io::autosave::Checkpoint> {
+        self.doc().and_then(Document::recovery_checkpoint)
+    }
+    fn command_set_recovery_checkpoint(
+        &mut self,
+        checkpoint: Option<crate::io::autosave::Checkpoint>,
+    ) -> Result<(), &'static str> {
+        self.doc_mut()?.recovery = checkpoint;
+        Ok(())
+    }
+    fn command_mark_recovered(&mut self) -> Result<(), &'static str> {
+        self.doc_mut()?.recovered = true;
+        Ok(())
+    }
     fn clipboard(&self) -> Option<&Arc<crate::cmd::clipboard::Clipboard>> {
         self.state.clipboard.as_ref()
     }
@@ -127,6 +150,8 @@ impl Workspace for Context<'_> {
                 history: History::new(self.budget),
                 date_system: system,
                 file: None,
+                recovery: None,
+                recovered: false,
             },
         );
         self.state.active = Some(id);
@@ -147,6 +172,7 @@ impl Workspace for Context<'_> {
             return Err(t!("Finish or roll back the undo group before saving"));
         }
         doc.saved = doc.content.clone();
+        doc.recovered = false;
         Ok(())
     }
     fn command_close_document(

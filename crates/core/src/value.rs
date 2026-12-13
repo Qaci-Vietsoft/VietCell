@@ -27,13 +27,14 @@
 //! length, so adding a member without adding it there does not pass.
 
 pub mod propagate;
+use serde::{Deserialize, Serialize};
 
 /// Something a cell's value cannot be, as a value in its own right.
 ///
 /// Exactly ten members. The set is closed: a file declaring an error outside it does not get a
 /// new member invented for it, because a member is something formulas can test for and
 /// interchange can carry, and inventing one would mean neither is true of it.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum CellError {
     /// A divisor was zero.
     DivisionByZero,
@@ -194,7 +195,7 @@ pub enum Kind {
 /// `Number` holds a finite double. [`Value::number`] is the way to build one, and it maps a
 /// non-finite double to [`CellError::InvalidNumber`]; the variant is public so matching works,
 /// but nothing in VietCell constructs it directly with a value it has not checked.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum Value {
     /// Nothing has been entered. Distinct from the empty string: a blankness test must tell them
     /// apart, and arithmetic treats blank as zero while text would be a wrong-type error.

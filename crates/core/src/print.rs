@@ -4,28 +4,29 @@
 // 0f2589bfef85b5a6abb4feef6ec3ce2831215e40. Permission: third_party/gridcraft/LICENSE-MIT.
 //! Shared print vocabulary lets model and byte codecs agree without a same-layer dependency.
 use crate::addr::RangeAddr;
+use serde::{Deserialize, Serialize};
 pub const MIN_PRINT_SCALE: u16 = 10;
 pub const MAX_PRINT_SCALE: u16 = 400;
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Orientation {
     #[default]
     Portrait,
     Landscape,
 }
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum PageOrder {
     #[default]
     DownThenOver,
     OverThenDown,
 }
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum PrintComments {
     #[default]
     None,
     End,
     AsShown,
 }
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum PrintErrors {
     #[default]
     Displayed,
@@ -33,7 +34,7 @@ pub enum PrintErrors {
     Dash,
     NotAvailable,
 }
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct PrintSettings {
     pub paper: String,
     pub orientation: Orientation,

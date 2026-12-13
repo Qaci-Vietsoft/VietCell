@@ -42,8 +42,8 @@ Direct dependencies:
 | `quick-xml` | MIT | streaming XML checks and escaped package rewriting | shipping |
 | `rfd` | MIT | native open and save path dialogs with an injectable test seam | shipping |
 | `rust_xlsxwriter` | MIT OR Apache-2.0 | deterministic XLSX writer for commercial spreadsheet interchange | shipping |
-| `serde` | MIT OR Apache-2.0 | derives the deserializers for those two policy files | shipping |
-| `serde_json` | MIT OR Apache-2.0 | reads cargo metadata output, which is how the checks see the real dependency graph | shipping |
+| `serde` | MIT OR Apache-2.0 | policy deserializers, style data and checked native recovery snapshot types | shipping |
+| `serde_json` | MIT OR Apache-2.0 | cargo metadata checks and bounded native recovery snapshots | shipping |
 | `sha2` | MIT OR Apache-2.0 | SHA-256 fixture integrity checks in IO dev tests; also resolved by pinned upstream shipping dependencies | shipping |
 | `skrifa` | MIT OR Apache-2.0 | Read bundled font metrics and convert only used glyph outlines into PDF subsets | shipping |
 | `toml` | MIT OR Apache-2.0 | reads layers.toml and licences.toml, the two declared policies the checks enforce | shipping |
@@ -757,3 +757,11 @@ The workflow uses the official GitHub `actions/cache` v6.1.0 under MIT at
 MIT at `cf430e030ddbb5b0abf93d22962f4752f3646cd9`. Upstream release tags, exact commits,
 action inputs and declared licences were checked through the GitHub API on 2026-12-10.
 These are hosted CI tools, not libraries or source bundled into the Windows executable.
+
+### Recovery recording reference
+
+Recovery scheduling was reviewed against GridCraft `crates/ui-egui/src/app/files.rs`,
+`clock.rs` and `tests/it/autosave_persist.rs` at the pinned MIT revision above.
+VietCell retains its command boundary and uses separate per-user recovery records,
+checked native snapshots and instance leases; automatic recovery never overwrites
+the source workbook. The inspected source hashes are in `third_party/gridcraft/sources.json`.

@@ -1,4 +1,5 @@
 //! Filesystem transactions belong here; codecs only receive bytes.
+mod text_export;
 mod text_formulas;
 mod text_options;
 use super::*;
@@ -841,45 +842,6 @@ fn export_ods(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         sheet.name,
     )])
 }
-fn export_text(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
-    let path = match p.text("path") {
-        Ok(p) => PathBuf::from(p.value()),
-        Err(e) => return failure(e),
-    };
-    if !path
-        .extension()
-        .and_then(|e| e.to_str())
-        .is_some_and(|e| matches!(e.to_ascii_lowercase().as_str(), "csv" | "tsv"))
-    {
-        return Outcome::failed(t!("Choose a .csv or .tsv file for text export"));
-    }
-    let sheet = match active_file_sheet(w) {
-        Ok(sheet) => sheet,
-        Err(e) => return e,
-    };
-    let delimiter = if path
-        .extension()
-        .and_then(|e| e.to_str())
-        .is_some_and(|e| e.eq_ignore_ascii_case("tsv"))
-    {
-        b'\t'
-    } else {
-        b';'
-    };
-    let bytes = match text::write(&sheet, delimiter, true) {
-        Ok(bytes) => bytes,
-        Err(e) => return io_failure(e),
-    };
-    if let Err(e) = atomic_write(&path, &bytes) {
-        return failure(e);
-    }
-    Outcome::done_with(vec![outcome::Warning::about(
-        t!(
-            "Text export contains the active sheet's values only; formatting and formulas are omitted"
-        ),
-        sheet.name.clone(),
-    )])
-}
 const OPEN: &[ParamSpec] = &[
     ParamSpec::required("path", ParamKind::Text, t!("File path")),
     ParamSpec::choice(
@@ -1004,8 +966,8 @@ pub fn register(registry: &mut Registry) -> Result<(), RegistryError> {
         (
             "file.exportCsv",
             t!("Export CSV or TSV"),
-            EXPORT,
-            export_text,
+            text_export::PARAMS,
+            text_export::run,
             spec::needs_document,
         ),
     ];

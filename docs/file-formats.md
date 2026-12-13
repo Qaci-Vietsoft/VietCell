@@ -116,18 +116,24 @@ do not count as record endings. The hostile delimited cases run in ordinary IO t
 one million fields and malformed UTF-8. A local regression covers the pinned scanner selecting
 semicolons inside a comma-delimited quoted field. The preview states the chosen separator and
 warnings, rechecks overrides, and disables import when a chosen delimiter makes quoting invalid.
-Export writes the active sheet's raw values as UTF-8 with BOM and CRLF: semicolon for CSV,
-tab for TSV. Quotes, separators and line breaks are escaped by the CSV codec. Formatting,
-formulas and other sheets are omitted and reported; formatted date/currency strings and
-alternate export encodings are not offered yet. Export does not mark the workbook saved.
+`file.exportCsv` and the export dialog write the active sheet's displayed values with number
+formats and CRLF. Defaults are UTF-8 without BOM and the data locale's list separator: semicolon
+for vi-VN, comma for en-US. TSV requires tabs. All six import encodings are available for export;
+Unicode encodings also allow a BOM. Each result states the sheet, encoding, separator and BOM,
+and reports only losses present in the model: formulas, cell formatting, other named sheets,
+notes, link targets, annotations, array relationships, names and layout. Formula values use
+existing caches without recalculation; hidden cells are included. Export preserves the workbook,
+its path, saved state, selection and undo history. GUI and automation receive the same outcome.
 
-The byte-only `text::write_with` and `write_values` APIs additionally support all six import
-encodings, optional Unicode BOMs and explicit separators. Engine and UI integration is pending.
-They reject unrepresentable or NUL-containing fields with cell locations and return no output
-buffer on failure. Legacy output normalizes fields to NFC before quoting and reports changed
-cells; complete-field round-trip checks also reject ambiguous TCVN3 sequences. Output is bounded
-to 128 MiB, two million fields, 32,767 characters per field, 4 MiB per physical decoded line
-and 10,000 located issues. Fields are formatted lazily after rectangle validation.
+The byte-only `text::write_with` and `write_values` APIs share these encoding options. New exports
+quote every field to keep delimiter-like text unambiguous. Unrepresentable or NUL-containing
+fields refuse the entire export with cell locations and leave existing destination bytes intact.
+The dialog retains its options after failure so the user can select UTF-8 and retry. Legacy
+output normalizes fields to NFC before quoting and reports changed cells; complete-field
+round-trip checks reject ambiguous TCVN3 sequences. Unmarked UTF-16 has bounded heuristic
+detection, including mostly CJK quoted output and surrogate pairs crossing the 64 KiB prefix.
+Output is bounded to 128 MiB, two million fields, 32,767 characters per field, 4 MiB per physical
+decoded line and 10,000 located issues. Fields are formatted lazily after rectangle validation.
 
 Current enforced bounds:
 

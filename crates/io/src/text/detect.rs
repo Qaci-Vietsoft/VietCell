@@ -73,6 +73,64 @@ fn score(text: &str) -> i64 {
     }
     score
 }
+/// A bounded suggestion for unmarked UTF-16. Quotes at the start also cover mostly CJK
+/// exports, whose non-ASCII code units need not contain a zero byte.
+pub(crate) fn utf16_hint(bytes: &[u8]) -> Option<Encoding> {
+    let size = bytes.len().min(64 * 1024) & !1;
+    let sample = bytes.get(..size)?;
+    if size < 4 {
+        return None;
+    }
+    let even_zeros = sample.iter().step_by(2).filter(|&&b| b == 0).count();
+    let odd_zeros = sample
+        .iter()
+        .skip(1)
+        .step_by(2)
+        .filter(|&&b| b == 0)
+        .count();
+    for (encoding, codec, zeros, other, quoted) in [
+        (
+            Encoding::Utf16Le,
+            encoding_rs::UTF_16LE,
+            odd_zeros,
+            even_zeros,
+            sample.starts_with(&[b'"', 0]),
+        ),
+        (
+            Encoding::Utf16Be,
+            encoding_rs::UTF_16BE,
+            even_zeros,
+            odd_zeros,
+            sample.starts_with(&[0, b'"']),
+        ),
+    ] {
+        if !quoted && !(zeros >= 2 && zeros > other.saturating_mul(4)) {
+            continue;
+        }
+        // A bounded prefix can finish in the middle of a surrogate pair.
+        let sample = if (bytes.len() > size || size == 64 * 1024)
+            && sample.as_chunks::<2>().0.last().is_some_and(|p| {
+                let high = if encoding == Encoding::Utf16Le {
+                    p.get(1)
+                } else {
+                    p.first()
+                };
+                high.is_some_and(|b| (0xd8..=0xdb).contains(b))
+            }) {
+            sample.get(..size - 2)?
+        } else {
+            sample
+        };
+        if let Some(text) = codec.decode_without_bom_handling_and_without_replacement(sample)
+            && !text
+                .chars()
+                .any(|c| c.is_control() && !matches!(c, '\r' | '\n' | '\t'))
+        {
+            return Some(encoding);
+        }
+    }
+    None
+}
 pub fn detect_encoding(bytes: &[u8]) -> Result<EncodingDetection, Error> {
     if bytes.len() > MAX_FILE_BYTES {
         return Err(Error::Limit("128 MiB input"));
@@ -88,6 +146,12 @@ pub fn detect_encoding(bytes: &[u8]) -> Result<EncodingDetection, Error> {
                 confidence: 100,
             });
         }
+    }
+    if let Some(encoding) = utf16_hint(bytes) {
+        return Ok(EncodingDetection {
+            encoding,
+            confidence: 85,
+        });
     }
     if std::str::from_utf8(bytes).is_ok() {
         return Ok(EncodingDetection {

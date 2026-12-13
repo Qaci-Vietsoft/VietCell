@@ -30,6 +30,7 @@ pub struct Shell {
     file_picker: Box<dyn crate::files::FilePicker>,
     conversion: Option<crate::files::Conversion>,
     text_import: Option<crate::files::Import>,
+    text_export: Option<crate::files::TextExport>,
     print_preview: Option<crate::print::Preview>,
     pdf_export: Option<crate::files::PdfExport>,
     template: Option<&'static str>,
@@ -60,6 +61,7 @@ impl Shell {
             file_picker: Box::new(crate::files::NativePicker),
             conversion: None,
             text_import: None,
+            text_export: None,
             print_preview: None,
             pdf_export: None,
             template: None,
@@ -132,6 +134,15 @@ impl Shell {
                 Purpose::ExportPdf => "pdf",
                 Purpose::Open => return,
             });
+        }
+        if purpose == Purpose::ExportText {
+            self.text_export = Some(crate::files::TextExport::new(
+                path,
+                self.session
+                    .locale()
+                    .map_or(';', |s| s.locale.list_separator),
+            ));
+            return;
         }
         if purpose == Purpose::ExportPdf
             && timestamp.is_empty()
@@ -326,6 +337,7 @@ impl Shell {
             || self.confirm_close
             || self.conversion.is_some()
             || self.text_import.is_some()
+            || self.text_export.is_some()
             || self.print_preview.is_some()
             || self.pdf_export.is_some()
             || self.template.is_some()
@@ -807,6 +819,19 @@ impl Shell {
                     }
                 }
                 Some(crate::files::ImportAction::Cancel) => self.text_import = None,
+                None => {}
+            }
+        }
+        if let Some(export) = self.text_export.as_mut() {
+            match export.show(ui.ctx(), &self.catalogue) {
+                Some(crate::files::TextExportAction::Cancel) => self.text_export = None,
+                Some(crate::files::TextExportAction::Apply(params)) => {
+                    if self.execute("file.exportCsv", params) {
+                        self.text_export = None;
+                    } else if let Some(export) = self.text_export.as_mut() {
+                        export.error = self.last.as_ref().map(|r| r.format(&self.catalogue).text);
+                    }
+                }
                 None => {}
             }
         }

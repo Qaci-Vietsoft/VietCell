@@ -1,4 +1,6 @@
 //! Native path selection is replaceable in interaction tests; commands own all file access.
+mod export;
+pub use export::{TextExport, TextExportAction};
 use std::path::PathBuf;
 use vietcell_i18n::{Catalogue, t};
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

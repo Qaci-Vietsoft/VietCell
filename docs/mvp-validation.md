@@ -4,8 +4,9 @@ Verified locally on Windows. This records a working milestone, not completion of
 
 The completed CSV checkpoint of `cargo xtask ci` passes all ten gates: formatting, Clippy, workspace tests, layers, dependency and
 asset provenance, glyph coverage, guarded lints, command boundaries, reachability and translations.
-The formula import checkpoint executes 1,082 tests including doctests, with no ignored tests or
-skipped CI gates (`plan/mvp-csv-formula-ci.log`). The IO/PDF wasm build also passes at this revision.
+The text export checkpoint executes 1,099 tests including doctests, with no ignored tests or
+skipped CI gates (`plan/mvp-text-export-ci.log`). The IO/PDF wasm build also passes at this revision
+(`plan/mvp-text-export-wasm.log`).
 The registry has 75 commands and 65 demonstrated interface bindings; three absences are deliberate
 history controls and seven remain owed by named changes. Vietnamese coverage is 100 percent.
 
@@ -13,8 +14,8 @@ history controls and seven remain owed by named changes. Vietnamese coverage is 
 byte-format crate imports filesystem/path APIs or a toolkit. Native spooler dependencies exist only
 in the two application binaries and cross the engine boundary through `print_hook::PrintService`.
 
-File evidence is in `crates/io/tests/{exchange,foreign,sniff,legacy_encoding,package_limits}.rs`,
-`crates/engine/tests/{files,insert,printing}.rs` and `apps/vietcell-cli/tests/file_failures.rs`.
+File evidence is in `crates/io/tests/{exchange,foreign,sniff,legacy_encoding,text_export,package_limits}.rs`,
+`crates/engine/tests/{files,text_export,insert,printing}.rs` and `apps/vietcell-cli/tests/file_failures.rs`.
 Tests cover content detection, XLS/XLSB imports, Vietnamese encodings, cell-specific replacements,
 bounded hostile inputs, notes, atomic file operations and distinct CLI file failure exit codes.
 Strict/Transitional XLSX fixtures retain their tested content, report their form through engine
@@ -45,6 +46,15 @@ columns without calculation or link resolution, reports the opt-in and preserves
 as exact text with cell warnings. Tests retain blank cached results for arithmetic, random and
 hyperlink formulas, preserve explicit column types, bound candidates at 10,000 and verify that
 an explicit later recalculation produces the expected value. Input files stay unchanged.
+
+All nine delimited-text tasks are complete. Export shares six encodings, optional Unicode BOMs,
+locale separators, displayed number formats and exact model loss reports between commands and
+the UI. Tests cover quotes, line breaks, identifiers, literal BOMs, blank rows, NFC normalization,
+TCVN3 ambiguities, every mapped Vietnamese letter and output/field/line/issue budgets. Unmarked
+UTF-16 reopens even with CJK text or a surrogate pair split by the sniff prefix. Encoding failures
+name cells and preserve existing files, document state and history. AccessKit tests choose actual
+encoding/BOM/separator controls, cancel and retry failed legacy output as UTF-8. The export does
+not recalculate formulas or mark the workbook saved. The broader File WBS row remains partial.
 
 Hosted Linux and Windows checks pass for column-control commit `b1fd525` in
 [QACI CI run 49053239196](https://github.com/Qaci-Vietsoft/VietCell/actions/runs/49053239196).

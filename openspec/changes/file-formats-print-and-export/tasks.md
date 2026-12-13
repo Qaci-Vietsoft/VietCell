@@ -109,12 +109,12 @@
   `crates/io/src/text/formulas.rs`; verify a field beginning with an equals sign imports as text
   by default, enabling interpretation parses it and is stated in the result, and command-like
   content causes no action.
-- [ ] 4.7 Implement delimited export with quoting, locale delimiter, encoding choice and loss
+- [x] 4.7 Implement delimited export with quoting, locale delimiter, encoding choice and loss
   reporting in `crates/io/src/text/write.rs`; verify a cell containing a comma, a quote and a line
   break round-trips, a vi-VN export uses semicolons and says so, the default export is UTF-8 with
   the encoding stated, the optional byte-order mark is available, and unrepresentable characters
   under a legacy encoding are reported per cell.
-- [ ] 4.8 Implement the export loss report; verify exporting a multi-sheet formatted workbook
+- [x] 4.8 Implement the export loss report; verify exporting a multi-sheet formatted workbook
   names the sheet written and lists formulas, formatting and other sheets as not carried, and that
   automation receives the same list.
 - [x] 4.9 Implement the documented delimited limits; verify an over-long line fails naming the

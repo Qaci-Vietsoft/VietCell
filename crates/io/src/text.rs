@@ -11,6 +11,7 @@ mod write;
 mod write_encoding;
 use crate::{Error, FileCell, FileSheet, FileWorkbook, MAX_CELLS, ReadResult, SheetState};
 pub use decoding::{DecodedText, MAX_DECODING_ERRORS, decode_with_warnings};
+pub(crate) use detect::utf16_hint;
 pub use detect::{EncodingDetection, detect_encoding};
 pub use formulas::candidate as formula_candidate;
 use std::collections::BTreeMap;

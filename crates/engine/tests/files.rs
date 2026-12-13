@@ -410,7 +410,7 @@ fn csv_import_does_not_overwrite_source_when_saved_as_xlsx() {
     assert!(
         std::fs::read_to_string(export)
             .unwrap()
-            .contains("Nguyễn Vũ Huy\t8,75")
+            .contains("\"Nguyễn Vũ Huy\"\t\"8,75\"")
     );
 }
 #[test]

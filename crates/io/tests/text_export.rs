@@ -128,6 +128,40 @@ fn unicode_exports_preserve_a_literal_bom_and_blank_rows() {
     assert_eq!(read.2, b';', "quoted data must not beat the real delimiter");
 }
 #[test]
+fn unmarked_utf16_detection_handles_cjk_and_a_prefix_ending_inside_a_surrogate_pair() {
+    for encoding in [Encoding::Utf16Le, Encoding::Utf16Be] {
+        for source in [
+            "漢字".repeat(1000),
+            format!("{}\u{1f600}", "a".repeat(32766)),
+        ] {
+            let output = text::write_with(
+                (1, 1),
+                &WriteOptions {
+                    encoding,
+                    ..Default::default()
+                },
+                |_| source.clone(),
+            )
+            .unwrap();
+            assert_eq!(
+                text::detect_encoding(&output.bytes).unwrap().encoding,
+                encoding
+            );
+            assert_eq!(
+                vietcell_io::sniff::detect(&output.bytes, None)
+                    .unwrap()
+                    .format,
+                vietcell_io::sniff::Format::Delimited
+            );
+            assert_eq!(
+                cell(&values(&output.bytes, Encoding::Auto, b';'), "A1"),
+                Value::text(&source)
+            );
+        }
+    }
+    assert!(vietcell_io::sniff::detect(b"\x89PNG\r\n\x1a\n\0", None).is_err());
+}
+#[test]
 fn unrepresentable_nul_and_ambiguous_legacy_fields_return_locations_without_bytes() {
     let options = WriteOptions {
         encoding: Encoding::Windows1258,

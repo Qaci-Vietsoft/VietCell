@@ -13,7 +13,7 @@ pub fn draw(ui: &mut egui::Ui, outcome: Option<&CommandOutcome>, bound: bool, ca
     if let Some(outcome) = outcome {
         let formatted = outcome.format(cat);
         let colour = match formatted.status {
-            "done" => theme::SUCCESS,
+            "done" | "done-with-text" => theme::SUCCESS,
             "done-with-warnings" | "partial" | "unsupported" => theme::WARNING,
             _ => theme::ERROR,
         };

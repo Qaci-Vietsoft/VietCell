@@ -161,6 +161,12 @@ The file ribbon dispatches real commands through an injected native picker:
 `reaches_file_open`, `reaches_file_save`, `reaches_file_save_as`, and
 `reaches_file_export_csv` check imported values and the bytes written on disk.
 `cancelling_native_path_selection_keeps_changes_and_creates_no_file` checks cancellation.
+`csv_export_options_write_chosen_unicode_encoding_bom_and_separator` chooses UTF-16BE,
+BOM and comma through the actual controls and checks bytes, reimport and the shared report.
+`csv_export_legacy_failure_preserves_file_and_can_retry_with_utf8` checks a located unrepresentable-letter
+failure with the previous file intact, then retries successfully from the same dialog.
+`csv_export_options_cancel_without_writing_or_moving_the_selection` checks modal keyboard
+isolation and cancellation without output or document changes.
 
 Home controls are exercised against document styles, values and undo: `reaches_home_bold`, `reaches_home_italic`, `reaches_home_underline`, `reaches_home_align_left`, `reaches_home_align_center`, `reaches_home_align_right`, `reaches_home_wrap_text`, `reaches_home_fill_color`, `reaches_home_font_color`, `reaches_home_font_name`, `reaches_home_font_size`, `reaches_home_borders`, `reaches_home_currency`, `reaches_home_percent`, `reaches_home_decimal_increase`, `reaches_home_decimal_decrease`, `reaches_home_clear`, `reaches_home_fill_down`.
 

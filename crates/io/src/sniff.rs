@@ -72,7 +72,9 @@ pub fn detect(bytes: &[u8], extension: Option<&str>) -> Result<Detection, Error>
     } else if prefix.starts_with(b"%PDF-") {
         return Err(Error::Unsupported("PDF import".into()));
     } else {
-        let utf16 = prefix.starts_with(&[0xff, 0xfe]) || prefix.starts_with(&[0xfe, 0xff]);
+        let utf16 = prefix.starts_with(&[0xff, 0xfe])
+            || prefix.starts_with(&[0xfe, 0xff])
+            || crate::text::utf16_hint(prefix).is_some();
         if !utf16
             && prefix
                 .iter()

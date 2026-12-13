@@ -429,8 +429,147 @@ fn reaches_file_export_csv() {
     h.run();
     h.get_by_label(&label("Export CSV or TSV")).click();
     h.run();
+    assert!(!path.exists());
+    h.get_by_label(&label("Export text file")).click();
+    h.run();
     assert!(std::fs::read_to_string(path).unwrap().contains("Báo cáo"));
     assert!(h.state().session().active_document().unwrap().is_modified());
+}
+fn choose_export_encoding(
+    h: &mut egui_kittest::Harness<'static, vietcell_ui::Shell>,
+    encoding: &str,
+) {
+    h.get_by_role_and_label(egui::Role::ComboBox, &label("Text encoding"))
+        .click();
+    h.run();
+    h.get_by_label(encoding).click();
+    h.run();
+}
+#[test]
+fn csv_export_options_write_chosen_unicode_encoding_bom_and_separator() {
+    let dir = Directory::new();
+    let path = dir.0.join("Unicode.csv");
+    let shell = shell_with("A1", "Nguyễn Thị Ánh").with_file_picker(Picker(VecDeque::from([(
+        Purpose::ExportText,
+        Some(path.clone()),
+    )])));
+    let mut h = harness_over(shell);
+    h.get_by_label(&label("File")).click();
+    h.run();
+    h.get_by_label(&label("Export CSV or TSV")).scroll_to_me();
+    h.run();
+    h.get_by_label(&label("Export CSV or TSV")).click();
+    h.run();
+    choose_export_encoding(&mut h, "UTF-16BE");
+    h.get_by_label(&label("Include a byte-order mark")).click();
+    h.run();
+    h.get_by_role_and_label(egui::Role::ComboBox, &label("Column separator"))
+        .click();
+    h.run();
+    h.get_by_label(&label("Comma")).click();
+    h.run();
+    assert!(!path.exists());
+    h.get_by_label(&label("Export text file")).click();
+    h.run();
+    let bytes = std::fs::read(&path).unwrap();
+    assert!(bytes.starts_with(&[0xfe, 0xff]));
+    let preview =
+        vietcell_engine::cmd::file::preview_text(&vietcell_engine::cmd::ParamValues::new().with(
+            "path",
+            vietcell_engine::cmd::ParamValue::Text(path.display().to_string()),
+        ))
+        .unwrap();
+    assert_eq!(
+        preview.rows.first().unwrap().first().unwrap(),
+        "Nguyễn Thị Ánh"
+    );
+    let report = h
+        .state()
+        .last_outcome()
+        .unwrap()
+        .format(&Catalogue::vietnamese().unwrap());
+    assert!(report.is_success);
+    assert!(report.text.contains("utf16be"));
+    assert!(report.text.contains("U+FEFF"));
+    assert!(report.text.contains(","));
+    assert!(h.state().session().active_document().unwrap().is_modified());
+}
+#[test]
+fn csv_export_legacy_failure_preserves_file_and_can_retry_with_utf8() {
+    let dir = Directory::new();
+    let path = dir.0.join("Retry.csv");
+    std::fs::write(&path, b"old export").unwrap();
+    let shell = shell_with("A1", "Tiếng Việt Ł").with_file_picker(Picker(VecDeque::from([(
+        Purpose::ExportText,
+        Some(path.clone()),
+    )])));
+    let mut h = harness_over(shell);
+    h.get_by_label(&label("File")).click();
+    h.run();
+    h.get_by_label(&label("Export CSV or TSV")).scroll_to_me();
+    h.run();
+    h.get_by_label(&label("Export CSV or TSV")).click();
+    h.run();
+    choose_export_encoding(&mut h, "Windows-1258");
+    assert!(
+        h.get_by_label(&label("Include a byte-order mark"))
+            .accesskit_node()
+            .is_disabled()
+    );
+    h.get_by_label(&label("Export text file")).click();
+    h.run();
+    let report = h
+        .state()
+        .last_outcome()
+        .unwrap()
+        .format(&Catalogue::vietnamese().unwrap());
+    assert!(!report.is_success);
+    assert!(report.text.contains("A1"));
+    assert_eq!(std::fs::read(&path).unwrap(), b"old export");
+    assert!(h.query_by_label(&label("Text export options")).is_some());
+    choose_export_encoding(&mut h, "UTF-8");
+    h.get_by_label(&label("Export text file")).click();
+    h.run();
+    assert!(h.state().last_outcome().unwrap().outcome.is_complete());
+    assert!(
+        std::fs::read_to_string(&path)
+            .unwrap()
+            .contains("Tiếng Việt Ł")
+    );
+    assert_eq!(value_at(h.state(), "A1"), Value::text("Tiếng Việt Ł"));
+}
+#[test]
+fn csv_export_options_cancel_without_writing_or_moving_the_selection() {
+    let dir = Directory::new();
+    let path = dir.0.join("Cancel.csv");
+    let shell = shell_with("A1", "Giữ nguyên").with_file_picker(Picker(VecDeque::from([(
+        Purpose::ExportText,
+        Some(path.clone()),
+    )])));
+    let mut h = harness_over(shell);
+    let selection = h
+        .state()
+        .session()
+        .active_document()
+        .unwrap()
+        .selection()
+        .clone();
+    h.get_by_label(&label("File")).click();
+    h.run();
+    h.get_by_label(&label("Export CSV or TSV")).scroll_to_me();
+    h.run();
+    h.get_by_label(&label("Export CSV or TSV")).click();
+    h.run();
+    h.key_press(egui::Key::ArrowRight);
+    h.run();
+    assert_eq!(
+        h.state().session().active_document().unwrap().selection(),
+        &selection
+    );
+    h.get_by_label(&label("Cancel")).click();
+    h.run();
+    assert!(!path.exists());
+    assert_eq!(value_at(h.state(), "A1"), Value::text("Giữ nguyên"));
 }
 #[test]
 fn reaches_file_export_ods() {

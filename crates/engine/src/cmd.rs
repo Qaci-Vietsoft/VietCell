@@ -12,6 +12,7 @@
 pub mod annotation;
 pub mod assist_formula;
 pub mod automate;
+pub mod axis_format;
 pub mod clipboard;
 pub(crate) mod context;
 pub mod data_locale;

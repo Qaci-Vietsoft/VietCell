@@ -197,6 +197,13 @@ impl Dialog {
         let modal = egui::Modal::new(Id::unique("sheet-dialog")).show(ctx, |ui| {
             ui.set_min_width(360.0);
             ui.heading(cat.translate(self.label));
+            if matches!(self.command, "row.format" | "column.format") {
+                let limit = if self.command == "row.format" { vietcell_model::lines::MAX_ROW_HEIGHT } else { vietcell_engine::cmd::axis_format::MAX_COLUMN_SIZE };
+                ui.label(t!(cat, "Use row ranges like 2:5, column ranges like B:D, or cell ranges. Separate areas with commas. Sizes use the spreadsheet locale: zero hides, 1 to {limit} pixels sets a size. Empty keeps existing sizes.", limit=limit).text);
+                if self.command == "column.format" {
+                    ui.label(t!(cat, "Column widths use whole pixels; fractional input is rounded and reported before saving."));
+                }
+            }
             match self.command {
                 "edit.findAll" => { ui.label(t!(cat, "Search this sheet, or enter a range. The result lists up to 100 matching cells; searching formulas uses their stored expressions.")); }
                 "edit.replace" => { ui.label(t!(cat, "Replace matching text cells in one undo step. Number and formula cells are kept and reported. Leave replacement text empty to remove matches.")); }
@@ -460,6 +467,11 @@ fn choice_label<'a>(cat: &'a Catalogue, command: &str, field: &str, value: &'a s
     match (command, field, value) {
         ("sheet.visibility", "state", "visible") => t!(cat, "Visible"),
         ("sheet.visibility", "state", "hidden") => t!(cat, "Hidden"),
+        ("row.format" | "column.format", "visibility", "keep") => {
+            t!(cat, "Keep current visibility")
+        }
+        ("row.format" | "column.format", "visibility", "hidden") => t!(cat, "Hidden"),
+        ("row.format" | "column.format", "visibility", "visible") => t!(cat, "Visible"),
         ("formula.calculationMode", "mode", "manual") => t!(cat, "Manual calculation"),
         ("formula.calculationMode", "mode", "automatic") => t!(cat, "Automatic calculation"),
         ("edit.fill", "direction", "down") => t!(cat, "Fill down"),

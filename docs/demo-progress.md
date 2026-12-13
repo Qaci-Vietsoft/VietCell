@@ -69,6 +69,12 @@ choice. All use their existing headless commands, with retained fields after err
 for edits. Sort/deduplication move notes and hyperlinks with rows; sort adjusts moved formula
 references. Blocks intersecting array results are refused unchanged. See [editing tools](editing-tools.md).
 
+Home also formats row heights and column widths, hides/shows selected lines and restores
+automatic/default sizes through `row.format` and `column.format`. Targets can be disjoint and
+overlapping ranges; one undo restores the whole edit. Numeric input follows the spreadsheet
+locale. Column widths normalize to whole pixels with a visible warning so XLSX save/reopen
+retains the applied dimensions. See [row/column formatting](axis-formatting.md).
+
 
 Home also copies formatting from a named source cell onto the selection, clears formatting
 while retaining values, and fills values and styles to the right. These edits support undo.
@@ -147,7 +153,7 @@ characters, including the entire Vietnamese precomposed block and decomposed mar
 
 `cargo xtask ci --no-skips` checks formatting, clippy, tests, layers, provenance, glyphs,
 guarded lints, command boundaries, feature reachability and translations. The full Windows
-Home/Data milestone run passes all ten checks (1,147 tests including doctests). Package mutation smoke runs in CI; an extended 10,000-case campaign also passes. Truncated ZIP/XML errors report byte positions without altering the current document. CSV quote, delimiter, mixed-line-ending and hostile-input cases also pass through IO, engine and interface tests. UI tests drive controls through AccessKit and compare two drawings;
+Row/column milestone run passes all ten checks (1,157 tests including doctests). Package mutation smoke runs in CI; an extended 10,000-case campaign also passes. Truncated ZIP/XML errors report byte positions without altering the current document. CSV quote, delimiter, mixed-line-ending and hostile-input cases also pass through IO, engine and interface tests. UI tests drive controls through AccessKit and compare two drawings;
 engine tests cover selection consistency, undo and translated failures.
 
 The foundation checklist is 44/44 and the initial runnable-shell checklist is 39/39. The

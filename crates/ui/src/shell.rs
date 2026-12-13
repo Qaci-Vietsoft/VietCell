@@ -372,7 +372,7 @@ impl Shell {
         }
         if matches!(
             command,
-            "page.setup" | "edit.fill" | "data.removeDuplicates"
+            "page.setup" | "edit.fill" | "data.removeDuplicates" | "row.format" | "column.format"
         ) {
             self.sheet_dialog = sheet_tabs::Dialog::new(command, &self.session, &self.catalogue);
             return;

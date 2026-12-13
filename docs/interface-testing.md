@@ -289,6 +289,12 @@ until expansion is chosen, then moves adjacent values with the sort key.
 `filling_right_continues_the_vietnamese_weekday_list_across_the_week_boundary` exercises the
 translated direction picker and the Saturday/Sunday/Monday sequence.
 
+`reaches_column_format` sets decimal-comma widths, hides several columns, verifies keyboard
+navigation skips them and undoes the hide while retaining the size.
+`reaches_row_format` sets heights, hides rows, skips them by keyboard and combines show/reset
+in one undoable operation. `axis_dialog_errors_keep_parameters_and_escape_preserves_the_workbook`
+checks invalid grouping, retained fields and cancellation after correction.
+
 ## Checked by hand
 No automated test in this repository covers these. A contributor changing the interface is
 responsible for them.

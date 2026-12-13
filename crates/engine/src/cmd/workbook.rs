@@ -294,6 +294,7 @@ pub fn registry() -> Result<Registry, RegistryError> {
     super::recovery::register(&mut registry)?;
     super::print::register(&mut registry)?;
     super::home::register(&mut registry)?;
+    super::axis_format::register(&mut registry)?;
     super::templates::register(&mut registry)?;
     super::insert::register(&mut registry)?;
     super::annotation::register(&mut registry)?;

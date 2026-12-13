@@ -83,6 +83,8 @@ to NFC. Mapping sources, pinned hashes and licences live in `crates/io/src/text/
 Comma decimals and day-first dates use Vietnamese entry conventions; other sessions use their
 active locale. An `allText` override
 preserves identifiers as text. Fields beginning with `=` or `@` remain inert text.
+Leading apostrophes are retained as CSV data, including before an equals sign; they are not
+stripped as the cell editor's force-text marker, so opt-in parsing cannot promote such text.
 `interpretFormulas` is an explicit engine-side opt-in for `=` fields in automatic columns.
 The byte reader always decodes inert values; the engine then parses eligible formulas through
 the existing bounded parser, without evaluation, address resolution or external actions. Valid

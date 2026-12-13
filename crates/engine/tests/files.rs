@@ -837,6 +837,38 @@ fn csv_formula_is_calculated_only_after_an_explicit_command() {
     );
     assert_eq!(value(&s), Value::Number(3.0));
 }
+
+#[test]
+fn csv_apostrophe_prefixed_fields_stay_exact_text_even_with_formula_opt_in() {
+    use vietcell_model::cells::CellContent;
+    let dir = Directory::new();
+    let target = dir.0.join("Literal.tsv");
+    std::fs::write(&target, "'=SUM(1;2)\t'0912345678").unwrap();
+    let params = path(&target)
+        .with("delimiter", ParamValue::Choice("tab".into()))
+        .with("interpretFormulas", ParamValue::Logical(true));
+    let mut s = session();
+    assert!(s.execute("file.open", params).outcome.is_complete());
+    assert_eq!(value(&s), Value::text("'=SUM(1;2)"));
+    let book = s
+        .active_document()
+        .unwrap()
+        .content()
+        .as_any()
+        .downcast_ref::<Workbook>()
+        .unwrap();
+    let sheet = book.sheets().first().unwrap();
+    assert_eq!(
+        sheet.cells.get("B1".parse().unwrap()).cached_value(),
+        &Value::text("'0912345678")
+    );
+    assert!(
+        sheet
+            .cells
+            .iter()
+            .all(|(_, c)| matches!(c.content, CellContent::Value(_)))
+    );
+}
 #[test]
 fn classroom_templates_have_real_styles_and_survive_exchange() {
     for kind in ["gradebook", "classList"] {

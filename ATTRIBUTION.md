@@ -772,3 +772,10 @@ were reviewed at the pinned MIT revision. VietCell reuses its existing ported ri
 and retains its own schema-derived forms and command parameters. The one-time initial field
 focus follows GridCraft's Find form; dialog error/partial-outcome handling remains VietCell code.
 Canonical source hashes are recorded in `third_party/gridcraft/sources.json`.
+
+### Row and column formatting reference
+
+GridCraft engine `cmd/format/sizes.rs` at the pinned MIT revision was inspected for
+range targets, size units and zero/hide behavior. VietCell uses its own locale-aware
+registered commands and reason-aware sparse axes with bounded multi-area edits.
+The source hash is retained in `third_party/gridcraft/sources.json`; existing notices apply.

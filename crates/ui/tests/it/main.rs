@@ -56,3 +56,6 @@ mod recovery;
 
 #[cfg(test)]
 mod editing_tools;
+
+#[cfg(test)]
+mod axis_format;

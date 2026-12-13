@@ -37,7 +37,8 @@
     "crates/ui-egui/tests/it/autosave_persist.rs": "bf2868d2d5baf627763eb00fca2630c6d9d9af7ec3c8d1c96093665ad812dc40",
     "crates/ui-egui/src/dialogs/find.rs": "4c00277835776fded55992e9e360fcc4c662a2f001d0c57326dcfcf36819494a",
     "crates/ui-egui/src/dialogs/sort_dialog.rs": "eb774eda43a63a5f7daddf3dc1de6190f3fb10b75fdf1e28a87ca45441b07f69",
-    "crates/ui-egui/src/dialogs/data.rs": "70aec8ebada877c686a0a4403b9bcf2d63abe783c6e7f030781304b98531d0b5"
+    "crates/ui-egui/src/dialogs/data.rs": "70aec8ebada877c686a0a4403b9bcf2d63abe783c6e7f030781304b98531d0b5",
+    "crates/engine/src/cmd/format/sizes.rs": "96583318dda04ad49a6f541e0d4c2befd59927673f13a2ef9ded9c8831f6259f"
   },
   "adaptations": [
     "Already-open document activation and read-only source/save-as design adapted to canonical source identity even for imported data. VietCell adds nonblocking standard-library file lock probes and protects source paths across save and data exports; tests exercise actual OS locks, explicit read-only choice and retained edits.",
@@ -57,6 +58,7 @@
     "CSV import uses pinned craft-csv delimiter inference after reviewing GridCraft integration; local strict quote preflight and original hostile Vietnamese tests retain bounded field allocation. A Vietnamese regression revealed the pinned detector selecting quoted semicolons; a bounded local coherence fallback preserves the comma candidate.",
     "CSV export adapts lazy cell formatting and quoting design to a byte-only writer with explicit six-encoding options, output budgets and located no-substitution failures. New exports quote every field to keep delimiter inference unambiguous; the compatibility API uses pinned craft-csv field quoting.",
     "Recovery scheduling reviewed against app/files.rs autosave and clock.rs, with restart-preference tests reviewed in autosave_persist.rs. VietCell keeps engine-owned bounded private snapshots, separate per-user recovery records, instance leases and explicit restore/defer commands instead of overwriting the user workbook.",
-    "Home/Data forms reviewed against dialogs/find.rs, sort_dialog.rs and data.rs. Existing ported ribbon widgets host VietCell command-schema forms; one-time initial text-field focus follows the Find form. Dialog retries preserve parameters and committed partial edits close with their reported warnings."
+    "Home/Data forms reviewed against dialogs/find.rs, sort_dialog.rs and data.rs. Existing ported ribbon widgets host VietCell command-schema forms; one-time initial text-field focus follows the Find form. Dialog retries preserve parameters and committed partial edits close with their reported warnings.",
+    "Row/column size and target-range handling reviewed against format/sizes.rs. VietCell uses its own reason-aware sparse axes, locale parsing, merged target intervals, a pre-mutation line cap, schema-derived forms and ordinary registry transactions. Zero records a manual hide while retaining stored positive sizes."
   ]
 }

@@ -7,6 +7,8 @@ mod legacy;
 mod parse;
 mod tables;
 mod typing;
+mod write;
+mod write_encoding;
 use crate::{Error, FileCell, FileSheet, FileWorkbook, MAX_CELLS, ReadResult, SheetState};
 pub use decoding::{DecodedText, MAX_DECODING_ERRORS, decode_with_warnings};
 pub use detect::{EncodingDetection, detect_encoding};
@@ -17,7 +19,10 @@ use vietcell_core::{
     addr::{CellAddr, MAX_COLUMN, MAX_ROW},
     style::{Style, StyleTable, Theme},
     typed_input::EntryConventions,
-    value::Value,
+};
+pub use write::{
+    ExportIssue, ExportIssueKind, MAX_EXPORT_BYTES, MAX_EXPORT_ISSUES, TextExport, WriteError,
+    WriteOptions, write_values, write_with,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -305,54 +310,18 @@ pub fn read_with_details(bytes: &[u8], options: &TextOptions) -> Result<TextImpo
     })
 }
 pub fn write(sheet: &FileSheet, separator: u8, bom: bool) -> Result<Vec<u8>, Error> {
-    let bottom = sheet
-        .cells
-        .iter()
-        .map(|c| c.address.row())
-        .max()
-        .unwrap_or(0);
-    let right = sheet
-        .cells
-        .iter()
-        .map(|c| c.address.column())
-        .max()
-        .unwrap_or(0);
-    if u64::from(bottom) * u64::from(right) > MAX_CELLS as u64 {
-        return Err(Error::Limit("2000000 exported delimited fields"));
-    }
-    let map: BTreeMap<_, _> = sheet
-        .cells
-        .iter()
-        .map(|c| ((c.address.row(), c.address.column()), &c.value))
-        .collect();
-    let mut writer = csv::WriterBuilder::new()
-        .delimiter(separator)
-        .terminator(csv::Terminator::CRLF)
-        .from_writer(Vec::new());
-    for row in 1..=bottom {
-        let fields =
-            (1..=right).map(
-                |col| match map.get(&(row, col)).copied().unwrap_or(&Value::Blank) {
-                    Value::Blank => String::new(),
-                    Value::Number(n) => n.to_string().replace('.', ","),
-                    Value::Text(s) => s.clone(),
-                    Value::Logical(b) => if *b { "TRUE" } else { "FALSE" }.to_owned(),
-                    Value::Error(e) => e.interchange_text().to_owned(),
-                },
-            );
-        writer
-            .write_record(fields)
-            .map_err(|e| Error::Corrupt(e.to_string()))?;
-    }
-    let data = writer
-        .into_inner()
-        .map_err(|e| Error::Corrupt(e.to_string()))?;
-    if bom {
-        let mut bytes = Vec::with_capacity(data.len() + 3);
-        bytes.extend_from_slice(&[0xef, 0xbb, 0xbf]);
-        bytes.extend(data);
-        Ok(bytes)
-    } else {
-        Ok(data)
-    }
+    write::write_values_mode(
+        sheet,
+        &WriteOptions {
+            delimiter: separator,
+            bom,
+            ..Default::default()
+        },
+        false,
+    )
+    .map(|export| export.bytes)
+    .map_err(|error| match error {
+        WriteError::Format(error) => error,
+        WriteError::Cells(_) => Error::InvalidEncoding,
+    })
 }

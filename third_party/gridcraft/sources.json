@@ -45,6 +45,7 @@
     "XLS style conversion adapted from xls.rs to VietCell styles; byte-oriented XLS/XLSB adapters use the same pinned craft-xls/craft-xlsx readers as GridCraft, with VietCell limits and translated loss reports",
     "Paper dimensions and XLSX ids, per-sheet print vocabulary, axis banding, fit-to-page design, multi-area splitting, shaping and Type3 glyph subsets adapted to VietCell layers; no host font search or GridCraft app services copied.",
     "Sparse LineIndex prefix sums and hidden-run lookup adapted from model/src/sheet.rs to VietCell hidden reasons, safe bounds and previous-visible keyboard navigation; grid and PDF share VietCell shaped text layout.",
-    "CSV import uses pinned craft-csv delimiter inference after reviewing GridCraft integration; local strict quote preflight and original hostile Vietnamese tests retain bounded field allocation. A Vietnamese regression revealed the pinned detector selecting quoted semicolons; a bounded local coherence fallback preserves the comma candidate."
+    "CSV import uses pinned craft-csv delimiter inference after reviewing GridCraft integration; local strict quote preflight and original hostile Vietnamese tests retain bounded field allocation. A Vietnamese regression revealed the pinned detector selecting quoted semicolons; a bounded local coherence fallback preserves the comma candidate.",
+    "CSV export adapts lazy cell formatting and quoting design to a byte-only writer with explicit six-encoding options, output budgets and located no-substitution failures. New exports quote every field to keep delimiter inference unambiguous; the compatibility API uses pinned craft-csv field quoting."
   ]
 }

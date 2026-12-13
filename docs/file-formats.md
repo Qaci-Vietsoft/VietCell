@@ -121,6 +121,14 @@ tab for TSV. Quotes, separators and line breaks are escaped by the CSV codec. Fo
 formulas and other sheets are omitted and reported; formatted date/currency strings and
 alternate export encodings are not offered yet. Export does not mark the workbook saved.
 
+The byte-only `text::write_with` and `write_values` APIs additionally support all six import
+encodings, optional Unicode BOMs and explicit separators. Engine and UI integration is pending.
+They reject unrepresentable or NUL-containing fields with cell locations and return no output
+buffer on failure. Legacy output normalizes fields to NFC before quoting and reports changed
+cells; complete-field round-trip checks also reject ambiguous TCVN3 sequences. Output is bounded
+to 128 MiB, two million fields, 32,767 characters per field, 4 MiB per physical decoded line
+and 10,000 located issues. Fields are formatted lazily after rectangle validation.
+
 Current enforced bounds:
 
 | Bound | Value |

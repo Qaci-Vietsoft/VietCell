@@ -6,6 +6,7 @@
     "crates/csv/src/lib.rs": "c4f9ebf7b0c335dd105a7023c9fa8c7bf8022841738c86595eb87d3ad99b922c"
   },
   "adaptations": [
-    "VietCell calls the pinned delimiter scanner and adds a local bounded candidate-coherence check for quoted separators; strict malformed-quote rejection and located mixed-line-ending warnings are VietCell code."
+    "VietCell calls the pinned delimiter scanner and adds a local bounded candidate-coherence check for quoted separators; strict malformed-quote rejection and located mixed-line-ending warnings are VietCell code.",
+    "The compatibility export API calls push_field from the pinned CSV source. New byte-only exports adapt its quoting design with lazy formatting, quote-all output, six encodings and located no-substitution failures."
   ]
 }

@@ -21,7 +21,7 @@ Direct dependencies:
 | `calamine` | MIT | bounded independent XLSX reader for values, formulas and basic cell styles | shipping |
 | `chrono` | MIT OR Apache-2.0 | calendar arithmetic for date serials; the specification requires a date library rather than hand-rolled month and leap-year tables | shipping |
 | `craft-cfb` | MIT OR Apache-2.0 | bounded compound-file directory inspection distinguishes XLS from encrypted packages by entries, not cell text | shipping |
-| `craft-csv` | MIT OR Apache-2.0 | pinned quote-aware delimiter inference shared with GridCraft, bounded to 64K characters and 20 content records per candidate | shipping |
+| `craft-csv` | MIT OR Apache-2.0 | pinned quote-aware delimiter inference shared with GridCraft, bounded to 64K characters and 20 content records per candidate, and field quoting for the compatibility export API | shipping |
 | `craft-ods` | MIT OR Apache-2.0 | bounded OpenDocument reader for typed values, repeated cells and formula caches | shipping |
 | `craft-pdf` | MIT OR Apache-2.0 | Bounded classic PDF object writer shared with GridCraft, with no reader or filesystem features | shipping |
 | `craft-print` | MIT OR Apache-2.0 | System printer discovery and PDF submission in desktop and CLI binaries; framework UI and PDFium download features disabled | shipping |
@@ -686,6 +686,7 @@ hashes and adaptations are recorded in `third_party/gridcraft/sources.json`.
 | `crates/engine/src/cmd/file.rs` | `crates/engine/src/io.rs` | atomic staging/sync design and best-effort Unix directory sync under MIT; VietCell uses unique sibling names, byte verification and transactional command state |
 | `crates/io/fuzz/` | `crates/engine/tests/it/command_sequence_fuzz.rs` | design review only: reproducible seed/budget/replay controls; the package mutator and original hostile corpus are local implementations |
 | `crates/io/src/text/parse.rs`, `crates/io/tests/delimited.rs` | `crates/xlsx/src/csv.rs`, `crates/xlsx/src/tests/csv_tests.rs` | codec integration and quoting/date-order test design reviewed under MIT; delimiter inference calls pinned craft-csv with a local bounded coherence check for quoted-separator misdetection, while strict preflight and original Vietnamese/hostile cases remain VietCell code |
+| `crates/io/src/text/write.rs`, `write_encoding.rs` | `crates/xlsx/src/csv.rs`, craft-libs `crates/csv/src/lib.rs` | MIT lazy cell formatting and quoting design adapted to a bounded byte-only writer; compatibility quoting calls pinned craft-csv. Vietnamese encoders reuse the separately recorded mapping tables, validate complete-field round trips and refuse substitution |
 | `crates/core/src/print.rs` (re-exported by model) | `crates/model/src/features/print.rs` | per-sheet settings adapted to the shared byte-codec vocabulary, multiple print areas and Vietnamese locale defaults under MIT |
 | `crates/engine/src/printing.rs`, `crates/io/src/layout.rs` | `crates/engine/src/cmd/print/layout.rs`, `crates/xlsx/src/tables.rs` | axis banding, print-fit design, area splitting and column unit conversion adapted to VietCell addresses and byte-only codecs under MIT |
 | `crates/pdf/src/font.rs`, `outline.rs` | `crates/pdf/src/arabic.rs` | shaping, cluster mapping, outline-to-PDF pen and Type3 subset serialization generalized to VietCell's bundled Vietnamese faces under MIT; no host-font discovery is copied |

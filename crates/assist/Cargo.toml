@@ -19,5 +19,4 @@ workspace = true
 # request and response shapes, the prompt -- and the transport arrives with that decision.
 # `layers.toml` still reserves the `networking` exception for this crate, so it lands here and
 # nowhere else when it does.
-serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"

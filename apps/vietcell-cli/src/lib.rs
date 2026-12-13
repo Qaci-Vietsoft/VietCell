@@ -9,6 +9,8 @@
 //! refuse something take one. A command line is a user surface like any other.
 
 pub mod json;
+#[path = "../../native_print.rs"]
+mod native_print;
 pub mod output;
 
 use vietcell_core::addr::{CellAddr, RangeAddr};
@@ -31,7 +33,8 @@ impl std::fmt::Display for Error {
 /// A session over the workbook registry, with one empty workbook open, as the interface starts.
 pub fn open() -> Result<(Session, Catalogue), Error> {
     let registry = cmd::workbook::registry().map_err(|e| Error(e.to_string()))?;
-    let mut session = Session::new(registry).map_err(|e| Error(e.to_string()))?;
+    let mut session =
+        native_print::install(Session::new(registry).map_err(|e| Error(e.to_string()))?);
     session.execute("file.new", ParamValues::new());
     let catalogue = Catalogue::vietnamese().map_err(|e| Error(e.to_string()))?;
     Ok((session, catalogue))

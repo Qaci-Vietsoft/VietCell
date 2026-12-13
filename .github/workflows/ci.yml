@@ -23,6 +23,7 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
   # No RUSTFLAGS here on purpose. A global `-D warnings` would apply to dependency crates too,
   # so a warning in someone else's code would break our build. `cargo xtask ci` passes
   # `-D warnings` to clippy for our own crates, which is where it belongs.
@@ -82,8 +83,14 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             target
-          key: ${{ runner.os }}-rust-${{ steps.rust-version.outputs.version }}-cargo-v2-${{ hashFiles('Cargo.lock', 'Cargo.toml') }}
+          # A cancelled first build may save an incomplete immutable cache. Save a new
+          # snapshot per revision so later successful runs can improve that cache.
+          key: ${{ runner.os }}-rust-${{ steps.rust-version.outputs.version }}-cargo-v3-${{ hashFiles('Cargo.lock', 'Cargo.toml') }}-${{ github.sha }}
           restore-keys: |
+            ${{ runner.os }}-rust-${{ steps.rust-version.outputs.version }}-cargo-v3-${{ hashFiles('Cargo.lock', 'Cargo.toml') }}-
+            ${{ runner.os }}-rust-${{ steps.rust-version.outputs.version }}-cargo-v2-${{ hashFiles('Cargo.lock', 'Cargo.toml') }}
+            ${{ runner.os }}-rust-${{ steps.rust-version.outputs.version }}-cargo-v3-
+            ${{ runner.os }}-rust-${{ steps.rust-version.outputs.version }}-cargo-v2-
             ${{ runner.os }}-cargo-v1-${{ hashFiles('Cargo.lock', 'Cargo.toml') }}
 
       - name: Run every check

@@ -13,6 +13,84 @@ fn book(s: &Session) -> &Workbook {
         .downcast_ref::<Workbook>()
         .unwrap()
 }
+
+#[test]
+fn notes_preserve_contents_geometry_and_author_through_xlsx_and_engine_import() {
+    let mut session = Session::new(cmd::workbook::registry().unwrap()).unwrap();
+    session.execute("file.new", ParamValues::new());
+    session.execute(
+        "cell.set",
+        ParamValues::new()
+            .with("cell", ParamValue::Cell("A1".parse().unwrap()))
+            .with("text", ParamValue::Text("=SUM(1;2)".into())),
+    );
+    let at = "A1".parse().unwrap();
+    let before = book(&session)
+        .sheets()
+        .first()
+        .unwrap()
+        .cells
+        .get(at)
+        .clone();
+    let result = session.execute(
+        "insert.note",
+        ParamValues::new()
+            .with(
+                "text",
+                ParamValue::Text("Nguyễn Thị Hà: <kiểm tra> & xác nhận".into()),
+            )
+            .with("author", ParamValue::Text("Vũ Huy".into()))
+            .with("width", ParamValue::Text("240".into()))
+            .with("height", ParamValue::Text("120".into()))
+            .with("columnOffset", ParamValue::Text("2".into()))
+            .with("visible", ParamValue::Logical(true)),
+    );
+    assert!(result.outcome.is_complete(), "{:?}", result.outcome);
+    let sheet = book(&session).sheets().first().unwrap();
+    assert_eq!(sheet.cells.get(at), &before);
+    let expected = sheet.notes.clone();
+    let bytes = vietcell_io::spreadsheet::write(&cmd::file::export_book(
+        book(&session),
+        Default::default(),
+    ))
+    .unwrap();
+    let path = std::env::temp_dir().join(format!(
+        "vietcell-note-roundtrip-{}.xlsx",
+        std::process::id()
+    ));
+    std::fs::write(&path, bytes).unwrap();
+    let mut reopened = Session::new(cmd::workbook::registry().unwrap()).unwrap();
+    let opened = reopened.execute(
+        "file.open",
+        ParamValues::new().with("path", ParamValue::Text(path.display().to_string())),
+    );
+    std::fs::remove_file(path).unwrap();
+    assert!(opened.outcome.is_complete(), "{:?}", opened.outcome);
+    let back = book(&reopened);
+    assert_eq!(back.sheets().first().unwrap().notes, expected);
+    assert_eq!(
+        back.sheets().first().unwrap().cells.get(at).cached_value(),
+        &Value::Number(3.0)
+    );
+    assert!(
+        session
+            .execute("history.undo", ParamValues::new())
+            .outcome
+            .is_complete()
+    );
+    assert!(book(&session).sheets().first().unwrap().notes.is_empty());
+    assert_eq!(
+        book(&session).sheets().first().unwrap().cells.get(at),
+        &before
+    );
+    assert!(
+        session
+            .execute("history.redo", ParamValues::new())
+            .outcome
+            .is_complete()
+    );
+    assert_eq!(book(&session).sheets().first().unwrap().notes, expected);
+}
 #[test]
 fn hyperlinks_survive_undo_sheet_copy_xlsx_exchange_and_removal() {
     let mut s = Session::new(cmd::workbook::registry().unwrap()).unwrap();

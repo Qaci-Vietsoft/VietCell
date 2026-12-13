@@ -11,6 +11,7 @@
 
 # 1.234,5 -- comma for the decimal, dot between groups of three.
 decimal_separator = ","
+default_paper = "A4"
 grouping_separator = "."
 group_sizes = [3]
 

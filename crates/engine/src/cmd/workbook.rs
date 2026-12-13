@@ -29,7 +29,16 @@ fn document(state: State) -> Enabled {
     }
 }
 fn new(w: &mut dyn Workspace, _: &ValidatedParams) -> Outcome {
-    let book = Workbook::default();
+    let mut book = Workbook::default();
+    let paper = w
+        .locale()
+        .map(|l| l.locale.default_paper.as_str())
+        .unwrap_or("A4");
+    if let Some(id) = book.sheets().first().map(|s| s.id())
+        && let Some(sheet) = book.sheet_mut(id)
+    {
+        sheet.print = vietcell_model::print::PrintSettings::with_paper(paper);
+    }
     let Some(sheet) = book.sheets().first() else {
         return Outcome::failed(t!("No worksheet is available"));
     };
@@ -282,9 +291,11 @@ pub fn registry() -> Result<Registry, RegistryError> {
     super::sheet::register(&mut registry)?;
     super::data_locale::register(&mut registry)?;
     super::file::register(&mut registry)?;
+    super::print::register(&mut registry)?;
     super::home::register(&mut registry)?;
     super::templates::register(&mut registry)?;
     super::insert::register(&mut registry)?;
+    super::annotation::register(&mut registry)?;
     super::clipboard::register(&mut registry)?;
     super::formula::register(&mut registry)?;
     super::names::register(&mut registry)?;
@@ -292,5 +303,6 @@ pub fn registry() -> Result<Registry, RegistryError> {
     super::sort::register(&mut registry)?;
     super::find::register(&mut registry)?;
     super::fill::register(&mut registry)?;
+    super::remove_duplicates::register(&mut registry)?;
     Ok(registry)
 }

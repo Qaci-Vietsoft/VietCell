@@ -36,9 +36,32 @@
         "crates/ui/tests/it/files.rs",
         "crates/engine/src/cmd/templates.rs",
         "crates/io/src/ods.rs",
-        "crates/io/tests/exchange.rs"
+        "crates/io/tests/exchange.rs",
+        "crates/io/src/foreign.rs",
+        "crates/io/src/sniff.rs",
+        "crates/io/tests/foreign.rs",
+        "apps/vietcell-cli/tests/file_failures.rs",
+        "crates/engine/src/printing.rs",
+        "crates/engine/src/printing/extras.rs",
+        "crates/pdf/tests/output.rs",
+        "crates/io/src/conformance.rs",
+        "crates/io/tests/roundtrip.rs",
+        "crates/io/tests/corpus/manifest.json",
+        "crates/io/fuzz/package.rs",
+        "crates/io/fuzz/corpus/manifest.json",
+        "crates/io/tests/hostile_pkg.rs",
+        "crates/io/src/package/text_budget.rs",
+        "crates/io/tests/package_limits.rs",
+        "crates/io/src/text/parse.rs",
+        "crates/io/tests/delimited.rs",
+        "crates/engine/tests/files.rs",
+        "crates/io/src/text/typing.rs",
+        "crates/io/tests/column_typing.rs",
+        "crates/engine/src/cmd/file/text_options.rs",
+        "crates/io/src/text/formulas.rs",
+        "crates/engine/src/cmd/file/text_formulas.rs"
       ],
-      "implementation_note": "File opens XLSX/ODS, saves XLSX, creates classroom templates and exports active-sheet ODS/CSV/TSV values. ODS conversion reports losses. XLS, XLSB input and PDF remain pending."
+      "implementation_note": "File opens XLSX/ODS/XLS/XLSB by content, saves XLSX, creates classroom templates and exports active-sheet ODS/CSV/TSV values. Import-only formats cannot overwrite their source; conversion reports losses. PDF output now covers cells, basic styles, headers and notes. Complete package/object fidelity and browser downloads remain pending. Strict and Transitional XLSX forms (including XML prefixes) preserve the tested content and report their form in Vietnamese through GUI/CLI results. Original corpus files have provenance/hash gates; repeated solid/patterned fill saves no longer swap colors. Package mutation smoke (including a 10,000-case run), import expansion guards and damaged ZIP/XML byte positions now pass; failed opens preserve the current document, selection and history. Verified checkpoint: 1082 tests, 10/10 CI gates. CSV inference, quoted fields, mixed-line-ending warnings and hostile inputs now pass IO, engine and GUI tests; Text, number, three date orders and skip now work through CLI and the GUI, with warnings, active-locale defaults and access to every source column. Export encoding controls remain pending. CSV formula interpretation is explicit, parses without evaluation and reports invalid syntax at its cells; defaults remain inert text."
     },
     {
       "id": "CEL-01.2",
@@ -48,13 +71,19 @@
       "source_marker": "M",
       "release": "MVP",
       "priority": "Must",
-      "status": "partial",
+      "status": "done",
       "evidence": [
         "crates/io/src/text.rs",
         "crates/io/tests/exchange.rs",
-        "crates/ui/src/files.rs"
+        "crates/ui/src/files.rs",
+        "crates/io/src/text/detect.rs",
+        "crates/io/src/text/decoding.rs",
+        "crates/io/src/text/tables/sources.json",
+        "crates/io/tests/legacy_encoding.rs",
+        "crates/engine/tests/files.rs",
+        "crates/ui/tests/it/files.rs"
       ],
-      "implementation_note": "UTF-8, UTF-16LE/BE and Windows-1258 import, delimiter detection, GUI preview and text-column overrides work. Leading-zero and long identifiers are preserved. TCVN3/VNI and confidence scoring remain pending."
+      "implementation_note": "Verified 2026-12-12: UTF-8, UTF-16LE/BE, Windows-1258, TCVN3 and VNI Windows; automatic candidate with estimated confidence and explicit override. Preview re-decodes and commits the chosen encoding. Text-column overrides retain identifiers; malformed sequences report the actual cells with replacement characters. GUI/engine/IO tests pass, full cargo xtask ci 10/10 and wasm32 IO build pass."
     },
     {
       "id": "CEL-01.3",
@@ -64,8 +93,23 @@
       "source_marker": "C",
       "release": "MVP",
       "priority": "Must",
-      "status": "planned",
-      "evidence": []
+      "status": "partial",
+      "evidence": [
+        "crates/core/src/print.rs",
+        "crates/core/src/paper.rs",
+        "crates/engine/src/printing.rs",
+        "crates/engine/src/cmd/print.rs",
+        "crates/engine/tests/printing.rs",
+        "crates/pdf/tests/output.rs",
+        "crates/io/tests/exchange.rs",
+        "crates/ui/tests/it/files.rs",
+        "docs/printing.md",
+        "docs/pdf-export.md",
+        "apps/native_print.rs",
+        "crates/engine/src/print_hook.rs",
+        "crates/engine/src/printing/extras.rs"
+      ],
+      "implementation_note": "Print commands now cover locale paper defaults, per-sheet orientation/margins/scale, selected/multiple print areas, repeating titles, manual breaks, deterministic page ranges and PDF bytes with embedded Vietnamese glyph subsets. Engine acceptance tests pass; XLSX page/axis/header round-trip test passes. Print GUI interaction tests pass; full workspace CI passes 10/10. IO/PDF wasm32 builds pass. Native Windows/CUPS submission now runs through a binary-layer adapter with engine/UI fake-spooler tests and the same PDF bytes/options; no physical printer job is sent by tests. Translated header presets, explicit locale date/time, appended and visible notes, and preview-export equality are verified (1040 workspace tests, 10/10 CI gates). Remaining cell/object visuals and the page-break view are pending. Grid and pagination now share wrapped-text metrics; sparse geometry/cache/undo and rendered-height equality are verified."
     },
     {
       "id": "CEL-01.4",
@@ -113,9 +157,12 @@
       "evidence": [
         "crates/engine/src/cmd/home.rs",
         "crates/ui/src/grid.rs",
-        "crates/ui/tests/it/home.rs"
+        "crates/ui/tests/it/home.rs",
+        "crates/ui/src/grid/geometry.rs",
+        "crates/ui/tests/it/viewport.rs",
+        "crates/model/src/lines/index.rs"
       ],
-      "implementation_note": "Basic fonts, bold/italic/underline, alignment, wrap, colours and all-cell borders work with undo and XLSX export. Merge, rotation UI, complete border choices and automatic row sizing remain pending."
+      "implementation_note": "Basic fonts, bold/italic/underline, alignment, wrap, colours and all-cell borders work with undo and XLSX export. Automatic row sizing and wrapped Vietnamese now share the PDF measurement path; imported row/column dimensions and hidden runs are drawn and keyboard navigation skips hidden lines. Merge, rotation UI and complete border choices remain pending."
     },
     {
       "id": "CEL-02.3",
@@ -269,9 +316,11 @@
       "evidence": [
         "crates/engine/src/cmd/insert.rs",
         "crates/engine/tests/insert.rs",
-        "crates/ui/tests/it/insert.rs"
+        "crates/ui/tests/it/insert.rs",
+        "crates/engine/src/cmd/annotation.rs",
+        "crates/io/src/notes.rs"
       ],
-      "implementation_note": "Cell web/email links, display text, removal, Ctrl+click activation, undo, sheet copy and XLSX exchange work. Comments and notes remain pending."
+      "implementation_note": "Links and classic notes support UI/CLI editing, author, visibility, box geometry, undo, sheet copy and XLSX round trips without changing values or formulas. Threaded comments remain pending."
     },
     {
       "id": "CEL-03.8",
@@ -307,8 +356,14 @@
       "source_marker": "C",
       "release": "MVP",
       "priority": "Must",
-      "status": "planned",
-      "evidence": []
+      "status": "done",
+      "evidence": [
+        "crates/engine/src/cmd/formula.rs",
+        "crates/ui/src/shell.rs",
+        "crates/ui/tests/it/home.rs",
+        "crates/ui/tests/it/ribbon.rs"
+      ],
+      "implementation_note": "MVP Function scope is implemented: searchable function insertion with signatures, Vietnamese formula syntax, calculated insertion from the ribbon and formula bar. Smart chips are explicitly GA scope in requested_detail. Verified by the full workspace CI on 2026-12-12."
     },
     {
       "id": "CEL-05.1",
@@ -318,8 +373,23 @@
       "source_marker": "C",
       "release": "MVP",
       "priority": "Must",
-      "status": "planned",
-      "evidence": []
+      "status": "partial",
+      "evidence": [
+        "crates/core/src/print.rs",
+        "crates/core/src/paper.rs",
+        "crates/engine/src/printing.rs",
+        "crates/engine/src/cmd/print.rs",
+        "crates/engine/tests/printing.rs",
+        "crates/pdf/tests/output.rs",
+        "crates/io/tests/exchange.rs",
+        "crates/ui/tests/it/files.rs",
+        "docs/printing.md",
+        "docs/pdf-export.md",
+        "apps/native_print.rs",
+        "crates/engine/src/print_hook.rs",
+        "crates/engine/src/printing/extras.rs"
+      ],
+      "implementation_note": "Print commands now cover locale paper defaults, per-sheet orientation/margins/scale, selected/multiple print areas, repeating titles, manual breaks, deterministic page ranges and PDF bytes with embedded Vietnamese glyph subsets. Engine acceptance tests pass; XLSX page/axis/header round-trip test passes. Print GUI interaction tests pass; full workspace CI passes 10/10. IO/PDF wasm32 builds pass. Native Windows/CUPS submission now runs through a binary-layer adapter with engine/UI fake-spooler tests and the same PDF bytes/options; no physical printer job is sent by tests. Translated header presets, explicit locale date/time, appended and visible notes, and preview-export equality are verified (1040 workspace tests, 10/10 CI gates). Remaining cell/object visuals and the page-break view are pending. Grid and pagination now share wrapped-text metrics; sparse geometry/cache/undo and rendered-height equality are verified."
     },
     {
       "id": "CEL-06.1",
@@ -403,8 +473,17 @@
       "source_marker": "M",
       "release": "MVP",
       "priority": "Must",
-      "status": "planned",
-      "evidence": []
+      "status": "done",
+      "evidence": [
+        "crates/io/src/text/detect.rs",
+        "crates/io/src/text/decoding.rs",
+        "crates/io/src/text/tables/sources.json",
+        "crates/io/tests/legacy_encoding.rs",
+        "crates/engine/tests/files.rs",
+        "crates/ui/tests/it/files.rs",
+        "crates/ui/src/gridcraft/ribbon.rs"
+      ],
+      "implementation_note": "Verified 2026-12-12: Data > Import CSV uses the same File import preview and file.open command. The interaction test data_ribbon_import_uses_the_same_legacy_preview_and_command imports VNI Vietnamese text, leading-zero identifiers and comma decimals. Encoding support and limits are shared with CEL-01.2."
     },
     {
       "id": "CEL-07.2",
@@ -546,8 +625,13 @@
       "source_marker": "C",
       "release": "MVP",
       "priority": "Must",
-      "status": "planned",
-      "evidence": []
+      "status": "partial",
+      "evidence": [
+        "crates/engine/src/cmd/annotation.rs",
+        "crates/engine/tests/insert.rs",
+        "crates/ui/tests/it/insert.rs"
+      ],
+      "implementation_note": "Classic notes are implemented and verified through UI, commands, undo and XLSX import/export. Threaded comments remain pending."
     },
     {
       "id": "CEL-09.5",

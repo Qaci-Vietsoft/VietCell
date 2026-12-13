@@ -1,0 +1,18 @@
+[package]
+name = "vietcell-pdf"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+craft-pdf = { git = "https://github.com/storytold/craft-libs", rev = "8fa4db64a9bb943520259ea95331a303ba788f21", default-features = false }
+harfrust = "=0.12.0"
+skrifa = { version = "=0.44.0", default-features = false, features = ["std"] }
+
+[dev-dependencies]
+hayro = { version = "=0.7.1", default-features = false }

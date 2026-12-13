@@ -100,6 +100,13 @@ impl Workbook {
                         )
                         .saturating_add(url.len())
                     }))
+                    .saturating_add(s.notes.values().fold(0usize, |n, note| {
+                        n.saturating_add(note.estimated_bytes())
+                            .saturating_add(std::mem::size_of::<vietcell_core::addr::CellAddr>())
+                            .saturating_add(32)
+                    }))
+                    .saturating_add(s.lines.estimated_bytes())
+                    .saturating_add(s.print.estimated_bytes())
                     .saturating_add(
                         s.spill_ranges
                             .len()

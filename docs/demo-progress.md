@@ -1,6 +1,6 @@
 # Demo progress
 
-Verified locally on Windows, 2026-12-10. The complete requested scope remains the 48 rows in
+File/CSV/PDF milestone verified locally on Windows. The complete requested scope remains the 48 rows in
 [`reference/cel-demo-scope.json`](reference/cel-demo-scope.json). A source marker in that list
 is not evidence that a feature has been implemented here.
 
@@ -30,10 +30,10 @@ the visibility dialog; very hidden sheets remain accessible through the headless
 Renaming, hiding or deleting the active sheet updates selection in the same undo step.
 Duplicate and invalid names produce Vietnamese errors that retain the conflicting user data.
 
-All these actions use `Session::execute`. Sixty commands are registered; fifty-six have
-interface bindings exercised by headless tests. Three history-group controls are absent from
-the interface by design; the stop-action control is pending the automation change. The CLI
-invokes the registry generically. A network MCP transport is still pending.
+All these actions use `Session::execute`. The CLI lists and invokes the registry generically.
+The reachability check distinguishes demonstrated controls from recorded interface debts.
+Three history-group controls are absent from the interface by design; the stop-action control
+is pending the automation change. A network MCP transport is still pending.
 
 ## File and Home priority milestone
 
@@ -72,8 +72,9 @@ Home now applies twenty-two commands over a cell or Shift-selected rectangle: fo
 bold/italic/underline, left/centre/right alignment, wrap, font/fill colours, all-cell borders,
 currency, percent, decimal precision, custom number formats, clear contents and value fill-down. Undo/redo includes
 styles; basic formatting renders in the viewport and is written to XLSX. Font rendering uses
-the bundled face as a fallback. Wrap does not yet resize rows automatically. Merge, rotation,
-conditional formatting and tables remain outstanding. Insert creates and removes web/email hyperlinks and appends symbols to empty or text cells. Both operations support undo and XLSX exchange. Notes, comments and charts remain pending.
+the bundled face as a fallback. Wrapped text derives automatic row heights from the same shaped
+layout used for printing; explicit row sizes are retained. Merge, rotation,
+conditional formatting and tables remain outstanding. Insert creates and removes web/email hyperlinks, edits classic notes and appends symbols to empty or text cells. These operations support undo and XLSX exchange. Threaded comments and charts remain pending.
 
 Third-party source and dependency provenance is maintained in `ATTRIBUTION.md` and the
 corresponding `third_party` licences. The demo interface is branded VietCell.
@@ -131,7 +132,7 @@ characters, including the entire Vietnamese precomposed block and decomposed mar
 
 `cargo xtask ci --no-skips` checks formatting, clippy, tests, layers, provenance, glyphs,
 guarded lints, command boundaries, feature reachability and translations. The full Windows
-run passes all ten checks (772 tests including doctests). UI tests drive controls through AccessKit and compare two drawings;
+File/CSV/PDF milestone run passes all ten checks (1,082 tests including doctests). Package mutation smoke runs in CI; an extended 10,000-case campaign also passes. Truncated ZIP/XML errors report byte positions without altering the current document. CSV quote, delimiter, mixed-line-ending and hostile-input cases also pass through IO, engine and interface tests. UI tests drive controls through AccessKit and compare two drawings;
 engine tests cover selection consistency, undo and translated failures.
 
 The foundation checklist is 44/44 and the initial runnable-shell checklist is 39/39. The
@@ -140,10 +141,15 @@ complete name semantics, styles and column widths that have not landed. Formula 
 is a partial implementation of the separate formula-engine change; broad acceptance tasks
 are not marked complete merely because the loaded backend exposes those functions.
 
-CEL-01.1, CEL-01.2, CEL-01.4, CEL-02.1, CEL-02.2, CEL-02.3, CEL-02.5, CEL-02.6, CEL-03.7,
+CEL-01.2, CEL-04.2 and CEL-07.1 are completed for their stated MVP scope. CSV supports UTF-8,
+UTF-16LE/BE, Windows-1258, TCVN3 and VNI with an overridable detection estimate, preview,
+identifier preservation and cell-specific decoding warnings. The same import runs from Data.
+
+CEL-01.1, CEL-01.4, CEL-02.1, CEL-02.2, CEL-02.3, CEL-02.5, CEL-02.6, CEL-03.7,
 CEL-03.8, CEL-06.1, CEL-06.3 and CEL-06.5 are partial, with
-source/test evidence in the scope JSON. XLS/XLSB, full ODS fidelity, legacy Vietnamese encodings,
-advanced CSV typing, row/column operations, full formula conformance and Vietnamese function
+source/test evidence in the scope JSON. XLS/XLSB import is now implemented with explicit
+conversion warnings; classic notes exchange text, author, visibility and geometry through XLSX.
+Full ODS fidelity, advanced CSV typing, row/column operations, full formula conformance and Vietnamese function
 descriptions, iterative calculation, complete name-management semantics, Vietnamese-specific functions, advanced formatting,
 advanced Insert features, printing/PDF, AI and collaboration remain outstanding. The full
 48-row feature set is not complete.

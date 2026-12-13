@@ -131,7 +131,9 @@ pub fn write_values(sheet: &FileSheet) -> Result<Vec<u8>, Error> {
 }
 
 /// Check the exact, bounded mimetype part, including when compressed.
-pub(crate) fn has_mimetype(archive: &mut zip::ZipArchive<Cursor<&[u8]>>) -> bool {
+pub(crate) fn has_mimetype<R: std::io::Read + std::io::Seek>(
+    archive: &mut zip::ZipArchive<R>,
+) -> bool {
     let Ok(file) = archive.by_name("mimetype") else {
         return false;
     };
@@ -190,6 +192,7 @@ pub(crate) fn read(bytes: &[u8]) -> Result<ReadResult, Error> {
     let mut styles = StyleTable::default();
     let mut sheets = Vec::new();
     let mut warnings = vec![Warning {
+        kind: crate::WarningKind::Loss,
         location: String::new(),
         detail_key: "ODS import keeps values and saved formula results. Save as XLSX to keep your edits. Source formatting, visibility and objects are omitted.",
     }];
@@ -230,9 +233,11 @@ pub(crate) fn read(bytes: &[u8]) -> Result<ReadResult, Error> {
             });
         }
         if missing {
-            warnings.push(Warning { location: sheet.name.clone(), detail_key: "Some ODS cells have no readable value. Displayed text is kept when available." });
+            warnings.push(Warning { kind: crate::WarningKind::Unreadable, location: sheet.name.clone(), detail_key: "Some ODS cells have no readable value. Displayed text is kept when available." });
         }
         sheets.push(FileSheet {
+            layout: Default::default(),
+            notes: Default::default(),
             name: sheet.name,
             cells,
             state: SheetState::Visible,
@@ -240,6 +245,7 @@ pub(crate) fn read(bytes: &[u8]) -> Result<ReadResult, Error> {
         });
     }
     Ok(ReadResult {
+        form: None,
         workbook: FileWorkbook {
             names: Vec::new(),
             manual_calculation: false,

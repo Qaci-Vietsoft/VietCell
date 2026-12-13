@@ -65,11 +65,22 @@ impl Workspace for Context<'_> {
     fn file(&self) -> Option<&crate::session::FileInfo> {
         self.doc().and_then(Document::file)
     }
+    fn document_for_source(&self, path: &std::path::Path) -> Option<DocumentId> {
+        self.state.documents.iter().find_map(|(id, doc)| {
+            doc.file
+                .as_ref()
+                .filter(|f| f.source_path.as_deref() == Some(path))
+                .map(|_| *id)
+        })
+    }
     fn locale(&self) -> Option<&crate::locale::Selection> {
         self.state.locale.as_ref()
     }
     fn assist_hook(&self) -> Option<&Arc<dyn crate::assist_hook::FormulaDraftHook>> {
         self.state.assist.as_ref()
+    }
+    fn print_service(&self) -> Option<&Arc<dyn crate::print_hook::PrintService>> {
+        self.state.print_service.as_ref()
     }
     fn command_set_locale(
         &mut self,

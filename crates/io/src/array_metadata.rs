@@ -9,13 +9,15 @@ use vietcell_core::addr::{CellAddr, RangeAddr};
 fn bad(e: impl std::fmt::Display) -> Error {
     Error::Corrupt(e.to_string())
 }
-fn xml(zip: &mut zip::ZipArchive<Cursor<&[u8]>>, name: &str) -> Result<String, Error> {
+pub(crate) fn xml(zip: &mut zip::ZipArchive<Cursor<&[u8]>>, name: &str) -> Result<String, Error> {
     let mut file = zip.by_name(name).map_err(bad)?;
     let mut data = String::new();
     file.read_to_string(&mut data).map_err(bad)?;
     Ok(data)
 }
-fn attrs(tag: &quick_xml::events::BytesStart<'_>) -> Result<BTreeMap<String, String>, Error> {
+pub(crate) fn attrs(
+    tag: &quick_xml::events::BytesStart<'_>,
+) -> Result<BTreeMap<String, String>, Error> {
     tag.attributes()
         .map(|attr| {
             let a = attr.map_err(bad)?;
@@ -28,7 +30,7 @@ fn attrs(tag: &quick_xml::events::BytesStart<'_>) -> Result<BTreeMap<String, Str
         })
         .collect()
 }
-fn resolve(base: &str, target: &str) -> String {
+pub(crate) fn resolve(base: &str, target: &str) -> String {
     let path = if target.starts_with('/') {
         target.trim_start_matches('/').to_owned()
     } else {
@@ -47,8 +49,11 @@ fn resolve(base: &str, target: &str) -> String {
     parts.join("/")
 }
 pub(crate) struct Metadata {
+    pub form: crate::SpreadsheetForm,
+    pub layouts: BTreeMap<String, crate::FileLayout>,
     pub arrays: BTreeMap<String, BTreeMap<CellAddr, RangeAddr>>,
     pub names: Vec<crate::FileDefinedName>,
+    pub notes: BTreeMap<String, BTreeMap<CellAddr, crate::FileNote>>,
 }
 pub(crate) fn read(bytes: &[u8]) -> Result<Metadata, Error> {
     let mut zip = zip::ZipArchive::new(Cursor::new(bytes)).map_err(bad)?;
@@ -106,6 +111,7 @@ pub(crate) fn read(bytes: &[u8]) -> Result<Metadata, Error> {
         }
     }
     let workbook = xml(&mut zip, &workbook_path)?;
+    let form = crate::conformance::workbook(&workbook)?;
     let mut reader = Reader::from_str(&workbook);
     let mut sheets = Vec::new();
     let mut names = Vec::new();
@@ -154,11 +160,18 @@ pub(crate) fn read(bytes: &[u8]) -> Result<Metadata, Error> {
         }
     }
     let mut result = BTreeMap::new();
-    for (name, path) in sheets {
+    let mut notes = BTreeMap::new();
+    let mut layouts = BTreeMap::new();
+    for (sheet_index, (name, path)) in sheets.into_iter().enumerate() {
         if !path.ends_with(".xml") {
             continue;
         }
+        notes.insert(name.clone(), crate::notes::read_sheet(&mut zip, &path)?);
         let content = xml(&mut zip, &path)?;
+        layouts.insert(
+            name.clone(),
+            crate::layout::read(&content, &names, sheet_index)?,
+        );
         let mut reader = Reader::from_str(&content);
         let mut address = None;
         let mut ranges = BTreeMap::new();
@@ -216,8 +229,14 @@ pub(crate) fn read(bytes: &[u8]) -> Result<Metadata, Error> {
         result.insert(name, ranges);
     }
     Ok(Metadata {
+        form,
+        layouts,
         arrays: result,
-        names,
+        notes,
+        names: names
+            .into_iter()
+            .filter(|n| !matches!(n.name.as_str(), "_xlnm.Print_Area" | "_xlnm.Print_Titles"))
+            .collect(),
     })
 }
 
@@ -235,7 +254,7 @@ mod tests {
             ),
             (
                 "custom/book.xml",
-                r#"<workbook xmlns:r="urn:r"><sheets><sheet name="Demo" r:id="sheet1"/></sheets></workbook>"#,
+                r#"<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="urn:r"><sheets><sheet name="Demo" r:id="sheet1"/></sheets></workbook>"#,
             ),
             (
                 "custom/_rels/book.xml.rels",

@@ -1,5 +1,7 @@
 //! Scripted foundation acceptance under both interchange date systems.
 #[cfg(test)]
+mod file_workflow;
+#[cfg(test)]
 #[path = "../support/mod.rs"]
 mod support;
 

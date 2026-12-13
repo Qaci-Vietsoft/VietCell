@@ -73,6 +73,14 @@ fn reaches_document_close() {
         harness.state().session().active_document().is_none(),
         "the close control must close the document when there is nothing unsaved to lose",
     );
+    assert!(
+        harness
+            .state()
+            .grid_state()
+            .rendered_row_height(1)
+            .is_none(),
+        "closing releases the derived layout snapshot"
+    );
 }
 
 #[test]

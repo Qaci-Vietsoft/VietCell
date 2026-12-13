@@ -1,6 +1,6 @@
 #![cfg(test)]
 use calamine::Reader;
-use std::io::{Cursor, Write};
+use std::io::{Cursor, Read, Write};
 use vietcell_core::{
     addr::CellAddr,
     serial::DateSystem,
@@ -41,6 +41,8 @@ fn sample(system: DateSystem) -> FileWorkbook {
         names: Vec::new(),
         manual_calculation: false,
         sheets: vec![FileSheet {
+            layout: Default::default(),
+            notes: Default::default(),
             name: "Báo cáo".to_owned(),
             cells,
             state: SheetState::Visible,
@@ -194,7 +196,7 @@ fn package_rejects_entities_deep_xml_and_sparse_rectangles_before_reader_allocat
         vietcell_io::package::inspect(&package(
             "<!DOCTYPE worksheet [<!ENTITY x 'bad'>]><worksheet/>"
         )),
-        Err(Error::Unsupported(_))
+        Err(Error::Limit("XML entity expansion 0"))
     ));
     let deep = format!("{}{}", "<x>".repeat(129), "</x>".repeat(129));
     assert!(matches!(
@@ -203,7 +205,7 @@ fn package_rejects_entities_deep_xml_and_sparse_rectangles_before_reader_allocat
     ));
     assert!(matches!(
         vietcell_io::package::inspect(&package(
-            "<worksheet><c r=\"A1\"/><c r=\"XFD1048576\"/></worksheet>"
+            "<worksheet><sheetData><row><c r=\"A1\"/></row><row r=\"1048576\"><c r=\"XFD1048576\"/></row></sheetData></worksheet>"
         )),
         Err(Error::Limit(_))
     ));
@@ -340,5 +342,217 @@ fn hyperlinks_do_not_convert_numeric_boolean_error_or_formula_cells_to_text() {
         assert_eq!(original.value, back.value);
         assert_eq!(original.formula, back.formula);
         assert_eq!(original.hyperlink, back.hyperlink);
+    }
+}
+#[test]
+fn page_settings_print_names_axes_and_vietnamese_headers_survive_standard_xlsx() {
+    use vietcell_core::{addr::RangeAddr, print::*};
+    let mut book = sample(DateSystem::Y1900);
+    let sh = book.sheets.first_mut().unwrap();
+    let l = &mut sh.layout;
+    l.default_row_height = 24.0;
+    l.default_column_width = 110.0;
+    l.rows = vec![
+        vietcell_io::FileLine {
+            index: 2,
+            size: Some(40.0),
+            hidden: false,
+        },
+        vietcell_io::FileLine {
+            index: 4,
+            size: None,
+            hidden: true,
+        },
+    ];
+    l.columns = vec![
+        vietcell_io::FileLine {
+            index: 2,
+            size: Some(128.0),
+            hidden: false,
+        },
+        vietcell_io::FileLine {
+            index: 4,
+            size: None,
+            hidden: true,
+        },
+    ];
+    let p = &mut l.print;
+    p.orientation = Orientation::Landscape;
+    p.paper = "A3".to_owned();
+    p.scale_percent = 75;
+    p.margins = [0.5, 0.6, 0.7, 0.8, 0.2, 0.3];
+    p.areas = vec![
+        "A1:B3".parse::<RangeAddr>().unwrap(),
+        "C1:D2".parse().unwrap(),
+    ];
+    p.title_rows = Some((1, 2));
+    p.title_columns = Some((1, 1));
+    p.row_breaks = vec![3, 6];
+    p.column_breaks = vec![3];
+    p.header = [
+        "Trường Nguyễn Du".to_owned(),
+        "&A".to_owned(),
+        "Lớp && Khối".to_owned(),
+    ];
+    p.footer = [String::new(), "&P / &N".to_owned(), "&D".to_owned()];
+    p.gridlines = true;
+    p.headings = true;
+    p.black_and_white = true;
+    p.draft = true;
+    p.center_h = true;
+    p.center_v = true;
+    p.page_order = PageOrder::OverThenDown;
+    p.first_page_number = 5;
+    p.quality_dpi = 300;
+    p.comments = PrintComments::End;
+    p.errors = PrintErrors::Blank;
+    let expected = l.clone();
+    let bytes = spreadsheet::write(&book).unwrap();
+    assert_eq!(bytes, spreadsheet::write(&book).unwrap());
+    let read = spreadsheet::read(&bytes).unwrap();
+    assert_eq!(read.workbook.sheets[0].layout, expected);
+    assert_eq!(
+        read.workbook.names, book.names,
+        "print-only names must not leak into the user's name manager"
+    );
+    let mut broken = book.clone();
+    broken.sheets[0].layout.rows[0].index = 0;
+    assert!(spreadsheet::write(&broken).is_err());
+}
+
+#[test]
+fn every_named_paper_including_the_complete_iso_a_series_survives_xlsx() {
+    let mut book = sample(DateSystem::Y1900);
+    for (name, _, _) in vietcell_core::paper::PAPERS {
+        book.sheets[0].layout.print.paper = name.to_owned();
+        let bytes = spreadsheet::write(&book).unwrap();
+        let read = spreadsheet::read(&bytes).unwrap();
+        assert_eq!(read.workbook.sheets[0].layout.print.paper, name, "{name}");
+    }
+    for index in 0..=10 {
+        assert!(vietcell_core::paper::size_pt(&format!("A{index}")).is_some());
+    }
+}
+
+fn strict_fixture(bytes: &[u8], prefix: bool) -> Vec<u8> {
+    let mut input = zip::ZipArchive::new(Cursor::new(bytes)).unwrap();
+    let mut out = zip::ZipWriter::new(Cursor::new(Vec::new()));
+    for index in 0..input.len() {
+        let mut entry = input.by_index(index).unwrap();
+        let name = entry.name().unwrap().into_owned();
+        let mut bytes = Vec::new();
+        entry.read_to_end(&mut bytes).unwrap();
+        if name.ends_with(".xml") || name.ends_with(".rels") {
+            let mut xml = String::from_utf8(bytes)
+                .unwrap()
+                .replace(
+                    "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
+                    "http://purl.oclc.org/ooxml/spreadsheetml/main",
+                )
+                .replace(
+                    "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
+                    "http://purl.oclc.org/ooxml/officeDocument/relationships",
+                )
+                .replace(
+                    "http://schemas.openxmlformats.org/drawingml/2006/main",
+                    "http://purl.oclc.org/ooxml/drawingml/main",
+                );
+            if prefix && xml.contains("http://purl.oclc.org/ooxml/spreadsheetml/main") {
+                let mut reader = quick_xml::Reader::from_str(&xml);
+                let mut names = std::collections::BTreeSet::new();
+                loop {
+                    match reader.read_event().unwrap() {
+                        quick_xml::events::Event::Start(tag)
+                        | quick_xml::events::Event::Empty(tag) => {
+                            if !tag.name().as_ref().contains(':') {
+                                names.insert(tag.name().as_ref().to_owned());
+                            }
+                        }
+                        quick_xml::events::Event::Eof => break,
+                        _ => {}
+                    }
+                }
+                for name in names {
+                    xml = xml
+                        .replace(&format!("<{name}"), &format!("<s:{name}"))
+                        .replace(&format!("</{name}"), &format!("</s:{name}"));
+                }
+                xml = xml.replace(
+                    "xmlns=\"http://purl.oclc.org/ooxml/spreadsheetml/main\"",
+                    "xmlns:s=\"http://purl.oclc.org/ooxml/spreadsheetml/main\"",
+                );
+            }
+            bytes = xml.into_bytes();
+        }
+        out.start_file(name, zip::write::SimpleFileOptions::default())
+            .unwrap();
+        out.write_all(&bytes).unwrap();
+    }
+    out.finish().unwrap().into_inner()
+}
+#[test]
+fn strict_and_transitional_forms_keep_vietnamese_cells_formulas_and_styles() {
+    use vietcell_io::SpreadsheetForm;
+    let mut book = sample(DateSystem::Y1904);
+    book.names.push(vietcell_io::FileDefinedName {
+        name: "Điểm".to_owned(),
+        scope: None,
+        formula: "'Báo cáo'!$B$2".to_owned(),
+        comment: "Tên tiếng Việt".to_owned(),
+        hidden: false,
+    });
+    let transitional = spreadsheet::write(&book).unwrap();
+    let expected = spreadsheet::read(&transitional).unwrap();
+    assert_eq!(expected.form, Some(SpreadsheetForm::Transitional));
+    for prefix in [false, true] {
+        let bytes = strict_fixture(&transitional, prefix);
+        let read = spreadsheet::read(&bytes).unwrap();
+        assert_eq!(read.form, Some(SpreadsheetForm::Strict));
+        assert_eq!(read.workbook, expected.workbook);
+        assert!(
+            read.warnings
+                .iter()
+                .any(|w| w.detail_key == SpreadsheetForm::Strict.notice())
+        );
+        if prefix && let Ok(folder) = std::env::var("VIETCELL_CONFORMANCE_FIXTURES") {
+            let folder = std::path::Path::new(&folder);
+            std::fs::create_dir_all(folder).unwrap();
+            std::fs::write(folder.join("strict.xlsx"), &bytes).unwrap();
+            std::fs::write(folder.join("transitional.xlsx"), &transitional).unwrap();
+        }
+    }
+}
+
+#[test]
+fn solid_and_patterned_fill_colors_keep_their_roles_across_repeated_saves() {
+    for pattern in [PatternType::Solid, PatternType::DarkGrid] {
+        let mut book = sample(DateSystem::Y1900);
+        let style = Style {
+            fill: Fill {
+                pattern,
+                fg: Color::Rgb(0xddcc55),
+                bg: Color::Rgb(0x102030),
+            },
+            ..Default::default()
+        };
+        let id = book.styles.intern(style);
+        book.sheets[0].cells[0].style = id;
+        for _ in 0..3 {
+            let read = spreadsheet::read(&spreadsheet::write(&book).unwrap()).unwrap();
+            let cell = read.workbook.sheets[0]
+                .cells
+                .iter()
+                .find(|c| c.address == "A1".parse().unwrap())
+                .unwrap();
+            assert_eq!(
+                read.workbook.styles.get(cell.style).fill,
+                Fill {
+                    pattern,
+                    fg: Color::Rgb(0xddcc55),
+                    bg: Color::Rgb(0x102030)
+                }
+            );
+            book = read.workbook;
+        }
     }
 }

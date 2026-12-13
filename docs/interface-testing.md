@@ -161,11 +161,36 @@ The file ribbon dispatches real commands through an injected native picker:
 `reaches_file_open`, `reaches_file_save`, `reaches_file_save_as`, and
 `reaches_file_export_csv` check imported values and the bytes written on disk.
 `cancelling_native_path_selection_keeps_changes_and_creates_no_file` checks cancellation.
+`case_only_save_confirmation_can_cancel_then_replace_on_a_folded_filesystem` checks actual
+filesystem behavior: cancel and explicit replacement on a case-insensitive volume, or a separate
+file with the original intact on a case-sensitive volume. Hosted Windows and Linux cover both.
+`reopening_csv_in_the_interface_keeps_edits_and_skips_a_second_import` checks activation,
+document count and retained edits through the same path picker. `read_only_open_can_cancel_then_import_and_save_to_a_different_file`
+cancels a read-only offer, accepts a second offer, imports with typing options and saves edits
+to another path while preserving the source.
+`csv_export_options_write_chosen_unicode_encoding_bom_and_separator` chooses UTF-16BE,
+BOM and comma through the actual controls and checks bytes, reimport and the shared report.
+`csv_export_legacy_failure_preserves_file_and_can_retry_with_utf8` checks a located unrepresentable-letter
+failure with the previous file intact, then retries successfully from the same dialog.
+`csv_export_options_cancel_without_writing_or_moving_the_selection` checks modal keyboard
+isolation and cancellation without output or document changes.
 
 Home controls are exercised against document styles, values and undo: `reaches_home_bold`, `reaches_home_italic`, `reaches_home_underline`, `reaches_home_align_left`, `reaches_home_align_center`, `reaches_home_align_right`, `reaches_home_wrap_text`, `reaches_home_fill_color`, `reaches_home_font_color`, `reaches_home_font_name`, `reaches_home_font_size`, `reaches_home_borders`, `reaches_home_currency`, `reaches_home_percent`, `reaches_home_decimal_increase`, `reaches_home_decimal_decrease`, `reaches_home_clear`, `reaches_home_fill_down`.
 
 `reaches_file_from_template` creates the class-list workbook through the template gallery.
 `csv_preview_can_preserve_columns_as_text_and_cancel_without_opening_a_document` checks preview cancellation and text typing before commit.
+`csv_preview_reads_defaults_in_the_active_data_locale` checks that an English data locale reads
+dot decimals and month-first dates identically in the preview and the imported workbook.
+`csv_column_type_pickers_keep_identifiers_override_dates_and_skip_values` selects the actual
+column controls, checks exact phone/identifier text, day-first override under an English locale,
+located mismatch warnings and skipped values. `csv_preview_can_type_columns_beyond_the_first_window`
+changes the preview start, skips and restores column 17, then commits it as text without moving it.
+`csv_formula_checkbox_is_opt_in_and_imports_without_calculation` imports formula-looking text
+with defaults, explicitly enables interpretation on a second import, sees the no-evaluation
+notice, and checks that the resulting formula still has a blank cached value.
+`csv_separator_preview_reports_warnings_and_rechecks_an_override_before_commit` checks
+quoted-separator inference, a located mixed-line-ending warning, disabled import for a delimiter
+that makes quoting invalid, and re-reading after the user returns to automatic detection.
 
 `reaches_insert_hyperlink` and `reaches_insert_remove_hyperlink` exercise link creation,
 undo and removal through the Insert ribbon, checking document links and Vietnamese display text.
@@ -208,6 +233,34 @@ Windows drawing comparisons require zero differing pixels. The Linux software re
 allowed six failing pixels at the existing colour threshold, measured in run 48589188965
 for both compact-UI cases. An intentionally changed drawing must still fail and leave its
 comparison images. CI uploads failed comparison images for inspection.
+
+`reaches_file_formats` verifies the translated read/save/export listing without changing
+the document. `file_preview_uses_content_for_mislabelled_csv_and_xlsx` checks that CSV named
+XLSX receives an import preview while XLSX named CSV opens as a workbook.
+`reaches_insert_note` and `reaches_insert_remove_note` exercise the actual note controls,
+preserve the underlying cell value and verify undo.
+`legacy_encoding_override_redecodes_the_preview_before_import` changes from a UTF-8
+interpretation with replacements to VNI and commits the decoded Vietnamese cells.
+`many_decoding_warnings_keep_the_import_action_reachable` opens a thousand damaged CSV
+fields under strict glyph checking, reaches Import and verifies the retained replacement data.
+`data_ribbon_import_uses_the_same_legacy_preview_and_command` enters from Data and imports
+VNI Vietnamese, identifiers and comma decimals through the same preview and `file.open`.
+`reaches_page_setup` edits print scaling through the schema-driven dialog;
+`reaches_page_print_area` takes the actual selection. `reaches_print_preview` opens and
+closes paginated page cards, and `reaches_file_export_pdf` writes a PDF through the native
+picker abstraction without changing cell contents.
+`reaches_print_printers` lists an injected printer and `reaches_print_submit` hands a generated
+PDF to an injected spooler with default-printer settings. Tests never send a job to real hardware.
+`vietnamese_header_preset_opens_a_validated_pdf_date_dialog` selects the translated preset,
+rejects an impossible date and exports with Vietnamese date input.
+`preview_exports_the_same_explicit_date_and_header_fields` verifies that preview export keeps
+the chosen date, header fields and appended note pages and produces exactly the headless PDF bytes.
+`grid_wrapped_vietnamese_height_matches_print_and_cache_refreshes_after_undo` compares rendered
+grid height with pagination, verifies that auto-height does not write document metadata, keeps
+the cache across selection changes and refreshes after formatting/undo. Sparse-index and geometry
+tests check custom imported sizes, hidden runs and keyboard movement across them.
+U+FFFD has a VietCell procedural fallback glyph; strict checks for all other missing glyphs
+remain enabled. Long warning lists use a bounded scrolling view.
 
 ## Checked by hand
 No automated test in this repository covers these. A contributor changing the interface is

@@ -6,6 +6,7 @@
 # these two files is how a test shows that.
 
 decimal_separator = "."
+default_paper = "Letter"
 grouping_separator = ","
 group_sizes = [3]
 

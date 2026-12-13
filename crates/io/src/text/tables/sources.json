@@ -1,0 +1,19 @@
+{
+  "source": "https://github.com/anhskohbo/u-convert",
+  "revision": "1197533f72ac6ecf152548e637c6693eba664eb6",
+  "licence": "MIT",
+  "copyright": "Copyright (c) 2014 Nguyễn Văn Ánh",
+  "files": {
+    "src/UConvert.php": "2d0e49322251997744fbab6d7fceab01a7b31147917346a7e15c743257a10327"
+  },
+  "tables": {
+    "tcvn3": {
+      "source_file": "src/UConvert.php",
+      "entries": 134
+    },
+    "vni": {
+      "source_file": "src/UConvert.php",
+      "entries": 134
+    }
+  }
+}

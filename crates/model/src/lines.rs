@@ -22,6 +22,7 @@
 //! cleared is not them changing their mind.
 
 use std::collections::BTreeMap;
+pub mod index;
 
 /// Excel's default row height in pixels at 96 dpi, which is what a row with no size of its own
 /// is drawn at.

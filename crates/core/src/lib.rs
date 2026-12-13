@@ -10,6 +10,8 @@
 pub mod addr;
 pub mod coerce;
 pub mod ord;
+pub mod paper;
+pub mod print;
 pub mod serial;
 pub mod style;
 pub mod typed_input;

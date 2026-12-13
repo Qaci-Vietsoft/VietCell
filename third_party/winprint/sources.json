@@ -1,0 +1,17 @@
+{
+  "source": "https://github.com/storytold/winprint.rs",
+  "records": [
+    {
+      "revision": "8ae097ef941b432b0e7671b1ec3a506800e65e57",
+      "source": "LICENSE.md",
+      "notice": "LICENSE-BSD-3-Clause",
+      "sha256": "970f241e73b246bc077c8ed67fd1ce1ee47f1dce72290bfeb537a425a655fd6d"
+    },
+    {
+      "revision": "64e7afd4d1483512385012c340ecaaaf0f3beb7f",
+      "source": "crates/gdi/LICENSE-MIT",
+      "notice": "LICENSE-GDI-MIT",
+      "sha256": "1a8f66d8a86b146f5336fa0d4b1186576c8aa98e60823080c85c7811cfd810af"
+    }
+  ]
+}

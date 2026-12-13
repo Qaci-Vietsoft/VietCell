@@ -167,6 +167,7 @@ pub struct Locale {
     pub weekdays_short: [String; 7],
     /// Morning and afternoon, for a code that asks for a twelve-hour clock.
     pub meridiem: (String, String),
+    pub default_paper: String,
 }
 
 impl Locale {
@@ -206,6 +207,7 @@ impl Locale {
 
         Ok(Self {
             language,
+            default_paper: text_value(&table, "default_paper")?,
             decimal_separator: one_char(&table, "decimal_separator")?,
             grouping_separator: one_char(&table, "grouping_separator")?,
             group_sizes: group_sizes(&table)?,
@@ -293,7 +295,7 @@ impl Locale {
     /// Every convention this crate requires, by the name the file spells it.
     ///
     /// The same list the build script checks, by construction rather than by agreement.
-    pub const REQUIRED: [&'static str; 21] = check::REQUIRED;
+    pub const REQUIRED: [&'static str; check::REQUIRED.len()] = check::REQUIRED;
 }
 
 /// A value that must be present, as text. May be empty: en-US puts nothing between an amount

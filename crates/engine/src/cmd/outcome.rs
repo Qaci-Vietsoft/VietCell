@@ -97,6 +97,15 @@ impl CommandOutcome {
             Outcome::Done => t!(catalogue, "Completed").to_owned(),
             Outcome::DoneWithWarnings { .. } => t!(catalogue, "Completed with warnings").to_owned(),
             Outcome::DoneWithText { text, .. } => text.clone(),
+            Outcome::DoneWithContext {
+                message, arguments, ..
+            } => {
+                let mut values = vietcell_i18n::Arguments::new();
+                for (name, value) in arguments {
+                    values = values.with(*name, value);
+                }
+                catalogue.translate_formatted(message, &values).text
+            }
             Outcome::Partial { done, not_done, .. } => {
                 t!(
                     catalogue,
@@ -122,7 +131,10 @@ impl CommandOutcome {
                 )
                 .text
             }
-            Outcome::FailedWithContext { reason, arguments } => {
+            Outcome::FailedWithContext { reason, arguments }
+            | Outcome::FileFailed {
+                reason, arguments, ..
+            } => {
                 let mut values = vietcell_i18n::Arguments::new();
                 for (name, value) in arguments {
                     values = values.with(*name, value);
@@ -205,6 +217,8 @@ impl CommandOutcome {
             is_success: !waiting && self.outcome.is_complete(),
             exit_code: if waiting {
                 2
+            } else if let Outcome::FileFailed { kind, .. } = &self.outcome {
+                kind.exit_code()
             } else if self.outcome.is_complete() {
                 0
             } else {
@@ -265,6 +279,12 @@ pub enum Outcome {
         text: String,
         warnings: Vec<Warning>,
     },
+    /// A successful report localized at presentation, without translating its user data.
+    DoneWithContext {
+        message: &'static str,
+        arguments: Vec<(&'static str, String)>,
+        warnings: Vec<Warning>,
+    },
     /// It did part of what was asked. `done` and `not_done` say which part, so the user can see
     /// what is left rather than guessing from the result.
     Partial {
@@ -282,6 +302,28 @@ pub enum Outcome {
         reason: &'static str,
         arguments: Vec<(&'static str, String)>,
     },
+    /// File failures keep their machine classification across translation and clients.
+    FileFailed {
+        kind: FileFailure,
+        reason: &'static str,
+        arguments: Vec<(&'static str, String)>,
+    },
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FileFailure {
+    Corrupt,
+    Unsupported,
+    Encrypted,
+}
+impl FileFailure {
+    pub const fn exit_code(self) -> i32 {
+        match self {
+            Self::Corrupt => 3,
+            Self::Unsupported => 4,
+            Self::Encrypted => 5,
+        }
+    }
 }
 
 impl Outcome {
@@ -293,7 +335,10 @@ impl Outcome {
     pub const fn is_complete(&self) -> bool {
         matches!(
             self,
-            Self::Done | Self::DoneWithWarnings { .. } | Self::DoneWithText { .. }
+            Self::Done
+                | Self::DoneWithWarnings { .. }
+                | Self::DoneWithText { .. }
+                | Self::DoneWithContext { .. }
         )
     }
 
@@ -312,10 +357,12 @@ impl Outcome {
         match self {
             Self::Done => "done",
             Self::DoneWithWarnings { .. } => "done-with-warnings",
-            Self::DoneWithText { .. } => "done-with-text",
+            Self::DoneWithText { .. } | Self::DoneWithContext { .. } => "done-with-text",
             Self::Partial { .. } => "partial",
             Self::Unsupported { .. } => "unsupported",
-            Self::Failed { .. } | Self::FailedWithContext { .. } => "failed",
+            Self::Failed { .. } | Self::FailedWithContext { .. } | Self::FileFailed { .. } => {
+                "failed"
+            }
         }
     }
 
@@ -324,10 +371,12 @@ impl Outcome {
         match self {
             Self::DoneWithWarnings { warnings }
             | Self::DoneWithText { warnings, .. }
+            | Self::DoneWithContext { warnings, .. }
             | Self::Partial { warnings, .. } => warnings,
             Self::Done
             | Self::Unsupported { .. }
             | Self::Failed { .. }
+            | Self::FileFailed { .. }
             | Self::FailedWithContext { .. } => &[],
         }
     }

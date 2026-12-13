@@ -5,6 +5,21 @@ document-target variant, `execute_for(document, id, params)`. The default target
 document. Explicit targeting does not change the active document. Menus, CLI and agent clients
 use the same registered declaration; no GUI toolkit is needed to discover or run it.
 
+Delimited `file.open` accepts `columnTypes`, for example `1:text,2:number,3:date-dmy,4:skip`.
+Columns are numbered from one; choices are `auto`, `text`, `number`, `date-dmy`, `date-mdy`,
+`date-ymd` and `skip`. A skipped column stays blank at its original position. `allText` and
+`textColumns` force text for the remaining columns. Unspecified columns follow the session's
+numeric/date conventions. A new text import uses the 1900 date system. Invalid type declarations
+fail before a document is opened; invalid values remain exact text with located warnings.
+`interpretFormulas=true` opts automatic columns into syntax parsing only. Text/number/date/skip
+choices and text overrides retain their treatment. Invalid formulas remain text with cell
+warnings, and the result reports that interpretation was enabled without evaluating the input.
+At most 10,000 formula candidates are parsed; exceeding that limit leaves the session unchanged.
+
+```powershell
+vietcell-cli run file.open path=Class.csv delimiter=semicolon columnTypes=1:text,3:date-dmy --json
+```
+
 An identifier has at least two dot-separated segments, each starting with an ASCII lowercase
 letter. Remaining characters may be ASCII letters or digits: `cell.set`, `data.sortAscending`.
 Identifiers, parameter names, choice names, addresses and machine outcome tags are not translated.
@@ -44,6 +59,13 @@ assert!(!result.format(&Catalogue::source()).is_success);
 ```
 
 ## Outcomes and input requests
+
+Successful reports can use `DoneWithContext` to retain a translation template and separate
+untranslated arguments until presentation. `DoneWithText` remains literal caller data.
+File-open failures preserve their classification: exit 3 for corrupt content, 4 for an
+unsupported or unrecognized format and 5 for unsupported encryption. Other failures keep
+exit 1 and invocation/input errors keep exit 2. All three file failures remain `failed`
+machine outcomes; their visible messages are localized without translating parser details.
 
 | Outcome | Meaning | Shared formatter success / exit code |
 |---|---|---|

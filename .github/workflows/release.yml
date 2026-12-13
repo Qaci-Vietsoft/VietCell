@@ -74,7 +74,7 @@ jobs:
         shell: pwsh
         env:
           RELEASE_DIRECTORY: ${{ runner.temp }}/vietcell-release
-        run: ./tools/package-windows-preview.ps1 -Profile release -Version $env:RELEASE_TAG -OutputDirectory $env:RELEASE_DIRECTORY
+        run: ./tools/package-windows-preview.ps1 -BuildProfile release -Version $env:RELEASE_TAG -OutputDirectory $env:RELEASE_DIRECTORY
       - name: Verify package and write its release manifest
         shell: pwsh
         env:

@@ -15,3 +15,10 @@ kiểm chứng. Gói hiện chưa có chữ ký số, trình cài đặt hoặc 
 Để thử tính toán, thay điểm Toán ở D2 trong workbook mẫu, xem G2 và H2 cập nhật.
 Ctrl+S lưu, Ctrl+Z hoàn tác, F9 tính lại, Ctrl+F1 thu/mở ribbon. `vietcell-cli.exe`
 cung cấp giao diện dòng lệnh; `demo-formulas.vcs` là kịch bản đã chạy khi đóng gói.
+
+Đóng gói từ source đã commit trên Windows:
+
+```powershell
+cargo build --locked --release -p vietcell -p vietcell-cli
+powershell -NoProfile -File tools/package-windows-preview.ps1 -BuildProfile release -Version v0.1.0-rc.1
+```

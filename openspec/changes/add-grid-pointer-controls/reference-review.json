@@ -13,5 +13,5 @@
     "crates/ui-egui/tests/it/fill_handle_double_click.rs": "1da9a51a3228e5958b664d47c2746eb559ab1aef132c37e334af71b9b6bed562",
     "crates/ui-egui/tests/it/selection_fill.rs": "a892e8bd91d6c974dbf63332edb16d4ecaf813a6685f408303a8c7d69fc07b63"
   },
-  "product_implementation": "not started; awaiting human G1"
+  "product_implementation": "G1 recorded; implementation pending independent RED scenarios"
 }

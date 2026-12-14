@@ -44,5 +44,6 @@ Không đánh dấu các dòng MVP broad hoàn tất. G1 và review PR cần b�
 
 ## Duyệt G1
 
-Trạng thái: pending. Cần người dùng/người duyệt xác nhận chính proposal và delta kèm theo;
-không suy từ yêu cầu làm gấp thành đã được độc lập duyệt. Chưa sửa code sản phẩm trước G1.
+Trạng thái: G1 được người dùng xác nhận trong hội thoại sau khi được hướng dẫn duyệt
+proposal/delta của change tại commit `ae0261e`. Xem `approval.md` để biết chính xác
+lời xác nhận và giới hạn phạm vi. Phê duyệt PR và QA sau build vẫn là các cổng riêng.

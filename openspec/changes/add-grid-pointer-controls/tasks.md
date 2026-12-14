@@ -1,7 +1,7 @@
 # Tasks
 
 ## 1. Duyệt và kiểm thử trước code
-- [ ] 1.1 Ghi G1 của người duyệt trên exact proposal/delta; validate strict đạt.
+- [x] 1.1 Ghi G1 của người duyệt trên exact proposal/delta; validate strict đạt.
 - [ ] 1.2 Agent độc lập viết pointer scenario tests từ delta và lưu lượt RED; không sửa test bằng agent triển khai.
 
 ## 2. Cài đặt thao tác demo

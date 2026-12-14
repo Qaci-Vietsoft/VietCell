@@ -1,0 +1,19 @@
+﻿Change,PIC,Task xong/tổng,Trạng thái,Ngày propose,Ngày duyệt G1,Người duyệt,Ngày code,Ngày review,Ngày merge,Ngày archive,Ghi chú
+ai-assistant,HuyNV99,1/29,legacy-unreconciled,,,,,,,,Historical G1/QA/review not evidenced; do not backdate.
+automation-cli-mcp-and-sandbox,HuyNV99,0/49,legacy-unreconciled,,,,,,,,Historical G1/QA/review not evidenced; do not backdate.
+charts-and-visual-objects,HuyNV99,0/49,legacy-unreconciled,,,,,,,,Historical G1/QA/review not evidenced; do not backdate.
+file-formats-print-and-export,HuyNV99,43/64,legacy-unreconciled,,,,,,,,Historical G1/QA/review not evidenced; do not backdate.
+formula-auditing-and-view-modes,HuyNV99,0/39,legacy-unreconciled,,,,,,,,Historical G1/QA/review not evidenced; do not backdate.
+formula-engine,HuyNV99,0/59,legacy-unreconciled,,,,,,,,Historical G1/QA/review not evidenced; do not backdate.
+foundation-core-and-command-model,HuyNV99,44/44,pending-acceptance,,,,,,,,Historical G1/QA/review not evidenced; do not backdate.
+function-library,HuyNV99,0/42,legacy-unreconciled,,,,,,,,Historical G1/QA/review not evidenced; do not backdate.
+locale-and-number-formats,HuyNV99,17/33,legacy-unreconciled,,,,,,,,Historical G1/QA/review not evidenced; do not backdate.
+merged-cells-and-rich-content,HuyNV99,1/41,legacy-unreconciled,,,,,,,,Historical G1/QA/review not evidenced; do not backdate.
+pivot-tables-and-analysis,HuyNV99,1/54,legacy-unreconciled,,,,,,,,Historical G1/QA/review not evidenced; do not backdate.
+python-mode,HuyNV99,0/28,legacy-unreconciled,,,,,,,,Historical G1/QA/review not evidenced; do not backdate.
+runnable-shell-and-feature-reachability,HuyNV99,39/39,pending-acceptance,,,,,,,,Historical G1/QA/review not evidenced; do not backdate.
+sharing-and-version-history,HuyNV99,0/29,legacy-unreconciled,,,,,,,,Historical G1/QA/review not evidenced; do not backdate.
+ui-shell-and-accessibility,HuyNV99,0/66,legacy-unreconciled,,,,,,,,Historical G1/QA/review not evidenced; do not backdate.
+vietnamese-language-features,HuyNV99,12/42,legacy-unreconciled,,,,,,,,Historical G1/QA/review not evidenced; do not backdate.
+workbook-model-and-editing,HuyNV99,12/57,legacy-unreconciled,,,,,,,,Historical G1/QA/review not evidenced; do not backdate.
+update-vietsoft-workflow,HuyNV99,3/9,draft-tooling,,,,,,,,Bootstrap tooling; provisional checks; human review pending.

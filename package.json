@@ -1,0 +1,10 @@
+{
+  "name": "vietcell-process-tools",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Pinned OpenSpec tooling; not a desktop runtime dependency",
+  "devDependencies": {
+    "@fission-ai/openspec": "2.3.0"
+  },
+  "engines": {"node": ">=22.20.0"}
+}

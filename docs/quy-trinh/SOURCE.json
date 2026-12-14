@@ -1,0 +1,66 @@
+{
+  "source": "OneDrive_2026-12-13/05. [L2] Innovation - Agentic AI for VietSoft/00-kb/kb-quy-trinh-vietsoft",
+  "basis": "ECO-QT-01 v1.3, 10/12/2026",
+  "files": [
+    {
+      "path": "01-tong-quan.md",
+      "sha256": "789d1395b6d57f3c85609d0fa8d59001aae8eb55bda32b4c73bcd53d661e0bde"
+    },
+    {
+      "path": "02-openspec.md",
+      "sha256": "552570ab069bc3b92f3a1d79324e30f21935a382b0aa70566f6fe0bfe32d9257"
+    },
+    {
+      "path": "03-vong-doi-change.md",
+      "sha256": "29c91a806dbc8521988ef4c64e15b35a252a563ecf32a96c1cc6f77159d23aab"
+    },
+    {
+      "path": "04-viet-spec.md",
+      "sha256": "4a867593a9fa22a76a5ed8cfde6bb40757af0e366cdb1e06b370d33bf6ad24d4"
+    },
+    {
+      "path": "05-git-pr-ci.md",
+      "sha256": "d3221a2420039d79d4089f1fe9e33c43de01102c5fa46d7dfd91a8968e214196"
+    },
+    {
+      "path": "06-phat-hanh-tuan-va-dod.md",
+      "sha256": "d057f0b8b75e0178ad7b48fb25e87a564b5703c6f3d1706caa084b14eb55eb3b"
+    },
+    {
+      "path": "07-bieu-mau.md",
+      "sha256": "a1f5ed51c7bf393a396f61732f7fb17fadff1102317da447fd91527dab425add"
+    },
+    {
+      "path": "08-tinh-huong.md",
+      "sha256": "95be25a56c175586edfb5694fe2f787113d08b1b499d811992216cc6ce87cd9b"
+    },
+    {
+      "path": "09-vai-tro.md",
+      "sha256": "094727046126ffcf40debde3ba803101fb81aef2ba5157987ecc72ac2ce48ccb"
+    },
+    {
+      "path": "10-lo-trinh-va-diem-cho-chot.md",
+      "sha256": "260475efc0fe6c03028af493ef5dd267361c5e920069a46fbb43223e1eb2db5f"
+    },
+    {
+      "path": "11-kiem-thu-va-xac-minh.md",
+      "sha256": "713e5af57c6d79abebc5fed9f6cc277613a7eca3592625d9652f8712eb7cb0c7"
+    },
+    {
+      "path": "mau/agent-kiem-thu.md",
+      "sha256": "190c2bddb6b826ee40dbcf7eb6164ce578fc8806668b97bfce9458e5a0689fc6"
+    },
+    {
+      "path": "mau/CLAUDE-snippet.md",
+      "sha256": "0e01d3a759ee2382a397fcdb339e714f2219f8ed7c4472af3bd50691fdd6434f"
+    },
+    {
+      "path": "mau/config.yaml",
+      "sha256": "ea7e448f5c3d793443091d3d47eaba5d859f683543e037a65375793b4fc66673"
+    },
+    {
+      "path": "README.md",
+      "sha256": "dbee73f9b5fcdd044a96808ac519f9992e761c69b8aa83eaad0d5684e0c96bc4"
+    }
+  ]
+}

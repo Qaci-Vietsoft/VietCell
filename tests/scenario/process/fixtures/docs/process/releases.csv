@@ -1,0 +1,14 @@
+﻿Bản,Gate,Tiêu chí,Trạng thái,Chủ việc,Người duyệt,Thời điểm,Bằng chứng
+M1,g1,PM chốt mốc/phạm vi và reviewer,pending,PM,,,
+M1,dod-1,Windows và macOS chạy/cài bản candidate,partial,PIC/QA,,,docs/mvp-validation.md
+M1,dod-2,SSO và gói ký số,pending,Chủ nền tảng,,,docs/windows-release.md
+M1,dod-3,Test đạt và coverage >=70%,partial,PIC/QA,,,docs/mvp-validation.md
+M1,dod-4,Thư viện và giấy phép hợp lệ,partial,PIC/reviewer,,,ATTRIBUTION.md
+M1,dod-5,3 người dùng thử; không lỗi chặn,pending,PIC/PM,,,
+M1,dod-6,Hướng dẫn Việt và release notes bản candidate,partial,PIC,,,docs/windows-release.md
+M1,dod-7,Repo/source build được,partial,PIC,,,README.md
+M1,dod-8,Change đã nghiệm thu/archive; spec hợp lệ,partial,PIC/reviewer,,,openspec/changes/foundation-core-and-command-model/verification.md
+M1,dod-9,QA release và hết lỗi Chặn/Cao,pending,QA/reviewer,,,
+M1,g2,"Nộp repo, PIC tự kiểm, PM xác nhận",pending,PIC/PM,,,
+M1,g3,Rà soát bảo mật không lỗi mức cao,pending,Thành,,,
+M1,g4,"Market install, SSO/ký số/smoke sau deploy",pending,Team Casan/PM,,,

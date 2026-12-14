@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "app": "VietCell",
+  "target": "M1",
+  "candidate_commit": null,
+  "assignment_status": "proposed-awaiting-pm",
+  "deadlines": {
+    "g2": "2026-12-16",
+    "g3": "2026-12-17",
+    "g4": "2026-12-18"
+  },
+  "gates": [
+    {
+      "id": "g1",
+      "criterion": "PM chốt mốc/phạm vi và reviewer",
+      "status": "pending",
+      "owner": "PM",
+      "reviewer": null,
+      "reviewed_at": null,
+      "evidence": []
+    },
+    {
+      "id": "dod-1",
+      "criterion": "Windows và macOS chạy/cài bản candidate",
+      "status": "partial",
+      "owner": "PIC/QA",
+      "reviewer": null,
+      "reviewed_at": null,
+      "evidence": [
+        "docs/mvp-validation.md"
+      ]
+    },
+    {
+      "id": "dod-2",
+      "criterion": "SSO và gói ký số",
+      "status": "pending",
+      "owner": "Chủ nền tảng",
+      "reviewer": null,
+      "reviewed_at": null,
+      "evidence": [
+        "docs/windows-release.md"
+      ]
+    },
+    {
+      "id": "dod-3",
+      "criterion": "Test đạt và coverage >=70%",
+      "status": "partial",
+      "owner": "PIC/QA",
+      "reviewer": null,
+      "reviewed_at": null,
+      "evidence": [
+        "docs/mvp-validation.md"
+      ]
+    },
+    {
+      "id": "dod-4",
+      "criterion": "Thư viện và giấy phép hợp lệ",
+      "status": "partial",
+      "owner": "PIC/reviewer",
+      "reviewer": null,
+      "reviewed_at": null,
+      "evidence": [
+        "ATTRIBUTION.md"
+      ]
+    },
+    {
+      "id": "dod-5",
+      "criterion": "3 người dùng thử; không lỗi chặn",
+      "status": "pending",
+      "owner": "PIC/PM",
+      "reviewer": null,
+      "reviewed_at": null,
+      "evidence": []
+    },
+    {
+      "id": "dod-6",
+      "criterion": "Hướng dẫn Việt và release notes bản candidate",
+      "status": "partial",
+      "owner": "PIC",
+      "reviewer": null,
+      "reviewed_at": null,
+      "evidence": [
+        "docs/windows-release.md"
+      ]
+    },
+    {
+      "id": "dod-7",
+      "criterion": "Repo/source build được",
+      "status": "partial",
+      "owner": "PIC",
+      "reviewer": null,
+      "reviewed_at": null,
+      "evidence": [
+        "README.md"
+      ]
+    },
+    {
+      "id": "dod-8",
+      "criterion": "Change đã nghiệm thu/archive; spec hợp lệ",
+      "status": "partial",
+      "owner": "PIC/reviewer",
+      "reviewer": null,
+      "reviewed_at": null,
+      "evidence": [
+        "openspec/changes/foundation-core-and-command-model/verification.md"
+      ]
+    },
+    {
+      "id": "dod-9",
+      "criterion": "QA release và hết lỗi Chặn/Cao",
+      "status": "pending",
+      "owner": "QA/reviewer",
+      "reviewer": null,
+      "reviewed_at": null,
+      "evidence": []
+    },
+    {
+      "id": "g2",
+      "criterion": "Nộp repo, PIC tự kiểm, PM xác nhận",
+      "status": "pending",
+      "owner": "PIC/PM",
+      "reviewer": null,
+      "reviewed_at": null,
+      "evidence": []
+    },
+    {
+      "id": "g3",
+      "criterion": "Rà soát bảo mật không lỗi mức cao",
+      "status": "pending",
+      "owner": "Thành",
+      "reviewer": null,
+      "reviewed_at": null,
+      "evidence": []
+    },
+    {
+      "id": "g4",
+      "criterion": "Market install, SSO/ký số/smoke sau deploy",
+      "status": "pending",
+      "owner": "Team Casan/PM",
+      "reviewer": null,
+      "reviewed_at": null,
+      "evidence": []
+    }
+  ]
+}

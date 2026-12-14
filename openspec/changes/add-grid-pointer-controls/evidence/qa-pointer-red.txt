@@ -1,0 +1,61 @@
+﻿cargo :     Finished `test` profile [optimized] target(s) in 1.16s
+At line:2 char:334
++ ... D_JOBS='2'; cargo test -p vietcell-ui --test pointer_demo -- --nocapt ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (    Finished `t...get(s) in 1.16s:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+     Running tests\pointer_demo.rs (C:\Users\VUHUY\Desktop\vietcell-app\target\debug\build\vietcell-ui/fc163c74a746cfb0
+\out\pointer_demo-fc163c74a746cfb0.exe)
+
+running 7 tests
+
+thread 'column_resize_previews_then_commits_one_undo_preserving_vietnamese_and_selection' (10404) panicked at 
+crates\ui\tests\pointer_demo.rs:170:5:
+assertion `left == right` failed: column header boundary advertises resizing
+  left: Default
+ right: ResizeHorizontal
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test column_resize_previews_then_commits_one_undo_preserving_vietnamese_and_selection ... FAILED
+
+thread 'row_resize_and_escape_keep_the_cancelled_drag_out_of_history' (5768) panicked at 
+crates\ui\tests\pointer_demo.rs:205:5:
+assertion `left == right` failed
+  left: Default
+ right: ResizeVertical
+test row_resize_and_escape_keep_the_cancelled_drag_out_of_history ... FAILED
+
+thread 'double_click_fills_only_through_the_adjacent_contiguous_data_end' (8680) panicked at 
+crates\ui\tests\pointer_demo.rs:87:18:
+B3 must hold a formula, got Value(Blank)
+test double_click_fills_only_through_the_adjacent_contiguous_data_end ... FAILED
+
+thread 'fill_handle_rebases_relative_absolute_and_mixed_references_and_undoes_once' (6476) panicked at 
+crates\ui\tests\pointer_demo.rs:87:18:
+B3 must hold a formula, got Value(Blank)
+
+thread 'a_source_row_fills_all_columns_with_style_over_old_values_and_undo_restores_them' (19928) panicked at 
+crates\ui\tests\pointer_demo.rs:87:18:
+B3 must hold a formula, got Value(Number(31.0))
+test fill_handle_rebases_relative_absolute_and_mixed_references_and_undoes_once ... FAILED
+test a_source_row_fills_all_columns_with_style_over_old_values_and_undo_restores_them ... FAILED
+test fill_preview_and_escape_leave_cells_and_undo_unchanged ... ok
+
+thread 'holding_the_fill_pointer_at_viewport_bottom_scrolls_and_commits_beyond_initial_view' (24544) panicked at 
+crates\ui\tests\pointer_demo.rs:386:5:
+held pointer must reveal rows below 18, got 18
+test holding_the_fill_pointer_at_viewport_bottom_scrolls_and_commits_beyond_initial_view ... FAILED
+
+failures:
+
+failures:
+    a_source_row_fills_all_columns_with_style_over_old_values_and_undo_restores_them
+    column_resize_previews_then_commits_one_undo_preserving_vietnamese_and_selection
+    double_click_fills_only_through_the_adjacent_contiguous_data_end
+    fill_handle_rebases_relative_absolute_and_mixed_references_and_undoes_once
+    holding_the_fill_pointer_at_viewport_bottom_scrolls_and_commits_beyond_initial_view
+    row_resize_and_escape_keep_the_cancelled_drag_out_of_history
+
+test result: FAILED. 1 passed; 6 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+error: test failed, to rerun pass `-p vietcell-ui --test pointer_demo`

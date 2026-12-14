@@ -779,3 +779,12 @@ GridCraft engine `cmd/format/sizes.rs` at the pinned MIT revision was inspected 
 range targets, size units and zero/hide behavior. VietCell uses its own locale-aware
 registered commands and reason-aware sparse axes with bounded multi-area edits.
 The source hash is retained in `third_party/gridcraft/sources.json`; existing notices apply.
+
+### Grid pointer interaction reference
+
+GridCraft `crates/ui-egui/src/grid/interact.rs` and its fill/selection UI tests at the pinned
+MIT revision were inspected for header boundary hit testing, fill-handle gestures,
+double-click and edge scrolling. VietCell adapts these interaction patterns to its own
+cached geometry, registered commands and Vietnamese interface. It previews resize and fill
+without editing the workbook, then commits once on release. The inspected source hashes are
+recorded in `third_party/gridcraft/sources.json`; the existing MIT notice applies.

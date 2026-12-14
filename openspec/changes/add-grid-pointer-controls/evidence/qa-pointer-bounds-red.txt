@@ -1,0 +1,79 @@
+﻿cargo :     Finished `test` profile [optimized] target(s) in 1.25s
+At line:2 char:193
++ ... D_JOBS='2'; cargo test -p vietcell-ui --test pointer_demo -- --nocapt ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (    Finished `t...get(s) in 1.25s:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+     Running tests\pointer_demo.rs (C:\Users\VUHUY\Desktop\vietcell-app\target\debug\build\vietcell-ui/fc163c74a746cfb0
+\out\pointer_demo-fc163c74a746cfb0.exe)
+
+running 9 tests
+real engine budget refusal: FormattedOutcome { status: "failed", text: "Không thực hiện được: Hãy chọn tối đa 100000 ô 
+cho thao tác này", warnings: [], is_success: false, exit_code: 1, dialog_title: None }
+
+thread 'row_resize_and_escape_keep_the_cancelled_drag_out_of_history' (3088) panicked at 
+crates\ui\tests\pointer_demo.rs:205:5:
+assertion `left == right` failed
+  left: Default
+ right: ResizeVertical
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'column_resize_previews_then_commits_one_undo_preserving_vietnamese_and_selection' (5932) panicked at 
+crates\ui\tests\pointer_demo.rs:170:5:
+assertion `left == right` failed: column header boundary advertises resizing
+  left: Default
+ right: ResizeHorizontal
+test column_resize_previews_then_commits_one_undo_preserving_vietnamese_and_selection ... FAILED
+test row_resize_and_escape_keep_the_cancelled_drag_out_of_history ... FAILED
+
+thread 'fill_handle_rebases_relative_absolute_and_mixed_references_and_undoes_once' (22752) panicked at 
+crates\ui\tests\pointer_demo.rs:87:18:
+B3 must hold a formula, got Value(Blank)
+test fill_handle_rebases_relative_absolute_and_mixed_references_and_undoes_once ... FAILED
+test fill_preview_and_escape_leave_cells_and_undo_unchanged ... ok
+
+thread 'double_click_fills_only_through_the_adjacent_contiguous_data_end' (22380) panicked at 
+crates\ui\tests\pointer_demo.rs:87:18:
+B3 must hold a formula, got Value(Blank)
+test double_click_fills_only_through_the_adjacent_contiguous_data_end ... FAILED
+public fill command metadata: Some(CommandSpec { id: CommandId("home.fillDown"), label: "Fill down", menu: None, 
+shortcut: None, params: [], undo: Undoable, recording: Recordable, .. })
+
+thread 'a_source_row_fills_all_columns_with_style_over_old_values_and_undo_restores_them' (5748) panicked at 
+crates\ui\tests\pointer_demo.rs:87:18:
+B3 must hold a formula, got Value(Number(31.0))
+test a_source_row_fills_all_columns_with_style_over_old_values_and_undo_restores_them ... FAILED
+
+thread 'a_pointer_fill_exceeding_the_real_engine_limit_fails_in_vietnamese_without_mutation' (16748) panicked at 
+crates\ui\tests\pointer_demo.rs:489:10:
+a rejected fill reports its outcome
+test a_pointer_fill_exceeding_the_real_engine_limit_fails_in_vietnamese_without_mutation ... FAILED
+
+thread 'holding_the_fill_pointer_at_viewport_bottom_scrolls_and_commits_beyond_initial_view' (12408) panicked at 
+crates\ui\tests\pointer_demo.rs:386:5:
+held pointer must reveal rows below 18, got 18
+test holding_the_fill_pointer_at_viewport_bottom_scrolls_and_commits_beyond_initial_view ... FAILED
+
+thread 'fill_pointer_stops_at_the_last_sheet_row_and_can_undo_the_final_row' (23672) panicked at 
+crates\ui\tests\pointer_demo.rs:434:5:
+assertion `left == right` failed
+  left: Blank
+ right: Number(7.0)
+test fill_pointer_stops_at_the_last_sheet_row_and_can_undo_the_final_row ... FAILED
+
+failures:
+
+failures:
+    a_pointer_fill_exceeding_the_real_engine_limit_fails_in_vietnamese_without_mutation
+    a_source_row_fills_all_columns_with_style_over_old_values_and_undo_restores_them
+    column_resize_previews_then_commits_one_undo_preserving_vietnamese_and_selection
+    double_click_fills_only_through_the_adjacent_contiguous_data_end
+    fill_handle_rebases_relative_absolute_and_mixed_references_and_undoes_once
+    fill_pointer_stops_at_the_last_sheet_row_and_can_undo_the_final_row
+    holding_the_fill_pointer_at_viewport_bottom_scrolls_and_commits_beyond_initial_view
+    row_resize_and_escape_keep_the_cancelled_drag_out_of_history
+
+test result: FAILED. 1 passed; 8 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+
+error: test failed, to rerun pass `-p vietcell-ui --test pointer_demo`

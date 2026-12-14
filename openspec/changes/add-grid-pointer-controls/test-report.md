@@ -33,11 +33,26 @@
 | Nhấp đúp tới cuối dữ liệu liên tục liền kề | Failed | B3 vẫn `Blank` |
 | Giữ pointer đáy viewport để tự cuộn | Failed | Sau 90 frames vẫn chỉ thấy tới hàng 18 |
 
+## RED bổ sung tại giới hạn thật
+
+- Bổ sung hai scenario sau checkpoint `9276081`, chưa có thay đổi code sản phẩm ở worktree QA.
+- Lệnh trên chạy lại cả 9 tests: **1 passed, 8 failed**, exit 101. Evidence nguyên văn:
+  [qa-pointer-bounds-red.txt](evidence/qa-pointer-bounds-red.txt).
+- `fill_pointer_stops_at_the_last_sheet_row_and_can_undo_the_final_row`: dùng giới hạn công khai
+  `MAX_ROW=1_048_576`; điều hướng bàn phím thật để lộ nguồn B1048575, giữ kéo vượt đáy 90 frames.
+  Viewport dừng tại hàng cuối thật; RED vì B1048576 vẫn trống sau thả chuột.
+- `a_pointer_fill_exceeding_the_real_engine_limit_fails_in_vietnamese_without_mutation`:
+  nguồn A2:XFD2, đích tới hàng 30. Cuộn ngang bằng `Event::MouseWheel` thật để lộ góc XFD2.
+  Trước khi thử UI, cùng Session/registry công khai xác nhận engine thật từ chối A2:XFD30
+  bằng thông báo “Không thực hiện được: Hãy chọn tối đa 100000 ô cho thao tác này”. Không đổi
+  giới hạn hoặc dùng nguồn giả. RED của thao tác pointer: chưa có outcome được báo.
+  Sau triển khai, test yêu cầu outcome thất bại bằng tiếng Việt, content snapshot và undo giữ nguyên.
+
 ## Phạm vi còn mở và trạng thái chấp nhận
 
 - Chưa chạy xác minh bản triển khai; chưa có GREEN hoặc G2/G3/G4.
-- Chưa có bằng chứng kiểm thử UI ở giới hạn cuối bảng tính và thông báo tiếng Việt khi yêu cầu
-  vượt giới hạn engine. Không giả lập hoặc giảm giới hạn để tạo kết quả đẹp.
+- Hai scenario giới hạn đã có RED; còn chờ chạy lại với build triển khai để xác minh UI từ chối
+  yêu cầu vượt giới hạn và điền được tại hàng cuối.
 - Spec chưa chỉ rõ ưu tiên cột trái/phải khi nhấp đúp có hai cột liền kề khác độ dài;
   scenario hiện kiểm đúng ví dụ được duyệt: A2:A20 liên tục, A21 trống, B21 giữ nguyên.
 - Kiểm tra hiển thị đường preview và hình vuông handle cần bằng chứng trực quan bổ sung.

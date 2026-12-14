@@ -399,3 +399,111 @@ fn holding_the_fill_pointer_at_viewport_bottom_scrolls_and_commits_beyond_initia
     undo(&mut ui);
     assert_eq!(value(&ui, &format!("B{}", last_row + 1)), Value::Blank);
 }
+
+#[test]
+fn fill_pointer_stops_at_the_last_sheet_row_and_can_undo_the_final_row() {
+    use vietcell_core::addr::MAX_ROW;
+    let source = format!("B{}", MAX_ROW - 1);
+    let destination = format!("B{MAX_ROW}");
+    let mut ui = fixture(&[(&source, "7")], &source, false);
+    // Existing keyboard navigation reveals a distant source without a test-only scroll API.
+    ui.key_press(Key::ArrowDown);
+    ui.run();
+    ui.key_press(Key::ArrowUp);
+    ui.run();
+    assert!(
+        ui.query_by_role_and_label(egui::accesskit::Role::Cell, &format!("Ô {source}"))
+            .is_some(),
+        "the source next to the sheet boundary must be visible after ordinary navigation"
+    );
+    let from = fill_corner(&ui, &source);
+    let last = cell_rect(&ui, &destination);
+    let to = pos2(last.center().x, last.bottom() + 40.0);
+    let history = undo_len(&ui);
+    drag_start(&mut ui, from, to);
+    ui.run_steps(90);
+    assert_eq!(
+        last_visible_b_row(&ui),
+        MAX_ROW,
+        "scroll stops at the real workbook row limit"
+    );
+    assert_eq!(value(&ui, &destination), Value::Blank);
+    assert_eq!(undo_len(&ui), history);
+    button(&mut ui, to, false);
+    ui.run();
+    assert_eq!(value(&ui, &destination), Value::number(7.0));
+    assert_eq!(undo_len(&ui), history + 1);
+    undo(&mut ui);
+    assert_eq!(value(&ui, &destination), Value::Blank);
+}
+
+#[test]
+fn a_pointer_fill_exceeding_the_real_engine_limit_fails_in_vietnamese_without_mutation() {
+    // Check the real registered command contract with the same proposed destination first.
+    // The source and limit are never substituted with test-only values.
+    let mut engine = Session::new(cmd::workbook::registry().unwrap()).unwrap();
+    execute(&mut engine, "file.new", &[]);
+    execute(&mut engine, "cell.set", &[("cell", "A2"), ("text", "7")]);
+    execute(
+        &mut engine,
+        "selection.set",
+        &[("cell", "A2"), ("range", "A2:XFD30")],
+    );
+    let refusal = engine.execute("home.fillDown", ParamValues::new());
+    let expected_message = refusal.format(&Catalogue::vietnamese().unwrap());
+    eprintln!("real engine budget refusal: {expected_message:?}");
+    assert!(
+        !expected_message.is_success,
+        "the public engine must reject this real range for the limit scenario to be valid"
+    );
+    let mut ui = fixture(&[("A2", "7")], "A2:XFD2", false);
+    ui.set_size(egui::vec2(1000.0, 1100.0));
+    ui.run();
+    let cell = cell_rect(&ui, "B2");
+    point(&mut ui, cell.center());
+    ui.event(Event::MouseWheel {
+        unit: egui::MouseWheelUnit::Point,
+        delta: egui::vec2(-10_000_000.0, 0.0),
+        phase: egui::TouchPhase::Move,
+        source: egui::MouseWheelSource::Wheel,
+        modifiers: Modifiers::default(),
+    });
+    ui.run_steps(12);
+    let from = fill_corner(&ui, "XFD2");
+    let to = cell_rect(&ui, "XFD30").center();
+    let history = undo_len(&ui);
+    let before = ui
+        .state()
+        .session()
+        .active_document()
+        .unwrap()
+        .content_snapshot();
+    eprintln!(
+        "public fill command metadata: {:?}",
+        ui.state().session().registry().find("home.fillDown")
+    );
+    drag(&mut ui, from, to);
+    let outcome = ui
+        .state()
+        .last_outcome()
+        .expect("a rejected fill reports its outcome");
+    let message = outcome.format(&Catalogue::vietnamese().unwrap());
+    assert!(
+        !message.is_success,
+        "a 16,384-column fill to row 30 exceeds the real engine budget: {message:?}"
+    );
+    assert!(
+        message.text.chars().any(|character| !character.is_ascii()),
+        "failure text is Vietnamese: {message:?}"
+    );
+    assert!(
+        ui.state()
+            .session()
+            .active_document()
+            .unwrap()
+            .content()
+            .same_content(before.as_ref()),
+        "a rejected fill leaves all workbook content and formatting unchanged"
+    );
+    assert_eq!(undo_len(&ui), history);
+}

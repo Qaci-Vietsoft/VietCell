@@ -147,7 +147,15 @@ fn fill_corner(harness: &Ui, rightmost_source_cell: &str) -> Pos2 {
 }
 
 fn undo(harness: &mut Ui) {
-    harness.key_press_modifiers(Modifiers::CTRL, Key::Z);
+    // Native Windows input sets both ctrl and the logical command modifier.
+    harness.key_press_modifiers(
+        Modifiers {
+            ctrl: true,
+            command: true,
+            ..Modifiers::default()
+        },
+        Key::Z,
+    );
     harness.run();
 }
 
@@ -357,10 +365,19 @@ fn double_click_fills_only_through_the_adjacent_contiguous_data_end() {
     let history = undo_len(&ui);
     let handle = fill_corner(&ui, "B2");
     point(&mut ui, handle);
-    for _ in 0..2 {
-        button(&mut ui, handle, true);
-        button(&mut ui, handle, false);
+    // The public harness defaults to 4 fps. Supply native click timing explicitly so two
+    // releases are 80 ms apart, within egui's ordinary 300 ms double-click threshold.
+    let started = ui.ctx.input(|input| input.time);
+    for (index, pressed) in [true, false, true, false].into_iter().enumerate() {
+        ui.input_mut().time = Some(started + (index + 1) as f64 * 0.04);
+        button(&mut ui, handle, pressed);
     }
+    assert!(
+        ui.ctx
+            .input(|input| input.pointer.button_double_clicked(PointerButton::Primary)),
+        "the ordinary pointer event sequence must be recognized by egui as a double click"
+    );
+    ui.input_mut().time = None;
     ui.run();
     for row in 3..=20 {
         assert_eq!(formula(&ui, &format!("B{row}")), format!("A{row}*2"));

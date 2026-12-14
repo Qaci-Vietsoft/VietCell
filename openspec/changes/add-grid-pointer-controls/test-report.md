@@ -58,3 +58,18 @@
 - Kiểm tra hiển thị đường preview và hình vuông handle cần bằng chứng trực quan bổ sung.
 - Human review của evidence, human PR approval và CI head hiện tại còn pending. RED là
   bằng chứng thiếu hành vi trước triển khai, không phải nghiệm thu sản phẩm.
+
+## Hiệu chỉnh đầu vào kiểm thử
+
+- Lượt baseline [qa-pointer-input-red.txt](evidence/qa-pointer-input-red.txt) phát hiện hai vấn đề
+  ở đầu vào QA, không được quy thành lỗi sản phẩm: `Modifiers::CTRL` không đặt cờ logical
+  `command` của Windows, và mặc định egui_kittest là 4 fps nên hai lần release cách nhau 500 ms,
+  ngoài ngưỡng nhấp đúp mặc định 300 ms của egui.
+- Helper Ctrl+Z đã đổi sang `{ ctrl: true, command: true, ..default() }`, đúng input Windows.
+- Scenario nhấp đúp nay đặt timestamp công khai cho từng down/up cách nhau 40 ms, hai lần release
+  cách nhau 80 ms; có assertion `pointer.button_double_clicked(Primary)` trước kiểm tra workbook.
+- Baseline ở log trên vẫn **1 passed, 8 failed**, nhưng failure nhấp đúp là assertion nhận diện input.
+  Checkpoint hiệu chỉnh timestamp chưa chạy lại để nhường shared target cho build triển khai;
+  cần xác minh assertion nhận diện input cùng toàn bộ scenario khi nhận build SHA.
+- Những RED đầu tiên của nhấp đúp và kết quả undo với modifier cũ chưa đủ để kết luận lỗi sản phẩm;
+  các kỳ vọng workbook/undo trong test được giữ nguyên.

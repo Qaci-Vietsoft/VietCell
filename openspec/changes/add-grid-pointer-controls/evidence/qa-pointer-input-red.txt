@@ -1,0 +1,83 @@
+﻿cargo :     Blocking waiting for file lock on package cache
+At line:2 char:249
++ ... D_JOBS='2'; cargo test -p vietcell-ui --test pointer_demo -- --nocapt ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (    Blocking wa...n package cache:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling vietcell-ui v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\pointer-demo\crates\ui)
+    Finished `test` profile [optimized] target(s) in 22.34s
+     Running tests\pointer_demo.rs (C:\Users\VUHUY\Desktop\vietcell-app\target\debug\build\vietcell-ui/fc163c74a746cfb0
+\out\pointer_demo-fc163c74a746cfb0.exe)
+
+running 9 tests
+real engine budget refusal: FormattedOutcome { status: "failed", text: "Không thực hiện được: Hãy chọn tối đa 100000 ô 
+cho thao tác này", warnings: [], is_success: false, exit_code: 1, dialog_title: None }
+
+thread 'fill_handle_rebases_relative_absolute_and_mixed_references_and_undoes_once' (23356) panicked at 
+crates\ui\tests\pointer_demo.rs:87:18:
+B3 must hold a formula, got Value(Blank)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test fill_handle_rebases_relative_absolute_and_mixed_references_and_undoes_once ... FAILED
+
+thread 'row_resize_and_escape_keep_the_cancelled_drag_out_of_history' (24484) panicked at 
+crates\ui\tests\pointer_demo.rs:213:5:
+assertion `left == right` failed
+  left: Default
+ right: ResizeVertical
+test row_resize_and_escape_keep_the_cancelled_drag_out_of_history ... FAILED
+
+thread 'column_resize_previews_then_commits_one_undo_preserving_vietnamese_and_selection' (15460) panicked at 
+crates\ui\tests\pointer_demo.rs:178:5:
+assertion `left == right` failed: column header boundary advertises resizing
+  left: Default
+ right: ResizeHorizontal
+test column_resize_previews_then_commits_one_undo_preserving_vietnamese_and_selection ... FAILED
+
+thread 'double_click_fills_only_through_the_adjacent_contiguous_data_end' (21516) panicked at 
+crates\ui\tests\pointer_demo.rs:372:5:
+the ordinary pointer event sequence must be recognized by egui as a double click
+test double_click_fills_only_through_the_adjacent_contiguous_data_end ... FAILED
+test fill_preview_and_escape_leave_cells_and_undo_unchanged ... ok
+public fill command metadata: Some(CommandSpec { id: CommandId("home.fillDown"), label: "Fill down", menu: None, 
+shortcut: None, params: [], undo: Undoable, recording: Recordable, .. })
+
+thread 'a_source_row_fills_all_columns_with_style_over_old_values_and_undo_restores_them' (19884) panicked at 
+crates\ui\tests\pointer_demo.rs:87:18:
+B3 must hold a formula, got Value(Number(31.0))
+test a_source_row_fills_all_columns_with_style_over_old_values_and_undo_restores_them ... FAILED
+
+thread 'a_pointer_fill_exceeding_the_real_engine_limit_fails_in_vietnamese_without_mutation' (15052) panicked at 
+crates\ui\tests\pointer_demo.rs:502:10:
+a rejected fill reports its outcome
+test a_pointer_fill_exceeding_the_real_engine_limit_fails_in_vietnamese_without_mutation ... FAILED
+
+thread 'holding_the_fill_pointer_at_viewport_bottom_scrolls_and_commits_beyond_initial_view' (22212) panicked at 
+crates\ui\tests\pointer_demo.rs:399:5:
+held pointer must reveal rows below 18, got 18
+test holding_the_fill_pointer_at_viewport_bottom_scrolls_and_commits_beyond_initial_view ... FAILED
+
+thread 'fill_pointer_stops_at_the_last_sheet_row_and_can_undo_the_final_row' (23044) panicked at 
+crates\ui\tests\pointer_demo.rs:447:5:
+assertion `left == right` failed
+  left: Blank
+ right: Number(7.0)
+test fill_pointer_stops_at_the_last_sheet_row_and_can_undo_the_final_row ... FAILED
+
+failures:
+
+failures:
+    a_pointer_fill_exceeding_the_real_engine_limit_fails_in_vietnamese_without_mutation
+    a_source_row_fills_all_columns_with_style_over_old_values_and_undo_restores_them
+    column_resize_previews_then_commits_one_undo_preserving_vietnamese_and_selection
+    double_click_fills_only_through_the_adjacent_contiguous_data_end
+    fill_handle_rebases_relative_absolute_and_mixed_references_and_undoes_once
+    fill_pointer_stops_at_the_last_sheet_row_and_can_undo_the_final_row
+    holding_the_fill_pointer_at_viewport_bottom_scrolls_and_commits_beyond_initial_view
+    row_resize_and_escape_keep_the_cancelled_drag_out_of_history
+
+test result: FAILED. 1 passed; 8 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.93s
+
+error: test failed, to rerun pass `-p vietcell-ui --test pointer_demo`

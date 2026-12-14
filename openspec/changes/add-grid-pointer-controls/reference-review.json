@@ -1,0 +1,17 @@
+{
+  "source": "https://github.com/storytold/gridcraft",
+  "revision": "0f2589bfef85b5a6abb4feef6ec3ce2831215e40",
+  "licence_choice": "MIT",
+  "reviewed_topics": [
+    "header-boundary hit testing",
+    "fill-handle double click",
+    "Escape cancellation",
+    "edge scrolling"
+  ],
+  "files": {
+    "crates/ui-egui/src/grid/interact.rs": "f267ce7b07dacfca4a7ed31ce6c21f530bae9018816f7a924b7925eeed76cafa",
+    "crates/ui-egui/tests/it/fill_handle_double_click.rs": "1da9a51a3228e5958b664d47c2746eb559ab1aef132c37e334af71b9b6bed562",
+    "crates/ui-egui/tests/it/selection_fill.rs": "a892e8bd91d6c974dbf63332edb16d4ecaf813a6685f408303a8c7d69fc07b63"
+  },
+  "product_implementation": "not started; awaiting human G1"
+}

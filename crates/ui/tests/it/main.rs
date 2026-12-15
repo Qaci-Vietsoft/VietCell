@@ -59,3 +59,6 @@ mod editing_tools;
 
 #[cfg(test)]
 mod axis_format;
+
+#[cfg(test)]
+mod view;

@@ -398,6 +398,56 @@ pub const BINDINGS: &[Binding] = &[
         label: t!("Select cell"),
         kind: PathKind::Grid,
     },
+    Binding {
+        command: "view.normal",
+        label: t!("Normal view"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "view.pageBreakPreview",
+        label: t!("Page Break Preview"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "view.pageLayout",
+        label: t!("Page layout"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "view.gridlines",
+        label: t!("Gridlines"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "view.headings",
+        label: t!("Headings"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "view.zoom",
+        label: t!("Zoom"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "view.zoom100",
+        label: t!("Zoom 100%"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "view.freezeTopRow",
+        label: t!("Freeze Top Row"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "view.freezeFirstColumn",
+        label: t!("Freeze First Column"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "view.unfreezePanes",
+        label: t!("Unfreeze Panes"),
+        kind: PathKind::Ribbon,
+    },
 ];
 pub fn label(command: &str) -> &'static str {
     BINDINGS

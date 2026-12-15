@@ -1984,11 +1984,11 @@ pub fn register(registry: &mut Registry) -> Result<(), RegistryError> {
         ("data.showLevels", "Hiển thị cấp phân cấp", SHOW_LEVELS_PARAMS, cmd_show_levels, Undo::Undoable),
         ("data.outlineSettings", "Cài đặt phân cấp", OUTLINE_SETTINGS_PARAMS, cmd_outline_settings, Undo::Undoable),
         ("data.subtotal", "Tổng phụ", SUBTOTAL_PARAMS, cmd_subtotal, Undo::Undoable),
-        ("view.normal", "Chế độ xem bình thường", &[], |w, _| set_sheet_view_mode(w, "normal"), Undo::ViewOnly),
-        ("view.pageLayout", "Bố cục trang", &[], |w, _| set_sheet_view_mode(w, "pageLayout"), Undo::ViewOnly),
-        ("view.pageBreakPreview", "Xem trước ngắt trang", &[], |w, _| set_sheet_view_mode(w, "pageBreakPreview"), Undo::ViewOnly),
+        ("view.normal", "Chế độ xem bình thường", &[], |w, _| set_sheet_view_mode(w, "normal"), Undo::Undoable),
+        ("view.pageLayout", "Bố cục trang", &[], |w, _| set_sheet_view_mode(w, "pageLayout"), Undo::Undoable),
+        ("view.pageBreakPreview", "Xem trước ngắt trang", &[], |w, _| set_sheet_view_mode(w, "pageBreakPreview"), Undo::Undoable),
         ("view.customViews", "Chế độ xem tùy chỉnh", CUSTOM_VIEWS_PARAMS, cmd_custom_views, Undo::Undoable),
-        ("view.sheetView", "Chế độ xem trang tính", SHEET_VIEW_PARAMS, cmd_sheet_view, Undo::ViewOnly),
+        ("view.sheetView", "Chế độ xem trang tính", SHEET_VIEW_PARAMS, cmd_sheet_view, Undo::Undoable),
         ("pageLayout.breaks", "Ngắt trang", PAGE_BREAKS_PARAMS, cmd_page_breaks, Undo::Undoable),
     ];
 

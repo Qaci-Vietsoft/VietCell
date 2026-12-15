@@ -1951,6 +1951,44 @@ fn draw_data_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                 draw_cmd_small(ui, &mut ctx, "data.clearFilter", Icon::Eraser, t!("Clear"), false);
                 draw_cmd_small(ui, &mut ctx, "data.reapply", Icon::Calc, t!("Reapply"), false);
             });
+            ui.vertical(|ui| {
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "data.advancedFilter",
+                    Icon::Filter,
+                    t!("Advanced"),
+                    false,
+                );
+                draw_cmd_small(ui, &mut ctx, "data.filterBy", Icon::Filter, t!("Filter by"), false);
+            });
+            let fv_enabled = is_enabled(ctx.session, "data.filterView");
+            let fv_resp = ui
+                .add_enabled_ui(fv_enabled, |ui| {
+                    widgets::small_button(
+                        ui,
+                        Icon::Filter,
+                        cat.translate(t!("Filter views")),
+                        cat.translate(t!("Filter views")),
+                        true,
+                    )
+                })
+                .inner;
+            egui::Popup::menu(&fv_resp).show(|ui| {
+                for (label, act) in [
+                    ("Danh sách", "list"),
+                    ("Lưu chế độ lọc", "save"),
+                    ("Thoát chế độ lọc", "exit"),
+                ] {
+                    if ui.button(label).clicked() {
+                        *ctx.action = Some(Action::RunWith(
+                            "data.filterView",
+                            ParamValues::new().with("action", ParamValue::Choice(act.to_owned())),
+                        ));
+                        ui.close();
+                    }
+                }
+            });
         });
     });
     draw_group(ui, t!("Data Tools"), false, cat, |ui| {
@@ -2004,6 +2042,32 @@ fn draw_data_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                     "data.validation",
                     Icon::Validation,
                     t!("Data validation"),
+                    false,
+                );
+            });
+            ui.vertical(|ui| {
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "data.cleanupSuggestions",
+                    Icon::Check,
+                    t!("Cleanup suggestions"),
+                    false,
+                );
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "data.consolidate",
+                    Icon::Sum,
+                    t!("Consolidate"),
+                    false,
+                );
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "data.relationship",
+                    Icon::Link,
+                    t!("Create Relationship"),
                     false,
                 );
             });
@@ -2067,6 +2131,48 @@ fn draw_data_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                     ui.close();
                 }
             });
+            draw_cmd_small(ui, &mut ctx, "data.hideDetail", Icon::Minus, t!("Hide Detail"), false);
+            draw_cmd_small(ui, &mut ctx, "data.showDetail", Icon::Plus, t!("Show Detail"), false);
+            let lvl_enabled = is_enabled(ctx.session, "data.showLevels");
+            let lvl_resp = ui
+                .add_enabled_ui(lvl_enabled, |ui| {
+                    widgets::small_button(
+                        ui,
+                        Icon::Plus,
+                        cat.translate(t!("Show outline levels")),
+                        cat.translate(t!("Show outline levels")),
+                        true,
+                    )
+                })
+                .inner;
+            egui::Popup::menu(&lvl_resp).show(|ui| {
+                for level in 1..=4 {
+                    if ui.button(format!("Cấp {level}")).clicked() {
+                        *ctx.action = Some(Action::RunWith(
+                            "data.showLevels",
+                            ParamValues::new()
+                                .with("rows", ParamValue::Text(level.to_string()))
+                                .with("cols", ParamValue::Text(level.to_string())),
+                        ));
+                        ui.close();
+                    }
+                }
+            });
+            let os_enabled = is_enabled(ctx.session, "data.outlineSettings");
+            let os_resp = ui
+                .add_enabled_ui(os_enabled, |ui| {
+                    widgets::small_button(
+                        ui,
+                        Icon::Format,
+                        cat.translate(t!("Outline settings")),
+                        cat.translate(t!("Outline settings")),
+                        true,
+                    )
+                })
+                .inner;
+            if os_resp.clicked() {
+                *ctx.action = Some(Action::Configure("data.outlineSettings"));
+            }
         });
     });
 }

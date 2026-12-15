@@ -903,6 +903,56 @@ pub const BINDINGS: &[Binding] = &[
         label: t!("Lock cells"),
         kind: PathKind::Ribbon,
     },
+    Binding {
+        command: "data.advancedFilter",
+        label: t!("Advanced"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "data.filterBy",
+        label: t!("Filter by"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "data.filterView",
+        label: t!("Filter views"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "data.cleanupSuggestions",
+        label: t!("Cleanup suggestions"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "data.consolidate",
+        label: t!("Consolidate"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "data.relationship",
+        label: t!("Create Relationship"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "data.hideDetail",
+        label: t!("Hide Detail"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "data.showDetail",
+        label: t!("Show Detail"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "data.showLevels",
+        label: t!("Show outline levels"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "data.outlineSettings",
+        label: t!("Outline settings"),
+        kind: PathKind::Ribbon,
+    },
 ];
 pub fn label(command: &str) -> &'static str {
     BINDINGS

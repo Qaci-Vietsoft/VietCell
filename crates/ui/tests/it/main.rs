@@ -92,3 +92,6 @@ mod comments;
 
 #[cfg(test)]
 mod protection;
+
+#[cfg(test)]
+mod data_outline;

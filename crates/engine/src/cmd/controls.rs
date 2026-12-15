@@ -1,6 +1,7 @@
 //! Checkbox cell controls (`insert.checkbox`, `cell.toggleCheckbox`) and list dropdown
 //! validation (`data.validation`), adapted from GridCraft (`4e8fe95d`) under MIT.
 use super::*;
+use crate::cmd::outcome::Warning;
 use vietcell_core::{
     addr::{CellAddr, RangeAddr},
     style::{HAlign, NumFmt},
@@ -117,11 +118,21 @@ pub fn list_items(sheet: &Sheet, rule: &Validation) -> Vec<String> {
 }
 
 /// Check whether `value` satisfies any Stop-level validation rule on `sheet` at `addr`.
-pub fn check_cell_write(sheet: &Sheet, addr: CellAddr, value: &Value) -> Result<(), Outcome> {
+/// Checks a write against every validation rule covering the cell, one of three ways
+/// depending on each rule's error style: `Stop` refuses the write outright; `Warning` and
+/// `Information` both let it through but say so, distinguished only by wording -- this engine
+/// has no interactive confirm step to put between them, so the distinction Excel draws with a
+/// Yes/No dialog versus an OK-only one collapses to different static text here.
+pub fn check_cell_write(
+    sheet: &Sheet,
+    addr: CellAddr,
+    value: &Value,
+) -> Result<Vec<Warning>, Outcome> {
     if matches!(value, Value::Blank) {
-        return Ok(());
+        return Ok(Vec::new());
     }
     let text = vietcell_model::display::plain(value);
+    let mut warnings = Vec::new();
     for rule in &sheet.validations {
         if !rule.covers(addr) {
             continue;
@@ -133,7 +144,10 @@ pub fn check_cell_write(sheet: &Sheet, addr: CellAddr, value: &Value) -> Result<
             }
             _ => true,
         };
-        if !allowed && rule.blocks_on_stop() {
+        if allowed {
+            continue;
+        }
+        if rule.blocks_on_stop() {
             let msg = if rule.message.authored && !rule.message.body.is_empty() {
                 rule.message.body.clone()
             } else {
@@ -141,8 +155,20 @@ pub fn check_cell_write(sheet: &Sheet, addr: CellAddr, value: &Value) -> Result<
             };
             return Err(Outcome::failed(msg));
         }
+        let about = if rule.message.authored && !rule.message.body.is_empty() {
+            format!("{} ({})", addr.to_a1(), rule.message.body)
+        } else {
+            addr.to_a1()
+        };
+        let message = match rule.error_style {
+            ErrorStyle::Information => {
+                t!("Value does not match the data validation rule, shown for information")
+            }
+            _ => t!("Value does not match the data validation rule, but was kept"),
+        };
+        warnings.push(Warning::about(message, about));
     }
-    Ok(())
+    Ok(warnings)
 }
 
 fn insert_checkbox(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {

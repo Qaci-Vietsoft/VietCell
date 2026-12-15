@@ -12,17 +12,43 @@ pub fn draw(ui: &mut egui::Ui, outcome: Option<&CommandOutcome>, bound: bool, ca
     }
     if let Some(outcome) = outcome {
         let formatted = outcome.format(cat);
+        let is_failure = !matches!(
+            formatted.status,
+            "done" | "done-with-text" | "done-with-warnings" | "partial" | "unsupported"
+        );
         let colour = match formatted.status {
             "done" | "done-with-text" => theme::SUCCESS,
             "done-with-warnings" | "partial" | "unsupported" => theme::WARNING,
             _ => theme::ERROR,
         };
-        ui.horizontal_wrapped(|ui| {
-            ui.colored_label(colour, formatted.text);
-            for warning in formatted.warnings.iter().take(3) {
-                ui.label(warning);
-            }
-        });
+        // A failure that looked exactly like a success message, just in a different colour,
+        // was easy to miss in a status line sharing space with the sheet tabs. A filled banner
+        // with an icon gives it a shape a glance catches even when the text goes unread.
+        if is_failure {
+            egui::Frame::NONE
+                .fill(theme::ERROR_BACKGROUND)
+                .corner_radius(4.0)
+                .inner_margin(egui::Margin::symmetric(8, 4))
+                .show(ui, |ui| {
+                    ui.horizontal_wrapped(|ui| {
+                        // A plain "!" rather than a Unicode symbol glyph: the bundled interface
+                        // font (Be Vietnam Pro) covers Latin and Vietnamese diacritics only, and
+                        // an uncovered glyph is a missing-glyph panic, not a blank space.
+                        ui.label(egui::RichText::new("!").color(theme::ERROR).strong().size(15.0));
+                        ui.label(egui::RichText::new(formatted.text).color(theme::ERROR).strong());
+                        for warning in formatted.warnings.iter().take(3) {
+                            ui.label(egui::RichText::new(warning).color(theme::ERROR));
+                        }
+                    });
+                });
+        } else {
+            ui.horizontal_wrapped(|ui| {
+                ui.colored_label(colour, formatted.text);
+                for warning in formatted.warnings.iter().take(3) {
+                    ui.label(warning);
+                }
+            });
+        }
         if formatted.warnings.len() > 3 {
             let height = ui.text_style_height(&egui::TextStyle::Body);
             ui.collapsing(

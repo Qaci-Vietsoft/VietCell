@@ -622,3 +622,47 @@ fn printing_documentation_agrees_with_minimum_scale_and_note_limits() {
         vietcell_engine::printing::extras::MAX_PRINT_NOTE_BYTES / (1024 * 1024)
     )));
 }
+#[test]
+fn background_image_never_reaches_pagination_or_pdf_output() {
+    let mut s = session();
+    put(&mut s, "A1", "Trường Nguyễn Du");
+    let layout_before = layout(&s);
+    let dir = std::env::temp_dir().join(format!("vietcell-printbg-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let img_path = dir.join("bg.png");
+    std::fs::write(&img_path, [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]).unwrap();
+    let pdf_before = dir.join("before.pdf");
+    run(
+        &mut s,
+        "file.exportPdf",
+        &[("path", pdf_before.to_str().unwrap()), ("timestamp", "2026-12-12T19:30:00")],
+    );
+    let bytes_before = std::fs::read(&pdf_before).unwrap();
+
+    run(&mut s, "page.setBackground", &[("path", img_path.to_str().unwrap())]);
+    assert_eq!(
+        book(&s).sheets()[0].background_image.as_deref(),
+        Some(img_path.to_str().unwrap())
+    );
+    let layout_after = layout(&s);
+    assert_eq!(
+        format!("{layout_before:?}"),
+        format!("{layout_after:?}"),
+        "setting a background must not change pagination"
+    );
+    let pdf_after = dir.join("after.pdf");
+    run(
+        &mut s,
+        "file.exportPdf",
+        &[("path", pdf_after.to_str().unwrap()), ("timestamp", "2026-12-12T19:30:00")],
+    );
+    let bytes_after = std::fs::read(&pdf_after).unwrap();
+    assert_eq!(
+        bytes_before, bytes_after,
+        "a background image must produce byte-identical PDF output"
+    );
+
+    run(&mut s, "page.clearBackground", &[]);
+    assert_eq!(book(&s).sheets()[0].background_image, None);
+    std::fs::remove_dir_all(dir).unwrap();
+}

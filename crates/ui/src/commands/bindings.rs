@@ -94,6 +94,16 @@ pub const BINDINGS: &[Binding] = &[
         kind: PathKind::Ribbon,
     },
     Binding {
+        command: "page.setBackground",
+        label: t!("Background"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "page.clearBackground",
+        label: t!("Clear Background"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
         command: "print.preview",
         label: t!("Print preview"),
         kind: PathKind::FileMenu,

@@ -55,6 +55,74 @@ automation-cli-mcp-and-sandbox, and should arrive with it rather than ahead of i
 until = "automation-cli-mcp-and-sandbox"
 
 [[absent]]
+command = "insert.slicer"
+surface = "interface"
+reason = """
+The worksheet model has no slicer object yet, so the command itself always answers
+Unsupported -- there is nothing for a control to bind to that would not immediately fail. A
+control belongs with the change that adds slicers to the model, not ahead of it.
+"""
+
+[[absent]]
+command = "table.insertSlicer"
+surface = "interface"
+reason = "Same command, reached from the table design surface instead of Insert. See insert.slicer."
+
+[[absent]]
+command = "slicer.toggle"
+surface = "interface"
+reason = "No slicer object exists to toggle a value on. See insert.slicer."
+
+[[absent]]
+command = "slicer.selectAll"
+surface = "interface"
+reason = "No slicer object exists to select all on. See insert.slicer."
+
+[[absent]]
+command = "slicer.clear"
+surface = "interface"
+reason = "No slicer object exists to clear. See insert.slicer."
+
+[[absent]]
+command = "slicer.delete"
+surface = "interface"
+reason = "No slicer object exists to delete. See insert.slicer."
+
+[[absent]]
+command = "insert.timeline"
+surface = "interface"
+reason = """
+The worksheet model has no timeline object yet, so the command itself always answers
+Unsupported -- there is nothing for a control to bind to that would not immediately fail. A
+control belongs with the change that adds timelines to the model, not ahead of it.
+"""
+
+[[absent]]
+command = "timeline.setRange"
+surface = "interface"
+reason = "No timeline object exists to set a range on. See insert.timeline."
+
+[[absent]]
+command = "timeline.clear"
+surface = "interface"
+reason = "No timeline object exists to clear. See insert.timeline."
+
+[[absent]]
+command = "timeline.delete"
+surface = "interface"
+reason = "No timeline object exists to delete. See insert.timeline."
+
+[[absent]]
+command = "edit.flashFill"
+surface = "interface"
+reason = """
+A second identifier for the same command and handler as data.flashFill, kept for API/script
+callers that spell it the Excel way (see crates/engine/tests/flash_fill_t2c_scenarios.rs). A
+second ribbon button bound to the same behaviour would not add a path a person needs; the
+control data.flashFill already has covers it.
+"""
+
+[[absent]]
 command = "assist.formula.draft"
 surface = "interface"
 reason = """

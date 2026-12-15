@@ -144,3 +144,50 @@ fn reaches_insert_remove_note() {
     h.run();
     assert_eq!(note_count(&h), 1);
 }
+fn open_insert_tab(h: &mut Harness<'static, Shell>) {
+    h.set_size(egui::vec2(1920.0, 900.0));
+    h.get_by_role_and_label(egui::Role::Tab, &label("Insert"))
+        .click();
+    h.run();
+}
+#[test]
+fn reaches_insert_checkbox() {
+    let mut h = harness();
+    open_insert_tab(&mut h);
+    h.get_by_label(&label("Checkbox")).click();
+    h.run();
+    assert_eq!(value_at(h.state(), "A1"), Value::Logical(false));
+}
+#[test]
+fn reaches_insert_table() {
+    let mut h = harness();
+    open_insert_tab(&mut h);
+    h.get_by_label(&label("Table")).click();
+    h.run();
+    assert!(h.state().last_outcome().unwrap().outcome.is_complete());
+    let d = h.state().session().active_document().unwrap();
+    let b = d.content().as_any().downcast_ref::<Workbook>().unwrap();
+    assert_eq!(b.sheets()[0].tables.len(), 1);
+}
+#[test]
+fn reaches_cell_toggle_checkbox() {
+    let mut h = harness();
+    open_insert_tab(&mut h);
+    h.get_by_label(&label("Checkbox")).click();
+    h.run();
+    assert_eq!(value_at(h.state(), "A1"), Value::Logical(false));
+    h.get_by_role_and_label(egui::Role::CheckBox, "Ô chọn A1")
+        .click();
+    h.run();
+    assert_eq!(value_at(h.state(), "A1"), Value::Logical(true));
+}
+#[test]
+fn reaches_insert_equation() {
+    let mut h = harness();
+    open_insert_tab(&mut h);
+    h.get_by_label(&label("Equation")).click();
+    h.run();
+    h.get_by_label("E = mc²").click();
+    h.run();
+    assert!(h.state().last_outcome().unwrap().outcome.is_complete());
+}

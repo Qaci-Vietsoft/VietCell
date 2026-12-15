@@ -59,3 +59,39 @@ mod editing_tools;
 
 #[cfg(test)]
 mod axis_format;
+
+#[cfg(test)]
+mod view;
+
+#[cfg(test)]
+mod data;
+
+#[cfg(test)]
+mod review;
+
+#[cfg(test)]
+mod formulas_audit;
+
+#[cfg(test)]
+mod objects;
+
+#[cfg(test)]
+mod pagelayout;
+
+#[cfg(test)]
+mod macro_record;
+
+#[cfg(test)]
+mod bigfeatures;
+
+#[cfg(test)]
+mod table_design;
+
+#[cfg(test)]
+mod comments;
+
+#[cfg(test)]
+mod protection;
+
+#[cfg(test)]
+mod data_outline;

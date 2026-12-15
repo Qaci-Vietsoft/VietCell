@@ -208,6 +208,65 @@ pub fn draw(
                 origin + viewport.max.to_vec2(),
             );
             ui.painter().rect_filled(ui.clip_rect(), 0.0, theme::CARD);
+            if let Some(path) = &sheet.background_image {
+                let cache_id = egui::Id::new(("vc_bg", path.as_str()));
+                let cached = ui
+                    .ctx()
+                    .data_mut(|d| d.get_temp::<Option<egui::TextureHandle>>(cache_id));
+                let tex = match cached {
+                    Some(t) => t,
+                    None => {
+                        let t = image::open(path).ok().map(|img| {
+                            let rgba = img.to_rgba8();
+                            let size = [rgba.width() as usize, rgba.height() as usize];
+                            let color_img =
+                                egui::ColorImage::from_rgba_unmultiplied(size, rgba.as_raw());
+                            ui.ctx().load_texture(
+                                format!("vc_bg_{path}"),
+                                color_img,
+                                egui::TextureOptions::LINEAR,
+                            )
+                        });
+                        ui.ctx().data_mut(|d| d.insert_temp(cache_id, t.clone()));
+                        t
+                    }
+                };
+                if let Some(tex) = tex {
+                    let tile_w = tex.size_vec2().x * zoom;
+                    let tile_h = tex.size_vec2().y * zoom;
+                    let clip = Rect::from_min_max(
+                        origin + viewport.min.to_vec2() + vec2(header_w, header_h),
+                        origin + viewport.max.to_vec2(),
+                    );
+                    if tile_w > 0.5 && tile_h > 0.5 {
+                        let anchor = origin + vec2(header_w, header_h);
+                        let start_col = ((clip.min.x - anchor.x) / tile_w).floor() as i64;
+                        let start_row = ((clip.min.y - anchor.y) / tile_h).floor() as i64;
+                        let end_col = ((clip.max.x - anchor.x) / tile_w).ceil() as i64;
+                        let end_row = ((clip.max.y - anchor.y) / tile_h).ceil() as i64;
+                        const MAX_BACKGROUND_TILES: usize = 400;
+                        let mut painted = 0usize;
+                        let bg_painter = ui.painter().with_clip_rect(clip);
+                        'tile_rows: for ty in start_row..=end_row {
+                            for tx in start_col..=end_col {
+                                if painted >= MAX_BACKGROUND_TILES {
+                                    break 'tile_rows;
+                                }
+                                let tile_min =
+                                    anchor + vec2(tx as f32 * tile_w, ty as f32 * tile_h);
+                                let tile_rect = Rect::from_min_size(tile_min, vec2(tile_w, tile_h));
+                                bg_painter.image(
+                                    tex.id(),
+                                    tile_rect,
+                                    Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)),
+                                    egui::Color32::WHITE,
+                                );
+                                painted += 1;
+                            }
+                        }
+                    }
+                }
+            }
             let mut row_list: Vec<u32> = (1..=frozen_rows)
                 .filter(|&r| !sheet.lines.rows.get(r).hidden.is_hidden())
                 .collect();

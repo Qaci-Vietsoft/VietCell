@@ -284,6 +284,78 @@ fn area(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     }
     Outcome::Done
 }
+const MAX_BACKGROUND_BYTES: u64 = 20 * 1024 * 1024;
+
+/// A screen-only backdrop behind the grid. Never part of `PrintSettings`: it is explicitly
+/// excluded from printing and from PDF export, the same way Excel's own Page Layout >
+/// Background works.
+fn set_background(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
+    let path = text(p, "path");
+    if path.trim().is_empty() {
+        return Outcome::failed("Đường dẫn ảnh nền không được để trống");
+    }
+    let meta = match std::fs::metadata(path) {
+        Ok(m) => m,
+        Err(_) => return Outcome::failed("Không thể đọc tệp ảnh"),
+    };
+    if meta.len() > MAX_BACKGROUND_BYTES {
+        return Outcome::failed("Kích thước ảnh vượt quá giới hạn cho phép (20 MB)");
+    }
+    let mut file = match std::fs::File::open(path) {
+        Ok(f) => f,
+        Err(_) => return Outcome::failed("Không thể đọc tệp ảnh"),
+    };
+    let mut header = [0u8; 16];
+    let read_n = match std::io::Read::read(&mut file, &mut header) {
+        Ok(n) => n,
+        Err(_) => return Outcome::failed("Không thể đọc tệp ảnh"),
+    };
+    let Some(header_slice) = header.get(..read_n) else {
+        return Outcome::failed("Tệp không phải ảnh hợp lệ (PNG, JPEG hoặc GIF)");
+    };
+    if super::visual_objects::detect_image_format(header_slice).is_none() {
+        return Outcome::failed("Tệp không phải ảnh hợp lệ (PNG, JPEG hoặc GIF)");
+    }
+
+    let Some(sel) = w.selection().cloned() else {
+        return Outcome::failed(t!("No workbook is open"));
+    };
+    let Some(book) = w
+        .command_content_mut()
+        .and_then(|c| c.as_any_mut().downcast_mut::<Workbook>())
+    else {
+        return Outcome::failed(t!("No workbook is open"));
+    };
+    let Some(id) = book.sheet_named(&sel.sheet).map(|s| s.id()) else {
+        return Outcome::failed(t!("No worksheet is available"));
+    };
+    let Some(sheet) = book.sheet_mut(id) else {
+        return Outcome::failed(t!("No worksheet is available"));
+    };
+    sheet.background_image = Some(path.to_owned());
+    Outcome::Done
+}
+
+fn clear_background(w: &mut dyn Workspace, _: &ValidatedParams) -> Outcome {
+    let Some(sel) = w.selection().cloned() else {
+        return Outcome::failed(t!("No workbook is open"));
+    };
+    let Some(book) = w
+        .command_content_mut()
+        .and_then(|c| c.as_any_mut().downcast_mut::<Workbook>())
+    else {
+        return Outcome::failed(t!("No workbook is open"));
+    };
+    let Some(id) = book.sheet_named(&sel.sheet).map(|s| s.id()) else {
+        return Outcome::failed(t!("No worksheet is available"));
+    };
+    let Some(sheet) = book.sheet_mut(id) else {
+        return Outcome::failed(t!("No worksheet is available"));
+    };
+    sheet.background_image = None;
+    Outcome::Done
+}
+
 fn preview(w: &mut dyn Workspace, _: &ValidatedParams) -> Outcome {
     let Some(book) = w
         .content()
@@ -774,6 +846,11 @@ pub fn register(registry: &mut Registry) -> Result<(), RegistryError> {
         &["selection", "clear"],
         Some("selection"),
     )];
+    const BACKGROUND: &[ParamSpec] = &[ParamSpec::required(
+        "path",
+        ParamKind::Text,
+        t!("Background image path"),
+    )];
     const PRINT: &[ParamSpec] = &[
         ParamSpec::required(
             "printer",
@@ -796,7 +873,7 @@ pub fn register(registry: &mut Registry) -> Result<(), RegistryError> {
         spec::RunFn,
         Undo,
     );
-    let entries: [Entry; 6] = [
+    let entries: [Entry; 8] = [
         (
             "print.printers",
             t!("List system printers"),
@@ -806,6 +883,20 @@ pub fn register(registry: &mut Registry) -> Result<(), RegistryError> {
         ),
         ("print.submit", t!("Print"), PRINT, submit, Undo::ViewOnly),
         ("page.setup", t!("Page setup"), SETUP, setup, Undo::Undoable),
+        (
+            "page.setBackground",
+            t!("Set sheet background"),
+            BACKGROUND,
+            set_background,
+            Undo::Undoable,
+        ),
+        (
+            "page.clearBackground",
+            t!("Clear sheet background"),
+            &[],
+            clear_background,
+            Undo::Undoable,
+        ),
         (
             "page.printArea",
             t!("Set print area from selection"),

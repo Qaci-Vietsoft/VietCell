@@ -798,7 +798,7 @@ impl Shell {
                         }
                         ribbon::Action::Configure(command) => {
                             if self.commit() {
-                                if command == "object.insertImage" {
+                                if command == "object.insertImage" || command == "page.setBackground" {
                                     if let Some(path) = self
                                         .file_picker
                                         .choose(crate::files::Purpose::InsertImage, &self.catalogue)

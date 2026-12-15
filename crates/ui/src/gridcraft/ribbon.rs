@@ -1728,6 +1728,27 @@ fn draw_page_layout_tab(
             {
                 *ctx.action = Some(Action::Configure("page.setup"));
             }
+            let bg_enabled = is_enabled(ctx.session, "page.setBackground");
+            let bg_resp = ui
+                .add_enabled_ui(bg_enabled, |ui| {
+                    widgets::big_button(
+                        ui,
+                        Icon::Sheet,
+                        cat.translate(t!("Background")),
+                        cat.translate(t!("Background")),
+                        true,
+                    )
+                })
+                .inner;
+            if bg_resp.clicked() {
+                *ctx.action = Some(Action::Configure("page.setBackground"));
+            }
+            egui::Popup::menu(&bg_resp).show(|ui| {
+                if ui.button(cat.translate(t!("Clear Background"))).clicked() {
+                    *ctx.action = Some(Action::Run("page.clearBackground"));
+                    ui.close();
+                }
+            });
         });
     });
 

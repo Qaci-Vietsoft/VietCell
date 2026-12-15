@@ -17,6 +17,10 @@ pub struct Sheet {
     pub(crate) visibility: Visibility,
     pub cells: SheetCells,
     pub tab_colour: Option<[u8; 3]>,
+    /// A screen-only backdrop behind the grid, never printed and never part of
+    /// `PrintSettings` -- the path to a local image file, the same lightweight
+    /// reference-by-path storage `object.insertImage` already uses.
+    pub background_image: Option<String>,
     pub lines: crate::lines::Lines,
     pub print: crate::print::PrintSettings,
     pub hyperlinks: std::collections::BTreeMap<vietcell_core::addr::CellAddr, String>,
@@ -69,6 +73,7 @@ impl Sheet {
             visibility: Visibility::Visible,
             cells: SheetCells::default(),
             tab_colour: None,
+            background_image: None,
             lines: Default::default(),
             print: Default::default(),
             hyperlinks: Default::default(),

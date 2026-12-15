@@ -69,7 +69,7 @@ fn next_object_id(objects: &[VisualObject], prefix: &str) -> String {
     format!("{prefix}{}", max_num.saturating_add(1))
 }
 
-fn detect_image_format(header: &[u8]) -> Option<&'static str> {
+pub(crate) fn detect_image_format(header: &[u8]) -> Option<&'static str> {
     if header.starts_with(&[0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]) {
         return Some("png");
     }

@@ -1,0 +1,118 @@
+Command: cargo test --offline -p vietcell-engine --test auditing_scenarios
+Commit: 2fa5fda2b2a71e358defe17d752a320a0b34d998
+Timestamp: 2026-12-15T00:37:38+07:00
+ExitCode: 101
+---
+   Compiling vietcell-engine v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\crates\engine)
+    Finished `test` profile [optimized] target(s) in 3.49s
+     Running tests\auditing_scenarios.rs (target\debug\build\vietcell-engine/95f82e238074ce28\out\auditing_scenarios-95f82e238074ce28.exe)
+
+running 14 tests
+test scenario_cell_without_links ... FAILED
+test scenario_evaluate_formula_cell_without_formula ... FAILED
+test scenario_all_auditing_commands_registered ... FAILED
+test scenario_watch_window_duplicate_watch ... FAILED
+test scenario_watch_window_remove_watch ... FAILED
+test scenario_watch_window_watched_value_updates ... FAILED
+test scenario_arrows_not_persisted ... FAILED
+test scenario_evaluate_formula_two_step_evaluation ... FAILED
+test scenario_error_checking_sheet_without_errors ... FAILED
+test scenario_precedents_of_a_formula ... FAILED
+test scenario_error_checking_divide_by_zero_explanation ... FAILED
+test scenario_cross_sheet_precedents ... FAILED
+test scenario_dependents_of_a_value ... FAILED
+test scenario_show_formulas_toggle_under_vi_vn ... FAILED
+
+failures:
+
+---- scenario_cell_without_links stdout ----
+
+thread 'scenario_cell_without_links' (19052) panicked at crates\engine\tests\auditing_scenarios.rs:94:17:
+internal error: entered unreachable code: command `formulas.traceDependents` must be registered in workbook registry
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- scenario_evaluate_formula_cell_without_formula stdout ----
+
+thread 'scenario_evaluate_formula_cell_without_formula' (13752) panicked at crates\engine\tests\auditing_scenarios.rs:94:17:
+internal error: entered unreachable code: command `formulas.evaluateFormula` must be registered in workbook registry
+
+---- scenario_all_auditing_commands_registered stdout ----
+
+thread 'scenario_all_auditing_commands_registered' (7228) panicked at crates\engine\tests\auditing_scenarios.rs:94:17:
+internal error: entered unreachable code: command `formulas.tracePrecedents` must be registered in workbook registry
+
+---- scenario_watch_window_duplicate_watch stdout ----
+
+thread 'scenario_watch_window_duplicate_watch' (12768) panicked at crates\engine\tests\auditing_scenarios.rs:94:17:
+internal error: entered unreachable code: command `formulas.watchWindow` must be registered in workbook registry
+
+---- scenario_watch_window_remove_watch stdout ----
+
+thread 'scenario_watch_window_remove_watch' (17036) panicked at crates\engine\tests\auditing_scenarios.rs:94:17:
+internal error: entered unreachable code: command `formulas.watchWindow` must be registered in workbook registry
+
+---- scenario_watch_window_watched_value_updates stdout ----
+
+thread 'scenario_watch_window_watched_value_updates' (380) panicked at crates\engine\tests\auditing_scenarios.rs:94:17:
+internal error: entered unreachable code: command `formulas.watchWindow` must be registered in workbook registry
+
+---- scenario_arrows_not_persisted stdout ----
+
+thread 'scenario_arrows_not_persisted' (16124) panicked at crates\engine\tests\auditing_scenarios.rs:94:17:
+internal error: entered unreachable code: command `formulas.tracePrecedents` must be registered in workbook registry
+
+---- scenario_evaluate_formula_two_step_evaluation stdout ----
+
+thread 'scenario_evaluate_formula_two_step_evaluation' (22140) panicked at crates\engine\tests\auditing_scenarios.rs:94:17:
+internal error: entered unreachable code: command `formulas.evaluateFormula` must be registered in workbook registry
+
+---- scenario_error_checking_sheet_without_errors stdout ----
+
+thread 'scenario_error_checking_sheet_without_errors' (2376) panicked at crates\engine\tests\auditing_scenarios.rs:94:17:
+internal error: entered unreachable code: command `formulas.errorChecking` must be registered in workbook registry
+
+---- scenario_precedents_of_a_formula stdout ----
+
+thread 'scenario_precedents_of_a_formula' (22200) panicked at crates\engine\tests\auditing_scenarios.rs:94:17:
+internal error: entered unreachable code: command `formulas.tracePrecedents` must be registered in workbook registry
+
+---- scenario_error_checking_divide_by_zero_explanation stdout ----
+
+thread 'scenario_error_checking_divide_by_zero_explanation' (8876) panicked at crates\engine\tests\auditing_scenarios.rs:94:17:
+internal error: entered unreachable code: command `formulas.errorChecking` must be registered in workbook registry
+
+---- scenario_cross_sheet_precedents stdout ----
+
+thread 'scenario_cross_sheet_precedents' (22292) panicked at crates\engine\tests\auditing_scenarios.rs:94:17:
+internal error: entered unreachable code: command `formulas.tracePrecedents` must be registered in workbook registry
+
+---- scenario_dependents_of_a_value stdout ----
+
+thread 'scenario_dependents_of_a_value' (524) panicked at crates\engine\tests\auditing_scenarios.rs:94:17:
+internal error: entered unreachable code: command `formulas.traceDependents` must be registered in workbook registry
+
+---- scenario_show_formulas_toggle_under_vi_vn stdout ----
+
+thread 'scenario_show_formulas_toggle_under_vi_vn' (548) panicked at crates\engine\tests\auditing_scenarios.rs:94:17:
+internal error: entered unreachable code: command `formulas.showFormulas` must be registered in workbook registry
+
+
+failures:
+    scenario_all_auditing_commands_registered
+    scenario_arrows_not_persisted
+    scenario_cell_without_links
+    scenario_cross_sheet_precedents
+    scenario_dependents_of_a_value
+    scenario_error_checking_divide_by_zero_explanation
+    scenario_error_checking_sheet_without_errors
+    scenario_evaluate_formula_cell_without_formula
+    scenario_evaluate_formula_two_step_evaluation
+    scenario_precedents_of_a_formula
+    scenario_show_formulas_toggle_under_vi_vn
+    scenario_watch_window_duplicate_watch
+    scenario_watch_window_remove_watch
+    scenario_watch_window_watched_value_updates
+
+test result: FAILED. 0 passed; 14 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p vietcell-engine --test auditing_scenarios`

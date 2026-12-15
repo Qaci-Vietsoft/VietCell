@@ -67,6 +67,10 @@ fn stop(w: &mut dyn Workspace, _: &ValidatedParams) -> Outcome {
     ))])
 }
 
+fn macro_ui_only(_: &mut dyn Workspace, _: &ValidatedParams) -> Outcome {
+    Outcome::failed("Macro chỉ ghi và phát lại được trong giao diện đồ họa")
+}
+
 pub(crate) fn commands() -> Result<Vec<CommandSpec>, RegistryError> {
     type Entry = (
         &'static str,
@@ -74,7 +78,9 @@ pub(crate) fn commands() -> Result<Vec<CommandSpec>, RegistryError> {
         super::spec::RunFn,
         super::spec::EnablementFn,
     );
-    let entries: [Entry; 6] = [
+    let entries: [Entry; 8] = [
+        ("macro.record", t!("Record action"), macro_ui_only, ready),
+        ("macro.play", t!("Replay action"), macro_ui_only, ready),
         ("history.undo", t!("Undo"), undo, undo_ready),
         ("history.redo", t!("Redo"), redo, redo_ready),
         ("history.groupBegin", t!("Begin undo group"), begin, ready),

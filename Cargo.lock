@@ -6023,6 +6023,7 @@ dependencies = [
  "eframe",
  "egui",
  "egui_kittest",
+ "image",
  "rfd",
  "vietcell-core",
  "vietcell-engine",

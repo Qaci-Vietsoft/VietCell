@@ -1,1 +1,2 @@
 ﻿Ngày,Change,Bước,Task xong/tổng,Đã làm,Vướng mắc,Cần hỗ trợ,Kế hoạch
+2026-12-14,build-windows-preview,Build & smoke test,1/1,"cargo build đạt; CLI demo chạy kịch bản bảng điểm: nhập dữ liệu tiếng Việt, named LAMBDA, SUM, SEQUENCE, định dạng số, tính lại và lưu Demo.xlsx","Kéo giãn hàng/cột bằng chuột chưa hoàn thành; chưa có G1. Đóng gói báo AuthorizationManager","Reviewer G1 độc lập; quyền chạy OpenSpec CLI","Sau G1: triển khai kéo giãn và build lại"

@@ -1,0 +1,104 @@
+Command: cargo test --offline -p vietcell-engine --test flash_fill_t2c_scenarios
+Commit: 2fa5fda2b2a71e358defe17d752a320a0b34d998
+Timestamp: 2026-12-15T00:37:32+07:00
+ExitCode: 101
+---
+   Compiling vietcell-engine v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\crates\engine)
+    Finished `test` profile [optimized] target(s) in 3.50s
+     Running tests\flash_fill_t2c_scenarios.rs (target\debug\build\vietcell-engine/36869a5f42eebb11\out\flash_fill_t2c_scenarios-36869a5f42eebb11.exe)
+
+running 12 tests
+test scenario_edit_flash_fill_alias_registered ... FAILED
+test scenario_keep_as_text ... FAILED
+test scenario_numbers_detected_under_vi_vn ... FAILED
+test scenario_flash_fill_extract_given_name ... FAILED
+test scenario_invalid_break_positions ... FAILED
+test scenario_quoted_delimiter_is_kept ... FAILED
+test scenario_flash_fill_case_transform_keeps_diacritics ... FAILED
+test scenario_fixed_width_split_on_vietnamese_text ... FAILED
+test scenario_flash_fill_no_examples ... FAILED
+test scenario_split_full_name_by_comma ... FAILED
+test scenario_flash_fill_inconsistent_examples_refuse_to_fill ... FAILED
+test scenario_destination_overwrite_is_rejected ... FAILED
+
+failures:
+
+---- scenario_edit_flash_fill_alias_registered stdout ----
+
+thread 'scenario_edit_flash_fill_alias_registered' (16400) panicked at crates\engine\tests\flash_fill_t2c_scenarios.rs:100:17:
+internal error: entered unreachable code: command `data.textToColumns` must be registered in workbook registry
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- scenario_keep_as_text stdout ----
+
+thread 'scenario_keep_as_text' (21788) panicked at crates\engine\tests\flash_fill_t2c_scenarios.rs:100:17:
+internal error: entered unreachable code: command `data.textToColumns` must be registered in workbook registry
+
+---- scenario_numbers_detected_under_vi_vn stdout ----
+
+thread 'scenario_numbers_detected_under_vi_vn' (11260) panicked at crates\engine\tests\flash_fill_t2c_scenarios.rs:100:17:
+internal error: entered unreachable code: command `data.textToColumns` must be registered in workbook registry
+
+---- scenario_flash_fill_extract_given_name stdout ----
+
+thread 'scenario_flash_fill_extract_given_name' (15512) panicked at crates\engine\tests\flash_fill_t2c_scenarios.rs:100:17:
+internal error: entered unreachable code: command `data.flashFill` must be registered in workbook registry
+
+---- scenario_invalid_break_positions stdout ----
+
+thread 'scenario_invalid_break_positions' (22308) panicked at crates\engine\tests\flash_fill_t2c_scenarios.rs:100:17:
+internal error: entered unreachable code: command `data.textToColumns` must be registered in workbook registry
+
+---- scenario_quoted_delimiter_is_kept stdout ----
+
+thread 'scenario_quoted_delimiter_is_kept' (10840) panicked at crates\engine\tests\flash_fill_t2c_scenarios.rs:100:17:
+internal error: entered unreachable code: command `data.textToColumns` must be registered in workbook registry
+
+---- scenario_flash_fill_case_transform_keeps_diacritics stdout ----
+
+thread 'scenario_flash_fill_case_transform_keeps_diacritics' (3664) panicked at crates\engine\tests\flash_fill_t2c_scenarios.rs:100:17:
+internal error: entered unreachable code: command `data.flashFill` must be registered in workbook registry
+
+---- scenario_fixed_width_split_on_vietnamese_text stdout ----
+
+thread 'scenario_fixed_width_split_on_vietnamese_text' (22256) panicked at crates\engine\tests\flash_fill_t2c_scenarios.rs:100:17:
+internal error: entered unreachable code: command `data.textToColumns` must be registered in workbook registry
+
+---- scenario_flash_fill_no_examples stdout ----
+
+thread 'scenario_flash_fill_no_examples' (14716) panicked at crates\engine\tests\flash_fill_t2c_scenarios.rs:100:17:
+internal error: entered unreachable code: command `data.flashFill` must be registered in workbook registry
+
+---- scenario_split_full_name_by_comma stdout ----
+
+thread 'scenario_split_full_name_by_comma' (13552) panicked at crates\engine\tests\flash_fill_t2c_scenarios.rs:100:17:
+internal error: entered unreachable code: command `data.textToColumns` must be registered in workbook registry
+
+---- scenario_flash_fill_inconsistent_examples_refuse_to_fill stdout ----
+
+thread 'scenario_flash_fill_inconsistent_examples_refuse_to_fill' (3348) panicked at crates\engine\tests\flash_fill_t2c_scenarios.rs:100:17:
+internal error: entered unreachable code: command `data.flashFill` must be registered in workbook registry
+
+---- scenario_destination_overwrite_is_rejected stdout ----
+
+thread 'scenario_destination_overwrite_is_rejected' (12616) panicked at crates\engine\tests\flash_fill_t2c_scenarios.rs:100:17:
+internal error: entered unreachable code: command `data.textToColumns` must be registered in workbook registry
+
+
+failures:
+    scenario_destination_overwrite_is_rejected
+    scenario_edit_flash_fill_alias_registered
+    scenario_fixed_width_split_on_vietnamese_text
+    scenario_flash_fill_case_transform_keeps_diacritics
+    scenario_flash_fill_extract_given_name
+    scenario_flash_fill_inconsistent_examples_refuse_to_fill
+    scenario_flash_fill_no_examples
+    scenario_invalid_break_positions
+    scenario_keep_as_text
+    scenario_numbers_detected_under_vi_vn
+    scenario_quoted_delimiter_is_kept
+    scenario_split_full_name_by_comma
+
+test result: FAILED. 0 passed; 12 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p vietcell-engine --test flash_fill_t2c_scenarios`

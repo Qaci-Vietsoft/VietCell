@@ -1,0 +1,16 @@
+Command: cargo test --offline -p vietcell-ui --test freeze_zoom_scenarios
+Exit code: 1
+Timestamp: 2026-12-14T17:20:44Z
+OS: Windows
+
+    Blocking waiting for file lock on package cache
+error: failed to get `gridcraft-calc` as a dependency of package `vietcell-engine v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\crates\engine)`
+
+Caused by:
+  failed to load source for dependency `gridcraft-calc`
+
+Caused by:
+  unable to update https://github.com/storytold/gridcraft?rev=0f2589bfef85b5a6abb4feef6ec3ce2831215e40#0f2589bf
+
+Caused by:
+  can't checkout from 'https://github.com/storytold/gridcraft': you are in the offline mode (--offline)

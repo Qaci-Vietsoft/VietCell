@@ -115,6 +115,14 @@ pub(crate) fn set(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         book.styles
             .derive(original_style, |style| style.num_fmt = NumFmt::new(format))
     });
+    let Some(sheet) = book.sheet(sheet_id) else {
+        return Outcome::failed(t!("No worksheet is available"));
+    };
+    if let CellContent::Value(ref value) = content
+        && let Err(outcome) = super::controls::check_cell_write(sheet, cell, value)
+    {
+        return outcome;
+    }
     let Some(sheet) = book.sheet_mut(sheet_id) else {
         return Outcome::failed(t!("No worksheet is available"));
     };
@@ -306,5 +314,21 @@ pub fn registry() -> Result<Registry, RegistryError> {
     super::find::register(&mut registry)?;
     super::fill::register(&mut registry)?;
     super::remove_duplicates::register(&mut registry)?;
+    super::row_col_ops::register(&mut registry)?;
+    super::controls::register(&mut registry)?;
+    super::view::register(&mut registry)?;
+    super::format_extra::register(&mut registry)?;
+    super::cf_styles::register(&mut registry)?;
+    super::review_protect::register(&mut registry)?;
+    super::spelling_a11y::register(&mut registry)?;
+    super::whatif_solver::register(&mut registry)?;
+    super::auditing::register(&mut registry)?;
+    super::data_cleanup::register(&mut registry)?;
+    super::tables::register(&mut registry)?;
+    super::filter_outline::register(&mut registry)?;
+    super::charts::register(&mut registry)?;
+    super::visual_objects::register(&mut registry)?;
+    super::pivot::register(&mut registry)?;
+    super::collab_extra::register(&mut registry)?;
     Ok(registry)
 }

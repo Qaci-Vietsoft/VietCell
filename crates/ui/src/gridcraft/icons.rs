@@ -12,6 +12,21 @@ use egui::{Color32, Painter, Pos2, Rect, Stroke, pos2, vec2};
 
 use super::theme::{Cat, Tokens};
 
+pub const LIBRARY: &[(&str, Icon)] = &[
+    ("Bảng tính", Icon::Table),
+    ("Biểu đồ", Icon::Chart),
+    ("Kiểm tra", Icon::Check),
+    ("Tìm kiếm", Icon::Find),
+    ("Lưu", Icon::Save),
+    ("Trang chủ", Icon::Home),
+    ("Tổng", Icon::Sum),
+    ("Công thức", Icon::Fx),
+    ("Định dạng", Icon::Format),
+    ("Bảng tổng hợp", Icon::PivotTable),
+    ("Thêm", Icon::Plus),
+    ("Lọc", Icon::SortFilter),
+];
+
 /// The glyph on a Function Library book ([`Icon::FnBook`]).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum FnGlyph {

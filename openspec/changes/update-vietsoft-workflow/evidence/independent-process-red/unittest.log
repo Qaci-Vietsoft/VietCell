@@ -1,0 +1,1714 @@
+test_01_valid_structure_remains_pending_and_release_is_refused (test_process.ProcessScenarioTests.test_01_valid_structure_remains_pending_and_release_is_refused) ... FAIL
+test_02_each_required_tracking_table_is_required (test_process.ProcessScenarioTests.test_02_each_required_tracking_table_is_required) ... 
+  test_02_each_required_tracking_table_is_required (test_process.ProcessScenarioTests.test_02_each_required_tracking_table_is_required) (table='wbs.csv') ... FAIL
+  test_02_each_required_tracking_table_is_required (test_process.ProcessScenarioTests.test_02_each_required_tracking_table_is_required) (table='daily.csv') ... FAIL
+  test_02_each_required_tracking_table_is_required (test_process.ProcessScenarioTests.test_02_each_required_tracking_table_is_required) (table='changes.csv') ... FAIL
+  test_02_each_required_tracking_table_is_required (test_process.ProcessScenarioTests.test_02_each_required_tracking_table_is_required) (table='releases.csv') ... FAIL
+  test_02_each_required_tracking_table_is_required (test_process.ProcessScenarioTests.test_02_each_required_tracking_table_is_required) (table='tests.csv') ... FAIL
+  test_02_each_required_tracking_table_is_required (test_process.ProcessScenarioTests.test_02_each_required_tracking_table_is_required) (table='defects.csv') ... FAIL
+test_03_csv_missing_cel_is_rejected (test_process.ProcessScenarioTests.test_03_csv_missing_cel_is_rejected) ... FAIL
+test_04_csv_duplicate_or_unknown_cel_is_rejected (test_process.ProcessScenarioTests.test_04_csv_duplicate_or_unknown_cel_is_rejected) ... 
+  test_04_csv_duplicate_or_unknown_cel_is_rejected (test_process.ProcessScenarioTests.test_04_csv_duplicate_or_unknown_cel_is_rejected) (cel='CEL-01.2') ... FAIL
+  test_04_csv_duplicate_or_unknown_cel_is_rejected (test_process.ProcessScenarioTests.test_04_csv_duplicate_or_unknown_cel_is_rejected) (cel='CEL-99.99') ... FAIL
+test_05_csv_phase_mismatch_with_snapshot_is_rejected (test_process.ProcessScenarioTests.test_05_csv_phase_mismatch_with_snapshot_is_rejected) ... FAIL
+test_06_csv_stale_status_against_current_wbs_json_is_rejected (test_process.ProcessScenarioTests.test_06_csv_stale_status_against_current_wbs_json_is_rejected) ... FAIL
+test_07_wbs_json_phase_disagreement_with_snapshot_is_rejected (test_process.ProcessScenarioTests.test_07_wbs_json_phase_disagreement_with_snapshot_is_rejected) ... FAIL
+test_08_invalid_json_is_rejected_without_traceback (test_process.ProcessScenarioTests.test_08_invalid_json_is_rejected_without_traceback) ... 
+  test_08_invalid_json_is_rejected_without_traceback (test_process.ProcessScenarioTests.test_08_invalid_json_is_rejected_without_traceback) (file='docs/reference/cel-demo-scope.json') ... FAIL
+  test_08_invalid_json_is_rejected_without_traceback (test_process.ProcessScenarioTests.test_08_invalid_json_is_rejected_without_traceback) (file='docs/process/source-snapshot.json') ... FAIL
+  test_08_invalid_json_is_rejected_without_traceback (test_process.ProcessScenarioTests.test_08_invalid_json_is_rejected_without_traceback) (file='docs/process/release.json') ... FAIL
+  test_08_invalid_json_is_rejected_without_traceback (test_process.ProcessScenarioTests.test_08_invalid_json_is_rejected_without_traceback) (file='docs/quy-trinh/SOURCE.json') ... FAIL
+test_09_malformed_csv_is_rejected (test_process.ProcessScenarioTests.test_09_malformed_csv_is_rejected) ... 
+  test_09_malformed_csv_is_rejected (test_process.ProcessScenarioTests.test_09_malformed_csv_is_rejected) (table='wbs.csv') ... FAIL
+  test_09_malformed_csv_is_rejected (test_process.ProcessScenarioTests.test_09_malformed_csv_is_rejected) (table='daily.csv') ... FAIL
+  test_09_malformed_csv_is_rejected (test_process.ProcessScenarioTests.test_09_malformed_csv_is_rejected) (table='changes.csv') ... FAIL
+  test_09_malformed_csv_is_rejected (test_process.ProcessScenarioTests.test_09_malformed_csv_is_rejected) (table='releases.csv') ... FAIL
+  test_09_malformed_csv_is_rejected (test_process.ProcessScenarioTests.test_09_malformed_csv_is_rejected) (table='tests.csv') ... FAIL
+  test_09_malformed_csv_is_rejected (test_process.ProcessScenarioTests.test_09_malformed_csv_is_rejected) (table='defects.csv') ... FAIL
+test_10_csv_missing_header_or_extra_column_is_rejected (test_process.ProcessScenarioTests.test_10_csv_missing_header_or_extra_column_is_rejected) ... FAIL
+test_11_kb_wrong_hash_is_rejected (test_process.ProcessScenarioTests.test_11_kb_wrong_hash_is_rejected) ... FAIL
+test_12_kb_missing_file_is_rejected (test_process.ProcessScenarioTests.test_12_kb_missing_file_is_rejected) ... FAIL
+test_13_manifest_path_escape_is_rejected_even_when_hash_matches (test_process.ProcessScenarioTests.test_13_manifest_path_escape_is_rejected_even_when_hash_matches) ... 
+  test_13_manifest_path_escape_is_rejected_even_when_hash_matches (test_process.ProcessScenarioTests.test_13_manifest_path_escape_is_rejected_even_when_hash_matches) (path='../../../outside-kb.md') ... FAIL
+  test_13_manifest_path_escape_is_rejected_even_when_hash_matches (test_process.ProcessScenarioTests.test_13_manifest_path_escape_is_rejected_even_when_hash_matches) (path='C:\\Users\\VUHUY\\AppData\\Local\\Temp\\vietcell-independent-process-1d8dkno2\\outside-kb.md') ... FAIL
+test_14_checker_does_not_write_downloads_source (test_process.ProcessScenarioTests.test_14_checker_does_not_write_downloads_source) ... FAIL
+test_15_accepted_gate_requires_reviewer_time_and_evidence (test_process.ProcessScenarioTests.test_15_accepted_gate_requires_reviewer_time_and_evidence) ... 
+  test_15_accepted_gate_requires_reviewer_time_and_evidence (test_process.ProcessScenarioTests.test_15_accepted_gate_requires_reviewer_time_and_evidence) (field='reviewer') ... FAIL
+  test_15_accepted_gate_requires_reviewer_time_and_evidence (test_process.ProcessScenarioTests.test_15_accepted_gate_requires_reviewer_time_and_evidence) (field='reviewed_at') ... FAIL
+  test_15_accepted_gate_requires_reviewer_time_and_evidence (test_process.ProcessScenarioTests.test_15_accepted_gate_requires_reviewer_time_and_evidence) (field='evidence') ... FAIL
+test_16_accepted_gate_missing_evidence_file_is_rejected (test_process.ProcessScenarioTests.test_16_accepted_gate_missing_evidence_file_is_rejected) ... FAIL
+test_17_evidence_path_escape_is_rejected (test_process.ProcessScenarioTests.test_17_evidence_path_escape_is_rejected) ... 
+  test_17_evidence_path_escape_is_rejected (test_process.ProcessScenarioTests.test_17_evidence_path_escape_is_rejected) (evidence='../outside-evidence.md') ... FAIL
+  test_17_evidence_path_escape_is_rejected (test_process.ProcessScenarioTests.test_17_evidence_path_escape_is_rejected) (evidence='C:\\Users\\VUHUY\\AppData\\Local\\Temp\\vietcell-independent-process-j411_jvh\\outside-evidence.md') ... FAIL
+test_18_http_evidence_is_rejected (test_process.ProcessScenarioTests.test_18_http_evidence_is_rejected) ... FAIL
+test_19_accepted_records_allow_local_file_and_https_evidence (test_process.ProcessScenarioTests.test_19_accepted_records_allow_local_file_and_https_evidence) ... FAIL
+test_20_unknown_gate_status_remains_pending (test_process.ProcessScenarioTests.test_20_unknown_gate_status_remains_pending) ... FAIL
+test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending (test_process.ProcessScenarioTests.test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending) ... 
+  test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending (test_process.ProcessScenarioTests.test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending) (gate='g1') ... FAIL
+  test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending (test_process.ProcessScenarioTests.test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending) (gate='dod-1') ... FAIL
+  test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending (test_process.ProcessScenarioTests.test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending) (gate='dod-2') ... FAIL
+  test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending (test_process.ProcessScenarioTests.test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending) (gate='dod-3') ... FAIL
+  test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending (test_process.ProcessScenarioTests.test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending) (gate='dod-4') ... FAIL
+  test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending (test_process.ProcessScenarioTests.test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending) (gate='dod-5') ... FAIL
+  test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending (test_process.ProcessScenarioTests.test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending) (gate='dod-6') ... FAIL
+  test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending (test_process.ProcessScenarioTests.test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending) (gate='dod-7') ... FAIL
+  test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending (test_process.ProcessScenarioTests.test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending) (gate='dod-8') ... FAIL
+  test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending (test_process.ProcessScenarioTests.test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending) (gate='dod-9') ... FAIL
+  test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending (test_process.ProcessScenarioTests.test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending) (gate='g2') ... FAIL
+  test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending (test_process.ProcessScenarioTests.test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending) (gate='g3') ... FAIL
+  test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending (test_process.ProcessScenarioTests.test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending) (gate='g4') ... FAIL
+test_22_missing_required_gate_blocks_release (test_process.ProcessScenarioTests.test_22_missing_required_gate_blocks_release) ... FAIL
+test_23_pm_assignment_pending_blocks_release_even_with_accepted_gates (test_process.ProcessScenarioTests.test_23_pm_assignment_pending_blocks_release_even_with_accepted_gates) ... FAIL
+test_24_current_repository_preserves_48_cel_and_37_mvp_statuses (test_process.ProcessScenarioTests.test_24_current_repository_preserves_48_cel_and_37_mvp_statuses) ... FAIL
+test_25_current_register_headers_and_unrecorded_approvals_are_preserved (test_process.ProcessScenarioTests.test_25_current_register_headers_and_unrecorded_approvals_are_preserved) ... FAIL
+test_26_completed_checklist_cannot_be_promoted_without_acceptance (test_process.ProcessScenarioTests.test_26_completed_checklist_cannot_be_promoted_without_acceptance) ... FAIL
+test_27_readiness_has_separate_dates_pm_dependency_and_schedule_conflict (test_process.ProcessScenarioTests.test_27_readiness_has_separate_dates_pm_dependency_and_schedule_conflict) ... FAIL
+
+======================================================================
+FAIL: test_01_valid_structure_remains_pending_and_release_is_refused (test_process.ProcessScenarioTests.test_01_valid_structure_remains_pending_and_release_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 169, in test_01_valid_structure_remains_pending_and_release_is_refused
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_02_each_required_tracking_table_is_required (test_process.ProcessScenarioTests.test_02_each_required_tracking_table_is_required) (table='wbs.csv')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 187, in test_02_each_required_tracking_table_is_required
+    self.assert_rejected()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 162, in assert_rejected
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_02_each_required_tracking_table_is_required (test_process.ProcessScenarioTests.test_02_each_required_tracking_table_is_required) (table='daily.csv')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 187, in test_02_each_required_tracking_table_is_required
+    self.assert_rejected()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 162, in assert_rejected
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_02_each_required_tracking_table_is_required (test_process.ProcessScenarioTests.test_02_each_required_tracking_table_is_required) (table='changes.csv')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 187, in test_02_each_required_tracking_table_is_required
+    self.assert_rejected()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 162, in assert_rejected
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_02_each_required_tracking_table_is_required (test_process.ProcessScenarioTests.test_02_each_required_tracking_table_is_required) (table='releases.csv')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 187, in test_02_each_required_tracking_table_is_required
+    self.assert_rejected()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 162, in assert_rejected
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_02_each_required_tracking_table_is_required (test_process.ProcessScenarioTests.test_02_each_required_tracking_table_is_required) (table='tests.csv')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 187, in test_02_each_required_tracking_table_is_required
+    self.assert_rejected()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 162, in assert_rejected
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_02_each_required_tracking_table_is_required (test_process.ProcessScenarioTests.test_02_each_required_tracking_table_is_required) (table='defects.csv')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 187, in test_02_each_required_tracking_table_is_required
+    self.assert_rejected()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 162, in assert_rejected
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_03_csv_missing_cel_is_rejected (test_process.ProcessScenarioTests.test_03_csv_missing_cel_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 195, in test_03_csv_missing_cel_is_rejected
+    self.assert_rejected()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 162, in assert_rejected
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_04_csv_duplicate_or_unknown_cel_is_rejected (test_process.ProcessScenarioTests.test_04_csv_duplicate_or_unknown_cel_is_rejected) (cel='CEL-01.2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 204, in test_04_csv_duplicate_or_unknown_cel_is_rejected
+    self.assert_rejected()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 162, in assert_rejected
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_04_csv_duplicate_or_unknown_cel_is_rejected (test_process.ProcessScenarioTests.test_04_csv_duplicate_or_unknown_cel_is_rejected) (cel='CEL-99.99')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 204, in test_04_csv_duplicate_or_unknown_cel_is_rejected
+    self.assert_rejected()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 162, in assert_rejected
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_05_csv_phase_mismatch_with_snapshot_is_rejected (test_process.ProcessScenarioTests.test_05_csv_phase_mismatch_with_snapshot_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 211, in test_05_csv_phase_mismatch_with_snapshot_is_rejected
+    self.assert_rejected()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 162, in assert_rejected
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_06_csv_stale_status_against_current_wbs_json_is_rejected (test_process.ProcessScenarioTests.test_06_csv_stale_status_against_current_wbs_json_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 217, in test_06_csv_stale_status_against_current_wbs_json_is_rejected
+    self.assert_rejected()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 162, in assert_rejected
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_07_wbs_json_phase_disagreement_with_snapshot_is_rejected (test_process.ProcessScenarioTests.test_07_wbs_json_phase_disagreement_with_snapshot_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 223, in test_07_wbs_json_phase_disagreement_with_snapshot_is_rejected
+    self.assert_rejected()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 162, in assert_rejected
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_08_invalid_json_is_rejected_without_traceback (test_process.ProcessScenarioTests.test_08_invalid_json_is_rejected_without_traceback) (file='docs/reference/cel-demo-scope.json')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 232, in test_08_invalid_json_is_rejected_without_traceback
+    self.assert_rejected()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 162, in assert_rejected
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_08_invalid_json_is_rejected_without_traceback (test_process.ProcessScenarioTests.test_08_invalid_json_is_rejected_without_traceback) (file='docs/process/source-snapshot.json')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 232, in test_08_invalid_json_is_rejected_without_traceback
+    self.assert_rejected()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 162, in assert_rejected
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_08_invalid_json_is_rejected_without_traceback (test_process.ProcessScenarioTests.test_08_invalid_json_is_rejected_without_traceback) (file='docs/process/release.json')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 232, in test_08_invalid_json_is_rejected_without_traceback
+    self.assert_rejected()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 162, in assert_rejected
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_08_invalid_json_is_rejected_without_traceback (test_process.ProcessScenarioTests.test_08_invalid_json_is_rejected_without_traceback) (file='docs/quy-trinh/SOURCE.json')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 232, in test_08_invalid_json_is_rejected_without_traceback
+    self.assert_rejected()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 162, in assert_rejected
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_09_malformed_csv_is_rejected (test_process.ProcessScenarioTests.test_09_malformed_csv_is_rejected) (table='wbs.csv')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 244, in test_09_malformed_csv_is_rejected
+    self.assert_rejected()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 162, in assert_rejected
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_09_malformed_csv_is_rejected (test_process.ProcessScenarioTests.test_09_malformed_csv_is_rejected) (table='daily.csv')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 244, in test_09_malformed_csv_is_rejected
+    self.assert_rejected()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 162, in assert_rejected
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_09_malformed_csv_is_rejected (test_process.ProcessScenarioTests.test_09_malformed_csv_is_rejected) (table='changes.csv')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 244, in test_09_malformed_csv_is_rejected
+    self.assert_rejected()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 162, in assert_rejected
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_09_malformed_csv_is_rejected (test_process.ProcessScenarioTests.test_09_malformed_csv_is_rejected) (table='releases.csv')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 244, in test_09_malformed_csv_is_rejected
+    self.assert_rejected()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 162, in assert_rejected
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_09_malformed_csv_is_rejected (test_process.ProcessScenarioTests.test_09_malformed_csv_is_rejected) (table='tests.csv')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 244, in test_09_malformed_csv_is_rejected
+    self.assert_rejected()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 162, in assert_rejected
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_09_malformed_csv_is_rejected (test_process.ProcessScenarioTests.test_09_malformed_csv_is_rejected) (table='defects.csv')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 244, in test_09_malformed_csv_is_rejected
+    self.assert_rejected()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 162, in assert_rejected
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_10_csv_missing_header_or_extra_column_is_rejected (test_process.ProcessScenarioTests.test_10_csv_missing_header_or_extra_column_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 253, in test_10_csv_missing_header_or_extra_column_is_rejected
+    self.assert_rejected()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 162, in assert_rejected
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_11_kb_wrong_hash_is_rejected (test_process.ProcessScenarioTests.test_11_kb_wrong_hash_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 263, in test_11_kb_wrong_hash_is_rejected
+    self.assert_rejected()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 162, in assert_rejected
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_12_kb_missing_file_is_rejected (test_process.ProcessScenarioTests.test_12_kb_missing_file_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 267, in test_12_kb_missing_file_is_rejected
+    self.assert_rejected()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 162, in assert_rejected
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_13_manifest_path_escape_is_rejected_even_when_hash_matches (test_process.ProcessScenarioTests.test_13_manifest_path_escape_is_rejected_even_when_hash_matches) (path='../../../outside-kb.md')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 277, in test_13_manifest_path_escape_is_rejected_even_when_hash_matches
+    self.assert_rejected()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 162, in assert_rejected
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_13_manifest_path_escape_is_rejected_even_when_hash_matches (test_process.ProcessScenarioTests.test_13_manifest_path_escape_is_rejected_even_when_hash_matches) (path='C:\\Users\\VUHUY\\AppData\\Local\\Temp\\vietcell-independent-process-1d8dkno2\\outside-kb.md')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 277, in test_13_manifest_path_escape_is_rejected_even_when_hash_matches
+    self.assert_rejected()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 162, in assert_rejected
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_14_checker_does_not_write_downloads_source (test_process.ProcessScenarioTests.test_14_checker_does_not_write_downloads_source)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 288, in test_14_checker_does_not_write_downloads_source
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_15_accepted_gate_requires_reviewer_time_and_evidence (test_process.ProcessScenarioTests.test_15_accepted_gate_requires_reviewer_time_and_evidence) (field='reviewer')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 300, in test_15_accepted_gate_requires_reviewer_time_and_evidence
+    self.assert_rejected()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 162, in assert_rejected
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_15_accepted_gate_requires_reviewer_time_and_evidence (test_process.ProcessScenarioTests.test_15_accepted_gate_requires_reviewer_time_and_evidence) (field='reviewed_at')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 300, in test_15_accepted_gate_requires_reviewer_time_and_evidence
+    self.assert_rejected()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 162, in assert_rejected
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_15_accepted_gate_requires_reviewer_time_and_evidence (test_process.ProcessScenarioTests.test_15_accepted_gate_requires_reviewer_time_and_evidence) (field='evidence')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 300, in test_15_accepted_gate_requires_reviewer_time_and_evidence
+    self.assert_rejected()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 162, in assert_rejected
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_16_accepted_gate_missing_evidence_file_is_rejected (test_process.ProcessScenarioTests.test_16_accepted_gate_missing_evidence_file_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 306, in test_16_accepted_gate_missing_evidence_file_is_rejected
+    self.assert_rejected()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 162, in assert_rejected
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_17_evidence_path_escape_is_rejected (test_process.ProcessScenarioTests.test_17_evidence_path_escape_is_rejected) (evidence='../outside-evidence.md')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 316, in test_17_evidence_path_escape_is_rejected
+    self.assert_rejected()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 162, in assert_rejected
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_17_evidence_path_escape_is_rejected (test_process.ProcessScenarioTests.test_17_evidence_path_escape_is_rejected) (evidence='C:\\Users\\VUHUY\\AppData\\Local\\Temp\\vietcell-independent-process-j411_jvh\\outside-evidence.md')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 316, in test_17_evidence_path_escape_is_rejected
+    self.assert_rejected()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 162, in assert_rejected
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_18_http_evidence_is_rejected (test_process.ProcessScenarioTests.test_18_http_evidence_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 322, in test_18_http_evidence_is_rejected
+    self.assert_rejected()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 162, in assert_rejected
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_19_accepted_records_allow_local_file_and_https_evidence (test_process.ProcessScenarioTests.test_19_accepted_records_allow_local_file_and_https_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 328, in test_19_accepted_records_allow_local_file_and_https_evidence
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_20_unknown_gate_status_remains_pending (test_process.ProcessScenarioTests.test_20_unknown_gate_status_remains_pending)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 337, in test_20_unknown_gate_status_remains_pending
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending (test_process.ProcessScenarioTests.test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending) (gate='g1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 352, in test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending
+    result, payload = self.run_cli(release=True)
+                      ~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending (test_process.ProcessScenarioTests.test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending) (gate='dod-1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 352, in test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending
+    result, payload = self.run_cli(release=True)
+                      ~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending (test_process.ProcessScenarioTests.test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending) (gate='dod-2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 352, in test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending
+    result, payload = self.run_cli(release=True)
+                      ~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending (test_process.ProcessScenarioTests.test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending) (gate='dod-3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 352, in test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending
+    result, payload = self.run_cli(release=True)
+                      ~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending (test_process.ProcessScenarioTests.test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending) (gate='dod-4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 352, in test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending
+    result, payload = self.run_cli(release=True)
+                      ~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending (test_process.ProcessScenarioTests.test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending) (gate='dod-5')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 352, in test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending
+    result, payload = self.run_cli(release=True)
+                      ~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending (test_process.ProcessScenarioTests.test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending) (gate='dod-6')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 352, in test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending
+    result, payload = self.run_cli(release=True)
+                      ~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending (test_process.ProcessScenarioTests.test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending) (gate='dod-7')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 352, in test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending
+    result, payload = self.run_cli(release=True)
+                      ~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending (test_process.ProcessScenarioTests.test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending) (gate='dod-8')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 352, in test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending
+    result, payload = self.run_cli(release=True)
+                      ~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending (test_process.ProcessScenarioTests.test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending) (gate='dod-9')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 352, in test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending
+    result, payload = self.run_cli(release=True)
+                      ~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending (test_process.ProcessScenarioTests.test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending) (gate='g2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 352, in test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending
+    result, payload = self.run_cli(release=True)
+                      ~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending (test_process.ProcessScenarioTests.test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending) (gate='g3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 352, in test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending
+    result, payload = self.run_cli(release=True)
+                      ~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending (test_process.ProcessScenarioTests.test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending) (gate='g4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 352, in test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending
+    result, payload = self.run_cli(release=True)
+                      ~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_22_missing_required_gate_blocks_release (test_process.ProcessScenarioTests.test_22_missing_required_gate_blocks_release)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 361, in test_22_missing_required_gate_blocks_release
+    result, payload = self.run_cli(release=True)
+                      ~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_23_pm_assignment_pending_blocks_release_even_with_accepted_gates (test_process.ProcessScenarioTests.test_23_pm_assignment_pending_blocks_release_even_with_accepted_gates)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 369, in test_23_pm_assignment_pending_blocks_release_even_with_accepted_gates
+    result, payload = self.run_cli(release=True)
+                      ~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_24_current_repository_preserves_48_cel_and_37_mvp_statuses (test_process.ProcessScenarioTests.test_24_current_repository_preserves_48_cel_and_37_mvp_statuses)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 375, in test_24_current_repository_preserves_48_cel_and_37_mvp_statuses
+    result, payload = self.run_cli(root=REPO)
+                      ~~~~~~~~~~~~^^^^^^^^^^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_25_current_register_headers_and_unrecorded_approvals_are_preserved (test_process.ProcessScenarioTests.test_25_current_register_headers_and_unrecorded_approvals_are_preserved)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 393, in test_25_current_register_headers_and_unrecorded_approvals_are_preserved
+    result, payload = self.run_cli(root=REPO)
+                      ~~~~~~~~~~~~^^^^^^^^^^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_26_completed_checklist_cannot_be_promoted_without_acceptance (test_process.ProcessScenarioTests.test_26_completed_checklist_cannot_be_promoted_without_acceptance)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 418, in test_26_completed_checklist_cannot_be_promoted_without_acceptance
+    self.assert_rejected()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 162, in assert_rejected
+    result, payload = self.run_cli()
+                      ~~~~~~~~~~~~^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_27_readiness_has_separate_dates_pm_dependency_and_schedule_conflict (test_process.ProcessScenarioTests.test_27_readiness_has_separate_dates_pm_dependency_and_schedule_conflict)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 149, in run_cli
+    payload = json.loads(result.stdout)
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 421, in test_27_readiness_has_separate_dates_pm_dependency_and_schedule_conflict
+    result, payload = self.run_cli(root=REPO, release=True)
+                      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 151, in run_cli
+    self.fail(f"CLI must return JSON, exit={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CLI must return JSON, exit=2, stdout='', stderr="C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe: can't open file 'C:\\\\Users\\\\VUHUY\\\\Desktop\\\\vietcell-app\\\\tools\\\\process\\\\check.py': [Errno 2] No such file or directory\n"
+
+----------------------------------------------------------------------
+Ran 27 tests in 4.384s
+
+FAILED (failures=57)

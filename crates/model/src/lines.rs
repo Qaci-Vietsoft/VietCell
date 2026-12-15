@@ -62,6 +62,8 @@ pub struct LineInfo {
     /// default keeps that height when the content grows.
     pub size: Option<f32>,
     pub hidden: Hidden,
+    /// Default style applied to all cells in this row/column that have no cell-level style.
+    pub default_style: Option<vietcell_core::style::StyleId>,
 }
 
 impl LineInfo {
@@ -141,7 +143,7 @@ impl Axis {
             return;
         };
         entry.hidden = Hidden::No;
-        if entry.size.is_none() {
+        if entry.size.is_none() && entry.default_style.is_none() {
             self.info.remove(&line);
         }
     }
@@ -185,8 +187,20 @@ impl Axis {
             return;
         };
         entry.size = None;
-        if entry.hidden == Hidden::No {
+        if entry.hidden == Hidden::No && entry.default_style.is_none() {
             self.info.remove(&line);
+        }
+    }
+
+    /// Set the default style for a line, creating an entry if needed.
+    pub fn set_default_style(&mut self, line: u32, style: Option<vietcell_core::style::StyleId>) {
+        if let Some(style_id) = style {
+            self.info.entry(line).or_default().default_style = Some(style_id);
+        } else if let Some(entry) = self.info.get_mut(&line) {
+            entry.default_style = None;
+            if entry.size.is_none() && entry.hidden == Hidden::No {
+                self.info.remove(&line);
+            }
         }
     }
 
@@ -218,6 +232,56 @@ impl Axis {
 
     pub fn is_empty(&self) -> bool {
         self.info.is_empty()
+    }
+
+    /// Shift axis metadata upward by `count` for insert: entries >= `start` move up by `count`.
+    pub fn shift_insert(&mut self, start: u32, count: u32) {
+        // Collect all entries that need to be moved, highest key first to avoid key collisions.
+        let to_move: Vec<(u32, LineInfo)> = self
+            .info
+            .range(start..)
+            .map(|(k, v)| (*k, *v))
+            .collect();
+        for (key, _) in &to_move {
+            self.info.remove(key);
+        }
+        for (key, info) in to_move {
+            if let Some(new_key) = key.checked_add(count) {
+                self.info.insert(new_key, info);
+            }
+            // entries that overflow u32 are dropped (they would exceed the grid anyway)
+        }
+    }
+
+    /// Shift axis metadata downward by `count` for delete: entries in `start..=start+count-1`
+    /// are dropped; entries > start+count-1 move down by `count`.
+    pub fn shift_delete(&mut self, start: u32, count: u32) {
+        let end = start.saturating_add(count).saturating_sub(1); // last deleted index
+        // Drop entries in the deleted range.
+        let deleted: Vec<u32> = self
+            .info
+            .range(start..=end)
+            .map(|(k, _)| *k)
+            .collect();
+        for key in deleted {
+            self.info.remove(&key);
+        }
+        // Move entries after the deleted range downward.
+        let first_kept = end.saturating_add(1);
+        let to_move: Vec<(u32, LineInfo)> = self
+            .info
+            .range(first_kept..)
+            .map(|(k, v)| (*k, *v))
+            .collect();
+        for (key, _) in &to_move {
+            self.info.remove(key);
+        }
+        for (key, info) in to_move {
+            let new_key = key.saturating_sub(count);
+            if new_key >= 1 {
+                self.info.insert(new_key, info);
+            }
+        }
     }
 }
 

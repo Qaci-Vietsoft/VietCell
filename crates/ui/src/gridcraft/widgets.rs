@@ -7,7 +7,7 @@ use super::{
     icons::{self, Icon},
     theme::{self, Tokens},
 };
-use egui::{Align2, Color32, Rect, Response, Sense, Ui, pos2, vec2};
+use egui::{Align2, Color32, Pos2, Rect, Response, Sense, Shape, Stroke, StrokeKind, Ui, pos2, vec2};
 fn tr<'a>(_: &Ui, text: &'a str) -> &'a str {
     text
 }
@@ -18,23 +18,23 @@ const BIG_ARROW: f32 = 10.0;
 /// Dense ribbon/quick-access action, retaining a translated name for assistive technology.
 pub fn icon_button(ui: &mut Ui, icon: Icon, name: &str, selected: bool) -> Response {
     let t = Tokens::get(ui.ctx());
-    let response = ui.add(
-        egui::Button::new("")
-            .min_size(vec2(28.0, 26.0))
-            .fill(if selected {
-                crate::theme::SELECTION_FILL
-            } else {
-                t.ribbon
-            })
-            .stroke(if selected {
-                egui::Stroke::new(1.0, t.accent)
-            } else {
-                egui::Stroke::NONE
-            }),
-    );
+    let (rect, response) = ui.allocate_exact_size(vec2(26.0, 24.0), Sense::click());
+    if response.is_pointer_button_down_on() {
+        ui.painter().rect_filled(rect, 4.0, t.pressed);
+    } else if selected {
+        ui.painter().rect_filled(rect, 4.0, t.accent_soft);
+        ui.painter().rect_stroke(
+            rect,
+            4.0,
+            Stroke::new(1.0, t.accent),
+            StrokeKind::Inside,
+        );
+    } else if response.hovered() {
+        ui.painter().rect_filled(rect, 4.0, t.hover);
+    }
     icons::paint(
         ui.painter(),
-        Rect::from_center_size(response.rect.center(), vec2(17.0, 17.0)),
+        Rect::from_center_size(rect.center(), vec2(16.0, 16.0)),
         icon,
         if selected { t.accent } else { t.text },
     );
@@ -182,13 +182,9 @@ pub fn small_button_accent(
         );
     }
     if dropdown {
-        icons::paint(
+        paint_down_triangle(
             ui.painter(),
-            Rect::from_center_size(
-                pos2(rect.right() - 7.0, rect.center().y + 1.0),
-                vec2(10.0, 10.0),
-            ),
-            Icon::Chevron,
+            pos2(rect.right() - 7.0, rect.center().y + 0.5),
             t.text_dim,
         );
     }
@@ -197,4 +193,255 @@ pub fn small_button_accent(
     let enabled = ui.is_enabled();
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, name));
     resp.on_hover_text(tip_text(ui, tip))
+}
+
+fn paint_down_triangle(painter: &egui::Painter, center: Pos2, color: Color32) {
+    let half_w = 3.2;
+    let half_h = 2.0;
+    painter.add(Shape::convex_polygon(
+        vec![
+            pos2(center.x - half_w, center.y - half_h),
+            pos2(center.x + half_w, center.y - half_h),
+            pos2(center.x, center.y + half_h),
+        ],
+        color,
+        Stroke::NONE,
+    ));
+}
+
+/// Split ribbon button: main icon runs the default action, right arrow opens a menu.
+/// Returns `(main_clicked, arrow_response)`.
+pub fn split_button(
+    ui: &mut Ui,
+    icon: Icon,
+    bar_color: Option<Color32>,
+    tip: &str,
+) -> (bool, Response) {
+    let t = Tokens::get(ui.ctx());
+    let (rect, _) = ui.allocate_exact_size(vec2(38.0, 24.0), Sense::hover());
+    let main_rect = Rect::from_min_size(rect.min, vec2(25.0, 24.0));
+    let arrow_rect = Rect::from_min_max(pos2(main_rect.right(), rect.top()), rect.max);
+    let main_resp = ui.interact(main_rect, ui.scope_id().with((tip, "main")), Sense::click());
+    let arrow_resp = ui.interact(arrow_rect, ui.scope_id().with((tip, "arrow")), Sense::click());
+
+    if main_resp.hovered() || arrow_resp.hovered() {
+        ui.painter().rect_filled(rect, 4.0, t.hover);
+        for (part, r) in [(&main_resp, main_rect), (&arrow_resp, arrow_rect)] {
+            if part.is_pointer_button_down_on() {
+                ui.painter().rect_filled(r, 4.0, t.pressed);
+            }
+        }
+        ui.painter().line_segment(
+            [
+                pos2(main_rect.right(), rect.top() + 3.0),
+                pos2(main_rect.right(), rect.bottom() - 3.0),
+            ],
+            Stroke::new(1.0, t.separator),
+        );
+    }
+
+    let icon_center = if bar_color.is_some() {
+        main_rect.center() - vec2(0.0, 2.0)
+    } else {
+        main_rect.center()
+    };
+    icons::paint(
+        ui.painter(),
+        Rect::from_center_size(icon_center, vec2(16.0, 16.0)),
+        icon,
+        t.text,
+    );
+    if let Some(color) = bar_color {
+        ui.painter().rect_filled(
+            Rect::from_min_size(
+                pos2(main_rect.left() + 4.0, main_rect.bottom() - 5.0),
+                vec2(17.0, 3.0),
+            ),
+            0.0,
+            color,
+        );
+    }
+    paint_down_triangle(ui.painter(), arrow_rect.center(), t.text_dim);
+
+    let tip_str = tip_text(ui, tip);
+    let enabled = ui.is_enabled();
+    main_resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, tip));
+    arrow_resp.widget_info(|| {
+        egui::WidgetInfo::labeled(egui::Role::Button, enabled, format!("{tip} options"))
+    });
+    let main_clicked = main_resp.on_hover_text(tip_str.clone()).clicked();
+    let arrow_resp = arrow_resp.on_hover_text(tip_str);
+    (main_clicked, arrow_resp)
+}
+
+/// Clean flat combo box button with subtle border, crisp hover fill, left-aligned text,
+/// and a right vector down-arrow.
+pub fn combo_button(ui: &mut Ui, text: &str, width: f32, tip: &str) -> Response {
+    let t = Tokens::get(ui.ctx());
+    let (rect, resp) = ui.allocate_exact_size(vec2(width, 23.0), Sense::click());
+    let bg = if resp.is_pointer_button_down_on() {
+        t.pressed
+    } else if resp.hovered() {
+        t.hover
+    } else {
+        t.paper
+    };
+    ui.painter().rect_filled(rect, 3.0, bg);
+    ui.painter().rect_stroke(
+        rect,
+        3.0,
+        Stroke::new(1.0, t.ribbon_border),
+        StrokeKind::Inside,
+    );
+
+    let text_area = Rect::from_min_max(
+        pos2(rect.left() + 6.0, rect.top()),
+        pos2((rect.right() - 16.0).max(rect.left() + 6.0), rect.bottom()),
+    );
+    let font = theme::ui_font(12.0);
+    let galley = ui.painter().layout_no_wrap(text.to_owned(), font, t.text);
+    let text_y = rect.center().y - galley.size().y / 2.0;
+    ui.painter()
+        .with_clip_rect(text_area)
+        .galley(pos2(text_area.left(), text_y), galley, t.text);
+
+    paint_down_triangle(
+        ui.painter(),
+        pos2(rect.right() - 8.0, rect.center().y + 0.5),
+        t.text_dim,
+    );
+
+    let enabled = ui.is_enabled();
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, enabled, text));
+    resp.on_hover_text(tip_text(ui, tip))
+}
+
+const THEME_BASE_COLORS: [[u8; 3]; 10] = [
+    [0xFF, 0xFF, 0xFF],
+    [0x00, 0x00, 0x00],
+    [0xE7, 0xE6, 0xE6],
+    [0x44, 0x54, 0x6A],
+    [0x44, 0x72, 0xC4],
+    [0xED, 0x7D, 0x31],
+    [0xA5, 0xA5, 0xA5],
+    [0xFF, 0xC0, 0x00],
+    [0x5B, 0x9B, 0xD5],
+    [0x70, 0xAD, 0x47],
+];
+
+const STANDARD_COLORS: [[u8; 3]; 10] = [
+    [0xC0, 0x00, 0x00],
+    [0xFF, 0x00, 0x00],
+    [0xFF, 0xC0, 0x00],
+    [0xFF, 0xFF, 0x00],
+    [0x92, 0xD0, 0x50],
+    [0x00, 0xB0, 0x50],
+    [0x00, 0xB0, 0xF0],
+    [0x00, 0x70, 0xC0],
+    [0x00, 0x20, 0x60],
+    [0x70, 0x30, 0xA0],
+];
+
+fn apply_tint(rgb: [u8; 3], tint: f64) -> [u8; 3] {
+    let adjust = |channel: u8| -> u8 {
+        let c = f64::from(channel);
+        let adjusted = if tint < 0.0 {
+            c * (1.0 + tint)
+        } else {
+            c + (255.0 - c) * tint
+        };
+        adjusted.round().clamp(0.0, 255.0) as u8
+    };
+    let [r, g, b] = rgb;
+    [adjust(r), adjust(g), adjust(b)]
+}
+
+fn paint_swatch(ui: &mut Ui, rgb: [u8; 3], t: &Tokens) -> bool {
+    let [r, g, b] = rgb;
+    let color = Color32::from_rgb(r, g, b);
+    let (rect, resp) = ui.allocate_exact_size(vec2(16.0, 14.0), Sense::click());
+    ui.painter().rect_filled(rect, 1.0, color);
+    ui.painter().rect_stroke(
+        rect,
+        1.0,
+        Stroke::new(1.0, t.separator),
+        StrokeKind::Inside,
+    );
+    if resp.hovered() {
+        ui.painter().rect_stroke(
+            rect.expand(1.0),
+            1.0,
+            Stroke::new(1.5, t.accent),
+            StrokeKind::Outside,
+        );
+    }
+    resp.clicked()
+}
+
+/// Clean 10-column GridCraft theme colour palette + 10 standard colours + `none_label` button.
+/// Returns `Some(None)` on none/auto click, `Some(Some([r, g, b]))` on swatch click, `None` otherwise.
+pub fn color_palette(ui: &mut Ui, none_label: &str) -> Option<Option<[u8; 3]>> {
+    let t = Tokens::get(ui.ctx());
+    let mut picked: Option<Option<[u8; 3]>> = None;
+
+    let (none_rect, none_resp) = ui.allocate_exact_size(vec2(178.0, 22.0), Sense::click());
+    if none_resp.is_pointer_button_down_on() {
+        ui.painter().rect_filled(none_rect, 3.0, t.pressed);
+    } else if none_resp.hovered() {
+        ui.painter().rect_filled(none_rect, 3.0, t.hover);
+        ui.painter().rect_stroke(
+            none_rect,
+            3.0,
+            Stroke::new(1.0, t.accent),
+            StrokeKind::Inside,
+        );
+    }
+    ui.painter().text(
+        pos2(none_rect.left() + 8.0, none_rect.center().y),
+        Align2::LEFT_CENTER,
+        none_label,
+        theme::ui_font(12.0),
+        t.text,
+    );
+    if none_resp.clicked() {
+        picked = Some(None);
+    }
+
+    ui.add_space(4.0);
+    ui.label(
+        egui::RichText::new("Theme Colors")
+            .size(11.0)
+            .color(t.text_dim),
+    );
+    let tints = [0.0f64, 0.8, 0.6, 0.4, -0.25, -0.5];
+    egui::Grid::new(ui.scope_id().with("theme_colors_grid"))
+        .spacing(vec2(2.0, 2.0))
+        .show(ui, |ui| {
+            for tint in tints {
+                for base in THEME_BASE_COLORS {
+                    let rgb = apply_tint(base, tint);
+                    if paint_swatch(ui, rgb, &t) {
+                        picked = Some(Some(rgb));
+                    }
+                }
+                ui.end_row();
+            }
+        });
+
+    ui.add_space(4.0);
+    ui.label(
+        egui::RichText::new("Standard Colors")
+            .size(11.0)
+            .color(t.text_dim),
+    );
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 2.0;
+        for rgb in STANDARD_COLORS {
+            if paint_swatch(ui, rgb, &t) {
+                picked = Some(Some(rgb));
+            }
+        }
+    });
+
+    picked
 }

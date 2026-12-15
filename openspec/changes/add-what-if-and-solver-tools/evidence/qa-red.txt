@@ -1,0 +1,146 @@
+﻿# QA RED Evidence: add-what-if-and-solver-tools
+Timestamp: 2026-12-14T17:34:54Z
+Command: cargo test -p vietcell-engine --test whatif_solver_scenarios
+ExitCode: 101
+---
+   Compiling vietcell-engine v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\crates\engine)
+    Finished `test` profile [optimized] target(s) in 3.90s
+     Running tests\whatif_solver_scenarios.rs (target\debug\build\vietcell-engine/d5c81bbbf85f81a0\out\whatif_solver_scenarios-d5c81bbbf85f81a0.exe)
+
+running 18 tests
+test scenario_goal_seek_non_formula_target_is_rejected ... FAILED
+test scenario_apply_missing_scenario_is_rejected ... FAILED
+test scenario_linked_consolidation_updates_with_source ... FAILED
+test scenario_consolidate_no_sources_is_rejected ... FAILED
+test scenario_analysis_describe_without_numbers_is_rejected ... FAILED
+test scenario_duplicate_scenario_name_is_rejected ... FAILED
+test scenario_save_apply_and_delete_scenario ... FAILED
+test scenario_analysis_describe_single_value_handles_sample_deviation ... FAILED
+test scenario_data_table_exceeding_limit_is_rejected ... FAILED
+test scenario_solver_infeasible_constraints_restores_inputs ... FAILED
+test scenario_solver_time_limit_reached_restores_inputs ... FAILED
+test scenario_goal_seek_unreachable_target_restores_input ... FAILED
+test scenario_analysis_describe_numeric_column_and_undo ... FAILED
+test scenario_solver_feasible_linear_problem ... FAILED
+test scenario_goal_seek_converges_and_undoes ... FAILED
+test scenario_data_table_one_variable ... FAILED
+test scenario_relationship_duplicate_key_on_one_side_is_rejected ... FAILED
+test scenario_create_valid_table_relationship_and_undo ... FAILED
+
+failures:
+
+---- scenario_goal_seek_non_formula_target_is_rejected stdout ----
+
+thread 'scenario_goal_seek_non_formula_target_is_rejected' (21024) panicked at crates\engine\tests\whatif_solver_scenarios.rs:192:5:
+whatif.goalSeek must be registered: Some(UnknownCommand("whatif.goalSeek"))
+
+---- scenario_apply_missing_scenario_is_rejected stdout ----
+
+thread 'scenario_apply_missing_scenario_is_rejected' (15664) panicked at crates\engine\tests\whatif_solver_scenarios.rs:336:5:
+whatif.scenarioApply must be registered: Some(UnknownCommand("whatif.scenarioApply"))
+
+---- scenario_linked_consolidation_updates_with_source stdout ----
+
+thread 'scenario_linked_consolidation_updates_with_source' (5396) panicked at crates\engine\tests\whatif_solver_scenarios.rs:62:5:
+data.consolidate must succeed: Không tìm thấy lệnh: data.consolidate
+
+---- scenario_consolidate_no_sources_is_rejected stdout ----
+
+thread 'scenario_consolidate_no_sources_is_rejected' (12468) panicked at crates\engine\tests\whatif_solver_scenarios.rs:623:5:
+data.consolidate must be registered: Some(UnknownCommand("data.consolidate"))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- scenario_analysis_describe_without_numbers_is_rejected stdout ----
+
+thread 'scenario_analysis_describe_without_numbers_is_rejected' (6060) panicked at crates\engine\tests\whatif_solver_scenarios.rs:511:5:
+analysis.describe must be registered: Some(UnknownCommand("analysis.describe"))
+
+---- scenario_duplicate_scenario_name_is_rejected stdout ----
+
+thread 'scenario_duplicate_scenario_name_is_rejected' (14356) panicked at crates\engine\tests\whatif_solver_scenarios.rs:62:5:
+whatif.scenarioSave must succeed: Không tìm thấy lệnh: whatif.scenarioSave
+
+---- scenario_save_apply_and_delete_scenario stdout ----
+
+thread 'scenario_save_apply_and_delete_scenario' (5332) panicked at crates\engine\tests\whatif_solver_scenarios.rs:62:5:
+whatif.scenarioSave must succeed: Không tìm thấy lệnh: whatif.scenarioSave
+
+---- scenario_analysis_describe_single_value_handles_sample_deviation stdout ----
+
+thread 'scenario_analysis_describe_single_value_handles_sample_deviation' (12636) panicked at crates\engine\tests\whatif_solver_scenarios.rs:62:5:
+analysis.describe must succeed: Không tìm thấy lệnh: analysis.describe
+
+---- scenario_data_table_exceeding_limit_is_rejected stdout ----
+
+thread 'scenario_data_table_exceeding_limit_is_rejected' (15300) panicked at crates\engine\tests\whatif_solver_scenarios.rs:243:5:
+whatif.dataTable must reject oversized table cleanly: Some(UnknownCommand("whatif.dataTable"))
+
+---- scenario_solver_infeasible_constraints_restores_inputs stdout ----
+
+thread 'scenario_solver_infeasible_constraints_restores_inputs' (3412) panicked at crates\engine\tests\whatif_solver_scenarios.rs:393:5:
+solver.run must be registered: Some(UnknownCommand("solver.run"))
+
+---- scenario_solver_time_limit_reached_restores_inputs stdout ----
+
+thread 'scenario_solver_time_limit_reached_restores_inputs' (3068) panicked at crates\engine\tests\whatif_solver_scenarios.rs:436:5:
+solver.run must handle time limit cleanly: Some(UnknownCommand("solver.run"))
+
+---- scenario_goal_seek_unreachable_target_restores_input stdout ----
+
+thread 'scenario_goal_seek_unreachable_target_restores_input' (4396) panicked at crates\engine\tests\whatif_solver_scenarios.rs:158:5:
+whatif.goalSeek must be registered: Some(UnknownCommand("whatif.goalSeek"))
+
+---- scenario_analysis_describe_numeric_column_and_undo stdout ----
+
+thread 'scenario_analysis_describe_numeric_column_and_undo' (9920) panicked at crates\engine\tests\whatif_solver_scenarios.rs:62:5:
+analysis.describe must succeed: Không tìm thấy lệnh: analysis.describe
+
+---- scenario_solver_feasible_linear_problem stdout ----
+
+thread 'scenario_solver_feasible_linear_problem' (7472) panicked at crates\engine\tests\whatif_solver_scenarios.rs:62:5:
+solver.run must succeed: Không tìm thấy lệnh: solver.run
+
+---- scenario_goal_seek_converges_and_undoes stdout ----
+
+thread 'scenario_goal_seek_converges_and_undoes' (3976) panicked at crates\engine\tests\whatif_solver_scenarios.rs:62:5:
+whatif.goalSeek must succeed: Không tìm thấy lệnh: whatif.goalSeek
+
+---- scenario_data_table_one_variable stdout ----
+
+thread 'scenario_data_table_one_variable' (14864) panicked at crates\engine\tests\whatif_solver_scenarios.rs:62:5:
+whatif.dataTable must succeed: Không tìm thấy lệnh: whatif.dataTable
+
+---- scenario_relationship_duplicate_key_on_one_side_is_rejected stdout ----
+
+thread 'scenario_relationship_duplicate_key_on_one_side_is_rejected' (3868) panicked at crates\engine\tests\whatif_solver_scenarios.rs:773:5:
+data.relationship must be registered: Some(UnknownCommand("data.relationship"))
+
+---- scenario_create_valid_table_relationship_and_undo stdout ----
+
+thread 'scenario_create_valid_table_relationship_and_undo' (11604) panicked at crates\engine\tests\whatif_solver_scenarios.rs:62:5:
+data.relationship must succeed: Không tìm thấy lệnh: data.relationship
+
+
+failures:
+    scenario_analysis_describe_numeric_column_and_undo
+    scenario_analysis_describe_single_value_handles_sample_deviation
+    scenario_analysis_describe_without_numbers_is_rejected
+    scenario_apply_missing_scenario_is_rejected
+    scenario_consolidate_no_sources_is_rejected
+    scenario_create_valid_table_relationship_and_undo
+    scenario_data_table_exceeding_limit_is_rejected
+    scenario_data_table_one_variable
+    scenario_duplicate_scenario_name_is_rejected
+    scenario_goal_seek_converges_and_undoes
+    scenario_goal_seek_non_formula_target_is_rejected
+    scenario_goal_seek_unreachable_target_restores_input
+    scenario_linked_consolidation_updates_with_source
+    scenario_relationship_duplicate_key_on_one_side_is_rejected
+    scenario_save_apply_and_delete_scenario
+    scenario_solver_feasible_linear_problem
+    scenario_solver_infeasible_constraints_restores_inputs
+    scenario_solver_time_limit_reached_restores_inputs
+
+test result: FAILED. 0 passed; 18 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p vietcell-engine --test whatif_solver_scenarios`

@@ -1,0 +1,126 @@
+# QA RED Baseline Evidence — add-merge-alignment-and-borders
+Commit: 2fa5fda2b2a71e358defe17d752a320a0b34d998
+OS: Windows (x86_64-pc-windows-msvc)
+Timestamp: 2026-12-15 00:33:19 +07:00 (2026-12-14T17:33:19Z)
+Command: cmd /c "\"C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars64.bat\" >nul && cargo test -p vietcell-engine --test merge_borders_scenarios"
+Exit code: 1
+
+--- OUTPUT ---
+   Compiling vietcell-engine v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\crates\engine)
+error[E0609]: no field `merges` on type `&Sheet`
+   --> crates\engine\tests\merge_borders_scenarios.rs:163:22
+    |
+163 |     assert_eq!(sheet.merges.containing(cell("A1")), Some(range("A1:C1")));
+    |                      ^^^^^^ unknown field
+    |
+    = note: available fields are: `cells`, `tab_colour`, `lines`, `print`, `hyperlinks` ... and 13 others
+
+error[E0609]: no field `merges` on type `&Sheet`
+   --> crates\engine\tests\merge_borders_scenarios.rs:164:22
+    |
+164 |     assert_eq!(sheet.merges.containing(cell("B1")), Some(range("A1:C1")));
+    |                      ^^^^^^ unknown field
+
+error[E0609]: no field `merges` on type `&Sheet`
+   --> crates\engine\tests\merge_borders_scenarios.rs:165:22
+    |
+165 |     assert_eq!(sheet.merges.containing(cell("C1")), Some(range("A1:C1")));
+    |                      ^^^^^^ unknown field
+
+error[E0609]: no field `merges` on type `&Sheet`
+   --> crates\engine\tests\merge_borders_scenarios.rs:171:29
+    |
+171 |     assert!(first_sheet(&s).merges.is_empty());
+    |                             ^^^^^^ unknown field
+
+error[E0609]: no field `merges` on type `&Sheet`
+   --> crates\engine\tests\merge_borders_scenarios.rs:196:22
+    |
+196 |     assert_eq!(sheet.merges.len(), 2);
+    |                      ^^^^^^ unknown field
+
+error[E0609]: no field `merges` on type `&Sheet`
+   --> crates\engine\tests\merge_borders_scenarios.rs:197:22
+    |
+197 |     assert_eq!(sheet.merges.containing(cell("A1")), Some(range("A1:C1")));
+    |                      ^^^^^^ unknown field
+
+error[E0609]: no field `merges` on type `&Sheet`
+   --> crates\engine\tests\merge_borders_scenarios.rs:198:22
+    |
+198 |     assert_eq!(sheet.merges.containing(cell("A2")), Some(range("A2:C2")));
+    |                      ^^^^^^ unknown field
+
+error[E0609]: no field `merges` on type `&Sheet`
+   --> crates\engine\tests\merge_borders_scenarios.rs:218:22
+    |
+218 |     assert_eq!(sheet.merges.len(), 1);
+    |                      ^^^^^^ unknown field
+
+error[E0609]: no field `merges` on type `&Sheet`
+   --> crates\engine\tests\merge_borders_scenarios.rs:219:22
+    |
+219 |     assert_eq!(sheet.merges.containing(cell("B2")), Some(range("A1:D4")));
+    |                      ^^^^^^ unknown field
+
+error[E0609]: no field `merges` on type `&Sheet`
+   --> crates\engine\tests\merge_borders_scenarios.rs:254:32
+    |
+254 |     assert_eq!(first_sheet(&s).merges.len(), 1);
+    |                                ^^^^^^ unknown field
+
+error[E0609]: no field `merges` on type `&Sheet`
+   --> crates\engine\tests\merge_borders_scenarios.rs:256:25
+    |
+256 |         first_sheet(&s).merges.containing(cell("A1")),
+    |                         ^^^^^^ unknown field
+
+error[E0609]: no field `merges` on type `&Sheet`
+   --> crates\engine\tests\merge_borders_scenarios.rs:275:29
+    |
+275 |     assert!(first_sheet(&s).merges.is_empty());
+    |                             ^^^^^^ unknown field
+
+error[E0609]: no field `merges` on type `&Sheet`
+   --> crates\engine\tests\merge_borders_scenarios.rs:285:32
+    |
+285 |     assert_eq!(first_sheet(&s).merges.len(), 1);
+    |                                ^^^^^^ unknown field
+
+error[E0609]: no field `merges` on type `&Sheet`
+   --> crates\engine\tests\merge_borders_scenarios.rs:287:29
+    |
+287 |     assert!(first_sheet(&s).merges.is_empty());
+    |                             ^^^^^^ unknown field
+
+error[E0609]: no field `merges` on type `&Sheet`
+   --> crates\engine\tests\merge_borders_scenarios.rs:290:25
+    |
+290 |         first_sheet(&s).merges.containing(cell("A1")),
+    |                         ^^^^^^ unknown field
+
+error[E0609]: no field `merges` on type `&Sheet`
+   --> crates\engine\tests\merge_borders_scenarios.rs:304:25
+    |
+304 |         first_sheet(&s).merges.containing(cell("A1")),
+    |                         ^^^^^^ unknown field
+
+error[E0609]: no field `merges` on type `&Sheet`
+   --> crates\engine\tests\merge_borders_scenarios.rs:311:29
+    |
+311 |     assert!(first_sheet(&s).merges.is_empty());
+    |                             ^^^^^^ unknown field
+
+error[E0609]: no field `merges` on type `&Sheet`
+   --> crates\engine\tests\merge_borders_scenarios.rs:323:32
+    |
+323 |     assert_eq!(first_sheet(&s).merges.len(), 1);
+    |                                ^^^^^^ unknown field
+
+error[E0609]: no field `merges` on type `&Sheet`
+   --> crates\engine\tests\merge_borders_scenarios.rs:327:29
+    |
+327 |     assert!(first_sheet(&s).merges.is_empty());
+    |                             ^^^^^^ unknown field
+
+error: could not compile `vietcell-engine` (test "merge_borders_scenarios") due to 19 previous errors

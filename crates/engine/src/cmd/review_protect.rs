@@ -1,0 +1,924 @@
+//! Review tab commands: threaded comments (`review.newComment`, `review.replyComment`,
+//! `review.resolveComment`, `review.deleteComment`, `review.previousComment`,
+//! `review.nextComment`, `review.showComments`, `review.convertToComments`), sheet/workbook
+//! protection (`review.protectSheet`, `review.unprotectSheet`, `review.protectWorkbook`,
+//! `review.allowEditRanges`, `review.lockCell`), adapted from GridCraft (`4e8fe95d`) under MIT.
+
+use super::*;
+use crate::session::Selection;
+use std::collections::BTreeSet;
+use vietcell_core::addr::{CellAddr, RangeAddr};
+use vietcell_i18n::t;
+use vietcell_model::{
+    Workbook,
+    annotation::thread::{CommentEntry, CommentThread},
+    sheet::{Sheet, SheetId, visibility::Visibility},
+};
+
+const MAX_COMMENT_TEXT_CHARS: usize = 32_767;
+const MAX_AUTHOR_CHARS: usize = 255;
+const MAX_THREADS_PER_SHEET: usize = 100_000;
+const MAX_LOCK_CELLS: u64 = 100_000;
+
+const NEW_COMMENT_PARAMS: &[ParamSpec] = &[
+    ParamSpec::optional("cell", ParamKind::Text, t!("Cell address"), ""),
+    ParamSpec::required("text", ParamKind::Text, t!("Comment text")),
+    ParamSpec::optional("author", ParamKind::Text, t!("Comment author"), ""),
+    ParamSpec::optional("sheet", ParamKind::Text, t!("Sheet name"), ""),
+];
+
+const REPLY_COMMENT_PARAMS: &[ParamSpec] = &[
+    ParamSpec::optional("cell", ParamKind::Text, t!("Cell address"), ""),
+    ParamSpec::required("text", ParamKind::Text, t!("Reply text")),
+    ParamSpec::optional("author", ParamKind::Text, t!("Comment author"), ""),
+    ParamSpec::optional("sheet", ParamKind::Text, t!("Sheet name"), ""),
+];
+
+const RESOLVE_COMMENT_PARAMS: &[ParamSpec] = &[
+    ParamSpec::optional("cell", ParamKind::Text, t!("Cell address"), ""),
+    ParamSpec::optional(
+        "resolved",
+        ParamKind::Logical,
+        t!("Whether the comment thread is resolved"),
+        "true",
+    ),
+    ParamSpec::optional("sheet", ParamKind::Text, t!("Sheet name"), ""),
+];
+
+const DELETE_COMMENT_PARAMS: &[ParamSpec] = &[
+    ParamSpec::optional("cell", ParamKind::Text, t!("Cell address"), ""),
+    ParamSpec::optional("sheet", ParamKind::Text, t!("Sheet name"), ""),
+];
+
+const SHOW_COMMENTS_PARAMS: &[ParamSpec] = &[ParamSpec::optional(
+    "on",
+    ParamKind::Text,
+    t!("Whether to show comments"),
+    "",
+)];
+
+const PROTECT_SHEET_PARAMS: &[ParamSpec] = &[
+    ParamSpec::optional("sheet", ParamKind::Text, t!("Sheet name"), ""),
+    ParamSpec::optional("password", ParamKind::Text, t!("Protection password"), ""),
+    ParamSpec::optional(
+        "selectLockedCells",
+        ParamKind::Logical,
+        t!("Allow selecting locked cells"),
+        "true",
+    ),
+    ParamSpec::optional(
+        "selectUnlockedCells",
+        ParamKind::Logical,
+        t!("Allow selecting unlocked cells"),
+        "true",
+    ),
+    ParamSpec::optional(
+        "formatCells",
+        ParamKind::Logical,
+        t!("Allow formatting cells"),
+        "false",
+    ),
+    ParamSpec::optional(
+        "formatColumns",
+        ParamKind::Logical,
+        t!("Allow formatting columns"),
+        "false",
+    ),
+    ParamSpec::optional(
+        "formatRows",
+        ParamKind::Logical,
+        t!("Allow formatting rows"),
+        "false",
+    ),
+    ParamSpec::optional(
+        "insertColumns",
+        ParamKind::Logical,
+        t!("Allow inserting columns"),
+        "false",
+    ),
+    ParamSpec::optional(
+        "insertRows",
+        ParamKind::Logical,
+        t!("Allow inserting rows"),
+        "false",
+    ),
+    ParamSpec::optional(
+        "deleteColumns",
+        ParamKind::Logical,
+        t!("Allow deleting columns"),
+        "false",
+    ),
+    ParamSpec::optional(
+        "deleteRows",
+        ParamKind::Logical,
+        t!("Allow deleting rows"),
+        "false",
+    ),
+    ParamSpec::optional("sort", ParamKind::Logical, t!("Allow sorting"), "false"),
+    ParamSpec::optional(
+        "autofilter",
+        ParamKind::Logical,
+        t!("Allow AutoFilter"),
+        "false",
+    ),
+];
+
+const UNPROTECT_SHEET_PARAMS: &[ParamSpec] = &[
+    ParamSpec::optional("sheet", ParamKind::Text, t!("Sheet name"), ""),
+    ParamSpec::optional("password", ParamKind::Text, t!("Protection password"), ""),
+];
+
+const PROTECT_WORKBOOK_PARAMS: &[ParamSpec] = &[
+    ParamSpec::optional(
+        "on",
+        ParamKind::Text,
+        t!("Whether to protect workbook structure"),
+        "",
+    ),
+    ParamSpec::optional("password", ParamKind::Text, t!("Protection password"), ""),
+];
+
+const ALLOW_EDIT_RANGES_PARAMS: &[ParamSpec] = &[
+    ParamSpec::choice(
+        "action",
+        t!("Edit range action"),
+        &["auto", "list", "add", "modify", "delete", "unlock"],
+        Some("auto"),
+    ),
+    ParamSpec::optional("title", ParamKind::Text, t!("Range title"), ""),
+    ParamSpec::optional("range", ParamKind::Text, t!("Editable cell range"), ""),
+    ParamSpec::optional("password", ParamKind::Text, t!("Range password"), ""),
+    ParamSpec::optional("newTitle", ParamKind::Text, t!("New range title"), ""),
+    ParamSpec::optional("sheet", ParamKind::Text, t!("Sheet name"), ""),
+];
+
+const LOCK_CELL_PARAMS: &[ParamSpec] = &[
+    ParamSpec::optional(
+        "range",
+        ParamKind::Text,
+        t!("Cells to lock or unlock; empty uses the selection"),
+        "",
+    ),
+    ParamSpec::optional(
+        "locked",
+        ParamKind::Logical,
+        t!("Whether cells are locked"),
+        "true",
+    ),
+    ParamSpec::optional("sheet", ParamKind::Text, t!("Sheet name"), ""),
+];
+
+/// Validate text for XML 1.0 compatibility (matching `annotation.rs`).
+fn xml_text(text: &str) -> bool {
+    text.chars().all(|c| {
+        matches!(c, '\t' | '\n' | '\r') || (c >= ' ' && c != '\u{fffe}' && c != '\u{ffff}')
+    })
+}
+
+/// Produce an ISO 8601 UTC timestamp using `chrono`.
+fn now_iso8601() -> String {
+    let secs = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .ok()
+        .and_then(|d| i64::try_from(d.as_secs()).ok());
+    secs.and_then(|s| chrono::DateTime::from_timestamp(s, 0))
+        .map(|dt| dt.format("%Y-%m-%dT%H:%M:%S").to_string())
+        .unwrap_or_else(|| "2026-01-01T00:00:00".to_owned())
+}
+
+fn default_author() -> String {
+    std::env::var("USERNAME")
+        .or_else(|_| std::env::var("USER"))
+        .ok()
+        .map(|s| s.trim().to_owned())
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| "User".to_owned())
+}
+
+fn resolve_author(p: &ValidatedParams) -> String {
+    let raw = p
+        .text("author")
+        .map(|v| v.value().trim())
+        .unwrap_or_default();
+    if raw.is_empty() {
+        default_author()
+    } else {
+        raw.to_owned()
+    }
+}
+
+fn resolve_sheet_id(
+    book: &Workbook,
+    selection: &Selection,
+    p: &ValidatedParams,
+) -> Result<SheetId, Outcome> {
+    let requested = p.text("sheet").map(|v| v.value().trim()).unwrap_or("");
+    let target_name = if requested.is_empty() {
+        selection.sheet.as_str()
+    } else {
+        requested
+    };
+    book.sheet_named(target_name)
+        .map(Sheet::id)
+        .ok_or_else(|| Outcome::failed(t!("No worksheet is available")))
+}
+
+fn resolve_cell(selection: &Selection, p: &ValidatedParams) -> Result<CellAddr, Outcome> {
+    let raw = p.text("cell").map(|v| v.value().trim()).unwrap_or("");
+    if raw.is_empty() {
+        return Ok(selection.active_cell);
+    }
+    raw.parse::<CellAddr>().map_err(|e| {
+        Outcome::failed_with(t!("Invalid cell address: {detail}"), [("detail", e.to_string())])
+    })
+}
+
+fn resolve_ranges(selection: &Selection, p: &ValidatedParams) -> Result<Vec<RangeAddr>, Outcome> {
+    let raw = p.text("range").map(|v| v.value().trim()).unwrap_or("");
+    if raw.is_empty() {
+        return Ok(if selection.areas.is_empty() {
+            vec![RangeAddr::single(selection.active_cell)]
+        } else {
+            selection.areas.clone()
+        });
+    }
+    let mut areas = Vec::new();
+    for piece in raw.split(',') {
+        let trimmed = piece.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let area = trimmed.parse::<RangeAddr>().map_err(|e| {
+            Outcome::failed_with(t!("Invalid range: {detail}"), [("detail", e.to_string())])
+        })?;
+        areas.push(area);
+    }
+    if areas.is_empty() {
+        return Err(Outcome::failed(t!("Select at least one cell")));
+    }
+    Ok(areas)
+}
+
+fn parse_optional_bool(p: &ValidatedParams, name: &str) -> Result<Option<bool>, Outcome> {
+    let raw = p.text(name).map(|v| v.value().trim()).unwrap_or("");
+    if raw.is_empty() {
+        return Ok(None);
+    }
+    match raw.to_ascii_lowercase().as_str() {
+        "true" | "1" | "yes" => Ok(Some(true)),
+        "false" | "0" | "no" => Ok(Some(false)),
+        _ => Err(Outcome::failed(t!("Expected true or false"))),
+    }
+}
+
+fn validate_comment_parts(text: &str, author: &str) -> Result<(), Outcome> {
+    if text.trim().is_empty() {
+        return Err(Outcome::failed(t!("Comment text cannot be empty.")));
+    }
+    if text.chars().count() > MAX_COMMENT_TEXT_CHARS
+        || author.chars().count() > MAX_AUTHOR_CHARS
+        || !xml_text(text)
+        || !xml_text(author)
+    {
+        return Err(Outcome::failed(t!(
+            "Comments allow 32767 text characters and 255 author characters, without invalid control characters"
+        )));
+    }
+    Ok(())
+}
+
+/// Shared guard for cell value/formula writes on a protected sheet.
+pub fn check_cell_write(book: &Workbook, sheet: &Sheet, addr: CellAddr) -> Result<(), Outcome> {
+    if !sheet.protect_sheet {
+        return Ok(());
+    }
+    let style_id = sheet.cells.get(addr).style;
+    if !book.styles.get(style_id).protection.locked {
+        return Ok(());
+    }
+    Err(Outcome::failed(t!(
+        "This cell is protected and cannot be edited."
+    )))
+}
+
+/// Shared guard for structural or annotation operations on a protected sheet.
+pub fn check_sheet_operation(sheet: &Sheet) -> Result<(), Outcome> {
+    if sheet.protect_sheet {
+        return Err(Outcome::failed(t!(
+            "Operation is not allowed on a protected sheet."
+        )));
+    }
+    Ok(())
+}
+
+/// Shared guard for workbook structural edits (add/rename/move/copy/delete/hide sheets).
+pub fn check_workbook_structure(book: &Workbook) -> Result<(), Outcome> {
+    if book.protect_workbook {
+        return Err(Outcome::failed(t!("Workbook structure is protected.")));
+    }
+    Ok(())
+}
+
+fn new_comment(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
+    let text = match p.text("text") {
+        Ok(v) => v.value(),
+        Err(e) => return Outcome::failed(e.to_string()),
+    };
+    let author = resolve_author(p);
+    if let Err(outcome) = validate_comment_parts(text, &author) {
+        return outcome;
+    }
+    let Some(selection) = w.selection().cloned() else {
+        return Outcome::failed(t!("No workbook is open"));
+    };
+    let addr = match resolve_cell(&selection, p) {
+        Ok(addr) => addr,
+        Err(outcome) => return outcome,
+    };
+    let Some(book) = w
+        .command_content_mut()
+        .and_then(|c| c.as_any_mut().downcast_mut::<Workbook>())
+    else {
+        return Outcome::failed(t!("No workbook is open"));
+    };
+    let sheet_id = match resolve_sheet_id(book, &selection, p) {
+        Ok(id) => id,
+        Err(outcome) => return outcome,
+    };
+    let Some(sheet) = book.sheet_mut(sheet_id) else {
+        return Outcome::failed(t!("No worksheet is available"));
+    };
+    if let Err(outcome) = check_sheet_operation(sheet) {
+        return outcome;
+    }
+    if !sheet.threads.contains_key(&addr) && sheet.threads.len() >= MAX_THREADS_PER_SHEET {
+        return Outcome::failed(t!(
+            "A worksheet supports at most 100000 comment threads"
+        ));
+    }
+    let entry = CommentEntry::new(author, now_iso8601(), text);
+    sheet.threads.insert(
+        addr,
+        CommentThread {
+            entries: vec![entry],
+        },
+    );
+    Outcome::Done
+}
+
+fn reply_comment(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
+    let text = match p.text("text") {
+        Ok(v) => v.value(),
+        Err(e) => return Outcome::failed(e.to_string()),
+    };
+    let author = resolve_author(p);
+    if let Err(outcome) = validate_comment_parts(text, &author) {
+        return outcome;
+    }
+    let Some(selection) = w.selection().cloned() else {
+        return Outcome::failed(t!("No workbook is open"));
+    };
+    let addr = match resolve_cell(&selection, p) {
+        Ok(addr) => addr,
+        Err(outcome) => return outcome,
+    };
+    let Some(book) = w
+        .command_content_mut()
+        .and_then(|c| c.as_any_mut().downcast_mut::<Workbook>())
+    else {
+        return Outcome::failed(t!("No workbook is open"));
+    };
+    let sheet_id = match resolve_sheet_id(book, &selection, p) {
+        Ok(id) => id,
+        Err(outcome) => return outcome,
+    };
+    let Some(sheet) = book.sheet_mut(sheet_id) else {
+        return Outcome::failed(t!("No worksheet is available"));
+    };
+    if let Err(outcome) = check_sheet_operation(sheet) {
+        return outcome;
+    }
+    let Some(thread) = sheet.threads.get_mut(&addr) else {
+        return Outcome::failed(t!("This cell has no comment."));
+    };
+    thread.add(CommentEntry::new(author, now_iso8601(), text));
+    Outcome::Done
+}
+
+fn resolve_comment(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
+    let resolved = p.logical("resolved").map(|v| v.value()).unwrap_or(true);
+    let Some(selection) = w.selection().cloned() else {
+        return Outcome::failed(t!("No workbook is open"));
+    };
+    let addr = match resolve_cell(&selection, p) {
+        Ok(addr) => addr,
+        Err(outcome) => return outcome,
+    };
+    let Some(book) = w
+        .command_content_mut()
+        .and_then(|c| c.as_any_mut().downcast_mut::<Workbook>())
+    else {
+        return Outcome::failed(t!("No workbook is open"));
+    };
+    let sheet_id = match resolve_sheet_id(book, &selection, p) {
+        Ok(id) => id,
+        Err(outcome) => return outcome,
+    };
+    let Some(sheet) = book.sheet_mut(sheet_id) else {
+        return Outcome::failed(t!("No worksheet is available"));
+    };
+    if let Err(outcome) = check_sheet_operation(sheet) {
+        return outcome;
+    }
+    let Some(thread) = sheet.threads.get_mut(&addr) else {
+        return Outcome::failed(t!("This cell has no comment."));
+    };
+    if thread.entries.is_empty() {
+        return Outcome::failed(t!("This cell has no comment."));
+    }
+    for entry in &mut thread.entries {
+        entry.resolved = resolved;
+    }
+    Outcome::Done
+}
+
+fn delete_comment(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
+    let Some(selection) = w.selection().cloned() else {
+        return Outcome::failed(t!("No workbook is open"));
+    };
+    let addr = match resolve_cell(&selection, p) {
+        Ok(addr) => addr,
+        Err(outcome) => return outcome,
+    };
+    let Some(book) = w
+        .command_content_mut()
+        .and_then(|c| c.as_any_mut().downcast_mut::<Workbook>())
+    else {
+        return Outcome::failed(t!("No workbook is open"));
+    };
+    let sheet_id = match resolve_sheet_id(book, &selection, p) {
+        Ok(id) => id,
+        Err(outcome) => return outcome,
+    };
+    let Some(sheet) = book.sheet_mut(sheet_id) else {
+        return Outcome::failed(t!("No worksheet is available"));
+    };
+    if let Err(outcome) = check_sheet_operation(sheet) {
+        return outcome;
+    }
+    if sheet.threads.remove(&addr).is_none() {
+        return Outcome::failed(t!("This cell has no comment."));
+    }
+    Outcome::Done
+}
+
+fn step_comment(w: &mut dyn Workspace, forward: bool) -> Outcome {
+    let Some(selection) = w.selection().cloned() else {
+        return Outcome::failed(t!("No workbook is open"));
+    };
+    let Some(book) = w
+        .content()
+        .and_then(|c| c.as_any().downcast_ref::<Workbook>())
+    else {
+        return Outcome::failed(t!("No workbook is open"));
+    };
+    let list: Vec<(usize, String, CellAddr)> = book
+        .sheets()
+        .iter()
+        .enumerate()
+        .filter(|(_, sh)| sh.visibility() == Visibility::Visible)
+        .flat_map(|(idx, sh)| {
+            sh.threads
+                .keys()
+                .map(move |addr| (idx, sh.name().to_owned(), *addr))
+        })
+        .collect();
+    let current_idx = book
+        .sheets()
+        .iter()
+        .position(|sh| vietcell_model::sheet::name::equal(sh.name(), &selection.sheet))
+        .unwrap_or(0);
+    let here = (current_idx, selection.active_cell);
+    let target = if forward {
+        list.iter()
+            .find(|(idx, _, addr)| (*idx, *addr) > here)
+            .or_else(|| list.first())
+    } else {
+        list.iter()
+            .rev()
+            .find(|(idx, _, addr)| (*idx, *addr) < here)
+            .or_else(|| list.last())
+    };
+    let Some((_, sheet_name, addr)) = target else {
+        return Outcome::failed(t!("There are no comments in this workbook."));
+    };
+    let target_name = sheet_name.clone();
+    let target_addr = *addr;
+    match w.command_set_selection(Selection::new(target_name.clone(), target_addr)) {
+        Ok(()) => Outcome::done_with_text(format!("{target_name}!{target_addr}"), Vec::new()),
+        Err(reason) => Outcome::failed(reason),
+    }
+}
+
+fn show_comments(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
+    if w.content().is_none() {
+        return Outcome::failed(t!("No workbook is open"));
+    }
+    match parse_optional_bool(p, "on") {
+        Ok(_) => Outcome::Done,
+        Err(outcome) => outcome,
+    }
+}
+
+fn convert_to_comments(w: &mut dyn Workspace, _: &ValidatedParams) -> Outcome {
+    let Some(book) = w
+        .command_content_mut()
+        .and_then(|c| c.as_any_mut().downcast_mut::<Workbook>())
+    else {
+        return Outcome::failed(t!("No workbook is open"));
+    };
+    let sheet_ids: Vec<SheetId> = book
+        .sheets()
+        .iter()
+        .filter(|sh| !sh.notes.is_empty())
+        .map(Sheet::id)
+        .collect();
+    if sheet_ids.is_empty() {
+        return Outcome::DoneWithContext {
+            message: t!("Converted {count} notes to comments"),
+            arguments: vec![("count", "0".to_owned())],
+            warnings: Vec::new(),
+        };
+    }
+    for &id in &sheet_ids {
+        if let Some(sheet) = book.sheet(id)
+            && let Err(outcome) = check_sheet_operation(sheet)
+        {
+            return outcome;
+        }
+    }
+    let timestamp = now_iso8601();
+    let fallback_author = default_author();
+    let mut converted = 0usize;
+    for id in sheet_ids {
+        let Some(sheet) = book.sheet_mut(id) else {
+            continue;
+        };
+        let notes = std::mem::take(&mut sheet.notes);
+        for (addr, note) in notes {
+            let author = if note.author.trim().is_empty() {
+                fallback_author.clone()
+            } else {
+                note.author
+            };
+            let entry = CommentEntry::new(author, timestamp.clone(), note.text);
+            sheet
+                .threads
+                .entry(addr)
+                .or_insert_with(CommentThread::default)
+                .add(entry);
+            converted = converted.saturating_add(1);
+        }
+    }
+    Outcome::DoneWithContext {
+        message: t!("Converted {count} notes to comments"),
+        arguments: vec![("count", converted.to_string())],
+        warnings: Vec::new(),
+    }
+}
+
+fn protect_sheet(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
+    let Some(selection) = w.selection().cloned() else {
+        return Outcome::failed(t!("No workbook is open"));
+    };
+    let Some(book) = w
+        .command_content_mut()
+        .and_then(|c| c.as_any_mut().downcast_mut::<Workbook>())
+    else {
+        return Outcome::failed(t!("No workbook is open"));
+    };
+    let sheet_id = match resolve_sheet_id(book, &selection, p) {
+        Ok(id) => id,
+        Err(outcome) => return outcome,
+    };
+    let Some(sheet) = book.sheet_mut(sheet_id) else {
+        return Outcome::failed(t!("No worksheet is available"));
+    };
+    if sheet.protect_sheet {
+        return Outcome::failed(t!(
+            "The sheet is already protected. Unprotect it first."
+        ));
+    }
+    sheet.protect_sheet = true;
+    Outcome::Done
+}
+
+fn unprotect_sheet(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
+    let Some(selection) = w.selection().cloned() else {
+        return Outcome::failed(t!("No workbook is open"));
+    };
+    let Some(book) = w
+        .command_content_mut()
+        .and_then(|c| c.as_any_mut().downcast_mut::<Workbook>())
+    else {
+        return Outcome::failed(t!("No workbook is open"));
+    };
+    let sheet_id = match resolve_sheet_id(book, &selection, p) {
+        Ok(id) => id,
+        Err(outcome) => return outcome,
+    };
+    let Some(sheet) = book.sheet_mut(sheet_id) else {
+        return Outcome::failed(t!("No worksheet is available"));
+    };
+    sheet.protect_sheet = false;
+    Outcome::Done
+}
+
+fn protect_workbook(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
+    let explicit = match parse_optional_bool(p, "on") {
+        Ok(v) => v,
+        Err(outcome) => return outcome,
+    };
+    let Some(book) = w
+        .command_content_mut()
+        .and_then(|c| c.as_any_mut().downcast_mut::<Workbook>())
+    else {
+        return Outcome::failed(t!("No workbook is open"));
+    };
+    book.protect_workbook = explicit.unwrap_or(!book.protect_workbook);
+    Outcome::Done
+}
+
+fn allow_edit_ranges(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
+    let Some(selection) = w.selection().cloned() else {
+        return Outcome::failed(t!("No workbook is open"));
+    };
+    let requested_action = p.choice("action").map(|c| c.value()).unwrap_or("auto");
+    let title = p.text("title").map(|v| v.value().trim()).unwrap_or("");
+    let raw_range = p.text("range").map(|v| v.value().trim()).unwrap_or("");
+    let action = if requested_action == "auto" {
+        if !raw_range.is_empty() || !title.is_empty() {
+            "add"
+        } else {
+            "list"
+        }
+    } else {
+        requested_action
+    };
+    let Some(book) = w
+        .content()
+        .and_then(|c| c.as_any().downcast_ref::<Workbook>())
+    else {
+        return Outcome::failed(t!("No workbook is open"));
+    };
+    let sheet_id = match resolve_sheet_id(book, &selection, p) {
+        Ok(id) => id,
+        Err(outcome) => return outcome,
+    };
+    let Some(sheet) = book.sheet(sheet_id) else {
+        return Outcome::failed(t!("No worksheet is available"));
+    };
+    if matches!(action, "add" | "modify" | "delete") && sheet.protect_sheet {
+        return Outcome::failed(t!("Unprotect the sheet to change its edit ranges."));
+    }
+    match action {
+        "list" | "unlock" => Outcome::Done,
+        "add" => match resolve_ranges(&selection, p) {
+            Ok(_) => Outcome::Done,
+            Err(outcome) => outcome,
+        },
+        "modify" => {
+            if title.is_empty() {
+                return Outcome::failed(t!("Specify the range title to modify"));
+            }
+            if !raw_range.is_empty()
+                && let Err(outcome) = resolve_ranges(&selection, p)
+            {
+                return outcome;
+            }
+            Outcome::Done
+        }
+        "delete" => {
+            if title.is_empty() {
+                return Outcome::failed(t!("Specify the range title to delete"));
+            }
+            Outcome::Done
+        }
+        _ => Outcome::failed(t!("Unknown edit range action")),
+    }
+}
+
+fn lock_cell(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
+    let locked = p.logical("locked").map(|v| v.value()).unwrap_or(true);
+    let Some(selection) = w.selection().cloned() else {
+        return Outcome::failed(t!("No workbook is open"));
+    };
+    let areas = match resolve_ranges(&selection, p) {
+        Ok(a) => a,
+        Err(outcome) => return outcome,
+    };
+    let mut total: u64 = 0;
+    let mut cells = BTreeSet::new();
+    for area in &areas {
+        let rows = u64::from(area.row_count());
+        let cols = u64::from(area.column_count());
+        total = total.saturating_add(rows.saturating_mul(cols));
+        if total > MAX_LOCK_CELLS {
+            return Outcome::failed(t!("Select at most 100000 cells for this operation"));
+        }
+        for row in area.top_row()..=area.bottom_row() {
+            for col in area.left_column()..=area.right_column() {
+                if let Ok(addr) = CellAddr::new(row, col) {
+                    cells.insert(addr);
+                }
+            }
+        }
+    }
+    let Some(book) = w
+        .command_content_mut()
+        .and_then(|c| c.as_any_mut().downcast_mut::<Workbook>())
+    else {
+        return Outcome::failed(t!("No workbook is open"));
+    };
+    let sheet_id = match resolve_sheet_id(book, &selection, p) {
+        Ok(id) => id,
+        Err(outcome) => return outcome,
+    };
+    let mut updates = Vec::with_capacity(cells.len());
+    {
+        let Some(sheet) = book.sheet(sheet_id) else {
+            return Outcome::failed(t!("No worksheet is available"));
+        };
+        if let Err(outcome) = check_sheet_operation(sheet) {
+            return outcome;
+        }
+        for addr in cells {
+            let cell = match sheet.cells.get(addr).try_clone() {
+                Ok(c) => c,
+                Err(e) => return Outcome::failed(e.to_string()),
+            };
+            updates.push((addr, cell));
+        }
+    }
+    for (_, cell) in &mut updates {
+        cell.style = book
+            .styles
+            .derive(cell.style, |style| style.protection.locked = locked);
+    }
+    let Some(sheet) = book.sheet_mut(sheet_id) else {
+        return Outcome::failed(t!("No worksheet is available"));
+    };
+    match sheet.cells.write_batch(updates) {
+        Ok(_) => Outcome::Done,
+        Err(e) => Outcome::failed(e.to_string()),
+    }
+}
+
+/// Register all Review comments and protection commands.
+pub fn register(registry: &mut Registry) -> Result<(), RegistryError> {
+    type Entry = (
+        &'static str,
+        &'static str,
+        &'static [ParamSpec],
+        spec::EnablementFn,
+        Undo,
+        Recording,
+        spec::RunFn,
+    );
+    let entries: [Entry; 13] = [
+        (
+            "review.newComment",
+            t!("New comment"),
+            NEW_COMMENT_PARAMS,
+            spec::needs_document,
+            Undo::Undoable,
+            Recording::Recordable,
+            new_comment,
+        ),
+        (
+            "review.replyComment",
+            t!("Reply to comment"),
+            REPLY_COMMENT_PARAMS,
+            spec::needs_document,
+            Undo::Undoable,
+            Recording::Recordable,
+            reply_comment,
+        ),
+        (
+            "review.resolveComment",
+            t!("Resolve comment"),
+            RESOLVE_COMMENT_PARAMS,
+            spec::needs_document,
+            Undo::Undoable,
+            Recording::Recordable,
+            resolve_comment,
+        ),
+        (
+            "review.deleteComment",
+            t!("Delete comment"),
+            DELETE_COMMENT_PARAMS,
+            spec::needs_document,
+            Undo::Undoable,
+            Recording::Recordable,
+            delete_comment,
+        ),
+        (
+            "review.previousComment",
+            t!("Previous comment"),
+            &[],
+            spec::needs_document,
+            Undo::ViewOnly,
+            Recording::Recordable,
+            |w, _| step_comment(w, false),
+        ),
+        (
+            "review.nextComment",
+            t!("Next comment"),
+            &[],
+            spec::needs_document,
+            Undo::ViewOnly,
+            Recording::Recordable,
+            |w, _| step_comment(w, true),
+        ),
+        (
+            "review.showComments",
+            t!("Show comments"),
+            SHOW_COMMENTS_PARAMS,
+            spec::needs_document,
+            Undo::ViewOnly,
+            Recording::Recordable,
+            show_comments,
+        ),
+        (
+            "review.convertToComments",
+            t!("Convert to comments"),
+            &[],
+            spec::needs_document,
+            Undo::Undoable,
+            Recording::Recordable,
+            convert_to_comments,
+        ),
+        (
+            "review.protectSheet",
+            t!("Protect sheet"),
+            PROTECT_SHEET_PARAMS,
+            spec::needs_document,
+            Undo::Undoable,
+            Recording::Excluded,
+            protect_sheet,
+        ),
+        (
+            "review.unprotectSheet",
+            t!("Unprotect sheet"),
+            UNPROTECT_SHEET_PARAMS,
+            spec::needs_document,
+            Undo::Undoable,
+            Recording::Excluded,
+            unprotect_sheet,
+        ),
+        (
+            "review.protectWorkbook",
+            t!("Protect workbook"),
+            PROTECT_WORKBOOK_PARAMS,
+            spec::needs_document,
+            Undo::Undoable,
+            Recording::Excluded,
+            protect_workbook,
+        ),
+        (
+            "review.allowEditRanges",
+            t!("Allow edit ranges"),
+            ALLOW_EDIT_RANGES_PARAMS,
+            spec::needs_document,
+            Undo::Undoable,
+            Recording::Excluded,
+            allow_edit_ranges,
+        ),
+        (
+            "review.lockCell",
+            t!("Lock cells"),
+            LOCK_CELL_PARAMS,
+            spec::needs_selection,
+            Undo::Undoable,
+            Recording::Recordable,
+            lock_cell,
+        ),
+    ];
+    for (id, label, params, enabled, undo, recording, run) in entries {
+        registry.register(CommandSpec {
+            id: CommandId::new(id).map_err(|e| RegistryError::InvalidAlias {
+                reason: e.to_string(),
+            })?,
+            label,
+            description: label,
+            menu: None,
+            shortcut: None,
+            params,
+            enabled,
+            undo,
+            recording,
+            run,
+        })?;
+    }
+    Ok(())
+}

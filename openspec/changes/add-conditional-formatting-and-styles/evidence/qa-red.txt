@@ -1,0 +1,82 @@
+# QA RED Baseline Evidence — add-conditional-formatting-and-styles
+Commit: 2fa5fda2b2a71e358defe17d752a320a0b34d998
+OS: Windows (x86_64-pc-windows-msvc)
+Timestamp: 2026-12-15 00:33:59 +07:00 (2026-12-14T17:33:59Z)
+Command: cmd /c "\"C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars64.bat\" >nul && cargo test -p vietcell-engine --test cf_styles_scenarios"
+Exit code: 1
+
+--- OUTPUT ---
+   Compiling vietcell-engine v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\crates\engine)
+    Finished `test` profile [optimized] target(s) in 20.26s
+     Running tests\cf_styles_scenarios.rs (target\debug\build\vietcell-engine/b049adb177dff357\out\cf_styles_scenarios-b049adb177dff357.exe)
+
+running 13 tests
+test scenario_explicit_cell_fill_survives_table_banding ... FAILED
+test scenario_invalid_formula_rule_is_rejected_in_vietnamese ... FAILED
+test scenario_malformed_color_scale_stops_are_rejected_in_vietnamese ... FAILED
+test scenario_format_a_range_as_a_banded_table_then_restyle_it ... FAILED
+test scenario_out_of_range_rule_index_is_rejected_in_vietnamese ... FAILED
+test scenario_overlapping_table_creation_is_rejected_in_vietnamese ... FAILED
+test scenario_stop_if_true_halts_lower_priority_conditional_rules ... FAILED
+test scenario_unknown_cell_style_name_is_rejected_in_vietnamese ... FAILED
+test scenario_add_a_vietnamese_text_containment_rule_and_undo ... FAILED
+test scenario_create_and_reuse_a_custom_cell_style ... FAILED
+test scenario_reordering_rules_changes_winning_fill_without_modifying_stored_style ... FAILED
+test scenario_apply_a_built_in_style_without_overwriting_custom_number_format ... FAILED
+test scenario_color_scale_validates_stops_and_clamps_percentages ... FAILED
+
+failures:
+
+---- scenario_explicit_cell_fill_survives_table_banding stdout ----
+panicked at crates\engine\tests\cf_styles_scenarios.rs:61:17:
+internal error: entered unreachable code: command `home.formatAsTable` must be registered
+
+---- scenario_invalid_formula_rule_is_rejected_in_vietnamese stdout ----
+panicked at crates\engine\tests\cf_styles_scenarios.rs:61:17:
+internal error: entered unreachable code: command `home.conditionalFormat` must be registered
+
+---- scenario_malformed_color_scale_stops_are_rejected_in_vietnamese stdout ----
+panicked at crates\engine\tests\cf_styles_scenarios.rs:61:17:
+internal error: entered unreachable code: command `home.conditionalFormat` must be registered
+
+---- scenario_format_a_range_as_a_banded_table_then_restyle_it stdout ----
+panicked at crates\engine\tests\cf_styles_scenarios.rs:61:17:
+internal error: entered unreachable code: command `home.formatAsTable` must be registered
+
+---- scenario_out_of_range_rule_index_is_rejected_in_vietnamese stdout ----
+panicked at crates\engine\tests\cf_styles_scenarios.rs:61:17:
+internal error: entered unreachable code: command `home.conditionalFormat` must be registered
+
+---- scenario_overlapping_table_creation_is_rejected_in_vietnamese stdout ----
+panicked at crates\engine\tests\cf_styles_scenarios.rs:61:17:
+internal error: entered unreachable code: command `home.formatAsTable` must be registered
+
+---- scenario_stop_if_true_halts_lower_priority_conditional_rules stdout ----
+panicked at crates\engine\tests\cf_styles_scenarios.rs:61:17:
+internal error: entered unreachable code: command `home.conditionalFormat` must be registered
+
+---- scenario_unknown_cell_style_name_is_rejected_in_vietnamese stdout ----
+panicked at crates\engine\tests\cf_styles_scenarios.rs:61:17:
+internal error: entered unreachable code: command `home.cellStyle` must be registered
+
+---- scenario_add_a_vietnamese_text_containment_rule_and_undo stdout ----
+panicked at crates\engine\tests\cf_styles_scenarios.rs:61:17:
+internal error: entered unreachable code: command `home.conditionalFormat` must be registered
+
+---- scenario_create_and_reuse_a_custom_cell_style stdout ----
+panicked at crates\engine\tests\cf_styles_scenarios.rs:61:17:
+internal error: entered unreachable code: command `home.newCellStyle` must be registered
+
+---- scenario_reordering_rules_changes_winning_fill_without_modifying_stored_style stdout ----
+panicked at crates\engine\tests\cf_styles_scenarios.rs:61:17:
+internal error: entered unreachable code: command `home.conditionalFormat` must be registered
+
+---- scenario_apply_a_built_in_style_without_overwriting_custom_number_format stdout ----
+panicked at crates\engine\tests\cf_styles_scenarios.rs:61:17:
+internal error: entered unreachable code: command `home.cellStyle` must be registered
+
+---- scenario_color_scale_validates_stops_and_clamps_percentages stdout ----
+panicked at crates\engine\tests\cf_styles_scenarios.rs:61:17:
+internal error: entered unreachable code: command `home.conditionalFormat` must be registered
+
+test result: FAILED. 0 passed; 13 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s

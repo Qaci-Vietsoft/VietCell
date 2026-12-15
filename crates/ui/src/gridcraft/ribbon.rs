@@ -8,8 +8,11 @@ use super::{
     theme::{self, Tokens},
     widgets,
 };
-use egui::{Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
-use vietcell_engine::{Session, cmd::State};
+use egui::{Color32, Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
+use vietcell_engine::{
+    Session,
+    cmd::{ParamValue, ParamValues, State},
+};
 use vietcell_i18n::{Catalogue, t};
 
 pub const TABS: &[(&str, &str)] = &[
@@ -23,10 +26,12 @@ pub const TABS: &[(&str, &str)] = &[
     ("View", t!("View")),
     ("Automate", t!("Automate")),
 ];
+
 pub struct RibbonState {
     pub tab: &'static str,
     pub collapsed: bool,
 }
+
 impl Default for RibbonState {
     fn default() -> Self {
         Self {
@@ -35,10 +40,13 @@ impl Default for RibbonState {
         }
     }
 }
+
 pub enum Action {
     Run(&'static str),
+    RunWith(&'static str, ParamValues),
     Configure(&'static str),
 }
+
 struct Control {
     group: &'static str,
     id: &'static str,
@@ -46,6 +54,7 @@ struct Control {
     icon: Icon,
     big: bool,
 }
+
 macro_rules! control {
     ($group:expr,$id:literal,$label:expr,$icon:ident) => {
         Control {
@@ -66,6 +75,7 @@ macro_rules! control {
         }
     };
 }
+
 // The grouping and command/icon pairings follow GridCraft's ribbon modules. Missing engine
 // commands remain visible but disabled; they are never registered as successful placeholders.
 const HOME: &[Control] = &[
@@ -133,7 +143,7 @@ const HOME: &[Control] = &[
     ),
     control!(
         t!("Styles"),
-        "home.conditionalFormatting",
+        "home.conditionalFormat",
         t!("Conditional formatting"),
         CondFormat,
         large
@@ -167,129 +177,14 @@ const HOME: &[Control] = &[
     control!(t!("Editing"), "edit.replace", t!("Replace"), Find),
     control!(t!("Editing"), "edit.fill", t!("Fill series"), FillDown),
 ];
-const INSERT: &[Control] = &[
-    control!(
-        t!("Tables"),
-        "insert.pivotTable",
-        t!("Pivot table"),
-        PivotTable,
-        large
-    ),
-    control!(t!("Tables"), "insert.table", t!("Table"), Table, large),
-    control!(
-        t!("Illustrations"),
-        "insert.picture",
-        t!("Picture"),
-        Picture,
-        large
-    ),
-    control!(
-        t!("Illustrations"),
-        "insert.shapes",
-        t!("Shapes"),
-        Shapes,
-        large
-    ),
-    control!(t!("Charts"), "insert.chart", t!("Chart"), Chart, large),
-    control!(t!("Charts"), "insert.sparkline", t!("Sparkline"), ChartLine),
-    control!(t!("Links and notes"), "insert.hyperlink", t!("Link"), Link),
-    control!(t!("Links and notes"), "insert.note", t!("Edit note"), Note),
-    control!(
-        t!("Links and notes"),
-        "insert.removeNote",
-        t!("Remove note"),
-        Note
-    ),
-    control!(
-        t!("Links and notes"),
-        "insert.removeHyperlink",
-        t!("Remove link"),
-        Link
-    ),
-    control!(
-        t!("Links and notes"),
-        "review.comment",
-        t!("Comment"),
-        Comment
-    ),
-    control!(t!("Text"), "insert.textBox", t!("Text box"), TextBox),
-    control!(t!("Text"), "insert.equation", t!("Equation"), Equation),
-    control!(t!("Text"), "insert.symbol", t!("Insert symbol"), Symbol),
-    control!(t!("Controls"), "insert.checkbox", t!("Checkbox"), Check),
-];
+
 const DRAW: &[Control] = &[
     control!(t!("Drawing"), "draw.pen", t!("Pen"), Pen, large),
-    control!(t!("Drawing"), "insert.shapes", t!("Shapes"), Shapes, large),
+    control!(t!("Drawing"), "object.insertShape", t!("Shapes"), Shapes, large),
 ];
-const PAGE: &[Control] = &[
-    control!(
-        t!("Page setup"),
-        "page.setup",
-        t!("Page setup"),
-        PageLayout,
-        large
-    ),
-    control!(
-        t!("Page setup"),
-        "page.orientation",
-        t!("Orientation"),
-        PageLayout,
-        large
-    ),
-    control!(t!("Page setup"), "page.margins", t!("Margins"), PageLayout),
-    control!(t!("Page setup"), "page.printArea", t!("Print area"), Print),
-    control!(
-        t!("Page setup"),
-        "page.breaks",
-        t!("Page breaks"),
-        PageBreak
-    ),
-];
-const FORMULAS: &[Control] = &[
-    control!(
-        t!("Calculation"),
-        "formula.calculationMode",
-        t!("Calculation mode"),
-        Calc
-    ),
-    control!(
-        t!("Functions"),
-        "formula.insertFunction",
-        t!("Insert function"),
-        Function,
-        large
-    ),
-    control!(t!("Functions"), "home.autoSum", t!("Auto sum"), Sum, large),
-    control!(
-        t!("Names"),
-        "formula.defineName",
-        t!("Defined names"),
-        Book,
-        large
-    ),
-    control!(
-        t!("Calculation"),
-        "formula.recalculate",
-        t!("Recalculate workbook"),
-        Calc,
-        large
-    ),
-    control!(
-        t!("Names"),
-        "formula.deleteName",
-        t!("Delete defined name"),
-        Book
-    ),
-    control!(
-        t!("Auditing"),
-        "formulas.tracePrecedents",
-        t!("Trace references"),
-        Trace,
-        large
-    ),
-];
+
 const DATA: &[Control] = &[
-    control!(t!("Import"), "file.open", t!("Import CSV"), Folder, large),
+    control!(t!("Import"), "file.importCsv", t!("Import CSV"), Folder, large),
     control!(
         t!("Sort and filter"),
         "data.sort",
@@ -305,16 +200,41 @@ const DATA: &[Control] = &[
         large
     ),
     control!(
+        t!("Sort and filter"),
+        "data.clearFilter",
+        t!("Clear"),
+        Eraser
+    ),
+    control!(t!("Sort and filter"), "data.reapply", t!("Reapply"), Redo),
+    control!(
         t!("Data tools"),
         "data.textToColumns",
         t!("Split text"),
-        Table
+        TextColumns
+    ),
+    control!(
+        t!("Data tools"),
+        "data.flashFill",
+        t!("Flash Fill"),
+        FillDown
     ),
     control!(
         t!("Data tools"),
         "data.removeDuplicates",
         t!("Remove duplicates"),
+        Duplicates
+    ),
+    control!(
+        t!("Data tools"),
+        "data.trimWhitespace",
+        t!("Trim whitespace"),
         Eraser
+    ),
+    control!(
+        t!("Data tools"),
+        "data.columnStats",
+        t!("Column stats"),
+        Calc
     ),
     control!(
         t!("Data tools"),
@@ -322,9 +242,25 @@ const DATA: &[Control] = &[
         t!("Data validation"),
         Validation
     ),
+    control!(
+        t!("Forecast"),
+        "whatif.goalSeek",
+        t!("Goal Seek"),
+        Calc,
+        large
+    ),
+    control!(
+        t!("Forecast"),
+        "analysis.forecastSheet",
+        t!("Forecast Sheet"),
+        ChartLine,
+        large
+    ),
     control!(t!("Outline"), "data.group", t!("Group"), Group),
+    control!(t!("Outline"), "data.ungroup", t!("Ungroup"), Ungroup),
     control!(t!("Outline"), "data.subtotal", t!("Subtotal"), Subtotal),
 ];
+
 const REVIEW: &[Control] = &[
     control!(
         t!("Review"),
@@ -335,12 +271,27 @@ const REVIEW: &[Control] = &[
     ),
     control!(
         t!("Review"),
+        "review.workbookStatistics",
+        t!("Workbook Statistics"),
+        Calc,
+        large
+    ),
+    control!(
+        t!("Review"),
+        "review.checkAccessibility",
+        t!("Check Accessibility"),
+        Validation,
+        large
+    ),
+    control!(
+        t!("Review"),
         "review.translate",
         t!("Translate"),
         Spell,
         large
     ),
-    control!(t!("Notes"), "review.comment", t!("Comment"), Comment, large),
+    control!(t!("Notes"), "review.newComment", t!("Comment"), Comment, large),
+    control!(t!("Notes"), "insert.note", t!("Edit note"), Note, large),
     control!(
         t!("Protection"),
         "review.protectSheet",
@@ -348,9 +299,24 @@ const REVIEW: &[Control] = &[
         Lock,
         large
     ),
+    control!(
+        t!("Protection"),
+        "review.protectWorkbook",
+        t!("Protect workbook"),
+        Book,
+        large
+    ),
 ];
+
 const VIEW: &[Control] = &[
     control!(t!("Views"), "view.normal", t!("Normal view"), Normal, large),
+    control!(
+        t!("Views"),
+        "view.pageBreakPreview",
+        t!("Page Break Preview"),
+        PageBreak,
+        large
+    ),
     control!(
         t!("Views"),
         "view.pageLayout",
@@ -358,13 +324,34 @@ const VIEW: &[Control] = &[
         PageLayout,
         large
     ),
+    control!(t!("Show"), "view.gridlines", t!("Gridlines"), Gridlines),
+    control!(t!("Show"), "view.headings", t!("Headings"), Table),
+    control!(t!("Zoom"), "view.zoom", t!("Zoom"), Zoom, large),
+    control!(t!("Zoom"), "view.zoom100", "100%", Search, large),
     control!(
-        t!("View tools"),
+        t!("Window"),
         "view.freezePanes",
         t!("Freeze panes"),
         Freeze
     ),
-    control!(t!("View tools"), "view.zoom", t!("Zoom"), Search),
+    control!(
+        t!("Window"),
+        "view.freezeTopRow",
+        t!("Freeze Top Row"),
+        Freeze
+    ),
+    control!(
+        t!("Window"),
+        "view.freezeFirstColumn",
+        t!("Freeze First Column"),
+        Freeze
+    ),
+    control!(
+        t!("Window"),
+        "view.unfreezePanes",
+        t!("Unfreeze Panes"),
+        Freeze
+    ),
     control!(t!("Sheets"), "sheet.move", t!("Reorder sheets"), Sheet),
     control!(
         t!("Sheets"),
@@ -379,6 +366,7 @@ const VIEW: &[Control] = &[
         Fill
     ),
 ];
+
 const AUTOMATE: &[Control] = &[
     control!(
         t!("Automation"),
@@ -402,12 +390,10 @@ const AUTOMATE: &[Control] = &[
         large
     ),
 ];
+
 fn controls(tab: &str) -> &'static [Control] {
     match tab {
-        "Insert" => INSERT,
         "Draw" => DRAW,
-        "PageLayout" => PAGE,
-        "Formulas" => FORMULAS,
         "Data" => DATA,
         "Review" => REVIEW,
         "View" => VIEW,
@@ -424,103 +410,134 @@ pub fn show(
 ) -> Option<Action> {
     let t = Tokens::get(ui.ctx());
     let mut action = None;
-    ui.horizontal(|ui| {
-        if ui.button(t!(cat, "File")).clicked() {
-            state.tab = "File";
-            state.collapsed = false;
-        }
-        egui::ScrollArea::horizontal()
-            .id_salt("ribbon-tabs")
-            .max_width((ui.available_width() - 36.0).max(100.0))
-            .max_height(32.0)
-            .show(ui, |ui| {
-                ui.horizontal(|ui| {
-                    for (tab, key) in TABS {
-                        let active = state.tab == *tab;
-                        let label = cat.translate(key);
-                        let font = theme::ui_font(13.5);
-                        let tw = ui
-                            .painter()
-                            .layout_no_wrap(label.to_owned(), font.clone(), t.text)
-                            .size()
-                            .x;
-                        let response = ui.add(
-                            egui::Button::new(
-                                egui::RichText::new(label)
-                                    .color(if active { t.text } else { t.text_dim })
-                                    .font(if active {
-                                        theme::ui_bold(13.5)
-                                    } else {
-                                        font.clone()
-                                    }),
-                            )
-                            .frame(false)
-                            .min_size(vec2(tw + 22.0, 30.0)),
-                        );
-                        let r = response.rect;
-                        if response.hovered() && !active {
-                            ui.painter()
-                                .rect_filled(r.shrink2(vec2(2.0, 4.0)), 5.0, t.hover);
-                        }
-                        if active {
-                            let underline = Rect::from_center_size(
-                                pos2(r.center().x, r.bottom() - 3.0),
-                                vec2(tw.clamp(20.0, 40.0), 3.0),
-                            );
-                            ui.painter().rect_filled(underline, 1.5, t.accent);
-                        }
-                        response.widget_info(|| {
-                            egui::WidgetInfo::selected(egui::Role::Tab, true, active, label)
-                        });
-                        ui.ctx()
-                            .accesskit_node_builder(response.id, |node| node.set_selected(active));
-                        if response.clicked() {
-                            state.tab = tab;
-                            state.collapsed = false;
-                        }
-                        if response.double_clicked() {
-                            state.collapsed = !state.collapsed;
-                        }
-                    }
-                });
-            });
-        let label = if state.collapsed {
-            t!(cat, "Expand ribbon")
-        } else {
-            t!(cat, "Collapse ribbon")
-        };
-        let (rect, response) = ui.allocate_exact_size(vec2(28.0, 30.0), Sense::click());
-        super::icons::paint(
-            ui.painter(),
-            Rect::from_center_size(rect.center(), vec2(16.0, 16.0)),
-            if state.collapsed {
-                Icon::Chevron
+    let tabs_rect = Rect::from_min_size(ui.cursor().min, vec2(ui.available_width(), 30.0));
+    ui.scope_builder(egui::UiBuilder::new().max_rect(tabs_rect), |ui| {
+        ui.spacing_mut().item_spacing = vec2(2.0, 0.0);
+        ui.horizontal_centered(|ui| {
+            let file_active = state.tab == "File";
+            let file_label = t!(cat, "File");
+            let file_font = theme::ui_bold(13.0);
+            let fw = ui
+                .painter()
+                .layout_no_wrap(file_label.to_owned(), file_font.clone(), t.text)
+                .size()
+                .x;
+            let (file_rect, file_resp) =
+                ui.allocate_exact_size(vec2((fw + 20.0).max(48.0), 24.0), Sense::click());
+            let file_fill = if file_active {
+                t.accent
+            } else if file_resp.hovered() {
+                t.hover
             } else {
-                Icon::ChevronUp
-            },
-            t.text,
-        );
-        response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
-        if response.on_hover_text(label).clicked() {
-            state.collapsed = !state.collapsed;
-        }
+                t.ribbon
+            };
+            ui.painter().rect_filled(file_rect, 5.0, file_fill);
+            ui.painter().rect_stroke(
+                file_rect,
+                5.0,
+                Stroke::new(1.0, if file_active { t.accent } else { t.ribbon_border }),
+                StrokeKind::Inside,
+            );
+            ui.painter().text(
+                file_rect.center(),
+                egui::Align2::CENTER_CENTER,
+                file_label,
+                file_font,
+                if file_active { Color32::WHITE } else { t.text },
+            );
+            if file_resp.clicked() {
+                state.tab = "File";
+                state.collapsed = false;
+            }
+            ui.add_space(4.0);
+            for (tab, key) in TABS {
+                let active = state.tab == *tab;
+                let label = cat.translate(key);
+                let font = theme::ui_font(13.0);
+                let tw = ui
+                    .painter()
+                    .layout_no_wrap(label.to_owned(), font.clone(), t.text)
+                    .size()
+                    .x;
+                let (r, response) = ui.allocate_exact_size(vec2(tw + 18.0, 28.0), Sense::click());
+                if active {
+                    ui.painter()
+                        .rect_filled(r.shrink2(vec2(1.0, 3.0)), 5.0, t.hover);
+                    let underline = Rect::from_center_size(
+                        pos2(r.center().x, r.bottom() - 2.5),
+                        vec2(tw.clamp(18.0, 36.0), 2.5),
+                    );
+                    ui.painter().rect_filled(underline, 1.5, t.accent);
+                } else if response.hovered() {
+                    ui.painter()
+                        .rect_filled(r.shrink2(vec2(1.0, 3.0)), 5.0, t.hover);
+                }
+                ui.painter().text(
+                    r.center(),
+                    egui::Align2::CENTER_CENTER,
+                    label,
+                    if active { theme::ui_bold(13.0) } else { font },
+                    if active { t.text } else { t.text_dim },
+                );
+                response.widget_info(|| {
+                    egui::WidgetInfo::selected(egui::Role::Tab, true, active, label)
+                });
+                ui.ctx()
+                    .accesskit_node_builder(response.id, |node| node.set_selected(active));
+                if response.clicked() {
+                    state.tab = tab;
+                    state.collapsed = false;
+                }
+                if response.double_clicked() {
+                    state.collapsed = !state.collapsed;
+                }
+            }
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                let label = if state.collapsed {
+                    t!(cat, "Expand ribbon")
+                } else {
+                    t!(cat, "Collapse ribbon")
+                };
+                let (rect, response) = ui.allocate_exact_size(vec2(26.0, 26.0), Sense::click());
+                if response.hovered() {
+                    ui.painter().rect_filled(rect, 4.0, t.hover);
+                }
+                icons::paint(
+                    ui.painter(),
+                    Rect::from_center_size(rect.center(), vec2(15.0, 15.0)),
+                    if state.collapsed {
+                        Icon::Chevron
+                    } else {
+                        Icon::ChevronUp
+                    },
+                    t.text,
+                );
+                response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
+                if response.on_hover_text(label).clicked() {
+                    state.collapsed = !state.collapsed;
+                }
+            });
+        });
     });
+    ui.advance_cursor_after_rect(tabs_rect);
     if state.collapsed {
         return None;
     }
     let left = ui.cursor().min.x;
     let screen = ui.ctx().content_rect();
     let fits = (screen.right() - left - (left - screen.left()).max(0.0)).max(0.0);
-    let card = Rect::from_min_size(ui.cursor().min, vec2(ui.available_width().min(fits), 106.0));
-    ui.painter().rect_filled(card, 10.0, t.ribbon);
+    let card = Rect::from_min_size(ui.cursor().min, vec2(ui.available_width().min(fits), 98.0));
+    ui.painter().rect_filled(card, 8.0, t.ribbon);
     ui.painter().rect_stroke(
         card,
-        10.0,
+        8.0,
         Stroke::new(1.0, t.ribbon_border),
         StrokeKind::Inside,
     );
-    let inner = card.shrink2(vec2(10.0, 6.0));
+    let inner = card.shrink2(vec2(8.0, 4.0));
     ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
+        ui.spacing_mut().item_spacing = vec2(3.0, 2.0);
+        ui.spacing_mut().button_padding = vec2(5.0, 2.0);
         let mut area = egui::ScrollArea::horizontal().id_salt(("ribbon-groups", state.tab));
         if let Some((frame, x)) = ui
             .ctx()
@@ -530,113 +547,18 @@ pub fn show(
             area = area.horizontal_scroll_offset(x);
         }
         let scroll = area.show(ui, |ui| {
-            ui.horizontal_top(|ui| {
-                if state.tab == "File" {
-                    for (id, label, icon) in [
-                        ("file.new", t!("Create workbook"), Icon::Sheet),
-                        ("file.fromTemplate", t!("New from template"), Icon::Sheet),
-                        ("file.open", t!("Open file"), Icon::Folder),
-                        ("file.save", t!("Save file"), Icon::Save),
-                        ("file.saveAs", t!("Save workbook as"), Icon::Save),
-                        ("data.setLocale", t!("Spreadsheet settings"), Icon::Format),
-                        ("file.formats", t!("Supported file formats"), Icon::Folder),
-                        ("print.preview", t!("Print preview"), Icon::Print),
-                        ("print.printers", t!("List system printers"), Icon::Print),
-                        ("print.submit", t!("Print"), Icon::Print),
-                        ("file.exportPdf", t!("Export PDF"), Icon::Paper),
-                        ("file.exportCsv", t!("Export CSV or TSV"), Icon::Paper),
-                        (
-                            "file.exportOds",
-                            t!("Export active sheet as ODS"),
-                            Icon::Sheet,
-                        ),
-                        (
-                            "file.recoveryRecord",
-                            t!("Record recovery copy"),
-                            Icon::Save,
-                        ),
-                        (
-                            "file.recoveryList",
-                            t!("Recover unsaved work"),
-                            Icon::Folder,
-                        ),
-                    ] {
-                        let enabled = session
-                            .registry()
-                            .find(id)
-                            .is_some_and(|s| (s.enabled)(state_of(session)).is_yes());
-                        if ui
-                            .add_enabled_ui(enabled, |ui| {
-                                widgets::big_button(
-                                    ui,
-                                    icon,
-                                    cat.translate(label),
-                                    cat.translate(label),
-                                    false,
-                                )
-                            })
-                            .inner
-                            .clicked()
-                        {
-                            action = Some(Action::Run(id));
-                        }
-                    }
-                } else {
-                    let list = controls(state.tab);
-                    let mut at = 0;
-                    while let Some(first) = list.get(at) {
-                        let group = first.group;
-                        let end = list
-                            .iter()
-                            .skip(at)
-                            .take_while(|c| c.group == group)
-                            .count()
-                            + at;
-                        let items = list.get(at..end).unwrap_or_default();
-                        ui.vertical(|ui| {
-                            ui.set_min_height(78.0);
-                            if state.tab == "Home" && group == "Font" {
-                                draw_font_group(ui, items, session, cat, &mut action);
-                            } else {
-                                ui.horizontal_top(|ui| {
-                                    for control in items.iter().filter(|c| c.big) {
-                                        if let Some(clicked) =
-                                            draw_control(ui, control, session, cat)
-                                        {
-                                            action = Some(clicked);
-                                        }
-                                    }
-                                    let small: Vec<_> = items.iter().filter(|c| !c.big).collect();
-                                    for chunk in small.chunks(3) {
-                                        ui.vertical(|ui| {
-                                            for control in chunk {
-                                                if let Some(clicked) =
-                                                    draw_control(ui, control, session, cat)
-                                                {
-                                                    action = Some(clicked);
-                                                }
-                                            }
-                                        });
-                                    }
-                                });
-                            }
-                            ui.label(
-                                egui::RichText::new(cat.translate(group))
-                                    .size(11.0)
-                                    .color(t.text_dim),
-                            );
-                        });
-                        let (rect, _) = ui.allocate_exact_size(vec2(10.0, 82.0), Sense::hover());
-                        ui.painter().line_segment(
-                            [
-                                pos2(rect.center().x, rect.top() + 4.0),
-                                pos2(rect.center().x, rect.bottom() - 4.0),
-                            ],
-                            Stroke::new(1.0, t.separator),
-                        );
-                        at = end;
-                    }
-                }
+            ui.spacing_mut().item_spacing = vec2(3.0, 2.0);
+            ui.spacing_mut().button_padding = vec2(5.0, 2.0);
+            ui.horizontal_top(|ui| match state.tab {
+                "File" => draw_file_tab(ui, session, cat, &mut action),
+                "Home" => draw_home_tab(ui, session, cat, &mut action),
+                "Insert" => draw_insert_tab(ui, session, cat, &mut action),
+                "PageLayout" => draw_page_layout_tab(ui, session, cat, &mut action),
+                "Formulas" => draw_formulas_tab(ui, session, cat, &mut action),
+                "Data" => draw_data_tab(ui, session, cat, &mut action),
+                "Review" => draw_review_tab(ui, session, cat, &mut action),
+                "View" => draw_view_tab(ui, session, cat, &mut action),
+                tab => draw_control_tabs(ui, tab, session, cat, &mut action),
             });
         });
         scroll_arrows(ui, &t, state.tab, scroll, cat);
@@ -644,6 +566,7 @@ pub fn show(
     ui.advance_cursor_after_rect(card);
     action
 }
+
 fn state_of(session: &Session) -> State {
     session
         .active_document()
@@ -655,6 +578,2118 @@ fn state_of(session: &Session) -> State {
             selected_cells: d.selection().selected_cells(),
         })
 }
+
+fn is_enabled(session: &Session, id: &str) -> bool {
+    let state = state_of(session);
+    session
+        .registry()
+        .find(id)
+        .is_some_and(|s| (s.enabled)(state).is_yes())
+}
+
+fn trigger_command(session: &Session, id: &'static str) -> Action {
+    if session
+        .registry()
+        .find(id)
+        .is_some_and(|s| s.params.iter().any(|p| p.is_required()))
+    {
+        Action::Configure(id)
+    } else {
+        Action::Run(id)
+    }
+}
+
+/// The active cell's row number and column letters, e.g. `(3, "B")` for `B3`.
+fn active_row_and_column(session: &Session) -> Option<(String, String)> {
+    let doc = session.active_document()?;
+    let a1 = doc.selection().active_cell.to_string();
+    let letters: String = a1.chars().take_while(|c| c.is_ascii_alphabetic()).collect();
+    let digits: String = a1.chars().skip_while(|c| c.is_ascii_alphabetic()).collect();
+    if letters.is_empty() || digits.is_empty() {
+        None
+    } else {
+        Some((digits, letters))
+    }
+}
+
+fn active_sheet_name(session: &Session) -> Option<String> {
+    Some(session.active_document()?.selection().sheet.clone())
+}
+
+fn active_selection_range(session: &Session) -> Option<String> {
+    let doc = session.active_document()?;
+    let sel = doc.selection();
+    Some(
+        sel.areas
+            .first()
+            .map_or_else(|| sel.active_cell.to_string(), ToString::to_string),
+    )
+}
+
+fn draw_group(
+    ui: &mut Ui,
+    group_label: &str,
+    is_last: bool,
+    cat: &Catalogue,
+    body: impl FnOnce(&mut Ui),
+) {
+    let t = Tokens::get(ui.ctx());
+    let group_resp = ui.vertical(|ui| {
+        ui.spacing_mut().item_spacing = vec2(3.0, 2.0);
+        ui.horizontal_top(|ui| {
+            ui.set_min_height(73.0);
+            body(ui);
+        });
+        ui.allocate_exact_size(vec2(1.0, 14.0), Sense::hover());
+    });
+    let grect = group_resp.response.rect;
+    ui.painter().text(
+        pos2(grect.center().x, grect.bottom() - 6.0),
+        egui::Align2::CENTER_CENTER,
+        cat.translate(group_label),
+        theme::ui_font(10.5),
+        t.text_dim,
+    );
+    if !is_last {
+        let (rect, _) = ui.allocate_exact_size(vec2(8.0, 86.0), Sense::hover());
+        ui.painter().line_segment(
+            [
+                pos2(rect.center().x, rect.top() + 4.0),
+                pos2(rect.center().x, rect.bottom() - 4.0),
+            ],
+            Stroke::new(1.0, t.separator),
+        );
+    }
+}
+
+fn draw_file_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut Option<Action>) {
+    for (id, label, icon) in [
+        ("file.new", t!("Create workbook"), Icon::Sheet),
+        ("file.fromTemplate", t!("New from template"), Icon::Sheet),
+        ("file.open", t!("Open file"), Icon::Folder),
+        ("file.save", t!("Save file"), Icon::Save),
+        ("file.saveAs", t!("Save workbook as"), Icon::Save),
+        ("data.setLocale", t!("Spreadsheet settings"), Icon::Format),
+        ("file.formats", t!("Supported file formats"), Icon::Folder),
+        ("print.preview", t!("Print preview"), Icon::Print),
+        ("print.printers", t!("List system printers"), Icon::Print),
+        ("print.submit", t!("Print"), Icon::Print),
+        ("file.exportPdf", t!("Export PDF"), Icon::Paper),
+        ("file.exportCsv", t!("Export CSV or TSV"), Icon::Paper),
+        (
+            "file.exportOds",
+            t!("Export active sheet as ODS"),
+            Icon::Sheet,
+        ),
+        (
+            "file.recoveryRecord",
+            t!("Record recovery copy"),
+            Icon::Save,
+        ),
+        (
+            "file.recoveryList",
+            t!("Recover unsaved work"),
+            Icon::Folder,
+        ),
+    ] {
+        let enabled = is_enabled(session, id);
+        if ui
+            .add_enabled_ui(enabled, |ui| {
+                widgets::big_button(
+                    ui,
+                    icon,
+                    cat.translate(label),
+                    cat.translate(label),
+                    false,
+                )
+            })
+            .inner
+            .clicked()
+        {
+            *action = Some(Action::Run(id));
+        }
+    }
+}
+
+fn draw_control_tabs(
+    ui: &mut Ui,
+    tab: &str,
+    session: &Session,
+    cat: &Catalogue,
+    action: &mut Option<Action>,
+) {
+    let list = controls(tab);
+    let mut at = 0;
+    while let Some(first) = list.get(at) {
+        let group = first.group;
+        let end = list
+            .iter()
+            .skip(at)
+            .take_while(|c| c.group == group)
+            .count()
+            + at;
+        let items = list.get(at..end).unwrap_or_default();
+        let is_last = end >= list.len();
+        draw_group(ui, group, is_last, cat, |ui| {
+            if tab == "Home" && group == "Font" {
+                draw_font_group(ui, session, cat, action);
+            } else {
+                ui.horizontal_top(|ui| {
+                    for control in items.iter().filter(|c| c.big) {
+                        if let Some(clicked) = draw_control(ui, control, session, cat) {
+                            *action = Some(clicked);
+                        }
+                    }
+                    let small: Vec<_> = items.iter().filter(|c| !c.big).collect();
+                    for chunk in small.chunks(3) {
+                        ui.vertical(|ui| {
+                            for control in chunk {
+                                if let Some(clicked) = draw_control(ui, control, session, cat) {
+                                    *action = Some(clicked);
+                                }
+                            }
+                        });
+                    }
+                });
+            }
+        });
+        at = end;
+    }
+}
+
+struct Ctx<'a> {
+    session: &'a Session,
+    cat: &'a Catalogue,
+    action: &'a mut Option<Action>,
+}
+
+fn draw_cmd_big(
+    ui: &mut Ui,
+    ctx: &mut Ctx<'_>,
+    id: &'static str,
+    icon: Icon,
+    label: &str,
+    dropdown: bool,
+) -> egui::Response {
+    let enabled = is_enabled(ctx.session, id);
+    let translated = ctx.cat.translate(label);
+    let tip = if enabled {
+        translated
+    } else {
+        t!(ctx.cat, "Not available in this build")
+    };
+    let resp = ui
+        .add_enabled_ui(enabled, |ui| {
+            widgets::big_button(ui, icon, translated, tip, dropdown)
+        })
+        .inner;
+    if !dropdown && resp.clicked() {
+        *ctx.action = Some(trigger_command(ctx.session, id));
+    }
+    resp
+}
+
+fn draw_cmd_small(
+    ui: &mut Ui,
+    ctx: &mut Ctx<'_>,
+    id: &'static str,
+    icon: Icon,
+    label: &str,
+    dropdown: bool,
+) -> egui::Response {
+    let enabled = is_enabled(ctx.session, id);
+    let translated = if label.is_empty() {
+        ""
+    } else {
+        ctx.cat.translate(label)
+    };
+    let tip = if enabled {
+        if translated.is_empty() {
+            id
+        } else {
+            translated
+        }
+    } else {
+        t!(ctx.cat, "Not available in this build")
+    };
+    let resp = ui
+        .add_enabled_ui(enabled, |ui| {
+            widgets::small_button(ui, icon, translated, tip, dropdown)
+        })
+        .inner;
+    if !dropdown && resp.clicked() {
+        *ctx.action = Some(trigger_command(ctx.session, id));
+    }
+    resp
+}
+
+fn draw_insert_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut Option<Action>) {
+    let mut ctx = Ctx {
+        session,
+        cat,
+        action,
+    };
+    // Tables
+    draw_group(ui, t!("Tables"), false, cat, |ui| {
+        ui.horizontal_top(|ui| {
+            let pt_enabled = is_enabled(ctx.session, "pivot.create");
+            let pt_resp = ui
+                .add_enabled_ui(pt_enabled, |ui| {
+                    widgets::big_button(
+                        ui,
+                        Icon::PivotTable,
+                        cat.translate(t!("Pivot table")),
+                        cat.translate(t!("Pivot table")),
+                        true,
+                    )
+                })
+                .inner;
+            egui::Popup::menu(&pt_resp).show(|ui| {
+                if ui.button("Tạo nhanh từ vùng chọn").clicked() {
+                    if let Some(doc) = ctx.session.active_document()
+                        && let Some(area) = doc.selection().areas.first()
+                        && let Some(book) = doc
+                            .content()
+                            .as_any()
+                            .downcast_ref::<vietcell_model::Workbook>()
+                        && let Some(sheet) = book.sheet_named(&doc.selection().sheet)
+                    {
+                        let r0 = area.top_row();
+                        let c0 = area.left_column();
+                        let c1 = area.right_column();
+                        let row_field = vietcell_core::addr::CellAddr::new(r0, c0)
+                            .ok()
+                            .map(|a| vietcell_model::display::plain(sheet.cells.get(a).cached_value()))
+                            .filter(|s| !s.is_empty())
+                            .unwrap_or_else(|| "Cột1".to_owned());
+                        let val_field = vietcell_core::addr::CellAddr::new(r0, c1)
+                            .ok()
+                            .map(|a| vietcell_model::display::plain(sheet.cells.get(a).cached_value()))
+                            .filter(|s| !s.is_empty())
+                            .unwrap_or_else(|| row_field.clone());
+                        if let Ok(dest) = vietcell_core::addr::CellAddr::new(
+                            r0,
+                            c1.saturating_add(2),
+                        ) {
+                            *ctx.action = Some(Action::RunWith(
+                                "pivot.create",
+                                ParamValues::new()
+                                    .with("source", ParamValue::Text(area.to_string()))
+                                    .with("destination", ParamValue::Cell(dest))
+                                    .with("rows", ParamValue::Text(row_field))
+                                    .with("values", ParamValue::Text(val_field)),
+                            ));
+                        } else {
+                            *ctx.action = Some(Action::Configure("pivot.create"));
+                        }
+                    } else {
+                        *ctx.action = Some(Action::Configure("pivot.create"));
+                    }
+                    ui.close();
+                }
+                if ui.button("Tuỳ chỉnh...").clicked() {
+                    *ctx.action = Some(Action::Configure("pivot.create"));
+                    ui.close();
+                }
+            });
+            let rec_enabled = is_enabled(ctx.session, "pivot.recommend");
+            let rec_resp = ui
+                .add_enabled_ui(rec_enabled, |ui| {
+                    widgets::big_button(
+                        ui,
+                        Icon::PivotTable,
+                        cat.translate(t!("Recommended\nPivotTables")),
+                        cat.translate(t!("Recommended\nPivotTables")),
+                        false,
+                    )
+                })
+                .inner;
+            if rec_resp.clicked() {
+                if let Some(range) = active_selection_range(ctx.session) {
+                    *ctx.action = Some(Action::RunWith(
+                        "pivot.recommend",
+                        ParamValues::new().with("source", ParamValue::Text(range)),
+                    ));
+                } else {
+                    *ctx.action = Some(Action::Configure("pivot.recommend"));
+                }
+            }
+            draw_cmd_big(ui, &mut ctx, "insert.table", Icon::Table, t!("Table"), false);
+        });
+    });
+
+    // Illustrations
+    draw_group(ui, t!("Illustrations"), false, cat, |ui| {
+        ui.horizontal_top(|ui| {
+            draw_cmd_big(
+                ui,
+                &mut ctx,
+                "object.insertImage",
+                Icon::Picture,
+                t!("Picture"),
+                false,
+            );
+            let shape_resp = draw_cmd_big(
+                ui,
+                &mut ctx,
+                "object.insertShape",
+                Icon::Shapes,
+                t!("Shapes"),
+                true,
+            );
+            egui::Popup::menu(&shape_resp).show(|ui| {
+                for (label, kind) in [
+                    (t!("Rectangle"), "rectangle"),
+                    (t!("Rounded Rectangle"), "roundedRectangle"),
+                    (t!("Oval"), "ellipse"),
+                    (t!("Triangle"), "triangle"),
+                    (t!("Line"), "line"),
+                    (t!("Arrow"), "arrow"),
+                    (t!("Diamond"), "diamond"),
+                    (t!("Star"), "star"),
+                ] {
+                    if ui.button(cat.translate(label)).clicked() {
+                        *ctx.action = Some(Action::RunWith(
+                            "object.insertShape",
+                            ParamValues::new().with("kind", ParamValue::Text(kind.to_owned())),
+                        ));
+                        ui.close();
+                    }
+                }
+            });
+            ui.vertical(|ui| {
+                let icon_enabled = is_enabled(ctx.session, "object.insertIcon");
+                let icon_resp = ui
+                    .add_enabled_ui(icon_enabled, |ui| {
+                        widgets::small_button(ui, Icon::Theme, cat.translate(t!("Icons")), cat.translate(t!("Icons")), true)
+                    })
+                    .inner;
+                egui::Popup::menu(&icon_resp).show(|ui| {
+                    ui.set_width(210.0);
+                    egui::Grid::new("insert_icon_grid").show(ui, |ui| {
+                        for (idx, (name, ic)) in icons::LIBRARY.iter().enumerate() {
+                            let (r, resp) = ui.allocate_exact_size(vec2(30.0, 30.0), Sense::click());
+                            if resp.hovered() {
+                                ui.painter().rect_filled(r, 4.0, Tokens::get(ui.ctx()).hover);
+                            }
+                            icons::paint(ui.painter(), r.shrink(5.0), *ic, Tokens::get(ui.ctx()).text);
+                            if resp.on_hover_text(*name).clicked() {
+                                *ctx.action = Some(Action::RunWith(
+                                    "object.insertIcon",
+                                    ParamValues::new().with("name", ParamValue::Text((*name).to_owned())),
+                                ));
+                                ui.close();
+                            }
+                            if (idx + 1) % 6 == 0 {
+                                ui.end_row();
+                            }
+                        }
+                    });
+                });
+
+                let chip_enabled = is_enabled(ctx.session, "object.insertSmartChip");
+                let chip_resp = ui
+                    .add_enabled_ui(chip_enabled, |ui| {
+                        widgets::small_button(
+                            ui,
+                            Icon::QuickAnalysis,
+                            cat.translate(t!("Smart Chip")),
+                            cat.translate(t!("Smart Chip")),
+                            true,
+                        )
+                    })
+                    .inner;
+                egui::Popup::menu(&chip_resp).show(|ui| {
+                    for (label, kind, sample) in [
+                        ("Người (Person)", "person", "Nguyễn Văn A"),
+                        ("Tệp (File)", "file", "BaoCao.xlsx"),
+                        ("Ngày (Date)", "date", "2026-12-15"),
+                        ("Địa điểm (Place)", "place", "Hà Nội"),
+                        ("Cổ phiếu (Stock)", "stock", "VNM"),
+                        ("Tiền tệ (Currency)", "currency", "USD/VND"),
+                    ] {
+                        if ui.button(label).clicked() {
+                            *ctx.action = Some(Action::RunWith(
+                                "object.insertSmartChip",
+                                ParamValues::new()
+                                    .with("kind", ParamValue::Text(kind.to_owned()))
+                                    .with("label", ParamValue::Text(sample.to_owned())),
+                            ));
+                            ui.close();
+                        }
+                    }
+                    ui.separator();
+                    if ui.button("Tuỳ chỉnh...").clicked() {
+                        *ctx.action = Some(Action::Configure("object.insertSmartChip"));
+                        ui.close();
+                    }
+                });
+            });
+        });
+    });
+
+    // Charts & Sparklines
+    draw_group(ui, t!("Charts"), false, cat, |ui| {
+        ui.horizontal_top(|ui| {
+            let chart_enabled = is_enabled(ctx.session, "chart.insert");
+            let chart_big = ui
+                .add_enabled_ui(chart_enabled, |ui| {
+                    widgets::big_button(
+                        ui,
+                        Icon::Chart,
+                        cat.translate(t!("Chart")),
+                        cat.translate(t!("Chart")),
+                        false,
+                    )
+                })
+                .inner;
+            if chart_big.clicked() {
+                if let Some(range) = active_selection_range(ctx.session) {
+                    *ctx.action = Some(Action::RunWith(
+                        "chart.insert",
+                        ParamValues::new()
+                            .with("range", ParamValue::Text(range))
+                            .with("type", ParamValue::Text("column".to_owned())),
+                    ));
+                } else {
+                    *ctx.action = Some(Action::Configure("chart.insert"));
+                }
+            }
+            ui.vertical(|ui| {
+                ui.horizontal(|ui| {
+                    for (icon, tip, subtypes) in [
+                        (
+                            Icon::ChartBar,
+                            t!("Column"),
+                            &[("Clustered Column", "column"), ("Bar", "bar")][..],
+                        ),
+                        (
+                            Icon::ChartLine,
+                            t!("Line"),
+                            &[("Line", "line"), ("Area", "area")][..],
+                        ),
+                        (
+                            Icon::ChartPie,
+                            t!("Pie"),
+                            &[("Pie", "pie"), ("Doughnut", "doughnut")][..],
+                        ),
+                    ] {
+                        let resp = ui
+                            .add_enabled_ui(chart_enabled, |ui| {
+                                widgets::small_button(ui, icon, "", cat.translate(tip), true)
+                            })
+                            .inner;
+                        egui::Popup::menu(&resp).show(|ui| {
+                            for (sub_label, chart_type) in subtypes {
+                                if ui.button(*sub_label).clicked() {
+                                    if let Some(range) = active_selection_range(ctx.session) {
+                                        *ctx.action = Some(Action::RunWith(
+                                            "chart.insert",
+                                            ParamValues::new()
+                                                .with("range", ParamValue::Text(range))
+                                                .with(
+                                                    "type",
+                                                    ParamValue::Text((*chart_type).to_owned()),
+                                                ),
+                                        ));
+                                    } else {
+                                        *ctx.action = Some(Action::Configure("chart.insert"));
+                                    }
+                                    ui.close();
+                                }
+                            }
+                        });
+                    }
+                });
+                ui.horizontal(|ui| {
+                    for (icon, tip, chart_type) in [
+                        (Icon::ChartScatter, t!("Scatter"), "scatter"),
+                        (Icon::ChartLine, t!("Area"), "area"),
+                    ] {
+                        let resp = ui
+                            .add_enabled_ui(chart_enabled, |ui| {
+                                widgets::small_button(ui, icon, "", cat.translate(tip), true)
+                            })
+                            .inner;
+                        egui::Popup::menu(&resp).show(|ui| {
+                            if ui.button(cat.translate(tip)).clicked() {
+                                if let Some(range) = active_selection_range(ctx.session) {
+                                    *ctx.action = Some(Action::RunWith(
+                                        "chart.insert",
+                                        ParamValues::new()
+                                            .with("range", ParamValue::Text(range))
+                                            .with("type", ParamValue::Text(chart_type.to_owned())),
+                                    ));
+                                } else {
+                                    *ctx.action = Some(Action::Configure("chart.insert"));
+                                }
+                                ui.close();
+                            }
+                        });
+                    }
+                    let sp_enabled = is_enabled(ctx.session, "sparkline.insert");
+                    let sp_resp = ui
+                        .add_enabled_ui(sp_enabled, |ui| {
+                            widgets::small_button(
+                                ui,
+                                Icon::Sparkline,
+                                "",
+                                cat.translate(t!("Sparklines")),
+                                true,
+                            )
+                        })
+                        .inner;
+                    egui::Popup::menu(&sp_resp).show(|ui| {
+                        for (label, kind) in [
+                            ("Đường (Line)", "line"),
+                            ("Cột (Column)", "column"),
+                            ("Thắng/Thua (Win/Loss)", "winloss"),
+                        ] {
+                            if ui.button(label).clicked() {
+                                *ctx.action = Some(Action::Configure("sparkline.insert"));
+                                if let Some(doc) = ctx.session.active_document()
+                                    && let Some(area) = doc.selection().areas.first()
+                                    && let Ok(dest_col) =
+                                        vietcell_core::addr::CellAddr::new(
+                                            area.top_row(),
+                                            area.right_column().saturating_add(1),
+                                        )
+                                    && let Ok(dest_end) = vietcell_core::addr::CellAddr::new(
+                                        area.bottom_row(),
+                                        area.right_column().saturating_add(1),
+                                    )
+                                {
+                                    let dest = vietcell_core::addr::RangeAddr::new(
+                                        dest_col,
+                                        dest_end,
+                                    );
+                                    *ctx.action = Some(Action::RunWith(
+                                        "sparkline.insert",
+                                        ParamValues::new()
+                                            .with("source", ParamValue::Text(area.to_string()))
+                                            .with(
+                                                "destination",
+                                                ParamValue::Text(dest.to_string()),
+                                            )
+                                            .with("kind", ParamValue::Text(kind.to_owned())),
+                                    ));
+                                }
+                                ui.close();
+                            }
+                        }
+                        ui.separator();
+                        if ui.button("Tuỳ chỉnh...").clicked() {
+                            *ctx.action = Some(Action::Configure("sparkline.insert"));
+                            ui.close();
+                        }
+                    });
+                });
+            });
+        });
+    });
+
+    // Controls
+    draw_group(ui, t!("Controls"), false, cat, |ui| {
+        ui.vertical(|ui| {
+            draw_cmd_small(
+                ui,
+                &mut ctx,
+                "insert.checkbox",
+                Icon::Checkbox,
+                t!("Checkbox"),
+                false,
+            );
+            let val_enabled = is_enabled(ctx.session, "data.validation");
+            let val_resp = ui
+                .add_enabled_ui(val_enabled, |ui| {
+                    widgets::small_button(
+                        ui,
+                        Icon::Validation,
+                        cat.translate(t!("List validation")),
+                        cat.translate(t!("List validation")),
+                        true,
+                    )
+                })
+                .inner;
+            egui::Popup::menu(&val_resp).show(|ui| {
+                for (label, list) in [
+                    ("Có, Không", "Có, Không"),
+                    ("Đạt, Không đạt", "Đạt, Không đạt"),
+                    ("Tốt, Khá, Trung bình, Yếu", "Tốt, Khá, Trung bình, Yếu"),
+                    ("Ưu tiên: Cao, Trung bình, Thấp", "Cao, Trung bình, Thấp"),
+                ] {
+                    if ui.button(label).clicked() {
+                        *ctx.action = Some(Action::RunWith(
+                            "data.validation",
+                            ParamValues::new()
+                                .with("kind", ParamValue::Choice("list".to_owned()))
+                                .with("items", ParamValue::Text(list.to_owned())),
+                        ));
+                        ui.close();
+                    }
+                }
+                ui.separator();
+                if ui.button("Tuỳ chỉnh...").clicked() {
+                    *ctx.action = Some(Action::Configure("data.validation"));
+                    ui.close();
+                }
+            });
+        });
+    });
+
+    // Text
+    draw_group(ui, t!("Text"), false, cat, |ui| {
+        ui.horizontal_top(|ui| {
+            ui.vertical(|ui| {
+                let tb_enabled = is_enabled(ctx.session, "object.insertTextBox");
+                let tb_resp = ui
+                    .add_enabled_ui(tb_enabled, |ui| {
+                        widgets::small_button(
+                            ui,
+                            Icon::TextBox,
+                            cat.translate(t!("Text box")),
+                            cat.translate(t!("Text box")),
+                            true,
+                        )
+                    })
+                    .inner;
+                egui::Popup::menu(&tb_resp).show(|ui| {
+                    for (label, text) in [
+                        ("Hộp văn bản chuẩn", "Hộp văn bản"),
+                        ("Ghi chú nổi bật", "Lưu ý quan trọng"),
+                    ] {
+                        if ui.button(label).clicked() {
+                            *ctx.action = Some(Action::RunWith(
+                                "object.insertTextBox",
+                                ParamValues::new().with("text", ParamValue::Text(text.to_owned())),
+                            ));
+                            ui.close();
+                        }
+                    }
+                    ui.separator();
+                    if ui.button("Tuỳ chỉnh...").clicked() {
+                        *ctx.action = Some(Action::Configure("object.insertTextBox"));
+                        ui.close();
+                    }
+                });
+
+                let wa_enabled = is_enabled(ctx.session, "object.insertWordArt");
+                let wa_resp = ui
+                    .add_enabled_ui(wa_enabled, |ui| {
+                        widgets::small_button(
+                            ui,
+                            Icon::WordArt,
+                            cat.translate(t!("WordArt")),
+                            cat.translate(t!("WordArt")),
+                            true,
+                        )
+                    })
+                    .inner;
+                egui::Popup::menu(&wa_resp).show(|ui| {
+                    for (label, style) in [
+                        ("VietCell (Xanh đậm)", "ocean"),
+                        ("Báo cáo 2026", "emerald"),
+                        ("Tổng kết", "gold"),
+                    ] {
+                        if ui.button(label).clicked() {
+                            *ctx.action = Some(Action::RunWith(
+                                "object.insertWordArt",
+                                ParamValues::new()
+                                    .with("text", ParamValue::Text(label.to_owned()))
+                                    .with("style", ParamValue::Text(style.to_owned())),
+                            ));
+                            ui.close();
+                        }
+                    }
+                    ui.separator();
+                    if ui.button("Tuỳ chỉnh...").clicked() {
+                        *ctx.action = Some(Action::Configure("object.insertWordArt"));
+                        ui.close();
+                    }
+                });
+            });
+            ui.vertical(|ui| {
+                let hf_enabled = is_enabled(ctx.session, "page.setHeaderFooter");
+                let hf_resp = ui
+                    .add_enabled_ui(hf_enabled, |ui| {
+                        widgets::small_button(
+                            ui,
+                            Icon::Header,
+                            cat.translate(t!("Header & Footer")),
+                            cat.translate(t!("Header & Footer")),
+                            true,
+                        )
+                    })
+                    .inner;
+                egui::Popup::menu(&hf_resp).show(|ui| {
+                    for (label, header, footer) in [
+                        ("Số trang (Trang / Tổng)", "", "Trang &[Trang] / &[Tổng]"),
+                        ("Ngày hiện tại + Tên trang", "&[Tên trang]", "&[Ngày]"),
+                        ("Tên tệp + Đường dẫn", "&[Tên tệp]", "&[Đường dẫn]"),
+                    ] {
+                        if ui.button(label).clicked() {
+                            *ctx.action = Some(Action::RunWith(
+                                "page.setHeaderFooter",
+                                ParamValues::new()
+                                    .with("headerCenter", ParamValue::Text(header.to_owned()))
+                                    .with("footerCenter", ParamValue::Text(footer.to_owned())),
+                            ));
+                            ui.close();
+                        }
+                    }
+                    ui.separator();
+                    if ui.button("Tuỳ chỉnh...").clicked() {
+                        *ctx.action = Some(Action::Configure("page.setHeaderFooter"));
+                        ui.close();
+                    }
+                });
+
+                let eq_enabled = is_enabled(ctx.session, "insert.equation");
+                let eq_resp = ui
+                    .add_enabled_ui(eq_enabled, |ui| {
+                        widgets::small_button(
+                            ui,
+                            Icon::Equation,
+                            cat.translate(t!("Equation")),
+                            cat.translate(t!("Equation")),
+                            true,
+                        )
+                    })
+                    .inner;
+                egui::Popup::menu(&eq_resp).show(|ui| {
+                    for eq in ["a² + b² = c²", "E = mc²", "Δ = b² - 4ac", "∑ xᵢ / n"] {
+                        if ui.button(eq).clicked() {
+                            *ctx.action = Some(Action::RunWith(
+                                "insert.equation",
+                                ParamValues::new().with("text", ParamValue::Text(eq.to_owned())),
+                            ));
+                            ui.close();
+                        }
+                    }
+                    ui.separator();
+                    if ui.button("Tuỳ chỉnh...").clicked() {
+                        *ctx.action = Some(Action::Configure("insert.equation"));
+                        ui.close();
+                    }
+                });
+            });
+        });
+    });
+
+    // Links, Notes & Symbols
+    draw_group(ui, t!("Links and notes"), true, cat, |ui| {
+        ui.vertical(|ui| {
+            draw_cmd_small(ui, &mut ctx, "insert.hyperlink", Icon::Link, t!("Link"), false);
+            draw_cmd_small(ui, &mut ctx, "insert.note", Icon::Note, t!("Edit note"), false);
+            draw_cmd_small(ui, &mut ctx, "review.newComment", Icon::Comment, t!("Comment"), false);
+        });
+        ui.vertical(|ui| {
+            let sym_enabled = is_enabled(ctx.session, "insert.symbol");
+            let sym_resp = ui
+                .add_enabled_ui(sym_enabled, |ui| {
+                    widgets::small_button(
+                        ui,
+                        Icon::Symbol,
+                        cat.translate(t!("Insert symbol")),
+                        cat.translate(t!("Insert symbol")),
+                        true,
+                    )
+                })
+                .inner;
+            egui::Popup::menu(&sym_resp).show(|ui| {
+                ui.set_width(220.0);
+                let mut picked = String::new();
+                widgets::symbol_choices(ui, &mut picked);
+                if !picked.is_empty() {
+                    *ctx.action = Some(Action::RunWith(
+                        "insert.symbol",
+                        ParamValues::new().with("symbol", ParamValue::Text(picked)),
+                    ));
+                    ui.close();
+                }
+            });
+        });
+    });
+}
+
+fn draw_page_layout_tab(
+    ui: &mut Ui,
+    session: &Session,
+    cat: &Catalogue,
+    action: &mut Option<Action>,
+) {
+    let ctx = Ctx {
+        session,
+        cat,
+        action,
+    };
+    draw_group(ui, t!("Themes"), false, cat, |ui| {
+        let th_enabled = is_enabled(ctx.session, "pageLayout.theme");
+        let th_resp = ui
+            .add_enabled_ui(th_enabled, |ui| {
+                widgets::big_button(
+                    ui,
+                    Icon::Theme,
+                    cat.translate(t!("Themes")),
+                    cat.translate(t!("Themes")),
+                    true,
+                )
+            })
+            .inner;
+        egui::Popup::menu(&th_resp).show(|ui| {
+            for (name, swatches) in [
+                ("Office", [[68, 114, 196], [237, 125, 49], [165, 165, 165], [255, 192, 0]]),
+                ("VietCell", [[8, 119, 77], [67, 56, 202], [217, 119, 6], [14, 165, 233]]),
+                ("Emerald", [[5, 150, 105], [13, 148, 136], [132, 204, 22], [2, 132, 199]]),
+                ("Slate", [[71, 85, 105], [100, 116, 139], [14, 165, 233], [99, 102, 241]]),
+                ("Warm", [[217, 119, 6], [234, 88, 12], [220, 38, 38], [202, 138, 4]]),
+            ] {
+                ui.horizontal(|ui| {
+                    for [r, g, b] in swatches {
+                        let (rect, _) = ui.allocate_exact_size(vec2(12.0, 12.0), Sense::hover());
+                        ui.painter()
+                            .rect_filled(rect, 2.0, Color32::from_rgb(r, g, b));
+                    }
+                    if ui.button(name).clicked() {
+                        *ctx.action = Some(Action::RunWith(
+                            "pageLayout.theme",
+                            ParamValues::new().with("name", ParamValue::Text(name.to_owned())),
+                        ));
+                        ui.close();
+                    }
+                });
+            }
+        });
+    });
+
+    draw_group(ui, t!("Page setup"), false, cat, |ui| {
+        ui.horizontal_top(|ui| {
+            let setup_enabled = is_enabled(ctx.session, "page.setup");
+            let margins_resp = ui
+                .add_enabled_ui(setup_enabled, |ui| {
+                    widgets::big_button(
+                        ui,
+                        Icon::Margins,
+                        cat.translate(t!("Margins")),
+                        cat.translate(t!("Margins")),
+                        true,
+                    )
+                })
+                .inner;
+            egui::Popup::menu(&margins_resp).show(|ui| {
+                for (label, val) in [
+                    (t!("Normal"), "0.7;0.7;0.75;0.75;0.3;0.3"),
+                    (t!("Wide"), "1.0;1.0;1.0;1.0;0.5;0.5"),
+                    (t!("Narrow"), "0.25;0.25;0.75;0.75;0.3;0.3"),
+                ] {
+                    if ui.button(cat.translate(label)).clicked() {
+                        *ctx.action = Some(Action::RunWith(
+                            "page.setup",
+                            ParamValues::new().with("margins", ParamValue::Text(val.to_owned())),
+                        ));
+                        ui.close();
+                    }
+                }
+            });
+
+            let orient_resp = ui
+                .add_enabled_ui(setup_enabled, |ui| {
+                    widgets::big_button(
+                        ui,
+                        Icon::Orient,
+                        cat.translate(t!("Orientation")),
+                        cat.translate(t!("Orientation")),
+                        true,
+                    )
+                })
+                .inner;
+            egui::Popup::menu(&orient_resp).show(|ui| {
+                for (label, val) in [
+                    (t!("Portrait"), "portrait"),
+                    (t!("Landscape"), "landscape"),
+                ] {
+                    if ui.button(cat.translate(label)).clicked() {
+                        *ctx.action = Some(Action::RunWith(
+                            "page.setup",
+                            ParamValues::new()
+                                .with("orientation", ParamValue::Choice(val.to_owned())),
+                        ));
+                        ui.close();
+                    }
+                }
+            });
+
+            let size_resp = ui
+                .add_enabled_ui(setup_enabled, |ui| {
+                    widgets::big_button(
+                        ui,
+                        Icon::Paper,
+                        cat.translate(t!("Size")),
+                        cat.translate(t!("Paper size")),
+                        true,
+                    )
+                })
+                .inner;
+            egui::Popup::menu(&size_resp).show(|ui| {
+                for paper in ["A4", "A3", "Letter", "Legal"] {
+                    if ui.button(paper).clicked() {
+                        *ctx.action = Some(Action::RunWith(
+                            "page.setup",
+                            ParamValues::new().with("paper", ParamValue::Text(paper.to_owned())),
+                        ));
+                        ui.close();
+                    }
+                }
+            });
+
+            let pa_enabled = is_enabled(ctx.session, "page.printArea");
+            let pa_resp = ui
+                .add_enabled_ui(pa_enabled, |ui| {
+                    widgets::big_button(
+                        ui,
+                        Icon::PrintArea,
+                        cat.translate(t!("Print area")),
+                        cat.translate(t!("Print area")),
+                        true,
+                    )
+                })
+                .inner;
+            egui::Popup::menu(&pa_resp).show(|ui| {
+                if ui.button("Đặt vùng in (theo vùng chọn)").clicked() {
+                    *ctx.action = Some(Action::RunWith(
+                        "page.printArea",
+                        ParamValues::new()
+                            .with("mode", ParamValue::Choice("selection".to_owned())),
+                    ));
+                    ui.close();
+                }
+                if ui.button("Xoá vùng in").clicked() {
+                    *ctx.action = Some(Action::RunWith(
+                        "page.printArea",
+                        ParamValues::new().with("mode", ParamValue::Choice("clear".to_owned())),
+                    ));
+                    ui.close();
+                }
+            });
+
+            let breaks_enabled = is_enabled(ctx.session, "pageLayout.breaks");
+            let breaks_resp = ui
+                .add_enabled_ui(breaks_enabled, |ui| {
+                    widgets::big_button(
+                        ui,
+                        Icon::PageBreak,
+                        cat.translate(t!("Page breaks")),
+                        cat.translate(t!("Page breaks")),
+                        true,
+                    )
+                })
+                .inner;
+            egui::Popup::menu(&breaks_resp).show(|ui| {
+                for (label, act) in [
+                    (t!("Insert Page Break"), "insert"),
+                    (t!("Remove Page Break"), "remove"),
+                    (t!("Reset All Page Breaks"), "reset"),
+                ] {
+                    if ui.button(cat.translate(label)).clicked() {
+                        *ctx.action = Some(Action::RunWith(
+                            "pageLayout.breaks",
+                            ParamValues::new().with("action", ParamValue::Choice(act.to_owned())),
+                        ));
+                        ui.close();
+                    }
+                }
+            });
+
+            if ui
+                .add_enabled_ui(setup_enabled, |ui| {
+                    widgets::big_button(
+                        ui,
+                        Icon::Sheet,
+                        cat.translate(t!("Print titles")),
+                        cat.translate(t!("Print titles")),
+                        false,
+                    )
+                })
+                .inner
+                .clicked()
+            {
+                *ctx.action = Some(Action::Configure("page.setup"));
+            }
+        });
+    });
+
+    draw_group(ui, t!("Sheet options"), true, cat, |ui| {
+        let (mut gridlines, mut headings) = ctx
+            .session
+            .active_document()
+            .and_then(|d| {
+                let book = d
+                    .content()
+                    .as_any()
+                    .downcast_ref::<vietcell_model::Workbook>()?;
+                let sheet = book.sheet_named(&d.selection().sheet)?;
+                Some((sheet.show_gridlines, sheet.show_headings))
+            })
+            .unwrap_or((true, true));
+        ui.vertical(|ui| {
+            let gl_enabled = is_enabled(ctx.session, "view.gridlines");
+            if ui
+                .add_enabled(
+                    gl_enabled,
+                    egui::Checkbox::new(&mut gridlines, cat.translate(t!("Gridlines"))),
+                )
+                .changed()
+            {
+                *ctx.action = Some(Action::RunWith(
+                    "view.gridlines",
+                    ParamValues::new().with(
+                        "on",
+                        ParamValue::Text(if gridlines { "true" } else { "false" }.to_owned()),
+                    ),
+                ));
+            }
+            let hd_enabled = is_enabled(ctx.session, "view.headings");
+            if ui
+                .add_enabled(
+                    hd_enabled,
+                    egui::Checkbox::new(&mut headings, cat.translate(t!("Headings"))),
+                )
+                .changed()
+            {
+                *ctx.action = Some(Action::RunWith(
+                    "view.headings",
+                    ParamValues::new().with(
+                        "on",
+                        ParamValue::Text(if headings { "true" } else { "false" }.to_owned()),
+                    ),
+                ));
+            }
+        });
+    });
+}
+
+fn draw_formulas_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut Option<Action>) {
+    let mut ctx = Ctx {
+        session,
+        cat,
+        action,
+    };
+    draw_group(ui, t!("Functions"), false, cat, |ui| {
+        ui.horizontal_top(|ui| {
+            draw_cmd_big(
+                ui,
+                &mut ctx,
+                "formula.insertFunction",
+                Icon::Function,
+                t!("Insert function"),
+                false,
+            );
+            draw_cmd_big(ui, &mut ctx, "home.autoSum", Icon::Sum, t!("Auto sum"), false);
+            let vn_enabled = is_enabled(ctx.session, "formulas.vnFunction");
+            let vn_resp = ui
+                .add_enabled_ui(vn_enabled, |ui| {
+                    widgets::big_button(
+                        ui,
+                        Icon::FnBook(icons::FnGlyph::Star),
+                        "Hàm\nViệt Nam",
+                        "Hàm Việt Nam",
+                        true,
+                    )
+                })
+                .inner;
+            egui::Popup::menu(&vn_resp).show(|ui| {
+                for (label, func) in [
+                    ("DOCSO - Đọc số thành chữ", "docso"),
+                    ("BODAU - Bỏ dấu tiếng Việt", "bodau"),
+                    ("TACHTEN - Tách tên", "tachten"),
+                    ("THUETNCN - Thuế TNCN", "thuetncn"),
+                ] {
+                    if ui.button(label).clicked() {
+                        *ctx.action = Some(Action::RunWith(
+                            "formulas.vnFunction",
+                            ParamValues::new()
+                                .with("function", ParamValue::Choice(func.to_owned())),
+                        ));
+                        ui.close();
+                    }
+                }
+            });
+        });
+    });
+
+    draw_group(ui, t!("Names"), false, cat, |ui| {
+        ui.horizontal_top(|ui| {
+            draw_cmd_big(
+                ui,
+                &mut ctx,
+                "formula.defineName",
+                Icon::Name,
+                t!("Defined names"),
+                false,
+            );
+            ui.vertical(|ui| {
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "formula.defineName",
+                    Icon::Book,
+                    t!("Define Name"),
+                    false,
+                );
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "formula.deleteName",
+                    Icon::Delete,
+                    t!("Delete defined name"),
+                    false,
+                );
+            });
+        });
+    });
+
+    draw_group(ui, t!("Auditing"), false, cat, |ui| {
+        ui.horizontal_top(|ui| {
+            ui.vertical(|ui| {
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "formulas.tracePrecedents",
+                    Icon::Trace,
+                    t!("Trace Precedents"),
+                    false,
+                );
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "formulas.traceDependents",
+                    Icon::Trace,
+                    t!("Trace Dependents"),
+                    false,
+                );
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "formulas.removeArrows",
+                    Icon::Close,
+                    t!("Remove Arrows"),
+                    false,
+                );
+            });
+            ui.vertical(|ui| {
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "formulas.showFormulas",
+                    Icon::Fx,
+                    t!("Show Formulas"),
+                    false,
+                );
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "formulas.errorChecking",
+                    Icon::Validation,
+                    t!("Error Checking"),
+                    false,
+                );
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "formulas.evaluateFormula",
+                    Icon::Calc,
+                    t!("Evaluate Formula"),
+                    false,
+                );
+            });
+            let ww_enabled = is_enabled(ctx.session, "formulas.watchWindow");
+            let ww_resp = ui
+                .add_enabled_ui(ww_enabled, |ui| {
+                    widgets::big_button(
+                        ui,
+                        Icon::Search,
+                        cat.translate(t!("Watch Window")),
+                        cat.translate(t!("Watch Window")),
+                        true,
+                    )
+                })
+                .inner;
+            egui::Popup::menu(&ww_resp).show(|ui| {
+                for (label, act_name) in [
+                    ("Thêm ô đang chọn vào Watch", "add"),
+                    ("Xem danh sách Watch", "list"),
+                    ("Xoá ô khỏi Watch", "remove"),
+                    ("Xoá tất cả Watch", "clear"),
+                ] {
+                    if ui.button(label).clicked() {
+                        *ctx.action = Some(Action::RunWith(
+                            "formulas.watchWindow",
+                            ParamValues::new().with("action", ParamValue::Choice(act_name.to_owned())),
+                        ));
+                        ui.close();
+                    }
+                }
+            });
+        });
+    });
+
+    draw_group(ui, t!("Calculation"), true, cat, |ui| {
+        ui.horizontal_top(|ui| {
+            let calc_opt_enabled = is_enabled(ctx.session, "formulas.calculationOptions");
+            let calc_resp = ui
+                .add_enabled_ui(calc_opt_enabled, |ui| {
+                    widgets::big_button(
+                        ui,
+                        Icon::Calc,
+                        cat.translate(t!("Calculation Options")),
+                        cat.translate(t!("Calculation Options")),
+                        true,
+                    )
+                })
+                .inner;
+            egui::Popup::menu(&calc_resp).show(|ui| {
+                for (label, mode, iter) in [
+                    (t!("Automatic"), "automatic", false),
+                    (t!("Manual"), "manual", false),
+                    (t!("Iterative"), "automatic", true),
+                ] {
+                    if ui.button(cat.translate(label)).clicked() {
+                        let mut params =
+                            ParamValues::new().with("mode", ParamValue::Choice(mode.to_owned()));
+                        if iter {
+                            params = params.with("iterative", ParamValue::Text("true".to_owned()));
+                        }
+                        *ctx.action = Some(Action::RunWith("formulas.calculationOptions", params));
+                        ui.close();
+                    }
+                }
+            });
+            draw_cmd_big(
+                ui,
+                &mut ctx,
+                "formulas.calculateSheet",
+                Icon::Sheet,
+                t!("Calculate Sheet"),
+                false,
+            );
+        });
+    });
+}
+
+fn draw_data_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut Option<Action>) {
+    let mut ctx = Ctx {
+        session,
+        cat,
+        action,
+    };
+    draw_group(ui, t!("Get Data"), false, cat, |ui| {
+        draw_cmd_big(
+            ui,
+            &mut ctx,
+            "file.importCsv",
+            Icon::Folder,
+            t!("Import CSV"),
+            false,
+        );
+    });
+    draw_group(ui, t!("Sort & Filter"), false, cat, |ui| {
+        ui.horizontal_top(|ui| {
+            let sort_enabled = is_enabled(ctx.session, "data.sort");
+            let sort_resp = ui
+                .add_enabled_ui(sort_enabled, |ui| {
+                    widgets::big_button(
+                        ui,
+                        Icon::SortFilter,
+                        cat.translate(t!("Sort")),
+                        cat.translate(t!("Sort")),
+                        true,
+                    )
+                })
+                .inner;
+            egui::Popup::menu(&sort_resp).show(|ui| {
+                if ui.button("Sắp xếp A → Z").clicked() {
+                    *ctx.action = Some(Action::RunWith(
+                        "data.sort",
+                        ParamValues::new().with(
+                            "keys",
+                            ParamValue::Text(format!(
+                                "{}:asc",
+                                active_row_and_column(ctx.session)
+                                    .map_or_else(|| "A".to_owned(), |(_, c)| c)
+                            )),
+                        ),
+                    ));
+                    ui.close();
+                }
+                if ui.button("Sắp xếp Z → A").clicked() {
+                    *ctx.action = Some(Action::RunWith(
+                        "data.sort",
+                        ParamValues::new().with(
+                            "keys",
+                            ParamValue::Text(format!(
+                                "{}:desc",
+                                active_row_and_column(ctx.session)
+                                    .map_or_else(|| "A".to_owned(), |(_, c)| c)
+                            )),
+                        ),
+                    ));
+                    ui.close();
+                }
+                ui.separator();
+                if ui.button("Tuỳ chỉnh...").clicked() {
+                    *ctx.action = Some(Action::Configure("data.sort"));
+                    ui.close();
+                }
+            });
+            draw_cmd_big(ui, &mut ctx, "data.filter", Icon::Filter, t!("Filter"), false);
+            ui.vertical(|ui| {
+                draw_cmd_small(ui, &mut ctx, "data.clearFilter", Icon::Eraser, t!("Clear"), false);
+                draw_cmd_small(ui, &mut ctx, "data.reapply", Icon::Calc, t!("Reapply"), false);
+            });
+        });
+    });
+    draw_group(ui, t!("Data Tools"), false, cat, |ui| {
+        ui.horizontal_top(|ui| {
+            ui.vertical(|ui| {
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "data.textToColumns",
+                    Icon::Table,
+                    t!("Text to Columns"),
+                    false,
+                );
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "data.flashFill",
+                    Icon::FillDown,
+                    t!("Flash Fill"),
+                    false,
+                );
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "data.removeDuplicates",
+                    Icon::Delete,
+                    t!("Remove duplicates"),
+                    false,
+                );
+            });
+            ui.vertical(|ui| {
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "data.trimWhitespace",
+                    Icon::Eraser,
+                    t!("Trim Whitespace"),
+                    false,
+                );
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "data.columnStats",
+                    Icon::ChartBar,
+                    t!("Column Stats"),
+                    false,
+                );
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "data.validation",
+                    Icon::Validation,
+                    t!("Data validation"),
+                    false,
+                );
+            });
+        });
+    });
+    draw_group(ui, t!("Forecast"), false, cat, |ui| {
+        ui.horizontal_top(|ui| {
+            draw_cmd_big(
+                ui,
+                &mut ctx,
+                "whatif.goalSeek",
+                Icon::Calc,
+                t!("Goal Seek"),
+                false,
+            );
+            draw_cmd_big(
+                ui,
+                &mut ctx,
+                "analysis.forecastSheet",
+                Icon::ChartLine,
+                t!("Forecast Sheet"),
+                false,
+            );
+        });
+    });
+    draw_group(ui, t!("Outline"), true, cat, |ui| {
+        ui.vertical(|ui| {
+            draw_cmd_small(ui, &mut ctx, "data.group", Icon::Plus, t!("Group"), false);
+            draw_cmd_small(ui, &mut ctx, "data.ungroup", Icon::Minus, t!("Ungroup"), false);
+            let sub_enabled = is_enabled(ctx.session, "data.subtotal");
+            let sub_resp = ui
+                .add_enabled_ui(sub_enabled, |ui| {
+                    widgets::small_button(
+                        ui,
+                        Icon::Sum,
+                        cat.translate(t!("Subtotal")),
+                        cat.translate(t!("Subtotal")),
+                        true,
+                    )
+                })
+                .inner;
+            egui::Popup::menu(&sub_resp).show(|ui| {
+                for (label, func) in [
+                    ("Tổng (SUM)", "sum"),
+                    ("Đếm (COUNT)", "count"),
+                    ("Trung bình (AVERAGE)", "average"),
+                    ("Lớn nhất (MAX)", "max"),
+                    ("Nhỏ nhất (MIN)", "min"),
+                ] {
+                    if ui.button(label).clicked() {
+                        *ctx.action = Some(Action::RunWith(
+                            "data.subtotal",
+                            ParamValues::new().with("function", ParamValue::Choice(func.to_owned())),
+                        ));
+                        ui.close();
+                    }
+                }
+                ui.separator();
+                if ui.button("Tuỳ chỉnh...").clicked() {
+                    *ctx.action = Some(Action::Configure("data.subtotal"));
+                    ui.close();
+                }
+            });
+        });
+    });
+}
+
+fn draw_review_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut Option<Action>) {
+    let mut ctx = Ctx {
+        session,
+        cat,
+        action,
+    };
+    draw_group(ui, t!("Proofing"), false, cat, |ui| {
+        ui.horizontal_top(|ui| {
+            draw_cmd_big(ui, &mut ctx, "review.spelling", Icon::Spell, t!("Spelling"), false);
+            draw_cmd_big(
+                ui,
+                &mut ctx,
+                "review.workbookStatistics",
+                Icon::Book,
+                t!("Workbook Statistics"),
+                false,
+            );
+        });
+    });
+    draw_group(ui, t!("Accessibility"), false, cat, |ui| {
+        draw_cmd_big(
+            ui,
+            &mut ctx,
+            "review.checkAccessibility",
+            Icon::Check,
+            t!("Check Accessibility"),
+            false,
+        );
+    });
+    draw_group(ui, t!("Language"), false, cat, |ui| {
+        let tr_enabled = is_enabled(ctx.session, "review.translate");
+        let tr_resp = ui
+            .add_enabled_ui(tr_enabled, |ui| {
+                widgets::big_button(
+                    ui,
+                    Icon::Spell,
+                    cat.translate(t!("Translate")),
+                    cat.translate(t!("Translate")),
+                    true,
+                )
+            })
+            .inner;
+        egui::Popup::menu(&tr_resp).show(|ui| {
+            for (label, from, to) in [
+                ("Việt → Anh", "vi", "en"),
+                ("Anh → Việt", "en", "vi"),
+            ] {
+                if ui.button(label).clicked() {
+                    *ctx.action = Some(Action::RunWith(
+                        "review.translate",
+                        ParamValues::new()
+                            .with("from", ParamValue::Text(from.to_owned()))
+                            .with("to", ParamValue::Text(to.to_owned())),
+                    ));
+                    ui.close();
+                }
+            }
+            ui.separator();
+            if ui.button("Tuỳ chỉnh...").clicked() {
+                *ctx.action = Some(Action::Configure("review.translate"));
+                ui.close();
+            }
+        });
+    });
+    draw_group(ui, t!("Notes"), false, cat, |ui| {
+        ui.horizontal_top(|ui| {
+            draw_cmd_big(ui, &mut ctx, "review.newComment", Icon::Comment, t!("Comment"), false);
+            draw_cmd_big(ui, &mut ctx, "insert.note", Icon::Note, t!("Edit note"), false);
+        });
+    });
+    draw_group(ui, t!("Protection"), true, cat, |ui| {
+        ui.horizontal_top(|ui| {
+            draw_cmd_big(
+                ui,
+                &mut ctx,
+                "review.protectSheet",
+                Icon::Lock,
+                t!("Protect sheet"),
+                false,
+            );
+            draw_cmd_big(
+                ui,
+                &mut ctx,
+                "review.protectWorkbook",
+                Icon::Book,
+                t!("Protect workbook"),
+                false,
+            );
+        });
+    });
+}
+
+fn draw_view_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut Option<Action>) {
+    let mut ctx = Ctx {
+        session,
+        cat,
+        action,
+    };
+    draw_group(ui, t!("Views"), false, cat, |ui| {
+        ui.horizontal_top(|ui| {
+            draw_cmd_big(ui, &mut ctx, "view.normal", Icon::Normal, t!("Normal view"), false);
+            draw_cmd_big(
+                ui,
+                &mut ctx,
+                "view.pageBreakPreview",
+                Icon::PageBreak,
+                t!("Page Break Preview"),
+                false,
+            );
+            draw_cmd_big(
+                ui,
+                &mut ctx,
+                "view.pageLayout",
+                Icon::PageLayout,
+                t!("Page layout"),
+                false,
+            );
+        });
+    });
+    draw_group(ui, t!("Show"), false, cat, |ui| {
+        ui.vertical(|ui| {
+            draw_cmd_small(ui, &mut ctx, "view.gridlines", Icon::Gridlines, t!("Gridlines"), false);
+            draw_cmd_small(ui, &mut ctx, "view.headings", Icon::Table, t!("Headings"), false);
+        });
+    });
+    draw_group(ui, t!("Zoom"), false, cat, |ui| {
+        ui.horizontal_top(|ui| {
+            let z_enabled = is_enabled(ctx.session, "view.zoom");
+            let z_resp = ui
+                .add_enabled_ui(z_enabled, |ui| {
+                    widgets::big_button(
+                        ui,
+                        Icon::Zoom,
+                        cat.translate(t!("Zoom")),
+                        cat.translate(t!("Zoom")),
+                        true,
+                    )
+                })
+                .inner;
+            egui::Popup::menu(&z_resp).show(|ui| {
+                for pct in [50, 75, 100, 125, 150, 200] {
+                    if ui.button(format!("{pct}%")).clicked() {
+                        *ctx.action = Some(Action::RunWith(
+                            "view.zoom",
+                            ParamValues::new().with("zoom", ParamValue::Number(f64::from(pct))),
+                        ));
+                        ui.close();
+                    }
+                }
+                ui.separator();
+                if ui.button("Tuỳ chỉnh...").clicked() {
+                    *ctx.action = Some(Action::Configure("view.zoom"));
+                    ui.close();
+                }
+            });
+            draw_cmd_big(ui, &mut ctx, "view.zoom100", Icon::Search, "100%", false);
+        });
+    });
+    draw_group(ui, t!("Window"), false, cat, |ui| {
+        ui.vertical(|ui| {
+            draw_cmd_small(
+                ui,
+                &mut ctx,
+                "view.freezeTopRow",
+                Icon::Freeze,
+                t!("Freeze Top Row"),
+                false,
+            );
+            draw_cmd_small(
+                ui,
+                &mut ctx,
+                "view.freezeFirstColumn",
+                Icon::Freeze,
+                t!("Freeze First Column"),
+                false,
+            );
+            draw_cmd_small(
+                ui,
+                &mut ctx,
+                "view.unfreezePanes",
+                Icon::Freeze,
+                t!("Unfreeze Panes"),
+                false,
+            );
+        });
+    });
+    draw_group(ui, t!("Sheets"), true, cat, |ui| {
+        ui.vertical(|ui| {
+            draw_cmd_small(ui, &mut ctx, "sheet.move", Icon::Sheet, t!("Reorder sheets"), false);
+            draw_cmd_small(
+                ui,
+                &mut ctx,
+                "sheet.visibility",
+                Icon::Sheet,
+                t!("Show or hide sheets"),
+                false,
+            );
+            let tc_enabled = is_enabled(ctx.session, "sheet.tabColour");
+            let tc_resp = ui
+                .add_enabled_ui(tc_enabled, |ui| {
+                    widgets::small_button(
+                        ui,
+                        Icon::Fill,
+                        cat.translate(t!("Colour sheet tab")),
+                        cat.translate(t!("Colour sheet tab")),
+                        true,
+                    )
+                })
+                .inner;
+            egui::Popup::menu(&tc_resp).show(|ui| {
+                if let Some(picked) = widgets::color_palette(ui, "Không màu") {
+                    let hex = picked
+                        .map(|[r, g, b]| format!("#{r:02X}{g:02X}{b:02X}"))
+                        .unwrap_or_default();
+                    *ctx.action = Some(Action::RunWith(
+                        "sheet.tabColour",
+                        ParamValues::new()
+                            .with(
+                                "sheet",
+                                ParamValue::Text(active_sheet_name(ctx.session).unwrap_or_default()),
+                            )
+                            .with("colour", ParamValue::Text(hex)),
+                    ));
+                    ui.close();
+                }
+            });
+        });
+    });
+}
+
+fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut Option<Action>) {
+    let mut ctx = Ctx {
+        session,
+        cat,
+        action,
+    };
+    draw_group(ui, t!("Clipboard"), false, cat, |ui| {
+        ui.horizontal_top(|ui| {
+            draw_cmd_big(ui, &mut ctx, "edit.paste", Icon::Paste, t!("Paste"), false);
+            ui.vertical(|ui| {
+                draw_cmd_small(ui, &mut ctx, "edit.cut", Icon::Cut, t!("Cut"), false);
+                draw_cmd_small(ui, &mut ctx, "edit.copy", Icon::Copy, t!("Copy"), false);
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "edit.formatPainter",
+                    Icon::Brush,
+                    t!("Copy formatting"),
+                    false,
+                );
+            });
+        });
+    });
+
+    draw_group(ui, t!("Font"), false, cat, |ui| {
+        draw_font_group(ui, ctx.session, ctx.cat, ctx.action);
+    });
+
+    draw_group(ui, t!("Alignment"), false, cat, |ui| {
+        ui.horizontal_top(|ui| {
+            ui.vertical(|ui| {
+                ui.horizontal(|ui| {
+                    for (id, icon, label) in [
+                        ("home.alignTop", Icon::AlignTop, "Căn trên"),
+                        ("home.alignMiddle", Icon::AlignMiddle, "Căn giữa dọc"),
+                        ("home.alignBottom", Icon::AlignBottom, "Căn dưới"),
+                    ] {
+                        let en = is_enabled(ctx.session, id);
+                        if ui
+                            .add_enabled_ui(en, |ui| widgets::icon_button(ui, icon, label, false))
+                            .inner
+                            .clicked()
+                        {
+                            *ctx.action = Some(Action::Run(id));
+                        }
+                    }
+                });
+                ui.horizontal(|ui| {
+                    for (id, icon, label) in [
+                        ("home.alignLeft", Icon::AlignLeft, t!("Align left")),
+                        ("home.alignCenter", Icon::AlignCenter, t!("Align centre")),
+                        ("home.alignRight", Icon::AlignRight, t!("Align right")),
+                    ] {
+                        let en = is_enabled(ctx.session, id);
+                        if ui
+                            .add_enabled_ui(en, |ui| {
+                                widgets::icon_button(ui, icon, cat.translate(label), false)
+                            })
+                            .inner
+                            .clicked()
+                        {
+                            *ctx.action = Some(Action::Run(id));
+                        }
+                    }
+                });
+            });
+            ui.vertical(|ui| {
+                draw_cmd_small(ui, &mut ctx, "home.wrapText", Icon::Wrap, t!("Wrap text"), false);
+                let merge_enabled = is_enabled(ctx.session, "home.mergeCenter");
+                let (m_clicked, m_arrow) = ui
+                    .add_enabled_ui(merge_enabled, |ui| {
+                        widgets::split_button(ui, Icon::Merge, None, cat.translate(t!("Merge cells")))
+                    })
+                    .inner;
+                if m_clicked {
+                    *ctx.action = Some(Action::Run("home.mergeCenter"));
+                }
+                egui::Popup::menu(&m_arrow).show(|ui| {
+                    for (label, id) in [
+                        ("Gộp & căn giữa", "home.mergeCenter"),
+                        ("Gộp theo hàng", "home.mergeAcross"),
+                        ("Gộp ô", "home.mergeCells"),
+                        ("Bỏ gộp ô", "home.unmergeCells"),
+                    ] {
+                        if ui.button(label).clicked() {
+                            *ctx.action = Some(Action::Run(id));
+                            ui.close();
+                        }
+                    }
+                });
+                let or_enabled = is_enabled(ctx.session, "home.orientation");
+                let or_resp = ui
+                    .add_enabled_ui(or_enabled, |ui| {
+                        widgets::small_button(ui, Icon::Orientation, "Xoay chữ", "Xoay chữ", true)
+                    })
+                    .inner;
+                egui::Popup::menu(&or_resp).show(|ui| {
+                    for (label, angle) in [
+                        ("Ngang (0°)", "0"),
+                        ("Nghiêng lên (45°)", "45"),
+                        ("Nghiêng xuống (-45°)", "-45"),
+                        ("Dọc lên (90°)", "90"),
+                        ("Dọc xuống (-90°)", "-90"),
+                        ("Chữ xếp dọc", "vertical"),
+                    ] {
+                        if ui.button(label).clicked() {
+                            *ctx.action = Some(Action::RunWith(
+                                "home.orientation",
+                                ParamValues::new().with("angle", ParamValue::Text(angle.to_owned())),
+                            ));
+                            ui.close();
+                        }
+                    }
+                });
+            });
+        });
+    });
+
+    draw_group(ui, t!("Number"), false, cat, |ui| {
+        ui.vertical(|ui| {
+            let nf_enabled = is_enabled(ctx.session, "home.numberFormat");
+            let nf_resp = ui
+                .add_enabled_ui(nf_enabled, |ui| {
+                    widgets::combo_button(ui, "Định dạng số", 112.0, cat.translate(t!("Custom format")))
+                })
+                .inner;
+            egui::Popup::menu(&nf_resp).show(|ui| {
+                for (label, code) in [
+                    ("Chung (General)", "General"),
+                    ("Số (#,##0.00)", "#,##0.00"),
+                    ("Tiền tệ VNĐ (#,##0 ₫)", "#,##0 \"₫\""),
+                    ("Phần trăm (0.00%)", "0.00%"),
+                    ("Ngày (dd/mm/yyyy)", "dd/mm/yyyy"),
+                    ("Giờ (hh:mm)", "hh:mm"),
+                    ("Văn bản (@)", "@"),
+                ] {
+                    if ui.button(label).clicked() {
+                        *ctx.action = Some(Action::RunWith(
+                            "home.numberFormat",
+                            ParamValues::new().with("code", ParamValue::Text(code.to_owned())),
+                        ));
+                        ui.close();
+                    }
+                }
+                ui.separator();
+                if ui.button("Tuỳ chỉnh...").clicked() {
+                    *ctx.action = Some(Action::Configure("home.numberFormat"));
+                    ui.close();
+                }
+            });
+            ui.horizontal(|ui| {
+                for (id, icon, label) in [
+                    ("home.currency", Icon::Currency, t!("Currency")),
+                    ("home.percent", Icon::Percent, t!("Percent")),
+                    ("home.decimalIncrease", Icon::DecInc, t!("More decimals")),
+                    ("home.decimalDecrease", Icon::DecDec, t!("Fewer decimals")),
+                ] {
+                    let en = is_enabled(ctx.session, id);
+                    if ui
+                        .add_enabled_ui(en, |ui| {
+                            widgets::icon_button(ui, icon, cat.translate(label), false)
+                        })
+                        .inner
+                        .clicked()
+                    {
+                        *ctx.action = Some(Action::Run(id));
+                    }
+                }
+            });
+        });
+    });
+
+    draw_group(ui, t!("Styles"), false, cat, |ui| {
+        ui.horizontal_top(|ui| {
+            let cf_enabled = is_enabled(ctx.session, "home.conditionalFormat");
+            let cf_resp = ui
+                .add_enabled_ui(cf_enabled, |ui| {
+                    widgets::big_button(
+                        ui,
+                        Icon::CondFormat,
+                        cat.translate(t!("Conditional formatting")),
+                        cat.translate(t!("Conditional formatting")),
+                        true,
+                    )
+                })
+                .inner;
+            egui::Popup::menu(&cf_resp).show(|ui| {
+                if ui.button("Thanh dữ liệu (Data Bar)").clicked() {
+                    *ctx.action = Some(Action::RunWith(
+                        "home.conditionalFormat",
+                        ParamValues::new()
+                            .with("kind", ParamValue::Text("dataBar".to_owned()))
+                            .with("color", ParamValue::Text("#08774D".to_owned())),
+                    ));
+                    ui.close();
+                }
+                if ui.button("Thang màu (Color Scale)").clicked() {
+                    *ctx.action = Some(Action::RunWith(
+                        "home.conditionalFormat",
+                        ParamValues::new()
+                            .with("kind", ParamValue::Text("colorScale".to_owned()))
+                            .with("stops", ParamValue::Text("0:#F8696B,50:#FFEB84,100:#63BE7B".to_owned())),
+                    ));
+                    ui.close();
+                }
+                if ui.button("Xoá quy tắc vùng chọn").clicked() {
+                    *ctx.action = Some(Action::RunWith(
+                        "home.clearRules",
+                        ParamValues::new().with("scope", ParamValue::Choice("selection".to_owned())),
+                    ));
+                    ui.close();
+                }
+                ui.separator();
+                if ui.button("Quy tắc tuỳ chỉnh...").clicked() {
+                    *ctx.action = Some(Action::Configure("home.conditionalFormat"));
+                    ui.close();
+                }
+            });
+
+            let ft_enabled = is_enabled(ctx.session, "home.formatAsTable");
+            let ft_resp = ui
+                .add_enabled_ui(ft_enabled, |ui| {
+                    widgets::big_button(
+                        ui,
+                        Icon::FormatTable,
+                        cat.translate(t!("Format table")),
+                        cat.translate(t!("Format table")),
+                        true,
+                    )
+                })
+                .inner;
+            egui::Popup::menu(&ft_resp).show(|ui| {
+                for (label, style) in [
+                    ("Xanh dương (Medium 2)", "TableStyleMedium2"),
+                    ("Xanh lá (Medium 7)", "TableStyleMedium7"),
+                    ("Cam (Medium 3)", "TableStyleMedium3"),
+                    ("Xám (Medium 1)", "TableStyleMedium1"),
+                    ("Nhạt (Light 1)", "TableStyleLight1"),
+                ] {
+                    if ui.button(label).clicked() {
+                        *ctx.action = Some(Action::RunWith(
+                            "home.formatAsTable",
+                            ParamValues::new().with("style", ParamValue::Text(style.to_owned())),
+                        ));
+                        ui.close();
+                    }
+                }
+            });
+
+            let cs_enabled = is_enabled(ctx.session, "home.cellStyle");
+            let cs_resp = ui
+                .add_enabled_ui(cs_enabled, |ui| {
+                    widgets::big_button(
+                        ui,
+                        Icon::CellStyles,
+                        "Kiểu ô",
+                        "Kiểu ô",
+                        true,
+                    )
+                })
+                .inner;
+            egui::Popup::menu(&cs_resp).show(|ui| {
+                for (label, name) in [
+                    ("Bình thường (Normal)", "Normal"),
+                    ("Tốt (Good)", "Good"),
+                    ("Cảnh báo (Neutral)", "Neutral"),
+                    ("Lỗi (Bad)", "Bad"),
+                    ("Tiêu đề 1 (Heading 1)", "Heading 1"),
+                    ("Tổng (Total)", "Total"),
+                ] {
+                    if ui.button(label).clicked() {
+                        *ctx.action = Some(Action::RunWith(
+                            "home.cellStyle",
+                            ParamValues::new().with("name", ParamValue::Text(name.to_owned())),
+                        ));
+                        ui.close();
+                    }
+                }
+            });
+        });
+    });
+
+    draw_group(ui, t!("Cells"), false, cat, |ui| {
+        ui.vertical(|ui| {
+            let ins_resp = widgets::small_button(ui, Icon::Insert, "Chèn", "Chèn hàng/cột/trang", true);
+            egui::Popup::menu(&ins_resp).show(|ui| {
+                for (label, id) in [
+                    ("Chèn hàng", "row.insert"),
+                    ("Chèn cột", "column.insert"),
+                    ("Thêm trang tính", "sheet.add"),
+                ] {
+                    if ui.button(label).clicked() {
+                        *ctx.action = Some(match (id, active_row_and_column(ctx.session)) {
+                            ("row.insert", Some((row, _))) => Action::RunWith(
+                                id,
+                                ParamValues::new().with("at", ParamValue::Text(row)),
+                            ),
+                            ("column.insert", Some((_, col))) => Action::RunWith(
+                                id,
+                                ParamValues::new().with("at", ParamValue::Text(col)),
+                            ),
+                            _ => trigger_command(ctx.session, id),
+                        });
+                        ui.close();
+                    }
+                }
+            });
+            let del_resp = widgets::small_button(ui, Icon::Delete, "Xoá", "Xoá hàng/cột/trang", true);
+            egui::Popup::menu(&del_resp).show(|ui| {
+                for (label, id) in [
+                    ("Xoá hàng", "row.delete"),
+                    ("Xoá cột", "column.delete"),
+                    ("Xoá trang tính", "sheet.delete"),
+                ] {
+                    if ui.button(label).clicked() {
+                        *ctx.action = Some(match (id, active_row_and_column(ctx.session)) {
+                            ("row.delete", Some((row, _))) => Action::RunWith(
+                                id,
+                                ParamValues::new().with("at", ParamValue::Text(row)),
+                            ),
+                            ("column.delete", Some((_, col))) => Action::RunWith(
+                                id,
+                                ParamValues::new().with("at", ParamValue::Text(col)),
+                            ),
+                            _ => trigger_command(ctx.session, id),
+                        });
+                        ui.close();
+                    }
+                }
+            });
+            let fmt_resp = widgets::small_button(ui, Icon::Format, "Định dạng", "Định dạng ô/trang", true);
+            egui::Popup::menu(&fmt_resp).show(|ui| {
+                for (label, id) in [
+                    ("Độ rộng cột...", "column.format"),
+                    ("Chiều cao hàng...", "row.format"),
+                    ("Đổi tên trang tính...", "sheet.rename"),
+                    ("Nhân bản trang tính", "sheet.copy"),
+                ] {
+                    if ui.button(label).clicked() {
+                        *ctx.action = Some(trigger_command(ctx.session, id));
+                        ui.close();
+                    }
+                }
+            });
+        });
+    });
+
+    draw_group(ui, t!("Editing"), true, cat, |ui| {
+        ui.horizontal_top(|ui| {
+            draw_cmd_big(ui, &mut ctx, "home.autoSum", Icon::Sum, t!("Auto sum"), false);
+            ui.vertical(|ui| {
+                let fill_resp = widgets::small_button(ui, Icon::FillDown, "Điền", "Điền dữ liệu", true);
+                egui::Popup::menu(&fill_resp).show(|ui| {
+                    for (label, id) in [
+                        ("Điền xuống (Ctrl+D)", "home.fillDown"),
+                        ("Điền sang phải (Ctrl+R)", "home.fillRight"),
+                        ("Điền chuỗi...", "edit.fill"),
+                    ] {
+                        if ui.button(label).clicked() {
+                            *ctx.action = Some(trigger_command(ctx.session, id));
+                            ui.close();
+                        }
+                    }
+                });
+                let clr_resp = widgets::small_button(ui, Icon::Eraser, t!("Clear"), t!("Clear"), true);
+                egui::Popup::menu(&clr_resp).show(|ui| {
+                    for (label, id) in [
+                        ("Xoá tất cả", "home.clear"),
+                        ("Xoá định dạng", "home.clearFormat"),
+                    ] {
+                        if ui.button(label).clicked() {
+                            *ctx.action = Some(Action::Run(id));
+                            ui.close();
+                        }
+                    }
+                });
+                let find_resp = widgets::small_button(ui, Icon::Find, t!("Find"), t!("Find"), true);
+                egui::Popup::menu(&find_resp).show(|ui| {
+                    for (label, id) in [
+                        ("Tìm kiếm...", "edit.find"),
+                        ("Tìm tất cả...", "edit.findAll"),
+                        ("Thay thế...", "edit.replace"),
+                    ] {
+                        if ui.button(label).clicked() {
+                            *ctx.action = Some(Action::Configure(id));
+                            ui.close();
+                        }
+                    }
+                });
+            });
+        });
+    });
+}
+
 fn draw_control(
     ui: &mut Ui,
     control: &Control,
@@ -663,9 +2698,9 @@ fn draw_control(
 ) -> Option<Action> {
     draw_control_as(ui, control, session, cat, None, false)
 }
+
 fn draw_font_group(
     ui: &mut Ui,
-    items: &[Control],
     session: &Session,
     cat: &Catalogue,
     action: &mut Option<Action>,
@@ -681,36 +2716,251 @@ fn draw_font_group(
                 .get(sheet.cells.get(d.selection().active_cell).style),
         )
     });
-    ui.horizontal(|ui| {
-        for id in ["home.fontName", "home.fontSize"] {
-            if let Some(c) = items.iter().find(|c| c.id == id) {
-                let caption = style.map(|s| {
-                    if id == "home.fontName" {
-                        s.font.name.clone()
-                    } else {
-                        s.font.size.to_string()
+    let font_name = style.map_or("Be Vietnam Pro", |s| s.font.name.as_str());
+    let font_size = style.map_or_else(|| "11".to_owned(), |s| s.font.size.to_string());
+
+    ui.vertical(|ui| {
+        ui.spacing_mut().item_spacing.y = 3.0;
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 3.0;
+            let name_enabled = is_enabled(session, "home.fontName");
+            let name_resp = ui
+                .add_enabled_ui(name_enabled, |ui| {
+                    widgets::combo_button(ui, font_name, 114.0, cat.translate(t!("Font name")))
+                })
+                .inner;
+            egui::Popup::menu(&name_resp).show(|ui| {
+                for name in [
+                    "Be Vietnam Pro",
+                    "Arial",
+                    "Calibri",
+                    "Times New Roman",
+                    "Tahoma",
+                    "Verdana",
+                    "Consolas",
+                    "Courier New",
+                ] {
+                    if ui.selectable_label(font_name == name, name).clicked() {
+                        *action = Some(Action::RunWith(
+                            "home.fontName",
+                            ParamValues::new().with("font", ParamValue::Text(name.to_owned())),
+                        ));
+                        ui.close();
                     }
-                });
-                if let Some(clicked) =
-                    draw_control_as(ui, c, session, cat, caption.as_deref(), false)
+                }
+            });
+
+            let size_enabled = is_enabled(session, "home.fontSize");
+            let size_resp = ui
+                .add_enabled_ui(size_enabled, |ui| {
+                    widgets::combo_button(ui, &font_size, 44.0, cat.translate(t!("Font size")))
+                })
+                .inner;
+            egui::Popup::menu(&size_resp).show(|ui| {
+                for sz in [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 36, 48, 72] {
+                    let sz_str = sz.to_string();
+                    if ui.selectable_label(font_size == sz_str, &sz_str).clicked() {
+                        *action = Some(Action::RunWith(
+                            "home.fontSize",
+                            ParamValues::new().with("size", ParamValue::Number(f64::from(sz))),
+                        ));
+                        ui.close();
+                    }
+                }
+            });
+
+            for (id, icon, label) in [
+                ("home.increaseFontSize", Icon::Plus, "Tăng cỡ chữ"),
+                ("home.decreaseFontSize", Icon::Minus, "Giảm cỡ chữ"),
+            ] {
+                let en = is_enabled(session, id);
+                if ui
+                    .add_enabled_ui(en, |ui| widgets::icon_button(ui, icon, label, false))
+                    .inner
+                    .clicked()
                 {
-                    *action = Some(clicked);
+                    *action = Some(Action::Run(id));
                 }
             }
-        }
-    });
-    ui.horizontal(|ui| {
-        ui.spacing_mut().item_spacing.x = 3.0;
-        for c in items
-            .iter()
-            .filter(|c| !matches!(c.id, "home.fontName" | "home.fontSize"))
-        {
-            if let Some(clicked) = draw_control_as(ui, c, session, cat, None, true) {
-                *action = Some(clicked);
+        });
+
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 2.0;
+            for (id, icon, label, active) in [
+                (
+                    "home.bold",
+                    Icon::Bold,
+                    t!("Bold"),
+                    style.is_some_and(|s| s.font.bold),
+                ),
+                (
+                    "home.italic",
+                    Icon::Italic,
+                    t!("Italic"),
+                    style.is_some_and(|s| s.font.italic),
+                ),
+                (
+                    "home.underline",
+                    Icon::Underline,
+                    t!("Underline"),
+                    style.is_some_and(|s| s.font.underline != vietcell_core::style::Underline::None),
+                ),
+                (
+                    "home.strikethrough",
+                    Icon::Strike,
+                    "Gạch ngang",
+                    style.is_some_and(|s| s.font.strike),
+                ),
+            ] {
+                let enabled = is_enabled(session, id);
+                let translated = cat.translate(label);
+                let tip = if enabled {
+                    translated
+                } else {
+                    t!(cat, "Not available in this build")
+                };
+                if ui
+                    .add_enabled_ui(enabled, |ui| {
+                        widgets::icon_button(ui, icon, translated, active).on_hover_text(tip)
+                    })
+                    .inner
+                    .clicked()
+                {
+                    *action = Some(trigger_command(session, id));
+                }
             }
+
+        // Borders split button + dropdown
+        let border_id = egui::Id::unique("ribbon_last_border");
+        let last_border: String = ui
+            .ctx()
+            .data(|d| d.get_temp::<String>(border_id))
+            .unwrap_or_else(|| "all".to_owned());
+        let border_enabled = is_enabled(session, "home.borders");
+        let (border_main, border_arrow) = ui
+            .add_enabled_ui(border_enabled, |ui| {
+                widgets::split_button(ui, Icon::Borders, None, cat.translate(t!("Borders")))
+            })
+            .inner;
+        if border_main {
+            *action = Some(Action::RunWith(
+                "home.borders",
+                ParamValues::new().with("preset", ParamValue::Text(last_border.clone())),
+            ));
         }
+        egui::Popup::menu(&border_arrow).show(|ui| {
+            for (label, preset) in [
+                (t!("All Borders"), "all"),
+                (t!("Outside Borders"), "outside"),
+                (t!("Top Border"), "top"),
+                (t!("Bottom Border"), "bottom"),
+                (t!("Left Border"), "left"),
+                (t!("Right Border"), "right"),
+                (t!("No Border"), "none"),
+            ] {
+                if ui.button(cat.translate(label)).clicked() {
+                    ui.ctx()
+                        .data_mut(|d| d.insert_temp(border_id, preset.to_owned()));
+                    *action = Some(Action::RunWith(
+                        "home.borders",
+                        ParamValues::new().with("preset", ParamValue::Text(preset.to_owned())),
+                    ));
+                    ui.close();
+                }
+            }
+        });
+
+        // Fill Color split button + palette
+        let fill_id = egui::Id::unique("ribbon_last_fill_color");
+        let last_fill: [u8; 3] = ui
+            .ctx()
+            .data(|d| d.get_temp::<[u8; 3]>(fill_id))
+            .unwrap_or([255, 242, 204]);
+        let fill_enabled = is_enabled(session, "home.fillColor");
+        let [fr, fg, fb] = last_fill;
+        let (fill_main, fill_arrow) = ui
+            .add_enabled_ui(fill_enabled, |ui| {
+                widgets::split_button(
+                    ui,
+                    Icon::Fill,
+                    Some(Color32::from_rgb(fr, fg, fb)),
+                    cat.translate(t!("Fill colour")),
+                )
+            })
+            .inner;
+        if fill_main {
+            *action = Some(Action::RunWith(
+                "home.fillColor",
+                ParamValues::new().with(
+                    "colour",
+                    ParamValue::Text(format!("#{fr:02X}{fg:02X}{fb:02X}")),
+                ),
+            ));
+        }
+        egui::Popup::menu(&fill_arrow).show(|ui| {
+            if let Some(picked) = widgets::color_palette(ui, cat.translate(t!("No fill"))) {
+                let hex = match picked {
+                    Some(rgb @ [r, g, b]) => {
+                        ui.ctx().data_mut(|d| d.insert_temp(fill_id, rgb));
+                        format!("#{r:02X}{g:02X}{b:02X}")
+                    }
+                    None => String::new(),
+                };
+                *action = Some(Action::RunWith(
+                    "home.fillColor",
+                    ParamValues::new().with("colour", ParamValue::Text(hex)),
+                ));
+                ui.close();
+            }
+        });
+
+        // Font Color split button + palette
+        let font_color_id = egui::Id::unique("ribbon_last_font_color");
+        let last_font_color: [u8; 3] = ui
+            .ctx()
+            .data(|d| d.get_temp::<[u8; 3]>(font_color_id))
+            .unwrap_or([192, 0, 0]);
+        let font_color_enabled = is_enabled(session, "home.fontColor");
+        let [cr, cg, cb] = last_font_color;
+        let (fc_main, fc_arrow) = ui
+            .add_enabled_ui(font_color_enabled, |ui| {
+                widgets::split_button(
+                    ui,
+                    Icon::FontColor,
+                    Some(Color32::from_rgb(cr, cg, cb)),
+                    cat.translate(t!("Font colour")),
+                )
+            })
+            .inner;
+        if fc_main {
+            *action = Some(Action::RunWith(
+                "home.fontColor",
+                ParamValues::new().with(
+                    "colour",
+                    ParamValue::Text(format!("#{cr:02X}{cg:02X}{cb:02X}")),
+                ),
+            ));
+        }
+        egui::Popup::menu(&fc_arrow).show(|ui| {
+            if let Some(picked) = widgets::color_palette(ui, cat.translate(t!("Automatic"))) {
+                let hex = match picked {
+                    Some(rgb @ [r, g, b]) => {
+                        ui.ctx().data_mut(|d| d.insert_temp(font_color_id, rgb));
+                        format!("#{r:02X}{g:02X}{b:02X}")
+                    }
+                    None => String::new(),
+                };
+                *action = Some(Action::RunWith(
+                    "home.fontColor",
+                    ParamValues::new().with("colour", ParamValue::Text(hex)),
+                ));
+                ui.close();
+            }
+        });
+    });
     });
 }
+
 fn draw_control_as(
     ui: &mut Ui,
     control: &Control,
@@ -719,14 +2969,7 @@ fn draw_control_as(
     caption: Option<&str>,
     icon_only: bool,
 ) -> Option<Action> {
-    let doc = session.active_document();
-    let state = doc.map_or(State::default(), |d| State {
-        has_document: true,
-        modified: d.is_modified(),
-        can_undo: d.history().can_undo(),
-        can_redo: d.history().can_redo(),
-        selected_cells: d.selection().selected_cells(),
-    });
+    let state = state_of(session);
     let spec = session.registry().find(control.id);
     let enabled = spec.is_some_and(|s| (s.enabled)(state).is_yes());
     let label = cat.translate(control.label);

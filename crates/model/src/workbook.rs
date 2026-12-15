@@ -22,6 +22,10 @@ pub struct Workbook {
     pub theme: vietcell_core::style::Theme,
     pub manual_calculation: bool,
     pub names: Vec<DefinedName>,
+    /// User-defined and custom cell styles stored on this workbook.
+    pub cell_styles: Vec<(String, vietcell_core::style::Style)>,
+    /// Whether the workbook structure is protected (rename/add/delete sheets disabled).
+    pub protect_workbook: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -59,6 +63,8 @@ impl Default for Workbook {
             theme: Default::default(),
             manual_calculation: false,
             names: Vec::new(),
+            cell_styles: Vec::new(),
+            protect_workbook: false,
         }
     }
 }
@@ -123,6 +129,10 @@ impl Workbook {
                     .saturating_add(n.name.len())
                     .saturating_add(n.formula.len())
                     .saturating_add(n.comment.len())
+            }))
+            .saturating_add(self.cell_styles.iter().fold(0usize, |sum, (name, _)| {
+                sum.saturating_add(std::mem::size_of::<(String, vietcell_core::style::Style)>())
+                    .saturating_add(name.len())
             }))
     }
     fn valid_name(&self, name: &str, except: Option<SheetId>) -> Result<(), NameError> {

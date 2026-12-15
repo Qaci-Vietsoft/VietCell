@@ -446,6 +446,11 @@ pub fn show(
                 file_font,
                 if file_active { Color32::WHITE } else { t.text },
             );
+            file_resp.widget_info(|| {
+                egui::WidgetInfo::selected(egui::Role::Tab, true, file_active, file_label)
+            });
+            ui.ctx()
+                .accesskit_node_builder(file_resp.id, |node| node.set_selected(file_active));
             if file_resp.clicked() {
                 state.tab = "File";
                 state.collapsed = false;

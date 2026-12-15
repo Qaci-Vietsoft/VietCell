@@ -1282,6 +1282,8 @@ fn reaches_workbook_settings() {
     let mut h = harness_over(shell_with("A1", "8,75"));
     h.get_by_label(&label("File")).click();
     h.run();
+    h.get_by_label(&label("Workbook settings")).scroll_to_me();
+    h.run();
     h.get_by_label(&label("Workbook settings")).click();
     h.run();
     ok(&h);
@@ -1290,6 +1292,8 @@ fn reaches_workbook_settings() {
 fn reaches_history_version_save() {
     let mut h = harness_over(shell_with("A1", "8,75"));
     h.get_by_label(&label("File")).click();
+    h.run();
+    h.get_by_label(&label("Save version")).scroll_to_me();
     h.run();
     h.get_by_label(&label("Save version")).click();
     h.run();
@@ -1300,6 +1304,8 @@ fn reaches_history_version_list() {
     let mut h = harness_over(shell_with("A1", "8,75"));
     h.get_by_label(&label("File")).click();
     h.run();
+    h.get_by_label(&label("Version history")).scroll_to_me();
+    h.run();
     h.get_by_label(&label("Version history")).click();
     h.run();
     ok(&h);
@@ -1309,6 +1315,8 @@ fn reaches_collab_share() {
     let mut h = harness_over(shell_with("A1", "8,75"));
     h.get_by_label(&label("File")).click();
     h.run();
+    h.get_by_label(&label("Share")).scroll_to_me();
+    h.run();
     h.get_by_label(&label("Share")).click();
     h.run();
     ok(&h);
@@ -1317,6 +1325,8 @@ fn reaches_collab_share() {
 fn reaches_collab_lock_range() {
     let mut h = harness_over(shell_with("A1", "8,75"));
     h.get_by_label(&label("File")).click();
+    h.run();
+    h.get_by_label(&label("Lock range")).scroll_to_me();
     h.run();
     h.get_by_label(&label("Lock range")).click();
     h.run();

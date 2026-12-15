@@ -2142,6 +2142,72 @@ fn draw_review_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
             draw_cmd_big(ui, &mut ctx, "insert.note", Icon::Note, t!("Edit note"), false);
         });
     });
+    draw_group(ui, t!("Comments"), false, cat, |ui| {
+        ui.vertical(|ui| {
+            ui.horizontal(|ui| {
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "review.previousComment",
+                    Icon::Chevron,
+                    t!("Previous comment"),
+                    false,
+                );
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "review.nextComment",
+                    Icon::ChevronUp,
+                    t!("Next comment"),
+                    false,
+                );
+            });
+            ui.horizontal(|ui| {
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "review.replyComment",
+                    Icon::Comment,
+                    t!("Reply to comment"),
+                    false,
+                );
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "review.resolveComment",
+                    Icon::Check,
+                    t!("Resolve comment"),
+                    false,
+                );
+            });
+            ui.horizontal(|ui| {
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "review.deleteComment",
+                    Icon::Delete,
+                    t!("Delete comment"),
+                    false,
+                );
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "review.showComments",
+                    Icon::Comment,
+                    t!("Show comments"),
+                    false,
+                );
+            });
+            draw_cmd_small(
+                ui,
+                &mut ctx,
+                "review.convertToComments",
+                Icon::Note,
+                t!("Convert to comments"),
+                false,
+            );
+        });
+    });
     draw_group(ui, t!("Protection"), true, cat, |ui| {
         ui.horizontal_top(|ui| {
             draw_cmd_big(
@@ -2155,11 +2221,30 @@ fn draw_review_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
             draw_cmd_big(
                 ui,
                 &mut ctx,
+                "review.unprotectSheet",
+                Icon::Lock,
+                t!("Unprotect sheet"),
+                false,
+            );
+            draw_cmd_big(
+                ui,
+                &mut ctx,
                 "review.protectWorkbook",
                 Icon::Book,
                 t!("Protect workbook"),
                 false,
             );
+            ui.vertical(|ui| {
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "review.allowEditRanges",
+                    Icon::Lock,
+                    t!("Allow edit ranges"),
+                    false,
+                );
+                draw_cmd_small(ui, &mut ctx, "review.lockCell", Icon::Lock, t!("Lock cells"), false);
+            });
         });
     });
 }

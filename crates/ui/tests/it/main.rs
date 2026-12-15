@@ -86,3 +86,9 @@ mod bigfeatures;
 
 #[cfg(test)]
 mod table_design;
+
+#[cfg(test)]
+mod comments;
+
+#[cfg(test)]
+mod protection;

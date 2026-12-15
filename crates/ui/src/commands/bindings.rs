@@ -853,6 +853,56 @@ pub const BINDINGS: &[Binding] = &[
         label: t!("Total function"),
         kind: PathKind::Ribbon,
     },
+    Binding {
+        command: "review.previousComment",
+        label: t!("Previous comment"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "review.nextComment",
+        label: t!("Next comment"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "review.replyComment",
+        label: t!("Reply to comment"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "review.resolveComment",
+        label: t!("Resolve comment"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "review.deleteComment",
+        label: t!("Delete comment"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "review.showComments",
+        label: t!("Show comments"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "review.convertToComments",
+        label: t!("Convert to comments"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "review.unprotectSheet",
+        label: t!("Unprotect sheet"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "review.allowEditRanges",
+        label: t!("Allow edit ranges"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "review.lockCell",
+        label: t!("Lock cells"),
+        kind: PathKind::Ribbon,
+    },
 ];
 pub fn label(command: &str) -> &'static str {
     BINDINGS

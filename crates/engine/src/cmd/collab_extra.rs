@@ -140,6 +140,7 @@ fn forecast_sheet(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let raw_timeline = p.text("timeline").map(|v| v.value().to_owned()).unwrap_or_default();
     let periods_f = p.number("periods").map(|v| v.value()).unwrap_or(6.0);
     let confidence = p.number("confidence").map(|v| v.value()).unwrap_or(0.95);
+    let season_f = p.number("seasonLength").map(|v| v.value()).unwrap_or(0.0);
     let target_name = p
         .text("sheet")
         .map(|v| v.value().trim().to_owned())
@@ -151,7 +152,13 @@ fn forecast_sheet(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     if !confidence.is_finite() || confidence <= 0.0 || confidence >= 1.0 {
         return Outcome::failed("Độ tin cậy phải nằm trong khoảng (0, 1)");
     }
+    if !season_f.is_finite() || season_f < 0.0 || season_f > 366.0 {
+        return Outcome::failed("Chu kỳ mùa vụ phải từ 0 đến 366");
+    }
     let periods = periods_f.round() as usize;
+    // 0 means "no seasonality"; 1 would be a cycle of one point, which is the same as none.
+    let season_length = season_f.round() as usize;
+    let season_length = if season_length <= 1 { 0 } else { season_length };
 
     let Some(selection) = w.selection().cloned() else {
         return Outcome::failed(t!("No workbook is open"));
@@ -174,6 +181,16 @@ fn forecast_sheet(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let ys = collect_numbers(val_sheet, val_range);
     if ys.len() < 2 {
         return Outcome::failed("Cần ít nhất 2 giá trị số để tạo bảng dự báo");
+    }
+    if season_length >= 2 && ys.len() < season_length.saturating_mul(2) {
+        return Outcome::failed_with(
+            "Chu kỳ mùa vụ {season} cần ít nhất {needed} giá trị; vùng này có {have}",
+            [
+                ("season", season_length.to_string()),
+                ("needed", (season_length * 2).to_string()),
+                ("have", ys.len().to_string()),
+            ],
+        );
     }
 
     let xs: Vec<f64> = if raw_timeline.trim().is_empty() {
@@ -211,9 +228,40 @@ fn forecast_sheet(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     };
     let intercept = y_mean - slope * x_mean;
 
+    // Additive seasonal indices: average the detrended residual at each phase of the cycle,
+    // then centre them around zero so the seasonal component never shifts the trend itself.
+    let seasonal: Vec<f64> = if season_length >= 2 {
+        let mut sums = vec![0.0; season_length];
+        let mut counts = vec![0usize; season_length];
+        for (i, (&x, &y)) in xs.iter().zip(ys.iter()).enumerate() {
+            let phase = i % season_length;
+            sums[phase] += y - (intercept + slope * x);
+            counts[phase] += 1;
+        }
+        let mut idx: Vec<f64> = sums
+            .iter()
+            .zip(counts.iter())
+            .map(|(&s, &c)| if c > 0 { s / (c as f64) } else { 0.0 })
+            .collect();
+        let mean_idx = idx.iter().sum::<f64>() / (season_length as f64);
+        for v in &mut idx {
+            *v -= mean_idx;
+        }
+        idx
+    } else {
+        Vec::new()
+    };
+    let seasonal_at = |phase_index: usize| -> f64 {
+        if seasonal.is_empty() {
+            0.0
+        } else {
+            seasonal[phase_index % seasonal.len()]
+        }
+    };
+
     let mut sse = 0.0;
-    for (&x, &y) in xs.iter().zip(ys.iter()) {
-        let pred = intercept + slope * x;
+    for (i, (&x, &y)) in xs.iter().zip(ys.iter()).enumerate() {
+        let pred = intercept + slope * x + seasonal_at(i);
         let err = y - pred;
         sse += err * err;
     }
@@ -290,7 +338,7 @@ fn forecast_sheet(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
 
     for k in 1..=periods {
         let x_next = last_x + (k as f64) * step;
-        let y_hat = intercept + slope * x_next;
+        let y_hat = intercept + slope * x_next + seasonal_at(ys.len() - 1 + k);
         let leverage = if sxx.abs() < f64::EPSILON {
             1.0 + 1.0 / n
         } else {
@@ -853,6 +901,12 @@ const FORECAST_PARAMS: &[ParamSpec] = &[
     ParamSpec::optional("periods", ParamKind::Number, t!("Forecast periods"), "6"),
     ParamSpec::optional("confidence", ParamKind::Number, t!("Confidence level"), "0.95"),
     ParamSpec::optional("sheet", ParamKind::Text, t!("Forecast sheet name"), "Dự báo"),
+    ParamSpec::optional(
+        "seasonLength",
+        ParamKind::Number,
+        t!("Seasonal cycle length (0 for none)"),
+        "0",
+    ),
 ];
 
 const TRANSLATE_PARAMS: &[ParamSpec] = &[

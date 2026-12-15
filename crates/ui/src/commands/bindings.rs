@@ -613,6 +613,56 @@ pub const BINDINGS: &[Binding] = &[
         label: t!("Protect workbook"),
         kind: PathKind::Ribbon,
     },
+    Binding {
+        command: "formulas.tracePrecedents",
+        label: t!("Trace Precedents"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "formulas.traceDependents",
+        label: t!("Trace Dependents"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "formulas.removeArrows",
+        label: t!("Remove Arrows"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "formulas.showFormulas",
+        label: t!("Show Formulas"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "formulas.errorChecking",
+        label: t!("Error Checking"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "formulas.evaluateFormula",
+        label: t!("Evaluate Formula"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "formulas.watchWindow",
+        label: t!("Watch Window"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "formulas.calculationOptions",
+        label: t!("Calculation Options"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "formulas.calculateSheet",
+        label: t!("Calculate Sheet"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "formulas.vnFunction",
+        label: t!("Vietnamese functions"),
+        kind: PathKind::Ribbon,
+    },
 ];
 pub fn label(command: &str) -> &'static str {
     BINDINGS

@@ -11,6 +11,10 @@ pub const APP_TINT: Color32 = Color32::from_rgb(8, 119, 77);
 pub const ERROR: Color32 = Color32::from_rgb(153, 27, 27);
 pub const WARNING: Color32 = Color32::from_rgb(138, 75, 8);
 pub const SUCCESS: Color32 = Color32::from_rgb(22, 101, 52);
+/// A failed command's status-line background. A plain-text line that looked identical to a
+/// success message was easy to miss entirely; this gives a failure a shape a glance catches
+/// even when the text itself goes unread.
+pub const ERROR_BACKGROUND: Color32 = Color32::from_rgb(254, 242, 242);
 pub const SELECTION_FILL: Color32 = Color32::from_rgb(239, 247, 242);
 pub const GRID_LINE: Color32 = Color32::from_rgb(225, 230, 234);
 pub const NOTE_BACKGROUND: Color32 = Color32::from_rgb(255, 255, 210);
@@ -71,12 +75,13 @@ pub const FOREGROUNDS: [(&str, Color32); 7] = [
 ];
 
 /// Every colour a foreground is drawn on.
-pub const BACKGROUNDS: [(&str, Color32); 5] = [
+pub const BACKGROUNDS: [(&str, Color32); 6] = [
     ("BACKGROUND", BACKGROUND),
     ("CARD", CARD),
     ("MUTED", MUTED),
     ("SELECTION_FILL", SELECTION_FILL),
     ("NOTE_BACKGROUND", NOTE_BACKGROUND),
+    ("ERROR_BACKGROUND", ERROR_BACKGROUND),
 ];
 
 /// Relative luminance, as WCAG 2.1 defines it.
@@ -155,7 +160,7 @@ mod tests {
                 checked += 1;
             }
         }
-        assert_eq!(checked, 35, "every pair of the two lists was checked");
+        assert_eq!(checked, 42, "every pair of the two lists was checked");
     }
 
     #[test]

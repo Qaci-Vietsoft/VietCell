@@ -107,6 +107,40 @@ fn a_completed_command_is_the_only_thing_that_reads_as_success() {
 }
 
 #[test]
+fn a_failure_draws_a_warning_mark_that_no_other_outcome_draws() {
+    let failed = status_text(Outcome::failed("Không thể thực hiện"));
+    assert!(
+        failed.starts_with("! | ") && failed.contains("Không thể thực hiện"),
+        "a failure must draw a warning mark ahead of its text, as its own label, so it is not \
+         missed in a shared status line: {failed:?}",
+    );
+
+    for (name, outcome) in [
+        ("Done", Outcome::Done),
+        (
+            "Partial",
+            Outcome::Partial {
+                done: "1".to_owned(),
+                not_done: "2".to_owned(),
+                warnings: Vec::new(),
+            },
+        ),
+        (
+            "Unsupported",
+            Outcome::Unsupported {
+                what: "test",
+            },
+        ),
+    ] {
+        let text = status_text(outcome);
+        assert!(
+            !text.starts_with("! | "),
+            "{name} is not a failure and must not draw the failure mark: {text:?}",
+        );
+    }
+}
+
+#[test]
 fn an_invalid_formula_reaches_the_status_area_from_a_real_command() {
     let mut harness = harness();
     type_and_commit(&mut harness, "=SUM(");

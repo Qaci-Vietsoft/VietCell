@@ -412,6 +412,107 @@ impl Shell {
             self.grid.reveal = true;
         }
     }
+    /// A column header was clicked: select the whole column, the same gesture Excel and
+    /// Google Sheets use for "select this column."
+    fn select_column(&mut self, col: u32) {
+        let (Ok(top), Ok(bottom)) = (
+            CellAddr::new(1, col),
+            CellAddr::new(vietcell_core::addr::MAX_ROW, col),
+        ) else {
+            return;
+        };
+        self.grid.anchor = Some(top);
+        if !self.commit() {
+            return;
+        }
+        let range = format!("{top}:{bottom}");
+        if self.execute(
+            "selection.set",
+            ParamValues::new()
+                .with("cell", ParamValue::Cell(top))
+                .with("range", ParamValue::Text(range)),
+        ) {
+            self.sync_editor();
+            self.grid.reveal = true;
+        }
+    }
+    /// A column header was shift-clicked: extend the selection to span every column between
+    /// the anchor column and this one, full height.
+    fn extend_column(&mut self, col: u32) {
+        if !self.commit() {
+            return;
+        }
+        let Some((_, active)) = self.active() else {
+            return;
+        };
+        let anchor = *self.grid.anchor.get_or_insert(active);
+        let (Ok(top), Ok(bottom)) = (
+            CellAddr::new(1, anchor.column().min(col)),
+            CellAddr::new(vietcell_core::addr::MAX_ROW, anchor.column().max(col)),
+        ) else {
+            return;
+        };
+        let range = format!("{top}:{bottom}");
+        if self.execute(
+            "selection.set",
+            ParamValues::new()
+                .with("cell", ParamValue::Cell(top))
+                .with("range", ParamValue::Text(range)),
+        ) {
+            self.sync_editor();
+            self.grid.reveal = true;
+        }
+    }
+    /// A row header was clicked: select the whole row.
+    fn select_row(&mut self, row: u32) {
+        let (Ok(left), Ok(right)) = (
+            CellAddr::new(row, 1),
+            CellAddr::new(row, vietcell_core::addr::MAX_COLUMN),
+        ) else {
+            return;
+        };
+        self.grid.anchor = Some(left);
+        if !self.commit() {
+            return;
+        }
+        let range = format!("{left}:{right}");
+        if self.execute(
+            "selection.set",
+            ParamValues::new()
+                .with("cell", ParamValue::Cell(left))
+                .with("range", ParamValue::Text(range)),
+        ) {
+            self.sync_editor();
+            self.grid.reveal = true;
+        }
+    }
+    /// A row header was shift-clicked: extend the selection to span every row between the
+    /// anchor row and this one, full width.
+    fn extend_row(&mut self, row: u32) {
+        if !self.commit() {
+            return;
+        }
+        let Some((_, active)) = self.active() else {
+            return;
+        };
+        let anchor = *self.grid.anchor.get_or_insert(active);
+        let (Ok(left), Ok(right)) = (
+            CellAddr::new(anchor.row().min(row), 1),
+            CellAddr::new(anchor.row().max(row), vietcell_core::addr::MAX_COLUMN),
+        ) else {
+            return;
+        };
+        let range = format!("{left}:{right}");
+        if self.execute(
+            "selection.set",
+            ParamValues::new()
+                .with("cell", ParamValue::Cell(left))
+                .with("range", ParamValue::Text(range)),
+        ) {
+            self.sync_editor();
+            self.grid.reveal = true;
+        }
+    }
     fn invoke_control(&mut self, command: &'static str) {
         if !self.commit() {
             return;
@@ -567,6 +668,14 @@ impl Shell {
                     }
                     if modifiers.command && key == Key::H {
                         self.invoke_control("edit.replace");
+                        continue;
+                    }
+                    if modifiers.command && matches!(key, Key::B | Key::I | Key::U) {
+                        self.invoke_control(match key {
+                            Key::B => "home.bold",
+                            Key::I => "home.italic",
+                            _ => "home.underline",
+                        });
                         continue;
                     }
                     if key == Key::Space && !modifiers.any() {
@@ -970,6 +1079,59 @@ impl Shell {
                 match action {
                     Some(grid::Action::Select(cell)) => self.select(cell),
                     Some(grid::Action::Extend(cell)) => self.extend(cell),
+                    Some(grid::Action::SelectColumn(col)) => self.select_column(col),
+                    Some(grid::Action::ExtendColumn(col)) => self.extend_column(col),
+                    Some(grid::Action::SelectRow(row)) => self.select_row(row),
+                    Some(grid::Action::ExtendRow(row)) => self.extend_row(row),
+                    Some(grid::Action::SortColumn {
+                        range,
+                        column,
+                        ascending,
+                    }) => {
+                        let Ok(key_addr) = CellAddr::new(1, column) else {
+                            return;
+                        };
+                        let letter: String = key_addr
+                            .to_string()
+                            .chars()
+                            .take_while(|c| c.is_ascii_alphabetic())
+                            .collect();
+                        if self.commit() {
+                            self.execute(
+                                "data.sort",
+                                ParamValues::new()
+                                    .with(
+                                        "keys",
+                                        ParamValue::Text(format!(
+                                            "{letter}:{}",
+                                            if ascending { "asc" } else { "desc" }
+                                        )),
+                                    )
+                                    .with("range", ParamValue::Text(range.to_a1()))
+                                    .with("headerRow", ParamValue::Logical(true)),
+                            );
+                            self.sync_editor();
+                        }
+                    }
+                    Some(grid::Action::ClearColumnFilter(column)) => {
+                        let Ok(key_addr) = CellAddr::new(1, column) else {
+                            return;
+                        };
+                        let letter: String = key_addr
+                            .to_string()
+                            .chars()
+                            .take_while(|c| c.is_ascii_alphabetic())
+                            .collect();
+                        if self.commit() {
+                            self.execute(
+                                "data.filterBy",
+                                ParamValues::new()
+                                    .with("column", ParamValue::Text(letter))
+                                    .with("clear", ParamValue::Logical(true)),
+                            );
+                            self.sync_editor();
+                        }
+                    }
                     Some(grid::Action::Edit(cell)) => {
                         self.select(cell);
                         self.editor.surface = Some(Surface::Cell);

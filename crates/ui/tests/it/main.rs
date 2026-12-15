@@ -95,3 +95,12 @@ mod protection;
 
 #[cfg(test)]
 mod data_outline;
+
+#[cfg(test)]
+mod grid_selection;
+
+#[cfg(test)]
+mod keyboard_shortcuts;
+
+#[cfg(test)]
+mod table_filter_arrow;

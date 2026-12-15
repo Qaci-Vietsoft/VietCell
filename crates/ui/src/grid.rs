@@ -82,6 +82,22 @@ impl GridState {
 pub enum Action {
     Select(CellAddr),
     Extend(CellAddr),
+    /// A column header was clicked: select the whole column.
+    SelectColumn(u32),
+    /// A column header was shift-clicked: extend the selection to include this column.
+    ExtendColumn(u32),
+    /// A row header was clicked: select the whole row.
+    SelectRow(u32),
+    /// A row header was shift-clicked: extend the selection to include this row.
+    ExtendRow(u32),
+    /// A table header's filter arrow chose a sort direction for one column.
+    SortColumn {
+        range: RangeAddr,
+        column: u32,
+        ascending: bool,
+    },
+    /// A table header's filter arrow cleared the filter on one column.
+    ClearColumnFilter(u32),
     Edit(CellAddr),
     Commit,
     Cancel,
@@ -847,6 +863,84 @@ pub fn draw(
                     Stroke::new(2.0, theme::APP_TINT),
                 );
             }
+            // A Table's header row gets a filter arrow on every column, the same affordance
+            // Excel and Google Sheets draw automatically on any table -- drawn as a small
+            // vector triangle rather than a text glyph, since the interface font has no
+            // guaranteed coverage for a Unicode arrow/triangle character.
+            for table in &sheet.tables {
+                if !table.header_row {
+                    continue;
+                }
+                let header_row_num = table.range.top_row();
+                for col in table.range.left_column()..=table.range.right_column() {
+                    let Ok(address) = CellAddr::new(header_row_num, col) else {
+                        continue;
+                    };
+                    let rect = cell_rect(header_row_num, col);
+                    if !rect.intersects(clip) {
+                        continue;
+                    }
+                    let triangle = (7.0 * zoom).clamp(5.0, 10.0);
+                    if rect.width() < triangle * 2.5 {
+                        continue;
+                    }
+                    let triangle_rect = Rect::from_min_size(
+                        pos2(rect.right() - triangle - 4.0, rect.center().y - triangle / 2.0),
+                        vec2(triangle, triangle),
+                    );
+                    let filter_resp = ui.interact(
+                        triangle_rect.intersect(clip),
+                        Id::unique(("grid-filter", address)),
+                        Sense::click(),
+                    );
+                    let column_letter: String = address
+                        .to_string()
+                        .chars()
+                        .take_while(|c| c.is_ascii_alphabetic())
+                        .collect();
+                    filter_resp.widget_info(|| {
+                        egui::WidgetInfo::labeled(
+                            egui::accesskit::Role::Button,
+                            true,
+                            t!(cat, "Filter column {column}", column = &column_letter).text,
+                        )
+                    });
+                    ui.painter().with_clip_rect(rect.intersect(clip)).add(
+                        egui::Shape::convex_polygon(
+                            vec![
+                                triangle_rect.left_top(),
+                                triangle_rect.right_top(),
+                                pos2(triangle_rect.center().x, triangle_rect.bottom()),
+                            ],
+                            egui::Color32::WHITE,
+                            Stroke::NONE,
+                        ),
+                    );
+                    egui::Popup::menu(&filter_resp).show(|ui| {
+                        if ui.button("Sắp xếp A -> Z").clicked() {
+                            action = Some(Action::SortColumn {
+                                range: table.range,
+                                column: col,
+                                ascending: true,
+                            });
+                            ui.close();
+                        }
+                        if ui.button("Sắp xếp Z -> A").clicked() {
+                            action = Some(Action::SortColumn {
+                                range: table.range,
+                                column: col,
+                                ascending: false,
+                            });
+                            ui.close();
+                        }
+                        ui.separator();
+                        if ui.button("Xoá bộ lọc cột này").clicked() {
+                            action = Some(Action::ClearColumnFilter(col));
+                            ui.close();
+                        }
+                    });
+                }
+            }
             if sheet.show_headings {
                 // Headers are pinned to the viewport; their text is clipped to the visible strip.
                 let painter = ui.painter();
@@ -910,7 +1004,7 @@ pub fn draw(
                     header_painter.text(
                         rect.center(),
                         Align2::CENTER_CENTER,
-                        label,
+                        &label,
                         FontId::proportional(12.0),
                         if selected {
                             theme::APP_TINT
@@ -918,6 +1012,30 @@ pub fn draw(
                             theme::MUTED_TEXT
                         },
                     );
+                    let header_visible = Rect::from_min_max(
+                        pos2(left + header_w, top),
+                        pos2(origin.x + viewport.right(), top + header_h),
+                    );
+                    let header_resp = ui.interact(
+                        rect.intersect(header_visible),
+                        Id::unique(("grid-col-header", col)),
+                        Sense::click(),
+                    );
+                    header_resp.widget_info(|| {
+                        egui::WidgetInfo::selected(
+                            egui::accesskit::Role::ColumnHeader,
+                            true,
+                            selected,
+                            t!(cat, "Column {label}", label = &label).text,
+                        )
+                    });
+                    if header_resp.clicked() {
+                        action = Some(if ui.input(|i| i.modifiers.shift) {
+                            Action::ExtendColumn(col)
+                        } else {
+                            Action::SelectColumn(col)
+                        });
+                    }
                 }
                 for row in geometry
                     .rows
@@ -957,6 +1075,34 @@ pub fn draw(
                             theme::MUTED_TEXT
                         },
                     );
+                    let row_header_rect = Rect::from_min_max(
+                        pos2(left, rect.top()),
+                        pos2(left + header_w, rect.bottom()),
+                    );
+                    let row_header_visible = Rect::from_min_max(
+                        pos2(left, top + header_h),
+                        pos2(left + header_w, origin.y + viewport.bottom()),
+                    );
+                    let header_resp = ui.interact(
+                        row_header_rect.intersect(row_header_visible),
+                        Id::unique(("grid-row-header", row)),
+                        Sense::click(),
+                    );
+                    header_resp.widget_info(|| {
+                        egui::WidgetInfo::selected(
+                            egui::accesskit::Role::RowHeader,
+                            true,
+                            selected,
+                            t!(cat, "Row {row}", row = row).text,
+                        )
+                    });
+                    if header_resp.clicked() {
+                        action = Some(if ui.input(|i| i.modifiers.shift) {
+                            Action::ExtendRow(row)
+                        } else {
+                            Action::SelectRow(row)
+                        });
+                    }
                 }
                 let col_strip_left = left + header_w;
                 let col_strip_right = origin.x + viewport.right();

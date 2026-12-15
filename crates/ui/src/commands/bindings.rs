@@ -798,6 +798,61 @@ pub const BINDINGS: &[Binding] = &[
         label: t!("Forecast Sheet"),
         kind: PathKind::Ribbon,
     },
+    Binding {
+        command: "table.rename",
+        label: t!("Rename table"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "table.resize",
+        label: t!("Resize table"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "table.convertToRange",
+        label: t!("Convert to range"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "table.headerRow",
+        label: t!("Header row"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "table.totalRow",
+        label: t!("Total row"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "table.firstColumn",
+        label: t!("First column"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "table.lastColumn",
+        label: t!("Last column"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "table.bandedRows",
+        label: t!("Banded rows"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "table.bandedColumns",
+        label: t!("Banded columns"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "table.style",
+        label: t!("Table style"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "table.totalFunction",
+        label: t!("Total function"),
+        kind: PathKind::Ribbon,
+    },
 ];
 pub fn label(command: &str) -> &'static str {
     BINDINGS

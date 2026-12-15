@@ -83,3 +83,6 @@ mod macro_record;
 
 #[cfg(test)]
 mod bigfeatures;
+
+#[cfg(test)]
+mod table_design;

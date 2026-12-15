@@ -25,6 +25,7 @@ pub const TABS: &[(&str, &str)] = &[
     ("Review", t!("Review")),
     ("View", t!("View")),
     ("Automate", t!("Automate")),
+    ("TableDesign", t!("Table design")),
 ];
 
 pub struct RibbonState {
@@ -558,6 +559,7 @@ pub fn show(
                 "Data" => draw_data_tab(ui, session, cat, &mut action),
                 "Review" => draw_review_tab(ui, session, cat, &mut action),
                 "View" => draw_view_tab(ui, session, cat, &mut action),
+                "TableDesign" => draw_table_design_tab(ui, session, cat, &mut action),
                 tab => draw_control_tabs(ui, tab, session, cat, &mut action),
             });
         });
@@ -2304,6 +2306,130 @@ fn draw_view_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                     ui.close();
                 }
             });
+        });
+    });
+}
+
+fn draw_table_design_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut Option<Action>) {
+    let mut ctx = Ctx {
+        session,
+        cat,
+        action,
+    };
+    draw_group(ui, t!("Properties"), false, cat, |ui| {
+        ui.vertical(|ui| {
+            draw_cmd_small(
+                ui,
+                &mut ctx,
+                "table.rename",
+                Icon::Name,
+                t!("Rename table"),
+                false,
+            );
+            draw_cmd_small(
+                ui,
+                &mut ctx,
+                "table.resize",
+                Icon::Table,
+                t!("Resize table"),
+                false,
+            );
+            draw_cmd_small(
+                ui,
+                &mut ctx,
+                "table.convertToRange",
+                Icon::Close,
+                t!("Convert to range"),
+                false,
+            );
+        });
+    });
+    draw_group(ui, t!("Table style options"), false, cat, |ui| {
+        ui.vertical(|ui| {
+            ui.horizontal(|ui| {
+                draw_cmd_small(ui, &mut ctx, "table.headerRow", Icon::Table, t!("Header row"), false);
+                draw_cmd_small(ui, &mut ctx, "table.totalRow", Icon::Sum, t!("Total row"), false);
+            });
+            ui.horizontal(|ui| {
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "table.firstColumn",
+                    Icon::Table,
+                    t!("First column"),
+                    false,
+                );
+                draw_cmd_small(ui, &mut ctx, "table.lastColumn", Icon::Table, t!("Last column"), false);
+            });
+            ui.horizontal(|ui| {
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "table.bandedRows",
+                    Icon::Table,
+                    t!("Banded rows"),
+                    false,
+                );
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "table.bandedColumns",
+                    Icon::Table,
+                    t!("Banded columns"),
+                    false,
+                );
+            });
+        });
+    });
+    draw_group(ui, t!("Table styles"), false, cat, |ui| {
+        let style_enabled = is_enabled(ctx.session, "table.style");
+        let style_resp = ui
+            .add_enabled_ui(style_enabled, |ui| {
+                widgets::big_button(
+                    ui,
+                    Icon::FormatTable,
+                    cat.translate(t!("Table style")),
+                    cat.translate(t!("Table style")),
+                    true,
+                )
+            })
+            .inner;
+        egui::Popup::menu(&style_resp).show(|ui| {
+            for (label, style) in [
+                ("Xanh dương (Medium 2)", "TableStyleMedium2"),
+                ("Xanh lá (Medium 7)", "TableStyleMedium7"),
+                ("Cam (Medium 3)", "TableStyleMedium3"),
+                ("Xám (Medium 1)", "TableStyleMedium1"),
+                ("Nhạt (Light 1)", "TableStyleLight1"),
+            ] {
+                if ui.button(label).clicked() {
+                    *ctx.action = Some(Action::RunWith(
+                        "table.style",
+                        ParamValues::new().with("style", ParamValue::Text(style.to_owned())),
+                    ));
+                    ui.close();
+                }
+            }
+        });
+    });
+    draw_group(ui, t!("Totals"), true, cat, |ui| {
+        let fn_enabled = is_enabled(ctx.session, "table.totalFunction");
+        let fn_resp = ui
+            .add_enabled_ui(fn_enabled, |ui| {
+                widgets::big_button(
+                    ui,
+                    Icon::Sum,
+                    cat.translate(t!("Total function")),
+                    cat.translate(t!("Total function")),
+                    true,
+                )
+            })
+            .inner;
+        egui::Popup::menu(&fn_resp).show(|ui| {
+            if ui.button("Tuỳ chỉnh...").clicked() {
+                *ctx.action = Some(Action::Configure("table.totalFunction"));
+                ui.close();
+            }
         });
     });
 }

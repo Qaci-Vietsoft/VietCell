@@ -354,3 +354,158 @@ fn reaches_home_fill_down() {
     click(&mut h, "Fill down");
     assert_eq!(value_at(h.state(), "A3"), Value::Number(8.75));
 }
+fn merged(h: &Harness<'static, Shell>, addr: &str) -> bool {
+    let d = h.state().session().active_document().unwrap();
+    let b = d.content().as_any().downcast_ref::<Workbook>().unwrap();
+    b.sheets()[0]
+        .merges
+        .containing(addr.parse().unwrap())
+        .is_some()
+}
+fn select_a1_b2(h: &mut Harness<'static, Shell>) {
+    h.key_press_modifiers(egui::Modifiers::SHIFT, egui::Key::ArrowRight);
+    h.run();
+    h.key_press_modifiers(egui::Modifiers::SHIFT, egui::Key::ArrowDown);
+    h.run();
+}
+#[test]
+fn reaches_home_align_top() {
+    let mut h = harness();
+    click(&mut h, "Căn trên");
+    assert_eq!(style(&h).align.v, VAlign::Top);
+}
+#[test]
+fn reaches_home_align_middle() {
+    let mut h = harness();
+    click(&mut h, "Căn giữa dọc");
+    assert_eq!(style(&h).align.v, VAlign::Center);
+}
+#[test]
+fn reaches_home_align_bottom() {
+    let mut h = harness();
+    click(&mut h, "Căn dưới");
+    assert_eq!(style(&h).align.v, VAlign::Bottom);
+}
+#[test]
+fn reaches_home_merge_cells() {
+    let mut h = harness();
+    select_a1_b2(&mut h);
+    h.get_by_label(&format!("{} options", label("Merge cells")))
+        .click();
+    h.run();
+    // The popup item and the split-button's main area share the translated label "Gộp ô";
+    // the popup item is the one drawn last.
+    h.get_all_by_label("Gộp ô").last().unwrap().click();
+    h.run();
+    assert!(merged(&h, "A1"));
+}
+#[test]
+fn reaches_home_merge_across() {
+    let mut h = harness();
+    select_a1_b2(&mut h);
+    h.get_by_label(&format!("{} options", label("Merge cells")))
+        .click();
+    h.run();
+    h.get_by_label("Gộp theo hàng").click();
+    h.run();
+    // Merge across merges each selected row into its own strip, so A1 and A2 are each
+    // merged, but as two separate one-row areas rather than one block.
+    assert!(merged(&h, "A1"));
+    assert!(merged(&h, "A2"));
+    let d = h.state().session().active_document().unwrap();
+    let b = d.content().as_any().downcast_ref::<Workbook>().unwrap();
+    let sheet = &b.sheets()[0];
+    assert_ne!(
+        sheet.merges.containing("A1".parse().unwrap()),
+        sheet.merges.containing("A2".parse().unwrap())
+    );
+}
+#[test]
+fn reaches_home_merge_center() {
+    let mut h = harness();
+    select_a1_b2(&mut h);
+    click(&mut h, "Merge cells");
+    assert!(merged(&h, "A1"));
+    assert_eq!(style(&h).align.h, HAlign::Center);
+}
+#[test]
+fn reaches_home_unmerge_cells() {
+    let mut h = harness();
+    select_a1_b2(&mut h);
+    click(&mut h, "Merge cells");
+    assert!(merged(&h, "A1"));
+    h.get_by_label(&format!("{} options", label("Merge cells")))
+        .click();
+    h.run();
+    h.get_by_label("Bỏ gộp ô").click();
+    h.run();
+    assert!(!merged(&h, "A1"));
+}
+#[test]
+fn reaches_home_orientation() {
+    let mut h = harness();
+    h.get_by_label("Xoay chữ").click();
+    h.run();
+    h.get_by_label("Dọc lên (90°)").click();
+    h.run();
+    assert_eq!(style(&h).align.rotation, 90);
+}
+#[test]
+fn reaches_home_conditional_format() {
+    let mut h = harness();
+    click(&mut h, "Conditional formatting");
+    h.get_by_label("Thanh dữ liệu (Data Bar)").click();
+    h.run();
+    assert!(h.state().last_outcome().unwrap().outcome.is_complete());
+}
+#[test]
+fn reaches_home_clear_rules() {
+    let mut h = harness();
+    click(&mut h, "Conditional formatting");
+    h.get_by_label("Xoá quy tắc vùng chọn").click();
+    h.run();
+    assert!(h.state().last_outcome().unwrap().outcome.is_complete());
+}
+#[test]
+fn reaches_home_format_as_table() {
+    let mut h = harness();
+    select_a1_b2(&mut h);
+    click(&mut h, "Format table");
+    h.get_by_label("Xanh dương (Medium 2)").click();
+    h.run();
+    assert!(h.state().last_outcome().unwrap().outcome.is_complete());
+}
+#[test]
+fn reaches_home_cell_style() {
+    let mut h = harness();
+    h.get_by_label("Kiểu ô").click();
+    h.run();
+    h.get_by_label("Tốt (Good)").click();
+    h.run();
+    assert!(h.state().last_outcome().unwrap().outcome.is_complete());
+}
+#[test]
+fn reaches_home_increase_font_size() {
+    let mut h = harness();
+    let before = style(&h).font.size;
+    h.get_by_label("Tăng cỡ chữ").click();
+    h.run();
+    assert!(style(&h).font.size > before);
+}
+#[test]
+fn reaches_home_decrease_font_size() {
+    let mut h = harness();
+    h.get_by_label("Tăng cỡ chữ").click();
+    h.run();
+    let bigger = style(&h).font.size;
+    h.get_by_label("Giảm cỡ chữ").click();
+    h.run();
+    assert!(style(&h).font.size < bigger);
+}
+#[test]
+fn reaches_home_strikethrough() {
+    let mut h = harness();
+    h.get_by_label("Gạch ngang").click();
+    h.run();
+    assert!(style(&h).font.strike);
+}

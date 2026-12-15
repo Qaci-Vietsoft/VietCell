@@ -448,6 +448,81 @@ pub const BINDINGS: &[Binding] = &[
         label: t!("Unfreeze Panes"),
         kind: PathKind::Ribbon,
     },
+    Binding {
+        command: "home.alignTop",
+        label: t!("Top align"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.alignMiddle",
+        label: t!("Middle align"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.alignBottom",
+        label: t!("Bottom align"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.mergeCells",
+        label: t!("Merge cells"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.mergeAcross",
+        label: t!("Merge across"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.mergeCenter",
+        label: t!("Merge and centre"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.unmergeCells",
+        label: t!("Unmerge cells"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.orientation",
+        label: t!("Text orientation"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.conditionalFormat",
+        label: t!("Conditional formatting"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.clearRules",
+        label: t!("Clear rules"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.formatAsTable",
+        label: t!("Format table"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.cellStyle",
+        label: t!("Cell styles"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.increaseFontSize",
+        label: t!("Increase font size"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.decreaseFontSize",
+        label: t!("Decrease font size"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.strikethrough",
+        label: t!("Strikethrough"),
+        kind: PathKind::Ribbon,
+    },
 ];
 pub fn label(command: &str) -> &'static str {
     BINDINGS

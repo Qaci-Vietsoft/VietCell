@@ -161,10 +161,10 @@ impl Shell {
                 Purpose::ExportOds => "ods",
                 Purpose::ExportText => "csv",
                 Purpose::ExportPdf => "pdf",
-                // `invoke_file_at` never derives these two purposes; the importCsv and
-                // insertImage controls choose a path through the same picker but execute a
-                // different command directly instead of calling this method.
-                Purpose::Open | Purpose::ImportCsv | Purpose::InsertImage => return,
+                // `invoke_file_at` never derives this purpose; the insertImage control
+                // chooses a path through the same picker but executes a different command
+                // directly instead of calling this method.
+                Purpose::Open | Purpose::InsertImage => return,
             });
         }
         if purpose == Purpose::ExportText {
@@ -812,17 +812,17 @@ impl Shell {
                                         );
                                     }
                                 } else if command == "file.importCsv" {
+                                    // The Data ribbon's quick entry into opening a text file
+                                    // reuses the same picker and locale-aware preview as
+                                    // File > Open rather than running file.importCsv directly;
+                                    // that command stays reachable from the command line and
+                                    // an agent, where a one-shot import with no dialog is the
+                                    // point.
                                     if let Some(path) = self
                                         .file_picker
-                                        .choose(crate::files::Purpose::ImportCsv, &self.catalogue)
+                                        .choose(crate::files::Purpose::Open, &self.catalogue)
                                     {
-                                        self.execute(
-                                            command,
-                                            ParamValues::new().with(
-                                                "path",
-                                                ParamValue::Text(path.display().to_string()),
-                                            ),
-                                        );
+                                        self.prepare_open(path, false);
                                     }
                                 } else if command.starts_with("file.") {
                                     self.invoke_file(command);

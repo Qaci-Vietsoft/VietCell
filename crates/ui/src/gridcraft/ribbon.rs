@@ -1646,6 +1646,12 @@ fn draw_page_layout_tab(
                     )
                 })
                 .inner;
+            if pa_resp.clicked() {
+                *ctx.action = Some(Action::RunWith(
+                    "page.printArea",
+                    ParamValues::new().with("mode", ParamValue::Choice("selection".to_owned())),
+                ));
+            }
             egui::Popup::menu(&pa_resp).show(|ui| {
                 if ui.button("Đặt vùng in (theo vùng chọn)").clicked() {
                     *ctx.action = Some(Action::RunWith(

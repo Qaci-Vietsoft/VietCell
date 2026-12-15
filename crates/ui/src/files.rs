@@ -10,7 +10,6 @@ pub enum Purpose {
     ExportText,
     ExportOds,
     ExportPdf,
-    ImportCsv,
     InsertImage,
 }
 pub trait FilePicker {
@@ -50,9 +49,6 @@ impl FilePicker for NativePicker {
                 .add_filter("PDF", &["pdf"])
                 .set_file_name("VietCell.pdf")
                 .save_file(),
-            Purpose::ImportCsv => dialog
-                .add_filter("CSV / TSV", &["csv", "tsv", "txt"])
-                .pick_file(),
             Purpose::InsertImage => dialog
                 .add_filter("Images", &["png", "jpg", "jpeg", "gif"])
                 .pick_file(),

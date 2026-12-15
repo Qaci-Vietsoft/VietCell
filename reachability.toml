@@ -113,6 +113,18 @@ surface = "interface"
 reason = "No timeline object exists to delete. See insert.timeline."
 
 [[absent]]
+command = "file.importCsv"
+surface = "interface"
+reason = """
+The Data ribbon's "Import CSV" control picks a path with Purpose::Open and hands it to
+prepare_open, the same locale-aware preview (column types, encoding) that File > Open uses for
+any text file, and that preview's own Import button always runs file.open -- see
+data_ribbon_import_uses_the_same_legacy_preview_and_command in crates/ui/tests/it/files.rs. A
+one-shot import with no dialog is what file.importCsv is for, which is why it stays reachable
+from the command line and an agent instead of a second ribbon control duplicating file.open.
+"""
+
+[[absent]]
 command = "edit.flashFill"
 surface = "interface"
 reason = """

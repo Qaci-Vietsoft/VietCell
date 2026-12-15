@@ -1,4 +1,5 @@
 //! Collaboration & extra commands:
+//! - Analyze Data (`home.analyzeData`)
 //! - Forecast Sheet (`analysis.forecastSheet`)
 //! - Translate (`review.translate`)
 //! - Import CSV with encoding selection (`file.importCsv`)
@@ -8,6 +9,7 @@
 
 use super::*;
 use crate::cmd::charts::{load_json_name, store_json_name};
+use crate::cmd::outcome::Warning;
 use crate::locale;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -130,6 +132,151 @@ fn set_cell_value(sheet: &mut Sheet, row: u32, col: u32, val: Value) -> Result<(
         .set(addr, cell)
         .map_err(|e| Outcome::failed(e.to_string()))?;
     Ok(())
+}
+
+/// A numeric column's simple descriptive stats, gathered in one pass for the Analyze Data
+/// heuristic. Not the Descriptive Statistics tool (`analysis.describe`): this is a lighter,
+/// always-on summary meant to read at a glance, not a statistics-package report.
+struct ColumnStats {
+    header: String,
+    count: usize,
+    sum: f64,
+    min: f64,
+    max: f64,
+}
+
+/// `home.analyzeData`: a fixed-rule heuristic over a data range's column shapes, in the spirit
+/// of Google Sheets' Explore panel and Excel's Analyze Data, without calling out to an AI
+/// provider. It scans which columns are numeric and which are text, summarises the numeric
+/// ones, and suggests one chart shape and one PivotTable shape -- the same column-scan this
+/// module's `pivot_recommend` already does, reused here with a chart suggestion added.
+fn analyze_data(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
+    let raw_source = match p.text("source") {
+        Ok(v) => v.value().to_owned(),
+        Err(e) => return Outcome::failed(e.to_string()),
+    };
+    let Some(selection) = w.selection().cloned() else {
+        return Outcome::failed(t!("No workbook is open"));
+    };
+    let Some(book) = w
+        .content()
+        .and_then(|c| c.as_any().downcast_ref::<Workbook>())
+    else {
+        return Outcome::failed(t!("No workbook is open"));
+    };
+
+    let (sheet_name, range) = match parse_range_on_sheet(book, &selection.sheet, &raw_source) {
+        Ok(v) => v,
+        Err(o) => return o,
+    };
+    let Some(sheet) = book.sheet_named(&sheet_name) else {
+        return Outcome::failed("Không tìm thấy trang tính được chỉ định");
+    };
+    if range.row_count() < 2 {
+        return Outcome::DoneWithWarnings {
+            warnings: vec![Warning::plain(
+                "Vùng dữ liệu cần ít nhất một hàng tiêu đề và một hàng dữ liệu",
+            )],
+        };
+    }
+
+    let header_row = range.top_row();
+    let mut headers = Vec::new();
+    for col in range.left_column()..=range.right_column() {
+        let Ok(addr) = CellAddr::new(header_row, col) else {
+            continue;
+        };
+        let text = match sheet.cells.get(addr).cached_value() {
+            Value::Text(s) => s.to_string(),
+            Value::Number(n) => format!("{n}"),
+            _ => String::new(),
+        };
+        headers.push(if text.trim().is_empty() {
+            format!("Cột {}", col - range.left_column() + 1)
+        } else {
+            text
+        });
+    }
+
+    let mut numeric_cols: Vec<ColumnStats> = Vec::new();
+    let mut text_cols: Vec<String> = Vec::new();
+    let data_start = header_row.saturating_add(1);
+    for (idx, header) in headers.iter().enumerate() {
+        let col = range.left_column().saturating_add(idx as u32);
+        let mut count = 0usize;
+        let mut sum = 0.0;
+        let mut min = f64::INFINITY;
+        let mut max = f64::NEG_INFINITY;
+        let mut has_text = false;
+        for row in data_start..=range.bottom_row() {
+            let Ok(addr) = CellAddr::new(row, col) else {
+                continue;
+            };
+            match sheet.cells.get(addr).cached_value() {
+                Value::Number(n) if n.is_finite() => {
+                    count += 1;
+                    sum += n;
+                    min = min.min(*n);
+                    max = max.max(*n);
+                }
+                Value::Text(_) => has_text = true,
+                _ => {}
+            }
+        }
+        if count > 0 {
+            numeric_cols.push(ColumnStats {
+                header: header.clone(),
+                count,
+                sum,
+                min,
+                max,
+            });
+        } else if has_text {
+            text_cols.push(header.clone());
+        }
+    }
+
+    if numeric_cols.is_empty() {
+        return Outcome::DoneWithWarnings {
+            warnings: vec![Warning::plain("Không có cột số để phân tích")],
+        };
+    }
+
+    let stats_text = numeric_cols
+        .iter()
+        .map(|c| {
+            let avg = c.sum / (c.count as f64);
+            format!(
+                "{}: Tổng {}, TB {:.2}, Nhỏ nhất {}, Lớn nhất {}",
+                c.header, c.sum, avg, c.min, c.max
+            )
+        })
+        .collect::<Vec<_>>()
+        .join(" · ");
+
+    let chart_suggestion = if !text_cols.is_empty() && numeric_cols.len() == 1 {
+        format!("Biểu đồ cột ({} theo {})", numeric_cols[0].header, text_cols[0])
+    } else if numeric_cols.len() >= 2 {
+        format!(
+            "Biểu đồ đường so sánh ({})",
+            numeric_cols.iter().map(|c| c.header.as_str()).collect::<Vec<_>>().join(", ")
+        )
+    } else {
+        format!("Biểu đồ cột ({})", numeric_cols[0].header)
+    };
+
+    let pivot_suggestion = if let Some(row_col) = text_cols.first() {
+        format!("Hàng = {}, Giá trị = {}:sum", row_col, numeric_cols[0].header)
+    } else {
+        format!("Giá trị = {}:sum", numeric_cols[0].header)
+    };
+
+    Outcome::DoneWithText {
+        text: format!(
+            "Thống kê: {stats_text}. Gợi ý biểu đồ: {chart_suggestion}. Gợi ý PivotTable: {pivot_suggestion}."
+        ),
+        warnings: Vec::new(),
+    }
 }
 
 fn forecast_sheet(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
@@ -895,6 +1042,12 @@ fn collab_lock_range(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     Outcome::Done
 }
 
+const ANALYZE_PARAMS: &[ParamSpec] = &[ParamSpec::required(
+    "source",
+    ParamKind::Text,
+    t!("Source data range"),
+)];
+
 const FORECAST_PARAMS: &[ParamSpec] = &[
     ParamSpec::required("values", ParamKind::Text, t!("Values range")),
     ParamSpec::optional("timeline", ParamKind::Text, t!("Timeline range"), ""),
@@ -980,7 +1133,14 @@ pub fn register(registry: &mut Registry) -> Result<(), RegistryError> {
         spec::RunFn,
         Undo,
     );
-    let entries: [Entry; 8] = [
+    let entries: [Entry; 9] = [
+        (
+            "home.analyzeData",
+            t!("Analyze data"),
+            ANALYZE_PARAMS,
+            analyze_data,
+            Undo::ViewOnly,
+        ),
         (
             "analysis.forecastSheet",
             t!("Forecast sheet"),

@@ -784,6 +784,11 @@ pub const BINDINGS: &[Binding] = &[
         kind: PathKind::Ribbon,
     },
     Binding {
+        command: "home.analyzeData",
+        label: t!("Analyze data"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
         command: "whatif.goalSeek",
         label: t!("Goal Seek"),
         kind: PathKind::Ribbon,

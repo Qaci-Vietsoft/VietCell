@@ -656,11 +656,19 @@ fn workbook_settings(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         }
     }
 
-    records.push(current);
+    records.push(current.clone());
     if let Err(o) = store_json_name(book, SETTINGS_NAME, &records) {
         return o;
     }
-    Outcome::Done
+    Outcome::DoneWithContext {
+        message: t!("Locale: {locale}. Time zone: {timezone}. Recalculation: {recalculation}."),
+        arguments: vec![
+            ("locale", current.locale),
+            ("timezone", current.timezone),
+            ("recalculation", current.recalculation),
+        ],
+        warnings: Vec::new(),
+    }
 }
 
 fn version_save(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {

@@ -63,18 +63,44 @@ fn auto_sum(w: &mut dyn Workspace, _: &ValidatedParams) -> Outcome {
             }
             top -= 1;
         }
-        if top == target.row() {
-            return Outcome::failed(t!("Enter numbers above the AutoSum cell or select a range"));
+        if top != target.row() {
+            let start = match CellAddr::new(top, target.column()) {
+                Ok(c) => c,
+                Err(e) => return Outcome::failed(e.to_string()),
+            };
+            let end = match CellAddr::new(target.row() - 1, target.column()) {
+                Ok(c) => c,
+                Err(e) => return Outcome::failed(e.to_string()),
+            };
+            (target, start, end)
+        } else {
+            // No numeric run above: fall back to the numeric run immediately to the left, the
+            // same order Excel tries AutoSum's two directions in.
+            let mut left = target.column();
+            while left > 1 && target.column() - left < 16_000 {
+                let Ok(before) = CellAddr::new(target.row(), left - 1) else {
+                    break;
+                };
+                if !matches!(sheet.cells.get(before).cached_value(), Value::Number(_)) {
+                    break;
+                }
+                left -= 1;
+            }
+            if left == target.column() {
+                return Outcome::failed(t!(
+                    "Enter numbers above or to the left of the AutoSum cell, or select a range"
+                ));
+            }
+            let start = match CellAddr::new(target.row(), left) {
+                Ok(c) => c,
+                Err(e) => return Outcome::failed(e.to_string()),
+            };
+            let end = match CellAddr::new(target.row(), target.column() - 1) {
+                Ok(c) => c,
+                Err(e) => return Outcome::failed(e.to_string()),
+            };
+            (target, start, end)
         }
-        let start = match CellAddr::new(top, target.column()) {
-            Ok(c) => c,
-            Err(e) => return Outcome::failed(e.to_string()),
-        };
-        let end = match CellAddr::new(target.row() - 1, target.column()) {
-            Ok(c) => c,
-            Err(e) => return Outcome::failed(e.to_string()),
-        };
-        (target, start, end)
     };
     if !matches!(
         sheet.cells.get(target).content,

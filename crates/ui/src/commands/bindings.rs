@@ -523,6 +523,96 @@ pub const BINDINGS: &[Binding] = &[
         label: t!("Strikethrough"),
         kind: PathKind::Ribbon,
     },
+    Binding {
+        command: "data.filter",
+        label: t!("Filter"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "data.clearFilter",
+        label: t!("Clear"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "data.reapply",
+        label: t!("Reapply"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "data.textToColumns",
+        label: t!("Text to columns"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "data.flashFill",
+        label: t!("Flash fill"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "data.trimWhitespace",
+        label: t!("Trim whitespace"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "data.columnStats",
+        label: t!("Column statistics"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "data.validation",
+        label: t!("Data validation"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "data.group",
+        label: t!("Group"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "data.ungroup",
+        label: t!("Ungroup"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "data.subtotal",
+        label: t!("Subtotal"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "review.spelling",
+        label: t!("Spelling"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "review.workbookStatistics",
+        label: t!("Workbook statistics"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "review.checkAccessibility",
+        label: t!("Check accessibility"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "review.translate",
+        label: t!("Translate"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "review.newComment",
+        label: t!("New comment"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "review.protectSheet",
+        label: t!("Protect sheet"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "review.protectWorkbook",
+        label: t!("Protect workbook"),
+        kind: PathKind::Ribbon,
+    },
 ];
 pub fn label(command: &str) -> &'static str {
     BINDINGS

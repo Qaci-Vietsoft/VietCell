@@ -1907,7 +1907,7 @@ fn draw_data_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                 })
                 .inner;
             egui::Popup::menu(&sort_resp).show(|ui| {
-                if ui.button("Sắp xếp A → Z").clicked() {
+                if ui.button("Sắp xếp A -> Z").clicked() {
                     *ctx.action = Some(Action::RunWith(
                         "data.sort",
                         ParamValues::new().with(
@@ -1921,7 +1921,7 @@ fn draw_data_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                     ));
                     ui.close();
                 }
-                if ui.button("Sắp xếp Z → A").clicked() {
+                if ui.button("Sắp xếp Z -> A").clicked() {
                     *ctx.action = Some(Action::RunWith(
                         "data.sort",
                         ParamValues::new().with(
@@ -2110,16 +2110,17 @@ fn draw_review_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
             .inner;
         egui::Popup::menu(&tr_resp).show(|ui| {
             for (label, from, to) in [
-                ("Việt → Anh", "vi", "en"),
-                ("Anh → Việt", "en", "vi"),
+                ("Việt -> Anh", "vi", "en"),
+                ("Anh -> Việt", "en", "vi"),
             ] {
                 if ui.button(label).clicked() {
-                    *ctx.action = Some(Action::RunWith(
-                        "review.translate",
-                        ParamValues::new()
-                            .with("from", ParamValue::Text(from.to_owned()))
-                            .with("to", ParamValue::Text(to.to_owned())),
-                    ));
+                    let mut values = ParamValues::new()
+                        .with("from", ParamValue::Text(from.to_owned()))
+                        .with("to", ParamValue::Text(to.to_owned()));
+                    if let Some(range) = active_selection_range(ctx.session) {
+                        values = values.with("range", ParamValue::Text(range));
+                    }
+                    *ctx.action = Some(Action::RunWith("review.translate", values));
                     ui.close();
                 }
             }

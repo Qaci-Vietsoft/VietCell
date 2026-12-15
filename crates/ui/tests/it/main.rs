@@ -62,3 +62,9 @@ mod axis_format;
 
 #[cfg(test)]
 mod view;
+
+#[cfg(test)]
+mod data;
+
+#[cfg(test)]
+mod review;

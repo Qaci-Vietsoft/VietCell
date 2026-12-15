@@ -1,0 +1,104 @@
+use crate::support::{harness_over, shell_with};
+use egui_kittest::{Harness, kittest::Queryable};
+use vietcell_engine::cmd;
+use vietcell_i18n::Catalogue;
+use vietcell_ui::Shell;
+fn harness() -> Harness<'static, Shell> {
+    let mut h = harness_over(shell_with("A1", "8,75"));
+    h.set_size(egui::vec2(1920.0, 900.0));
+    h.run();
+    h
+}
+fn label(key: &str) -> String {
+    Catalogue::vietnamese().unwrap().translate(key).to_owned()
+}
+fn parameter(id: &str, name: &str) -> String {
+    let r = cmd::workbook::registry().unwrap();
+    label(
+        r.find(id)
+            .unwrap()
+            .params
+            .iter()
+            .find(|p| p.name == name)
+            .unwrap()
+            .label,
+    )
+}
+fn open_review_tab(h: &mut Harness<'static, Shell>) {
+    h.get_by_role_and_label(egui::Role::Tab, &label("Review"))
+        .click();
+    h.run();
+}
+fn click(h: &mut Harness<'static, Shell>, key: &str) {
+    h.get_by_label(&label(key)).click();
+    h.run();
+}
+fn ok(h: &Harness<'static, Shell>) {
+    assert!(
+        h.state().last_outcome().unwrap().outcome.is_complete(),
+        "{:?}",
+        h.state().last_outcome()
+    );
+}
+#[test]
+fn reaches_review_spelling() {
+    let mut h = harness();
+    open_review_tab(&mut h);
+    click(&mut h, "Spelling");
+    ok(&h);
+}
+#[test]
+fn reaches_review_workbook_statistics() {
+    let mut h = harness();
+    open_review_tab(&mut h);
+    click(&mut h, "Workbook Statistics");
+    ok(&h);
+}
+#[test]
+fn reaches_review_check_accessibility() {
+    let mut h = harness();
+    open_review_tab(&mut h);
+    click(&mut h, "Check Accessibility");
+    ok(&h);
+}
+#[test]
+fn reaches_review_translate() {
+    let mut h = harness();
+    open_review_tab(&mut h);
+    h.get_by_label(&label("Translate")).click();
+    h.run();
+    h.get_by_label("Việt -> Anh").click();
+    h.run();
+    ok(&h);
+}
+#[test]
+fn reaches_review_new_comment() {
+    let mut h = harness();
+    open_review_tab(&mut h);
+    click(&mut h, "Comment");
+    let text_label = parameter("review.newComment", "text");
+    h.get_by_role_and_label(egui::Role::TextInput, &text_label)
+        .click();
+    h.run();
+    h.get_by_role_and_label(egui::Role::TextInput, &text_label)
+        .type_text("Kiểm tra lại số liệu");
+    h.run();
+    h.get_by_role_and_label(egui::Role::Button, &label("Apply"))
+        .click();
+    h.run();
+    ok(&h);
+}
+#[test]
+fn reaches_review_protect_sheet() {
+    let mut h = harness();
+    open_review_tab(&mut h);
+    click(&mut h, "Protect sheet");
+    ok(&h);
+}
+#[test]
+fn reaches_review_protect_workbook() {
+    let mut h = harness();
+    open_review_tab(&mut h);
+    click(&mut h, "Protect workbook");
+    ok(&h);
+}

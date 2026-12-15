@@ -118,10 +118,12 @@ pub(crate) fn set(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let Some(sheet) = book.sheet(sheet_id) else {
         return Outcome::failed(t!("No worksheet is available"));
     };
-    if let CellContent::Value(ref value) = content
-        && let Err(outcome) = super::controls::check_cell_write(sheet, cell, value)
-    {
-        return outcome;
+    let mut validation_warnings = Vec::new();
+    if let CellContent::Value(ref value) = content {
+        match super::controls::check_cell_write(sheet, cell, value) {
+            Ok(warnings) => validation_warnings = warnings,
+            Err(outcome) => return outcome,
+        }
     }
     let Some(sheet) = book.sheet_mut(sheet_id) else {
         return Outcome::failed(t!("No worksheet is available"));
@@ -133,7 +135,10 @@ pub(crate) fn set(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     updated.content = content;
     updated.style = resolved_style;
     match sheet.cells.set(cell, updated) {
-        Ok(_) => Outcome::Done,
+        Ok(_) if validation_warnings.is_empty() => Outcome::Done,
+        Ok(_) => Outcome::DoneWithWarnings {
+            warnings: validation_warnings,
+        },
         Err(e) => Outcome::failed(e.to_string()),
     }
 }

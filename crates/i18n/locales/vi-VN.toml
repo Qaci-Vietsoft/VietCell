@@ -745,6 +745,8 @@
 "Invalid range: {detail}" = "Vùng không hợp lệ: {detail}"
 "Select at least one cell" = "Hãy chọn ít nhất một ô"
 "Value is not allowed by the validation rule" = "Giá trị không nằm trong danh sách hoặc quy tắc cho phép"
+"Value does not match the data validation rule, but was kept" = "Giá trị không khớp quy tắc kiểm tra dữ liệu, nhưng vẫn được giữ lại"
+"Value does not match the data validation rule, shown for information" = "Giá trị không khớp quy tắc kiểm tra dữ liệu (chỉ mang tính thông tin)"
 "The selected cell is not a checkbox" = "Ô đang chọn không phải là ô chọn"
 "Cannot toggle a formula checkbox cell" = "Không thể đổi trực tiếp ô chọn đang chứa công thức"
 "Enter a valid list or cell range" = "Hãy nhập danh sách hoặc vùng ô hợp lệ"

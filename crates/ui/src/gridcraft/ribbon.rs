@@ -1707,6 +1707,21 @@ fn draw_page_layout_tab(
             {
                 *ctx.action = Some(Action::Configure("page.setup"));
             }
+            if ui
+                .add_enabled_ui(setup_enabled, |ui| {
+                    widgets::small_button(
+                        ui,
+                        Icon::Sheet,
+                        cat.translate(t!("Page setup")),
+                        cat.translate(t!("Page setup")),
+                        false,
+                    )
+                })
+                .inner
+                .clicked()
+            {
+                *ctx.action = Some(Action::Configure("page.setup"));
+            }
         });
     });
 

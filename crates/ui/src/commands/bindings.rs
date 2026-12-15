@@ -663,6 +663,26 @@ pub const BINDINGS: &[Binding] = &[
         label: t!("Vietnamese functions"),
         kind: PathKind::Ribbon,
     },
+    Binding {
+        command: "row.insert",
+        label: t!("Insert rows"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "row.delete",
+        label: t!("Delete rows"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "column.insert",
+        label: t!("Insert columns"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "column.delete",
+        label: t!("Delete columns"),
+        kind: PathKind::Ribbon,
+    },
 ];
 pub fn label(command: &str) -> &'static str {
     BINDINGS

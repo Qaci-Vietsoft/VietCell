@@ -509,3 +509,41 @@ fn reaches_home_strikethrough() {
     h.run();
     assert!(style(&h).font.strike);
 }
+#[test]
+fn reaches_row_insert() {
+    let mut h = harness();
+    h.get_by_role_and_label(egui::Role::Button, "Chèn").click();
+    h.run();
+    h.get_by_label("Chèn hàng").click();
+    h.run();
+    assert_eq!(value_at(h.state(), "A1"), Value::Blank);
+    assert_eq!(value_at(h.state(), "A2"), Value::Number(8.75));
+}
+#[test]
+fn reaches_row_delete() {
+    let mut h = harness();
+    h.get_by_role_and_label(egui::Role::Button, "Xoá").click();
+    h.run();
+    h.get_by_label("Xoá hàng").click();
+    h.run();
+    assert_eq!(value_at(h.state(), "A1"), Value::Blank);
+}
+#[test]
+fn reaches_column_insert() {
+    let mut h = harness();
+    h.get_by_role_and_label(egui::Role::Button, "Chèn").click();
+    h.run();
+    h.get_by_label("Chèn cột").click();
+    h.run();
+    assert_eq!(value_at(h.state(), "A1"), Value::Blank);
+    assert_eq!(value_at(h.state(), "B1"), Value::Number(8.75));
+}
+#[test]
+fn reaches_column_delete() {
+    let mut h = harness();
+    h.get_by_role_and_label(egui::Role::Button, "Xoá").click();
+    h.run();
+    h.get_by_label("Xoá cột").click();
+    h.run();
+    assert_eq!(value_at(h.state(), "A1"), Value::Blank);
+}

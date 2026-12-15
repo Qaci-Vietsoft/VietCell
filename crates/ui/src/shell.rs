@@ -161,7 +161,10 @@ impl Shell {
                 Purpose::ExportOds => "ods",
                 Purpose::ExportText => "csv",
                 Purpose::ExportPdf => "pdf",
-                Purpose::Open => return,
+                // `invoke_file_at` never derives these two purposes; the importCsv and
+                // insertImage controls choose a path through the same picker but execute a
+                // different command directly instead of calling this method.
+                Purpose::Open | Purpose::ImportCsv | Purpose::InsertImage => return,
             });
         }
         if purpose == Purpose::ExportText {
@@ -796,9 +799,9 @@ impl Shell {
                         ribbon::Action::Configure(command) => {
                             if self.commit() {
                                 if command == "object.insertImage" {
-                                    if let Some(path) = rfd::FileDialog::new()
-                                        .add_filter("Images", &["png", "jpg", "jpeg", "gif"])
-                                        .pick_file()
+                                    if let Some(path) = self
+                                        .file_picker
+                                        .choose(crate::files::Purpose::InsertImage, &self.catalogue)
                                     {
                                         self.execute(
                                             command,
@@ -809,9 +812,9 @@ impl Shell {
                                         );
                                     }
                                 } else if command == "file.importCsv" {
-                                    if let Some(path) = rfd::FileDialog::new()
-                                        .add_filter("CSV / TSV", &["csv", "tsv", "txt"])
-                                        .pick_file()
+                                    if let Some(path) = self
+                                        .file_picker
+                                        .choose(crate::files::Purpose::ImportCsv, &self.catalogue)
                                     {
                                         self.execute(
                                             command,

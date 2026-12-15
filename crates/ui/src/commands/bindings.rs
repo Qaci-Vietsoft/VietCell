@@ -698,6 +698,66 @@ pub const BINDINGS: &[Binding] = &[
         label: t!("Equation"),
         kind: PathKind::Ribbon,
     },
+    Binding {
+        command: "object.insertImage",
+        label: t!("Insert image"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "object.insertShape",
+        label: t!("Insert shape"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "object.insertIcon",
+        label: t!("Insert icon"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "object.insertSmartChip",
+        label: t!("Smart Chip"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "object.insertTextBox",
+        label: t!("Text box"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "object.insertWordArt",
+        label: t!("WordArt"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "file.importCsv",
+        label: t!("Import CSV"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "pageLayout.theme",
+        label: t!("Themes"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "pageLayout.breaks",
+        label: t!("Page breaks"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "page.setHeaderFooter",
+        label: t!("Header & Footer"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "cell.toggleCheckbox",
+        label: t!("Checkbox {address}"),
+        kind: PathKind::Grid,
+    },
+    Binding {
+        command: "view.freezePanes",
+        label: t!("Freeze panes"),
+        kind: PathKind::Ribbon,
+    },
 ];
 pub fn label(command: &str) -> &'static str {
     BINDINGS

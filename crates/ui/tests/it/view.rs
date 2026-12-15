@@ -107,3 +107,12 @@ fn reaches_view_page_layout() {
     let outcome = h.state().last_outcome().unwrap();
     assert!(outcome.outcome.is_complete(), "{:?}", outcome.outcome);
 }
+#[test]
+fn reaches_view_freeze_panes() {
+    let mut h = harness();
+    open_view_tab(&mut h);
+    assert!(sheet_flag(&h, |s| s.freeze.is_none()));
+    h.get_by_label(&label("Freeze panes")).click();
+    h.run();
+    assert!(sheet_flag(&h, |s| s.freeze.is_some()));
+}

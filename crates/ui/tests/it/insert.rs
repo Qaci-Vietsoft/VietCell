@@ -170,6 +170,18 @@ fn reaches_insert_table() {
     assert_eq!(b.sheets()[0].tables.len(), 1);
 }
 #[test]
+fn reaches_cell_toggle_checkbox() {
+    let mut h = harness();
+    open_insert_tab(&mut h);
+    h.get_by_label(&label("Checkbox")).click();
+    h.run();
+    assert_eq!(value_at(h.state(), "A1"), Value::Logical(false));
+    h.get_by_role_and_label(egui::Role::CheckBox, "Ô chọn A1")
+        .click();
+    h.run();
+    assert_eq!(value_at(h.state(), "A1"), Value::Logical(true));
+}
+#[test]
 fn reaches_insert_equation() {
     let mut h = harness();
     open_insert_tab(&mut h);

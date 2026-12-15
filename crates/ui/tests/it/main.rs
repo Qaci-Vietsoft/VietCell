@@ -71,3 +71,9 @@ mod review;
 
 #[cfg(test)]
 mod formulas_audit;
+
+#[cfg(test)]
+mod objects;
+
+#[cfg(test)]
+mod pagelayout;

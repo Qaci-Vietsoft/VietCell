@@ -2233,6 +2233,14 @@ fn draw_view_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
             draw_cmd_small(
                 ui,
                 &mut ctx,
+                "view.freezePanes",
+                Icon::Freeze,
+                t!("Freeze panes"),
+                false,
+            );
+            draw_cmd_small(
+                ui,
+                &mut ctx,
                 "view.freezeTopRow",
                 Icon::Freeze,
                 t!("Freeze Top Row"),

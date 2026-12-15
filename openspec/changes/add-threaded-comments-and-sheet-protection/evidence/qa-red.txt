@@ -1,0 +1,139 @@
+Command: cargo test --offline -p vietcell-engine --test comments_protection_scenarios
+Commit: 2fa5fda2b2a71e358defe17d752a320a0b34d998
+Timestamp: 2026-12-15T00:37:25+07:00
+ExitCode: 101
+---
+   Compiling vietcell-engine v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\crates\engine)
+    Finished `test` profile [optimized] target(s) in 3.99s
+     Running tests\comments_protection_scenarios.rs (target\debug\build\vietcell-engine/e526407bbd46ba1a\out\comments_protection_scenarios-e526407bbd46ba1a.exe)
+
+running 17 tests
+test scenario_add_comment_and_reply ... FAILED
+test scenario_cell_has_both_note_and_threaded_comment ... FAILED
+test scenario_comment_navigation_and_note_conversion_commands_registered ... FAILED
+test scenario_delete_comment_on_cell ... FAILED
+test scenario_delete_on_cell_without_comment ... FAILED
+test scenario_edit_inside_allowed_range_with_password ... FAILED
+test scenario_edit_locked_cell_on_protected_sheet ... FAILED
+test scenario_empty_comment_is_rejected ... FAILED
+test scenario_insert_rows_not_allowed_on_protected_sheet ... FAILED
+test scenario_unprotect_without_password_is_undoable ... FAILED
+test scenario_unprotected_sheet_ignores_lock_flag ... FAILED
+test scenario_protection_round_trip_keeps_flags_and_edit_ranges ... FAILED
+test scenario_edit_unlocked_cell_on_protected_sheet ... FAILED
+test scenario_resolve_and_reopen ... FAILED
+test scenario_delete_sheet_on_protected_workbook ... FAILED
+test scenario_wrong_password_on_unprotect ... FAILED
+test scenario_round_trip_preserves_vietnamese_comment_text ... FAILED
+
+failures:
+
+---- scenario_add_comment_and_reply stdout ----
+
+thread 'scenario_add_comment_and_reply' (10516) panicked at crates\engine\tests\comments_protection_scenarios.rs:94:17:
+internal error: entered unreachable code: command `review.newComment` must be registered in workbook registry
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- scenario_cell_has_both_note_and_threaded_comment stdout ----
+
+thread 'scenario_cell_has_both_note_and_threaded_comment' (22520) panicked at crates\engine\tests\comments_protection_scenarios.rs:94:17:
+internal error: entered unreachable code: command `review.newComment` must be registered in workbook registry
+
+---- scenario_comment_navigation_and_note_conversion_commands_registered stdout ----
+
+thread 'scenario_comment_navigation_and_note_conversion_commands_registered' (5996) panicked at crates\engine\tests\comments_protection_scenarios.rs:94:17:
+internal error: entered unreachable code: command `review.newComment` must be registered in workbook registry
+
+---- scenario_delete_comment_on_cell stdout ----
+
+thread 'scenario_delete_comment_on_cell' (13568) panicked at crates\engine\tests\comments_protection_scenarios.rs:94:17:
+internal error: entered unreachable code: command `review.newComment` must be registered in workbook registry
+
+---- scenario_delete_on_cell_without_comment stdout ----
+
+thread 'scenario_delete_on_cell_without_comment' (21872) panicked at crates\engine\tests\comments_protection_scenarios.rs:94:17:
+internal error: entered unreachable code: command `review.deleteComment` must be registered in workbook registry
+
+---- scenario_edit_inside_allowed_range_with_password stdout ----
+
+thread 'scenario_edit_inside_allowed_range_with_password' (22312) panicked at crates\engine\tests\comments_protection_scenarios.rs:94:17:
+internal error: entered unreachable code: command `review.allowEditRanges` must be registered in workbook registry
+
+---- scenario_edit_locked_cell_on_protected_sheet stdout ----
+
+thread 'scenario_edit_locked_cell_on_protected_sheet' (12456) panicked at crates\engine\tests\comments_protection_scenarios.rs:94:17:
+internal error: entered unreachable code: command `review.protectSheet` must be registered in workbook registry
+
+---- scenario_empty_comment_is_rejected stdout ----
+
+thread 'scenario_empty_comment_is_rejected' (19756) panicked at crates\engine\tests\comments_protection_scenarios.rs:94:17:
+internal error: entered unreachable code: command `review.newComment` must be registered in workbook registry
+
+---- scenario_insert_rows_not_allowed_on_protected_sheet stdout ----
+
+thread 'scenario_insert_rows_not_allowed_on_protected_sheet' (6000) panicked at crates\engine\tests\comments_protection_scenarios.rs:94:17:
+internal error: entered unreachable code: command `review.protectSheet` must be registered in workbook registry
+
+---- scenario_unprotect_without_password_is_undoable stdout ----
+
+thread 'scenario_unprotect_without_password_is_undoable' (3856) panicked at crates\engine\tests\comments_protection_scenarios.rs:94:17:
+internal error: entered unreachable code: command `review.protectSheet` must be registered in workbook registry
+
+---- scenario_unprotected_sheet_ignores_lock_flag stdout ----
+
+thread 'scenario_unprotected_sheet_ignores_lock_flag' (18520) panicked at crates\engine\tests\comments_protection_scenarios.rs:94:17:
+internal error: entered unreachable code: command `review.protectSheet` must be registered in workbook registry
+
+---- scenario_protection_round_trip_keeps_flags_and_edit_ranges stdout ----
+
+thread 'scenario_protection_round_trip_keeps_flags_and_edit_ranges' (9972) panicked at crates\engine\tests\comments_protection_scenarios.rs:94:17:
+internal error: entered unreachable code: command `review.allowEditRanges` must be registered in workbook registry
+
+---- scenario_edit_unlocked_cell_on_protected_sheet stdout ----
+
+thread 'scenario_edit_unlocked_cell_on_protected_sheet' (1884) panicked at crates\engine\tests\comments_protection_scenarios.rs:94:17:
+internal error: entered unreachable code: command `review.protectSheet` must be registered in workbook registry
+
+---- scenario_resolve_and_reopen stdout ----
+
+thread 'scenario_resolve_and_reopen' (21840) panicked at crates\engine\tests\comments_protection_scenarios.rs:94:17:
+internal error: entered unreachable code: command `review.newComment` must be registered in workbook registry
+
+---- scenario_delete_sheet_on_protected_workbook stdout ----
+
+thread 'scenario_delete_sheet_on_protected_workbook' (9620) panicked at crates\engine\tests\comments_protection_scenarios.rs:94:17:
+internal error: entered unreachable code: command `review.protectWorkbook` must be registered in workbook registry
+
+---- scenario_wrong_password_on_unprotect stdout ----
+
+thread 'scenario_wrong_password_on_unprotect' (564) panicked at crates\engine\tests\comments_protection_scenarios.rs:94:17:
+internal error: entered unreachable code: command `review.protectSheet` must be registered in workbook registry
+
+---- scenario_round_trip_preserves_vietnamese_comment_text stdout ----
+
+thread 'scenario_round_trip_preserves_vietnamese_comment_text' (4476) panicked at crates\engine\tests\comments_protection_scenarios.rs:94:17:
+internal error: entered unreachable code: command `review.newComment` must be registered in workbook registry
+
+
+failures:
+    scenario_add_comment_and_reply
+    scenario_cell_has_both_note_and_threaded_comment
+    scenario_comment_navigation_and_note_conversion_commands_registered
+    scenario_delete_comment_on_cell
+    scenario_delete_on_cell_without_comment
+    scenario_delete_sheet_on_protected_workbook
+    scenario_edit_inside_allowed_range_with_password
+    scenario_edit_locked_cell_on_protected_sheet
+    scenario_edit_unlocked_cell_on_protected_sheet
+    scenario_empty_comment_is_rejected
+    scenario_insert_rows_not_allowed_on_protected_sheet
+    scenario_protection_round_trip_keeps_flags_and_edit_ranges
+    scenario_resolve_and_reopen
+    scenario_round_trip_preserves_vietnamese_comment_text
+    scenario_unprotect_without_password_is_undoable
+    scenario_unprotected_sheet_ignores_lock_flag
+    scenario_wrong_password_on_unprotect
+
+test result: FAILED. 0 passed; 17 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p vietcell-engine --test comments_protection_scenarios`

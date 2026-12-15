@@ -1,0 +1,18 @@
+Command: cargo test -p vietcell-ui --test checkbox_dropdown_scenarios --test freeze_zoom_scenarios
+Exit code: 1
+Timestamp: 2026-12-14T14:54:49Z
+OS: Windows
+
+   Compiling vietcell-model v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\crates\model)
+   Compiling vietcell-io v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\crates\io)
+   Compiling vietcell-engine v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\crates\engine)
+   Compiling vietcell-ui v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\crates\ui)
+error[E0063]: missing field `default_style` in initializer of `LineInfo`
+  --> crates\ui\src\grid\geometry.rs:93:72
+   |
+93 |                         let entry = rows.entry(at.row() - 1).or_insert(LineInfo {
+   |                                                                        ^^^^^^^^ missing `default_style`
+
+For more information about this error, try `rustc --explain E0063`.
+error: could not compile `vietcell-ui` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...

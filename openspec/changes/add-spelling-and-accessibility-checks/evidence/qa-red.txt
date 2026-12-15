@@ -1,0 +1,76 @@
+﻿# QA RED Evidence: add-spelling-and-accessibility-checks
+Timestamp: 2026-12-14T17:35:01Z
+Command: cargo test -p vietcell-engine --test spelling_a11y_scenarios
+ExitCode: 101
+---
+   Compiling vietcell-engine v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\crates\engine)
+    Finished `test` profile [optimized] target(s) in 4.89s
+     Running tests\spelling_a11y_scenarios.rs (target\debug\build\vietcell-engine/c8e19e008da4da4c\out\spelling_a11y_scenarios-c8e19e008da4da4c.exe)
+
+running 8 tests
+test scenario_unavailable_dictionary_is_reported_honestly_in_vietnamese ... FAILED
+test scenario_workbook_statistics_empty_workbook_reports_zero_safely ... FAILED
+test scenario_change_spelling_updates_all_and_undoes_in_one_step ... FAILED
+test scenario_add_to_dictionary_suppresses_repeat_warning ... FAILED
+test scenario_check_accessibility_clean_sheet_returns_pass_in_vietnamese ... FAILED
+test scenario_spelling_detects_misspelled_words_and_skips_formulas ... FAILED
+test scenario_check_accessibility_finds_issues_in_vietnamese ... FAILED
+test scenario_workbook_statistics_reflect_sheet_and_workbook_totals ... FAILED
+
+failures:
+
+---- scenario_unavailable_dictionary_is_reported_honestly_in_vietnamese stdout ----
+
+thread 'scenario_unavailable_dictionary_is_reported_honestly_in_vietnamese' (4992) panicked at crates\engine\tests\spelling_a11y_scenarios.rs:153:5:
+review.spelling must be registered: Some(UnknownCommand("review.spelling"))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- scenario_workbook_statistics_empty_workbook_reports_zero_safely stdout ----
+
+thread 'scenario_workbook_statistics_empty_workbook_reports_zero_safely' (3280) panicked at crates\engine\tests\spelling_a11y_scenarios.rs:70:5:
+review.workbookStatistics must succeed: Không tìm thấy lệnh: review.workbookStatistics
+
+---- scenario_change_spelling_updates_all_and_undoes_in_one_step stdout ----
+
+thread 'scenario_change_spelling_updates_all_and_undoes_in_one_step' (14888) panicked at crates\engine\tests\spelling_a11y_scenarios.rs:70:5:
+review.changeSpelling must succeed: Không tìm thấy lệnh: review.changeSpelling
+
+---- scenario_add_to_dictionary_suppresses_repeat_warning stdout ----
+
+thread 'scenario_add_to_dictionary_suppresses_repeat_warning' (16704) panicked at crates\engine\tests\spelling_a11y_scenarios.rs:70:5:
+review.spelling must succeed: Không tìm thấy lệnh: review.spelling
+
+---- scenario_check_accessibility_clean_sheet_returns_pass_in_vietnamese stdout ----
+
+thread 'scenario_check_accessibility_clean_sheet_returns_pass_in_vietnamese' (13396) panicked at crates\engine\tests\spelling_a11y_scenarios.rs:70:5:
+review.checkAccessibility must succeed: Không tìm thấy lệnh: review.checkAccessibility
+
+---- scenario_spelling_detects_misspelled_words_and_skips_formulas stdout ----
+
+thread 'scenario_spelling_detects_misspelled_words_and_skips_formulas' (22136) panicked at crates\engine\tests\spelling_a11y_scenarios.rs:70:5:
+review.spelling must succeed: Không tìm thấy lệnh: review.spelling
+
+---- scenario_check_accessibility_finds_issues_in_vietnamese stdout ----
+
+thread 'scenario_check_accessibility_finds_issues_in_vietnamese' (21236) panicked at crates\engine\tests\spelling_a11y_scenarios.rs:70:5:
+review.checkAccessibility must succeed: Không tìm thấy lệnh: review.checkAccessibility
+
+---- scenario_workbook_statistics_reflect_sheet_and_workbook_totals stdout ----
+
+thread 'scenario_workbook_statistics_reflect_sheet_and_workbook_totals' (21884) panicked at crates\engine\tests\spelling_a11y_scenarios.rs:70:5:
+review.workbookStatistics must succeed: Không tìm thấy lệnh: review.workbookStatistics
+
+
+failures:
+    scenario_add_to_dictionary_suppresses_repeat_warning
+    scenario_change_spelling_updates_all_and_undoes_in_one_step
+    scenario_check_accessibility_clean_sheet_returns_pass_in_vietnamese
+    scenario_check_accessibility_finds_issues_in_vietnamese
+    scenario_spelling_detects_misspelled_words_and_skips_formulas
+    scenario_unavailable_dictionary_is_reported_honestly_in_vietnamese
+    scenario_workbook_statistics_empty_workbook_reports_zero_safely
+    scenario_workbook_statistics_reflect_sheet_and_workbook_totals
+
+test result: FAILED. 0 passed; 8 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p vietcell-engine --test spelling_a11y_scenarios`

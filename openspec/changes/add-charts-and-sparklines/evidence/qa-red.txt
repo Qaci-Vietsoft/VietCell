@@ -1,0 +1,118 @@
+﻿# QA RED Evidence: add-charts-and-sparklines
+Timestamp: 2026-12-14T17:33:33Z
+Command: cargo test -p vietcell-engine --test charts_sparklines_scenarios
+ExitCode: 101
+---
+   Compiling vietcell-engine v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\crates\engine)
+    Finished `test` profile [optimized] target(s) in 19.32s
+     Running tests\charts_sparklines_scenarios.rs (target\debug\build\vietcell-engine/411d299aabba092f\out\charts_sparklines_scenarios-411d299aabba092f.exe)
+
+running 14 tests
+test scenario_delete_a_missing_chart ... FAILED
+test scenario_range_with_no_numeric_data_is_rejected_in_vietnamese ... FAILED
+test scenario_mismatched_sparkline_shapes_are_rejected_in_vietnamese ... FAILED
+test scenario_sparkline_clear_on_empty_cell_is_noop ... FAILED
+test scenario_sparkline_destination_overlapping_source_is_rejected ... FAILED
+test scenario_sparkline_clear_leaves_cell_values_intact ... FAILED
+test scenario_unsupported_chart_type_is_refused ... FAILED
+test scenario_single_numeric_column_becomes_one_series ... FAILED
+test scenario_one_sparkline_per_source_row ... FAILED
+test scenario_update_series_range_then_undo ... FAILED
+test scenario_insert_a_column_chart_from_a_labelled_range ... FAILED
+test scenario_pie_chart_uses_a_single_series ... FAILED
+test scenario_pie_chart_with_several_numeric_columns_warns_in_vietnamese ... FAILED
+test scenario_save_and_reopen_keeps_the_chart_definition ... FAILED
+
+failures:
+
+---- scenario_delete_a_missing_chart stdout ----
+
+thread 'scenario_delete_a_missing_chart' (13196) panicked at crates\engine\tests\charts_sparklines_scenarios.rs:362:5:
+chart.delete must be registered, got diagnostic: Some(UnknownCommand("chart.delete"))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- scenario_range_with_no_numeric_data_is_rejected_in_vietnamese stdout ----
+
+thread 'scenario_range_with_no_numeric_data_is_rejected_in_vietnamese' (7004) panicked at crates\engine\tests\charts_sparklines_scenarios.rs:199:5:
+chart.insert must be registered, not fail via diagnostic: Some(UnknownCommand("chart.insert"))
+
+---- scenario_mismatched_sparkline_shapes_are_rejected_in_vietnamese stdout ----
+
+thread 'scenario_mismatched_sparkline_shapes_are_rejected_in_vietnamese' (9500) panicked at crates\engine\tests\charts_sparklines_scenarios.rs:498:5:
+sparkline.insert must be registered: Some(UnknownCommand("sparkline.insert"))
+
+---- scenario_sparkline_clear_on_empty_cell_is_noop stdout ----
+
+thread 'scenario_sparkline_clear_on_empty_cell_is_noop' (13940) panicked at crates\engine\tests\charts_sparklines_scenarios.rs:48:5:
+sparkline.clear must succeed: Không tìm thấy lệnh: sparkline.clear
+
+---- scenario_sparkline_destination_overlapping_source_is_rejected stdout ----
+
+thread 'scenario_sparkline_destination_overlapping_source_is_rejected' (15208) panicked at crates\engine\tests\charts_sparklines_scenarios.rs:536:5:
+sparkline.insert overlap must fail cleanly, not via diagnostic: Some(UnknownCommand("sparkline.insert"))
+
+---- scenario_sparkline_clear_leaves_cell_values_intact stdout ----
+
+thread 'scenario_sparkline_clear_leaves_cell_values_intact' (6996) panicked at crates\engine\tests\charts_sparklines_scenarios.rs:48:5:
+sparkline.insert must succeed: Không tìm thấy lệnh: sparkline.insert
+
+---- scenario_unsupported_chart_type_is_refused stdout ----
+
+thread 'scenario_unsupported_chart_type_is_refused' (3308) panicked at crates\engine\tests\charts_sparklines_scenarios.rs:293:5:
+chart.insert must reject unsupported type cleanly, got diagnostic: Some(UnknownCommand("chart.insert"))
+
+---- scenario_single_numeric_column_becomes_one_series stdout ----
+
+thread 'scenario_single_numeric_column_becomes_one_series' (21068) panicked at crates\engine\tests\charts_sparklines_scenarios.rs:48:5:
+chart.insert must succeed: Không tìm thấy lệnh: chart.insert
+
+---- scenario_one_sparkline_per_source_row stdout ----
+
+thread 'scenario_one_sparkline_per_source_row' (4744) panicked at crates\engine\tests\charts_sparklines_scenarios.rs:48:5:
+sparkline.insert must succeed: Không tìm thấy lệnh: sparkline.insert
+
+---- scenario_update_series_range_then_undo stdout ----
+
+thread 'scenario_update_series_range_then_undo' (14888) panicked at crates\engine\tests\charts_sparklines_scenarios.rs:48:5:
+chart.insert must succeed: Không tìm thấy lệnh: chart.insert
+
+---- scenario_insert_a_column_chart_from_a_labelled_range stdout ----
+
+thread 'scenario_insert_a_column_chart_from_a_labelled_range' (18636) panicked at crates\engine\tests\charts_sparklines_scenarios.rs:48:5:
+chart.insert must succeed: Không tìm thấy lệnh: chart.insert
+
+---- scenario_pie_chart_uses_a_single_series stdout ----
+
+thread 'scenario_pie_chart_uses_a_single_series' (19636) panicked at crates\engine\tests\charts_sparklines_scenarios.rs:48:5:
+chart.insert must succeed: Không tìm thấy lệnh: chart.insert
+
+---- scenario_pie_chart_with_several_numeric_columns_warns_in_vietnamese stdout ----
+
+thread 'scenario_pie_chart_with_several_numeric_columns_warns_in_vietnamese' (15388) panicked at crates\engine\tests\charts_sparklines_scenarios.rs:48:5:
+chart.insert must succeed: Không tìm thấy lệnh: chart.insert
+
+---- scenario_save_and_reopen_keeps_the_chart_definition stdout ----
+
+thread 'scenario_save_and_reopen_keeps_the_chart_definition' (12432) panicked at crates\engine\tests\charts_sparklines_scenarios.rs:48:5:
+chart.insert must succeed: Không tìm thấy lệnh: chart.insert
+
+
+failures:
+    scenario_delete_a_missing_chart
+    scenario_insert_a_column_chart_from_a_labelled_range
+    scenario_mismatched_sparkline_shapes_are_rejected_in_vietnamese
+    scenario_one_sparkline_per_source_row
+    scenario_pie_chart_uses_a_single_series
+    scenario_pie_chart_with_several_numeric_columns_warns_in_vietnamese
+    scenario_range_with_no_numeric_data_is_rejected_in_vietnamese
+    scenario_save_and_reopen_keeps_the_chart_definition
+    scenario_single_numeric_column_becomes_one_series
+    scenario_sparkline_clear_leaves_cell_values_intact
+    scenario_sparkline_clear_on_empty_cell_is_noop
+    scenario_sparkline_destination_overlapping_source_is_rejected
+    scenario_unsupported_chart_type_is_refused
+    scenario_update_series_range_then_undo
+
+test result: FAILED. 0 passed; 14 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p vietcell-engine --test charts_sparklines_scenarios`

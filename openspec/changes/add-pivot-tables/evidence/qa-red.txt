@@ -1,0 +1,91 @@
+﻿# QA RED Evidence: add-pivot-tables
+Timestamp: 2026-12-14T17:34:46Z
+Command: cargo test -p vietcell-engine --test pivot_scenarios
+ExitCode: 101
+---
+    Blocking waiting for file lock on build directory
+   Compiling vietcell-engine v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\crates\engine)
+    Finished `test` profile [optimized] target(s) in 5.63s
+     Running tests\pivot_scenarios.rs (target\debug\build\vietcell-engine/da9cea9f89f44b82\out\pivot_scenarios-da9cea9f89f44b82.exe)
+
+running 10 tests
+test scenario_recommend_without_numeric_columns_notifies_in_vietnamese ... FAILED
+test scenario_chart_for_a_deleted_pivot_is_rejected ... FAILED
+test scenario_pivot_chart_follows_refresh ... FAILED
+test scenario_pivot_output_overwrite_is_rejected ... FAILED
+test scenario_blank_or_duplicate_header_is_rejected_in_vietnamese ... FAILED
+test scenario_pivot_update_adds_row_field_and_undoes ... FAILED
+test scenario_create_a_pivot_summing_sales_by_region ... FAILED
+test scenario_text_and_numeric_columns_produce_deterministic_recommendation ... FAILED
+test scenario_source_edit_waits_for_refresh_then_updates_and_undoes ... FAILED
+test scenario_refresh_after_source_deleted_is_rejected ... FAILED
+
+failures:
+
+---- scenario_recommend_without_numeric_columns_notifies_in_vietnamese stdout ----
+
+thread 'scenario_recommend_without_numeric_columns_notifies_in_vietnamese' (5544) panicked at crates\engine\tests\pivot_scenarios.rs:375:5:
+pivot.recommend must be registered: Some(UnknownCommand("pivot.recommend"))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- scenario_chart_for_a_deleted_pivot_is_rejected stdout ----
+
+thread 'scenario_chart_for_a_deleted_pivot_is_rejected' (15204) panicked at crates\engine\tests\pivot_scenarios.rs:44:5:
+pivot.create must succeed: Không tìm thấy lệnh: pivot.create
+
+---- scenario_pivot_chart_follows_refresh stdout ----
+
+thread 'scenario_pivot_chart_follows_refresh' (22368) panicked at crates\engine\tests\pivot_scenarios.rs:44:5:
+pivot.create must succeed: Không tìm thấy lệnh: pivot.create
+
+---- scenario_pivot_output_overwrite_is_rejected stdout ----
+
+thread 'scenario_pivot_output_overwrite_is_rejected' (15024) panicked at crates\engine\tests\pivot_scenarios.rs:216:5:
+pivot.create must detect overwrite conflict cleanly: Some(UnknownCommand("pivot.create"))
+
+---- scenario_blank_or_duplicate_header_is_rejected_in_vietnamese stdout ----
+
+thread 'scenario_blank_or_duplicate_header_is_rejected_in_vietnamese' (14300) panicked at crates\engine\tests\pivot_scenarios.rs:177:5:
+pivot.create must be registered: Some(UnknownCommand("pivot.create"))
+
+---- scenario_pivot_update_adds_row_field_and_undoes stdout ----
+
+thread 'scenario_pivot_update_adds_row_field_and_undoes' (14856) panicked at crates\engine\tests\pivot_scenarios.rs:44:5:
+pivot.create must succeed: Không tìm thấy lệnh: pivot.create
+
+---- scenario_create_a_pivot_summing_sales_by_region stdout ----
+
+thread 'scenario_create_a_pivot_summing_sales_by_region' (18208) panicked at crates\engine\tests\pivot_scenarios.rs:44:5:
+pivot.create must succeed: Không tìm thấy lệnh: pivot.create
+
+---- scenario_text_and_numeric_columns_produce_deterministic_recommendation stdout ----
+
+thread 'scenario_text_and_numeric_columns_produce_deterministic_recommendation' (3856) panicked at crates\engine\tests\pivot_scenarios.rs:44:5:
+pivot.recommend must succeed: Không tìm thấy lệnh: pivot.recommend
+
+---- scenario_source_edit_waits_for_refresh_then_updates_and_undoes stdout ----
+
+thread 'scenario_source_edit_waits_for_refresh_then_updates_and_undoes' (17756) panicked at crates\engine\tests\pivot_scenarios.rs:44:5:
+pivot.create must succeed: Không tìm thấy lệnh: pivot.create
+
+---- scenario_refresh_after_source_deleted_is_rejected stdout ----
+
+thread 'scenario_refresh_after_source_deleted_is_rejected' (12396) panicked at crates\engine\tests\pivot_scenarios.rs:44:5:
+pivot.create must succeed: Không tìm thấy lệnh: pivot.create
+
+
+failures:
+    scenario_blank_or_duplicate_header_is_rejected_in_vietnamese
+    scenario_chart_for_a_deleted_pivot_is_rejected
+    scenario_create_a_pivot_summing_sales_by_region
+    scenario_pivot_chart_follows_refresh
+    scenario_pivot_output_overwrite_is_rejected
+    scenario_pivot_update_adds_row_field_and_undoes
+    scenario_recommend_without_numeric_columns_notifies_in_vietnamese
+    scenario_refresh_after_source_deleted_is_rejected
+    scenario_source_edit_waits_for_refresh_then_updates_and_undoes
+    scenario_text_and_numeric_columns_produce_deterministic_recommendation
+
+test result: FAILED. 0 passed; 10 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p vietcell-engine --test pivot_scenarios`

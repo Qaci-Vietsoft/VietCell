@@ -1,0 +1,104 @@
+Command: cargo test --offline -p vietcell-engine --test tables_scenarios
+Commit: 2fa5fda2b2a71e358defe17d752a320a0b34d998
+Timestamp: 2026-12-15T00:37:18+07:00
+ExitCode: 101
+---
+   Compiling vietcell-engine v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\crates\engine)
+    Finished `test` profile [optimized] target(s) in 20.95s
+     Running tests\tables_scenarios.rs (target\debug\build\vietcell-engine/c9e1a80d5833cf06\out\tables_scenarios-c9e1a80d5833cf06.exe)
+
+running 12 tests
+test scenario_rename_to_duplicate_name ... FAILED
+test scenario_unknown_column_yields_reference_error ... FAILED
+test scenario_resize_that_drops_the_header_row_is_rejected ... FAILED
+test scenario_rename_with_vietnamese_letters ... FAILED
+test scenario_rename_to_cell_like_name ... FAILED
+test scenario_structured_references_and_xlsx_roundtrip ... FAILED
+test scenario_convert_table_to_range_keeps_values ... FAILED
+test scenario_create_a_table_with_header_row ... FAILED
+test scenario_toggle_total_row ... FAILED
+test scenario_overlapping_table_is_rejected_in_vietnamese ... FAILED
+test scenario_header_row_missing_text_generates_column_names ... FAILED
+test scenario_column_reference_in_sum ... FAILED
+
+failures:
+
+---- scenario_rename_to_duplicate_name stdout ----
+
+thread 'scenario_rename_to_duplicate_name' (22296) panicked at crates\engine\tests\tables_scenarios.rs:118:17:
+internal error: entered unreachable code: command `insert.table` must be registered in workbook registry
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- scenario_unknown_column_yields_reference_error stdout ----
+
+thread 'scenario_unknown_column_yields_reference_error' (12768) panicked at crates\engine\tests\tables_scenarios.rs:118:17:
+internal error: entered unreachable code: command `insert.table` must be registered in workbook registry
+
+---- scenario_resize_that_drops_the_header_row_is_rejected stdout ----
+
+thread 'scenario_resize_that_drops_the_header_row_is_rejected' (20856) panicked at crates\engine\tests\tables_scenarios.rs:118:17:
+internal error: entered unreachable code: command `insert.table` must be registered in workbook registry
+
+---- scenario_rename_with_vietnamese_letters stdout ----
+
+thread 'scenario_rename_with_vietnamese_letters' (3280) panicked at crates\engine\tests\tables_scenarios.rs:118:17:
+internal error: entered unreachable code: command `insert.table` must be registered in workbook registry
+
+---- scenario_rename_to_cell_like_name stdout ----
+
+thread 'scenario_rename_to_cell_like_name' (9632) panicked at crates\engine\tests\tables_scenarios.rs:118:17:
+internal error: entered unreachable code: command `insert.table` must be registered in workbook registry
+
+---- scenario_structured_references_and_xlsx_roundtrip stdout ----
+
+thread 'scenario_structured_references_and_xlsx_roundtrip' (21056) panicked at crates\engine\tests\tables_scenarios.rs:118:17:
+internal error: entered unreachable code: command `insert.table` must be registered in workbook registry
+
+---- scenario_convert_table_to_range_keeps_values stdout ----
+
+thread 'scenario_convert_table_to_range_keeps_values' (8568) panicked at crates\engine\tests\tables_scenarios.rs:118:17:
+internal error: entered unreachable code: command `insert.table` must be registered in workbook registry
+
+---- scenario_create_a_table_with_header_row stdout ----
+
+thread 'scenario_create_a_table_with_header_row' (5812) panicked at crates\engine\tests\tables_scenarios.rs:118:17:
+internal error: entered unreachable code: command `insert.table` must be registered in workbook registry
+
+---- scenario_toggle_total_row stdout ----
+
+thread 'scenario_toggle_total_row' (20564) panicked at crates\engine\tests\tables_scenarios.rs:118:17:
+internal error: entered unreachable code: command `insert.table` must be registered in workbook registry
+
+---- scenario_overlapping_table_is_rejected_in_vietnamese stdout ----
+
+thread 'scenario_overlapping_table_is_rejected_in_vietnamese' (12784) panicked at crates\engine\tests\tables_scenarios.rs:118:17:
+internal error: entered unreachable code: command `insert.table` must be registered in workbook registry
+
+---- scenario_header_row_missing_text_generates_column_names stdout ----
+
+thread 'scenario_header_row_missing_text_generates_column_names' (16176) panicked at crates\engine\tests\tables_scenarios.rs:118:17:
+internal error: entered unreachable code: command `insert.table` must be registered in workbook registry
+
+---- scenario_column_reference_in_sum stdout ----
+
+thread 'scenario_column_reference_in_sum' (13884) panicked at crates\engine\tests\tables_scenarios.rs:118:17:
+internal error: entered unreachable code: command `insert.table` must be registered in workbook registry
+
+
+failures:
+    scenario_column_reference_in_sum
+    scenario_convert_table_to_range_keeps_values
+    scenario_create_a_table_with_header_row
+    scenario_header_row_missing_text_generates_column_names
+    scenario_overlapping_table_is_rejected_in_vietnamese
+    scenario_rename_to_cell_like_name
+    scenario_rename_to_duplicate_name
+    scenario_rename_with_vietnamese_letters
+    scenario_resize_that_drops_the_header_row_is_rejected
+    scenario_structured_references_and_xlsx_roundtrip
+    scenario_toggle_total_row
+    scenario_unknown_column_yields_reference_error
+
+test result: FAILED. 0 passed; 12 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p vietcell-engine --test tables_scenarios`

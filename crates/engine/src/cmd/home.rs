@@ -14,7 +14,7 @@ enum Edit {
     FontColour,
     FontName,
     FontSize,
-    Borders,
+    FontDelta(f32),
     Currency,
     Percent,
     NumberFormat,
@@ -210,15 +210,8 @@ fn apply(w: &mut dyn Workspace, p: &ValidatedParams, edit: Edit) -> Outcome {
                     Edit::FontColour => style.font.color = colour,
                     Edit::FontName => style.font.name = font.trim().to_owned(),
                     Edit::FontSize => style.font.size = size,
-                    Edit::Borders => {
-                        let line = BorderLine::thin();
-                        style.borders = Borders {
-                            left: line,
-                            right: line,
-                            top: line,
-                            bottom: line,
-                            ..Default::default()
-                        };
+                    Edit::FontDelta(delta) => {
+                        style.font.size = (style.font.size + delta).clamp(8.0, 72.0);
                     }
                     Edit::Currency => style.num_fmt = NumFmt::new("#,##0\" ₫\""),
                     Edit::Percent => style.num_fmt = NumFmt::new("0.00%"),
@@ -286,7 +279,8 @@ edit_fn!(fill, Edit::Fill);
 edit_fn!(font_colour, Edit::FontColour);
 edit_fn!(font_name, Edit::FontName);
 edit_fn!(font_size, Edit::FontSize);
-edit_fn!(borders, Edit::Borders);
+edit_fn!(increase_font_size, Edit::FontDelta(1.0));
+edit_fn!(decrease_font_size, Edit::FontDelta(-1.0));
 edit_fn!(currency, Edit::Currency);
 edit_fn!(percent, Edit::Percent);
 edit_fn!(number_format, Edit::NumberFormat);
@@ -329,7 +323,7 @@ pub fn register(registry: &mut Registry) -> Result<(), RegistryError> {
         ParamKind::Cell,
         t!("Source cell"),
     )];
-    let entries: [Entry; 22] = [
+    let entries: [Entry; 23] = [
         (
             "edit.formatPainter",
             t!("Copy formatting"),
@@ -354,7 +348,8 @@ pub fn register(registry: &mut Registry) -> Result<(), RegistryError> {
         ("home.fontColor", t!("Font colour"), COLOUR, font_colour),
         ("home.fontName", t!("Font name"), FONT, font_name),
         ("home.fontSize", t!("Font size"), SIZE, font_size),
-        ("home.borders", t!("Borders"), &[], borders),
+        ("home.increaseFontSize", t!("Increase font size"), &[], increase_font_size),
+        ("home.decreaseFontSize", t!("Decrease font size"), &[], decrease_font_size),
         ("home.currency", t!("Currency"), &[], currency),
         ("home.percent", t!("Percent"), &[], percent),
         (

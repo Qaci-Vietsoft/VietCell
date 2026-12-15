@@ -93,6 +93,7 @@ impl Geometry {
                         let entry = rows.entry(at.row() - 1).or_insert(LineInfo {
                             size: None,
                             hidden: info.hidden,
+                            default_style: info.default_style,
                         });
                         entry.size = Some(
                             entry
@@ -124,6 +125,24 @@ impl Geometry {
             warning,
         }
     }
+    pub fn row_at_y(&self, y_sheet: f32) -> u32 {
+        (self.rows.at(f64::from(y_sheet.max(0.0))) + 1).clamp(1, MAX_ROW)
+    }
+    pub fn col_at_x(&self, x_sheet: f32) -> u32 {
+        (self.columns.at(f64::from(x_sheet.max(0.0))) + 1).clamp(1, MAX_COLUMN)
+    }
+    pub fn row_height(&self, row: u32) -> f32 {
+        if !(1..=MAX_ROW).contains(&row) {
+            return 0.0;
+        }
+        (self.rows.start(row) - self.rows.start(row - 1)) as f32
+    }
+    pub fn col_width(&self, col: u32) -> f32 {
+        if !(1..=MAX_COLUMN).contains(&col) {
+            return 0.0;
+        }
+        (self.columns.start(col) - self.columns.start(col - 1)) as f32
+    }
 }
 
 #[cfg(test)]
@@ -150,6 +169,9 @@ mod tests {
             theme: &book.theme,
             date_system: DateSystem::Y1900,
             locale: Some(&locale),
+            charts: Vec::new(),
+            sparklines: Vec::new(),
+            objects: Vec::new(),
         };
         let geometry = Geometry::new(&view);
         assert_eq!(geometry.rows.start(1), 65.0);

@@ -5,7 +5,7 @@ use super::{
     used_range::UsedRange,
 };
 use std::sync::{Arc, OnceLock};
-use vietcell_core::addr::CellAddr;
+use vietcell_core::addr::{CellAddr, MAX_ROW};
 
 #[derive(Debug, Default)]
 pub(crate) struct Root {
@@ -259,6 +259,138 @@ impl SheetCells {
         Ok(stats)
     }
 }
+/// Shift all cells at rows >= `start_row` downward by `count` rows (insert semantics).
+///
+/// Rows that would exceed `MAX_ROW` are dropped; existing cells in the vacated rows are cleared.
+pub fn shift_cells_down(
+    cells: &mut SheetCells,
+    start_row: u32,
+    count: u32,
+) -> Result<(), StorageError> {
+    // Collect all (address, cell) pairs that need to move.
+    let entries: Vec<(CellAddr, Cell)> = cells
+        .iter()
+        .filter(|(a, _)| a.row() >= start_row)
+        .filter_map(|(a, cell)| {
+            let new_row = a.row().checked_add(count)?;
+            if new_row > MAX_ROW {
+                return None; // drop cells pushed beyond the grid
+            }
+            let new_addr = CellAddr::new(new_row, a.column()).ok()?;
+            cell.try_clone().ok().map(|c| (new_addr, c))
+        })
+        .collect();
+    // Erase the source range first to avoid collisions during re-insertion.
+    let sources: Vec<CellAddr> = cells
+        .iter()
+        .filter(|(a, _)| a.row() >= start_row)
+        .map(|(a, _)| a)
+        .collect();
+    for addr in sources {
+        cells.set(addr, Cell::default())?;
+    }
+    cells.write_batch(entries)?;
+    Ok(())
+}
+
+/// Shift all cells at rows >= `start_row` upward by `count` rows (delete semantics).
+///
+/// Cells in the deleted range (`start_row ..= start_row + count - 1`) are dropped.
+pub fn shift_cells_up(
+    cells: &mut SheetCells,
+    start_row: u32,
+    count: u32,
+) -> Result<(), StorageError> {
+    let first_kept = start_row.saturating_add(count);
+    let entries: Vec<(CellAddr, Cell)> = cells
+        .iter()
+        .filter(|(a, _)| a.row() >= first_kept)
+        .filter_map(|(a, cell)| {
+            let new_row = a.row().checked_sub(count)?;
+            if new_row < 1 {
+                return None;
+            }
+            let new_addr = CellAddr::new(new_row, a.column()).ok()?;
+            cell.try_clone().ok().map(|c| (new_addr, c))
+        })
+        .collect();
+    // Erase from start_row onwards before re-inserting at the shifted positions.
+    let sources: Vec<CellAddr> = cells
+        .iter()
+        .filter(|(a, _)| a.row() >= start_row)
+        .map(|(a, _)| a)
+        .collect();
+    for addr in sources {
+        cells.set(addr, Cell::default())?;
+    }
+    cells.write_batch(entries)?;
+    Ok(())
+}
+
+/// Shift all cells at columns >= `start_col` rightward by `count` columns (insert semantics).
+pub fn shift_cells_right(
+    cells: &mut SheetCells,
+    start_col: u32,
+    count: u32,
+) -> Result<(), StorageError> {
+    use vietcell_core::addr::MAX_COLUMN;
+    let entries: Vec<(CellAddr, Cell)> = cells
+        .iter()
+        .filter(|(a, _)| a.column() >= start_col)
+        .filter_map(|(a, cell)| {
+            let new_col = a.column().checked_add(count)?;
+            if new_col > MAX_COLUMN {
+                return None;
+            }
+            let new_addr = CellAddr::new(a.row(), new_col).ok()?;
+            cell.try_clone().ok().map(|c| (new_addr, c))
+        })
+        .collect();
+    let sources: Vec<CellAddr> = cells
+        .iter()
+        .filter(|(a, _)| a.column() >= start_col)
+        .map(|(a, _)| a)
+        .collect();
+    for addr in sources {
+        cells.set(addr, Cell::default())?;
+    }
+    cells.write_batch(entries)?;
+    Ok(())
+}
+
+/// Shift all cells at columns >= `start_col` leftward by `count` columns (delete semantics).
+///
+/// Cells in the deleted range are dropped.
+pub fn shift_cells_left(
+    cells: &mut SheetCells,
+    start_col: u32,
+    count: u32,
+) -> Result<(), StorageError> {
+    let first_kept = start_col.saturating_add(count);
+    let entries: Vec<(CellAddr, Cell)> = cells
+        .iter()
+        .filter(|(a, _)| a.column() >= first_kept)
+        .filter_map(|(a, cell)| {
+            let new_col = a.column().checked_sub(count)?;
+            if new_col < 1 {
+                return None;
+            }
+            let new_addr = CellAddr::new(a.row(), new_col).ok()?;
+            cell.try_clone().ok().map(|c| (new_addr, c))
+        })
+        .collect();
+    let sources: Vec<CellAddr> = cells
+        .iter()
+        .filter(|(a, _)| a.column() >= start_col)
+        .map(|(a, _)| a)
+        .collect();
+    for addr in sources {
+        cells.set(addr, Cell::default())?;
+    }
+    cells.write_batch(entries)?;
+    Ok(())
+}
+
 fn bounds(bands: &[BandRef]) -> Option<UsedRange> {
     let mut used = None;
     for band in bands {

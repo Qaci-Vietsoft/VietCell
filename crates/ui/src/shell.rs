@@ -40,6 +40,8 @@ pub struct Shell {
     clipboard_output: Option<String>,
     request_paste: bool,
     window_title: String,
+    macro_recording: bool,
+    macro_steps: Vec<(String, ParamValues)>,
 }
 impl Shell {
     pub fn new(ctx: &egui::Context) -> Result<Self, Box<dyn std::error::Error + Send + Sync>> {
@@ -73,9 +75,14 @@ impl Shell {
             clipboard_output: None,
             request_paste: false,
             window_title: String::new(),
+            macro_recording: false,
+            macro_steps: Vec::new(),
         };
         shell.sync_editor();
         shell.offer_recovery();
+        if shell.active().is_some_and(|(_, c)| c.row() > 1 || c.column() > 1) {
+            shell.grid.reveal = true;
+        }
         shell
     }
     pub fn session(&self) -> &Session {
@@ -232,13 +239,64 @@ impl Shell {
         self.editor.dirty = false;
         self.editor.surface = None;
         self.editor.request_focus = false;
+        self.editor.reset_pointing();
     }
     fn execute(&mut self, id: &str, params: ParamValues) -> bool {
+        let recordable = self.macro_recording
+            && !id.starts_with("macro.")
+            && self
+                .session
+                .registry()
+                .find(id)
+                .is_some_and(|s| matches!(s.recording, vietcell_engine::cmd::Recording::Recordable));
+        let kept = recordable.then(|| params.clone());
         let outcome = self.session.execute(id, params);
         let success = outcome.outcome.is_complete();
+        if success && let Some(kept) = kept {
+            self.macro_steps.push((id.to_owned(), kept));
+        }
         self.last = Some(outcome);
         self.bound_message = false;
         success
+    }
+    fn macro_note(&mut self, text: String) {
+        self.last = Some(vietcell_engine::cmd::Outcome::done_with_text(text, Vec::new()).into());
+        self.bound_message = false;
+    }
+    fn macro_toggle(&mut self) {
+        if self.macro_recording {
+            self.macro_recording = false;
+            let n = self.macro_steps.len();
+            self.macro_note(format!("Đã dừng ghi macro: {n} thao tác. Bấm \"Phát lại\" để chạy lại."));
+        } else {
+            self.macro_steps.clear();
+            self.macro_recording = true;
+            self.macro_note("Đang ghi macro: mọi thao tác ghi được sẽ được lưu. Bấm lại để dừng.".to_owned());
+        }
+    }
+    fn macro_play(&mut self) {
+        if self.macro_recording {
+            self.macro_note("Hãy dừng ghi macro trước khi phát lại.".to_owned());
+            return;
+        }
+        if self.macro_steps.is_empty() {
+            self.macro_note("Chưa có macro nào được ghi.".to_owned());
+            return;
+        }
+        let steps = self.macro_steps.clone();
+        let total = steps.len();
+        let _ = self.session.execute("history.groupBegin", ParamValues::new());
+        let mut done = 0;
+        for (id, params) in steps {
+            if self.execute(&id, params) {
+                done += 1;
+            } else {
+                break;
+            }
+        }
+        let _ = self.session.execute("history.groupEnd", ParamValues::new());
+        self.sync_editor();
+        self.macro_note(format!("Đã phát lại macro: {done}/{total} thao tác."));
     }
     pub fn recovery_unavailable(&mut self, detail: String) {
         self.last = Some(
@@ -359,6 +417,14 @@ impl Shell {
             self.request_paste = true;
             return;
         }
+        if command == "macro.record" {
+            self.macro_toggle();
+            return;
+        }
+        if command == "macro.play" {
+            self.macro_play();
+            return;
+        }
         if matches!(command, "edit.copy" | "edit.cut") {
             if self.execute(command, ParamValues::new()) {
                 self.clipboard_output = self.session.clipboard().map(|c| c.text().to_owned());
@@ -450,6 +516,7 @@ impl Shell {
             m.has_focus(Id::unique(editor::BAR_ID)) || m.has_focus(Id::unique(editor::CELL_ID))
         });
         let events = ui.input(|i| i.events.clone());
+        let mut toggled_checkbox = false;
         for event in events {
             match event {
                 egui::Event::Key {
@@ -499,6 +566,34 @@ impl Shell {
                         self.invoke_control("edit.replace");
                         continue;
                     }
+                    if key == Key::Space && !modifiers.any() {
+                        let active_cb = self.session.active_document().and_then(|doc| {
+                            doc.content()
+                                .as_any()
+                                .downcast_ref::<Workbook>()
+                                .and_then(|book| {
+                                    let sel = doc.selection();
+                                    book.sheet_named(&sel.sheet)
+                                        .filter(|sheet| {
+                                            cmd::controls::is_checkbox_cell(
+                                                book,
+                                                sheet,
+                                                sel.active_cell,
+                                            )
+                                        })
+                                        .map(|_| sel.active_cell)
+                                })
+                        });
+                        if let Some(cell) = active_cb {
+                            self.execute(
+                                "cell.toggleCheckbox",
+                                ParamValues::new().with("cell", ParamValue::Cell(cell)),
+                            );
+                            self.sync_editor();
+                            toggled_checkbox = true;
+                            continue;
+                        }
+                    }
                     if key == Key::F2 || key == Key::Enter {
                         self.editor.surface = Some(Surface::Cell);
                         self.editor.request_focus = true;
@@ -510,7 +605,8 @@ impl Shell {
                         self.commit();
                         continue;
                     }
-                    if let Some((sheet, cell)) = self.active()
+                    if !modifiers.alt
+                        && let Some((sheet, cell)) = self.active()
                         && let Some(next) = grid::selection::movement(
                             cell,
                             key,
@@ -531,7 +627,7 @@ impl Shell {
                         }
                     }
                 }
-                egui::Event::Text(text) if !text_focus => {
+                egui::Event::Text(text) if !text_focus && !(toggled_checkbox && text == " ") => {
                     self.editor.draft = text;
                     self.editor.dirty = true;
                     self.editor.surface = Some(Surface::Cell);
@@ -692,9 +788,40 @@ impl Shell {
                 {
                     match action {
                         ribbon::Action::Run(command) => self.invoke_control(command),
+                        ribbon::Action::RunWith(command, params) => {
+                            if self.commit() {
+                                self.execute(command, params);
+                            }
+                        }
                         ribbon::Action::Configure(command) => {
                             if self.commit() {
-                                if command.starts_with("file.") {
+                                if command == "object.insertImage" {
+                                    if let Some(path) = rfd::FileDialog::new()
+                                        .add_filter("Images", &["png", "jpg", "jpeg", "gif"])
+                                        .pick_file()
+                                    {
+                                        self.execute(
+                                            command,
+                                            ParamValues::new().with(
+                                                "path",
+                                                ParamValue::Text(path.display().to_string()),
+                                            ),
+                                        );
+                                    }
+                                } else if command == "file.importCsv" {
+                                    if let Some(path) = rfd::FileDialog::new()
+                                        .add_filter("CSV / TSV", &["csv", "tsv", "txt"])
+                                        .pick_file()
+                                    {
+                                        self.execute(
+                                            command,
+                                            ParamValues::new().with(
+                                                "path",
+                                                ParamValue::Text(path.display().to_string()),
+                                            ),
+                                        );
+                                    }
+                                } else if command.starts_with("file.") {
                                     self.invoke_file(command);
                                 } else {
                                     self.sheet_dialog = sheet_tabs::Dialog::new(
@@ -742,9 +869,41 @@ impl Shell {
                                 self.catalogue.translate(bindings::label("cell.set")),
                             )
                         });
+                        if self.editor.request_focus && self.editor.surface == Some(Surface::Bar) {
+                            response.request_focus();
+                            if let Some(byte_idx) = self.editor.caret
+                                && let Some(mut state) =
+                                    egui::TextEdit::load_state(ui.ctx(), response.id)
+                            {
+                                let char_idx = self
+                                    .editor
+                                    .draft
+                                    .get(..byte_idx)
+                                    .map_or(0, |s| s.chars().count());
+                                state.cursor.set_char_range(Some(egui::text::CCursorRange::one(
+                                    egui::text::CCursor::new(char_idx),
+                                )));
+                                state.store(ui.ctx(), response.id);
+                            }
+                            self.editor.request_focus = false;
+                        }
                         if response.changed() {
                             self.editor.surface = Some(Surface::Bar);
                             self.editor.dirty = true;
+                            self.editor.point_ref_span = None;
+                        }
+                        if response.has_focus()
+                            && let Some(state) = egui::TextEdit::load_state(ui.ctx(), response.id)
+                            && let Some(range) = state.cursor.char_range()
+                        {
+                            let cidx = usize::from(range.primary.index);
+                            let bidx = self
+                                .editor
+                                .draft
+                                .char_indices()
+                                .nth(cidx)
+                                .map_or(self.editor.draft.len(), |(i, _)| i);
+                            self.editor.caret = Some(bidx);
                         }
                         if response.has_focus()
                             && ui.input(|i| i.key_pressed(Key::Enter))
@@ -817,6 +976,81 @@ impl Shell {
                         self.commit();
                     }
                     Some(grid::Action::Cancel) => self.sync_editor(),
+                    Some(grid::Action::ToggleCheckbox(cell)) => {
+                        self.execute(
+                            "cell.toggleCheckbox",
+                            ParamValues::new().with("cell", ParamValue::Cell(cell)),
+                        );
+                        self.sync_editor();
+                    }
+                    Some(grid::Action::SetCellValue { cell, text }) => {
+                        self.execute(
+                            "cell.set",
+                            ParamValues::new()
+                                .with("cell", ParamValue::Cell(cell))
+                                .with("text", ParamValue::Text(text)),
+                        );
+                        self.sync_editor();
+                    }
+                    Some(grid::Action::PointFormula(range)) => {
+                        self.editor.insert_or_replace_ref(&range.to_a1());
+                    }
+                    Some(grid::Action::ResizeColumns { range, size }) => {
+                        if self.commit() {
+                            let pixels = if size <= 0.5 {
+                                0
+                            } else {
+                                size.round().clamp(1.0, 1785.0) as u32
+                            };
+                            self.execute(
+                                "column.format",
+                                ParamValues::new()
+                                    .with("range", ParamValue::Text(range))
+                                    .with("size", ParamValue::Text(pixels.to_string())),
+                            );
+                        }
+                    }
+                    Some(grid::Action::ResizeRows { range, size }) => {
+                        if self.commit() {
+                            let pixels = if size <= 0.5 {
+                                0
+                            } else {
+                                size.round()
+                                    .clamp(1.0, vietcell_model::lines::MAX_ROW_HEIGHT)
+                                    as u32
+                            };
+                            self.execute(
+                                "row.format",
+                                ParamValues::new()
+                                    .with("range", ParamValue::Text(range))
+                                    .with("size", ParamValue::Text(pixels.to_string())),
+                            );
+                        }
+                    }
+                    Some(grid::Action::Fill { range, direction }) => {
+                        if self.commit()
+                            && self.execute(
+                                "edit.fill",
+                                ParamValues::new()
+                                    .with("direction", ParamValue::Choice(direction.to_owned()))
+                                    .with("range", ParamValue::Text(range.to_string()))
+                                    .with("formats", ParamValue::Logical(true)),
+                            )
+                        {
+                            let active = self
+                                .active()
+                                .map(|(_, cell)| cell)
+                                .filter(|cell| range.contains(*cell))
+                                .unwrap_or_else(|| range.first());
+                            self.execute(
+                                "selection.set",
+                                ParamValues::new()
+                                    .with("cell", ParamValue::Cell(active))
+                                    .with("range", ParamValue::Text(range.to_string())),
+                            );
+                            self.sync_editor();
+                        }
+                    }
                     None => {}
                 }
             });
@@ -1106,14 +1340,18 @@ fn active(session: &Session) -> Option<(&Sheet, CellAddr)> {
 fn grid_view(session: &Session) -> Option<grid::View<'_>> {
     let doc = session.active_document()?;
     let book = doc.content().as_any().downcast_ref::<Workbook>()?;
+    let sheet = book.sheet_named(&doc.selection().sheet)?;
     Some(grid::View {
         snapshot: doc.content_snapshot(),
-        sheet: book.sheet_named(&doc.selection().sheet)?,
+        sheet,
         selection: doc.selection(),
         styles: &book.styles,
         theme: &book.theme,
         date_system: doc.date_system(),
         locale: session.locale().map(|selection| &selection.locale),
+        charts: vietcell_engine::cmd::charts::charts_for_sheet(book, sheet.name()),
+        sparklines: vietcell_engine::cmd::charts::sparklines_for_sheet(book, sheet.name()),
+        objects: vietcell_engine::cmd::visual_objects::objects_for_sheet(book, sheet.name()),
     })
 }
 fn state(session: &Session) -> State {

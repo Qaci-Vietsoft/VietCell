@@ -1,0 +1,77 @@
+# QA RED Baseline Evidence — add-auto-filter-and-outline
+Commit: 2fa5fda2b2a71e358defe17d752a320a0b34d998
+OS: Windows (x86_64-pc-windows-msvc)
+Timestamp: 2026-12-15 00:34:52 +07:00 (2026-12-14T17:34:52Z)
+Command: cmd /c "\"C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars64.bat\" >nul && cargo test -p vietcell-engine --test filter_outline_scenarios"
+Exit code: 1
+
+--- OUTPUT ---
+   Compiling vietcell-engine v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\crates\engine)
+    Finished `test` profile [optimized] target(s) in 45.79s
+     Running tests\filter_outline_scenarios.rs (target\debug\build\vietcell-engine/356e2d1f91a54cc1\out\filter_outline_scenarios-356e2d1f91a54cc1.exe)
+
+running 12 tests
+test scenario_filter_overlapping_part_of_a_table_is_rejected_in_vietnamese ... FAILED
+test scenario_diacritic_sensitive_vietnamese_filtering_distinguishes_tones ... FAILED
+test scenario_expanding_an_outer_group_keeps_an_independently_collapsed_inner_group_hidden ... FAILED
+test scenario_advanced_filter_with_invalid_destination_overlap_is_rejected_in_vietnamese ... FAILED
+test scenario_filter_vietnamese_values_and_preserve_hand_hidden_rows ... FAILED
+test scenario_subtotal_creates_vietnamese_aggregate_rows_and_outline_levels ... FAILED
+test scenario_advanced_filter_copies_unique_matching_rows_to_destination ... FAILED
+test scenario_invalid_outline_level_is_rejected_in_vietnamese ... FAILED
+test scenario_subtotal_warns_when_grouping_column_is_unsorted ... FAILED
+test scenario_ungroup_reveals_group_hidden_lines_while_preserving_hand_hidden_lines ... FAILED
+test scenario_show_outline_levels_displays_only_up_to_chosen_depth ... FAILED
+test scenario_group_rows_and_refuse_exceeding_depth_limit_in_vietnamese ... FAILED
+
+failures:
+
+---- scenario_filter_overlapping_part_of_a_table_is_rejected_in_vietnamese stdout ----
+panicked at crates\engine\tests\filter_outline_scenarios.rs:52:17:
+internal error: entered unreachable code: command `home.formatAsTable` must be registered
+
+---- scenario_diacritic_sensitive_vietnamese_filtering_distinguishes_tones stdout ----
+panicked at crates\engine\tests\filter_outline_scenarios.rs:52:17:
+internal error: entered unreachable code: command `data.filter` must be registered
+
+---- scenario_expanding_an_outer_group_keeps_an_independently_collapsed_inner_group_hidden stdout ----
+panicked at crates\engine\tests\filter_outline_scenarios.rs:52:17:
+internal error: entered unreachable code: command `data.group` must be registered
+
+---- scenario_advanced_filter_with_invalid_destination_overlap_is_rejected_in_vietnamese stdout ----
+panicked at crates\engine\tests\filter_outline_scenarios.rs:52:17:
+internal error: entered unreachable code: command `data.advancedFilter` must be registered
+
+---- scenario_filter_vietnamese_values_and_preserve_hand_hidden_rows stdout ----
+panicked at crates\engine\tests\filter_outline_scenarios.rs:52:17:
+internal error: entered unreachable code: command `data.filter` must be registered
+
+---- scenario_subtotal_creates_vietnamese_aggregate_rows_and_outline_levels stdout ----
+panicked at crates\engine\tests\filter_outline_scenarios.rs:52:17:
+internal error: entered unreachable code: command `data.subtotal` must be registered
+
+---- scenario_advanced_filter_copies_unique_matching_rows_to_destination stdout ----
+panicked at crates\engine\tests\filter_outline_scenarios.rs:52:17:
+internal error: entered unreachable code: command `data.advancedFilter` must be registered
+
+---- scenario_invalid_outline_level_is_rejected_in_vietnamese stdout ----
+panicked at crates\engine\tests\filter_outline_scenarios.rs:52:17:
+internal error: entered unreachable code: command `data.showLevels` must be registered
+
+---- scenario_subtotal_warns_when_grouping_column_is_unsorted stdout ----
+panicked at crates\engine\tests\filter_outline_scenarios.rs:52:17:
+internal error: entered unreachable code: command `data.subtotal` must be registered
+
+---- scenario_ungroup_reveals_group_hidden_lines_while_preserving_hand_hidden_lines stdout ----
+panicked at crates\engine\tests\filter_outline_scenarios.rs:52:17:
+internal error: entered unreachable code: command `data.group` must be registered
+
+---- scenario_show_outline_levels_displays_only_up_to_chosen_depth stdout ----
+panicked at crates\engine\tests\filter_outline_scenarios.rs:52:17:
+internal error: entered unreachable code: command `data.group` must be registered
+
+---- scenario_group_rows_and_refuse_exceeding_depth_limit_in_vietnamese stdout ----
+panicked at crates\engine\tests\filter_outline_scenarios.rs:52:17:
+internal error: entered unreachable code: command `data.group` must be registered
+
+test result: FAILED. 0 passed; 12 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

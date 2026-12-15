@@ -149,6 +149,7 @@ mod tests {
                         } else {
                             Hidden::No
                         },
+                        default_style: None,
                     },
                 );
             }
@@ -180,6 +181,7 @@ mod tests {
                     LineInfo {
                         size: None,
                         hidden: Hidden::ByFilter,
+                        default_style: None,
                     },
                 )
             })

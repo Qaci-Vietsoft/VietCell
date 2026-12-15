@@ -21,6 +21,7 @@
 //! still does -- stopping is about what comes after, not about itself.
 
 pub mod kinds;
+pub mod visual;
 
 use vietcell_core::{
     addr::{CellAddr, RangeAddr},
@@ -96,10 +97,46 @@ pub struct Rule {
     /// Where the rule applies. Several ranges, because the interface lets a rule be extended
     /// to a second block without becoming a second rule.
     pub ranges: Vec<RangeAddr>,
-    pub kind: crate::cf::kinds::Kind,
+    pub kind: RuleKind,
     pub effect: Effect,
     /// When this rule matches, the rules below it do not apply. Its own effect still does.
     pub stop_if_true: bool,
+}
+
+/// The kind of a CF rule: a condition-based rule or a visual overlay.
+#[derive(Clone, Debug, PartialEq)]
+pub enum RuleKind {
+    /// A condition tested against each cell's value.
+    Condition(crate::cf::kinds::Kind),
+    /// A data bar overlay (no condition; applied to all covered cells).
+    DataBar(crate::cf::visual::DataBar),
+    /// A colour scale overlay.
+    ColorScale(crate::cf::visual::ColorScale),
+    /// An icon set overlay.
+    IconSet(crate::cf::visual::IconSet),
+}
+
+impl RuleKind {
+    pub fn estimated_bytes(&self) -> usize {
+        match self {
+            Self::Condition(k) => k.estimated_bytes(),
+            Self::DataBar(_) => std::mem::size_of::<crate::cf::visual::DataBar>(),
+            Self::ColorScale(cs) => {
+                cs.points.len() * std::mem::size_of::<crate::cf::visual::ColorScalePoint>()
+            }
+            Self::IconSet(is) => {
+                is.thresholds.len() * std::mem::size_of::<crate::cf::visual::IconThreshold>()
+            }
+        }
+    }
+
+    /// Whether this kind needs to see the other values in the range.
+    pub fn needs_population(&self) -> bool {
+        match self {
+            Self::Condition(k) => k.needs_population(),
+            _ => false,
+        }
+    }
 }
 
 impl Rule {
@@ -112,6 +149,11 @@ impl Rule {
                 && cell.column() >= range.left_column()
                 && cell.column() <= range.right_column()
         })
+    }
+
+    /// Whether this rule is a visual overlay (data bar, colour scale, icon set).
+    pub fn is_visual(&self) -> bool {
+        !matches!(self.kind, RuleKind::Condition(_))
     }
 }
 
@@ -217,8 +259,10 @@ impl Rules {
     ///
     /// `matched` answers whether a rule's condition holds; it is a closure because deciding
     /// that needs the cell's value, the values around it, and sometimes a formula evaluator,
-    /// none of which belong in this module. It is called only for rules that cover the cell,
-    /// and in priority order, so a stop-if-true rule saves the work below it.
+    /// none of which belong in this module. It is called only for condition rules that cover
+    /// the cell, and in priority order, so a stop-if-true rule saves the work below it.
+    /// Visual overlay rules (data bars, colour scales, icon sets) are skipped by this resolver
+    /// and handled separately by the rendering layer.
     pub fn resolve(
         &self,
         cell: CellAddr,
@@ -226,6 +270,10 @@ impl Rules {
     ) -> Resolution {
         let mut resolution = Resolution::default();
         for (index, rule) in self.covering(cell) {
+            // Visual overlays are not condition rules; skip them here.
+            if rule.is_visual() {
+                continue;
+            }
             if !matched(index, rule) {
                 continue;
             }
@@ -268,7 +316,7 @@ mod tests {
     fn rule(effect: Effect, stop_if_true: bool) -> Rule {
         Rule {
             ranges: vec![range("A1:C10")],
-            kind: Kind::Blank { blank: true },
+            kind: RuleKind::Condition(Kind::Blank { blank: true }),
             effect,
             stop_if_true,
         }
@@ -399,11 +447,11 @@ mod tests {
         let mut rules = Rules::default();
         rules.add(Rule {
             ranges: vec![range("A1:A5"), range("C1:C5")],
-            kind: Kind::Rank {
+            kind: RuleKind::Condition(Kind::Rank {
                 from_top: true,
                 count: 2,
                 percent: false,
-            },
+            }),
             effect: fill(0xFF0000),
             stop_if_true: false,
         });

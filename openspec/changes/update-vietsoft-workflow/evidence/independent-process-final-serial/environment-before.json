@@ -1,0 +1,9 @@
+﻿{
+    "captured_at_utc":  "2026-12-13T16:18:54.6992008Z",
+    "reason":  "Retest after full cargo CI completed; no concurrent local build authorized",
+    "total_memory_kib":  32896316,
+    "free_memory_kib":  14061724,
+    "build_python_processes":  [
+
+                               ]
+}

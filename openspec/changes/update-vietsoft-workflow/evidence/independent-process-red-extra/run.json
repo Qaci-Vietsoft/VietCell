@@ -1,0 +1,22 @@
+{
+  "classification": "PROVISIONAL RED; supplementary pre-implementation edge scenarios",
+  "started_at_utc": "2026-12-13T16:10:17.355815+00:00",
+  "finished_at_utc": "2026-12-13T16:10:18.034577+00:00",
+  "commit": "42a99c5e4910f7f7971280e66957a6d8344c7ad5",
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+  "command": [
+    "C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+    "-X",
+    "utf8",
+    "tests/scenario/process/test_process.py",
+    "ProcessScenarioTests.test_28_consistent_sources_cannot_reduce_the_37_mvp_scope",
+    "ProcessScenarioTests.test_29_missing_json_inputs_are_rejected",
+    "-v"
+  ],
+  "exit_code": 1,
+  "tool_exists": false,
+  "source_sha256": {
+    "tests/scenario/process/test_process.py": "c26074cab6d9d9558885694ff10c2ccb00fcd35cdb0e23a441e9dd6fea6e986b"
+  }
+}

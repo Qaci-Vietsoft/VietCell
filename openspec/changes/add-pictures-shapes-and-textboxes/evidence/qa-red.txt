@@ -1,0 +1,107 @@
+﻿# QA RED Evidence: add-pictures-shapes-and-textboxes
+Timestamp: 2026-12-14T17:33:56Z
+Command: cargo test -p vietcell-engine --test visual_objects_scenarios
+ExitCode: 101
+---
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+   Compiling vietcell-engine v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\crates\engine)
+    Finished `test` profile [optimized] target(s) in 46.59s
+     Running tests\visual_objects_scenarios.rs (target\debug\build\vietcell-engine/742110ca93229de9\out\visual_objects_scenarios-742110ca93229de9.exe)
+
+running 12 tests
+test scenario_move_and_resize_then_undo ... FAILED
+test scenario_object_update_anchor_and_alt_text_undoable ... FAILED
+test scenario_insert_a_text_box_with_vietnamese_text ... FAILED
+test scenario_file_with_image_extension_but_wrong_content_is_rejected ... FAILED
+test scenario_insert_a_png_at_a_cell ... FAILED
+test scenario_empty_equation_is_rejected ... FAILED
+test scenario_unknown_shape_kind_is_refused ... FAILED
+test scenario_update_a_missing_object ... FAILED
+test scenario_insert_a_linear_equation ... FAILED
+test scenario_unknown_header_footer_field_code_is_rejected ... FAILED
+test scenario_oversized_image_exceeds_the_declared_limit ... FAILED
+test scenario_footer_with_page_number_field ... FAILED
+
+failures:
+
+---- scenario_move_and_resize_then_undo stdout ----
+
+thread 'scenario_move_and_resize_then_undo' (15016) panicked at crates\engine\tests\visual_objects_scenarios.rs:57:5:
+object.insertShape must succeed: Không tìm thấy lệnh: object.insertShape
+
+---- scenario_object_update_anchor_and_alt_text_undoable stdout ----
+
+thread 'scenario_object_update_anchor_and_alt_text_undoable' (14888) panicked at crates\engine\tests\visual_objects_scenarios.rs:57:5:
+object.insertImage must succeed: Không tìm thấy lệnh: object.insertImage
+
+---- scenario_insert_a_text_box_with_vietnamese_text stdout ----
+
+thread 'scenario_insert_a_text_box_with_vietnamese_text' (17976) panicked at crates\engine\tests\visual_objects_scenarios.rs:57:5:
+object.insertTextBox must succeed: Không tìm thấy lệnh: object.insertTextBox
+
+---- scenario_file_with_image_extension_but_wrong_content_is_rejected stdout ----
+
+thread 'scenario_file_with_image_extension_but_wrong_content_is_rejected' (2308) panicked at crates\engine\tests\visual_objects_scenarios.rs:155:5:
+object.insertImage must be registered: Some(UnknownCommand("object.insertImage"))
+
+---- scenario_insert_a_png_at_a_cell stdout ----
+
+thread 'scenario_insert_a_png_at_a_cell' (12544) panicked at crates\engine\tests\visual_objects_scenarios.rs:57:5:
+object.insertImage must succeed: Không tìm thấy lệnh: object.insertImage
+
+---- scenario_empty_equation_is_rejected stdout ----
+
+thread 'scenario_empty_equation_is_rejected' (3144) panicked at crates\engine\tests\visual_objects_scenarios.rs:486:5:
+insert.equation must be registered: Some(UnknownCommand("insert.equation"))
+
+---- scenario_unknown_shape_kind_is_refused stdout ----
+
+thread 'scenario_unknown_shape_kind_is_refused' (9616) panicked at crates\engine\tests\visual_objects_scenarios.rs:247:5:
+object.insertShape must be registered: Some(UnknownCommand("object.insertShape"))
+
+---- scenario_update_a_missing_object stdout ----
+
+thread 'scenario_update_a_missing_object' (10476) panicked at crates\engine\tests\visual_objects_scenarios.rs:323:5:
+object.update must be registered: Some(UnknownCommand("object.update"))
+
+---- scenario_insert_a_linear_equation stdout ----
+
+thread 'scenario_insert_a_linear_equation' (20812) panicked at crates\engine\tests\visual_objects_scenarios.rs:57:5:
+insert.equation must succeed: Không tìm thấy lệnh: insert.equation
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- scenario_unknown_header_footer_field_code_is_rejected stdout ----
+
+thread 'scenario_unknown_header_footer_field_code_is_rejected' (7780) panicked at crates\engine\tests\visual_objects_scenarios.rs:57:5:
+page.setHeaderFooter must succeed: Không tìm thấy lệnh: page.setHeaderFooter
+
+---- scenario_oversized_image_exceeds_the_declared_limit stdout ----
+
+thread 'scenario_oversized_image_exceeds_the_declared_limit' (2932) panicked at crates\engine\tests\visual_objects_scenarios.rs:192:5:
+oversized image must fail with limit error, not diagnostic: Some(UnknownCommand("object.insertImage"))
+
+---- scenario_footer_with_page_number_field stdout ----
+
+thread 'scenario_footer_with_page_number_field' (22140) panicked at crates\engine\tests\visual_objects_scenarios.rs:57:5:
+page.setHeaderFooter must succeed: Không tìm thấy lệnh: page.setHeaderFooter
+
+
+failures:
+    scenario_empty_equation_is_rejected
+    scenario_file_with_image_extension_but_wrong_content_is_rejected
+    scenario_footer_with_page_number_field
+    scenario_insert_a_linear_equation
+    scenario_insert_a_png_at_a_cell
+    scenario_insert_a_text_box_with_vietnamese_text
+    scenario_move_and_resize_then_undo
+    scenario_object_update_anchor_and_alt_text_undoable
+    scenario_oversized_image_exceeds_the_declared_limit
+    scenario_unknown_header_footer_field_code_is_rejected
+    scenario_unknown_shape_kind_is_refused
+    scenario_update_a_missing_object
+
+test result: FAILED. 0 passed; 12 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+error: test failed, to rerun pass `-p vietcell-engine --test visual_objects_scenarios`

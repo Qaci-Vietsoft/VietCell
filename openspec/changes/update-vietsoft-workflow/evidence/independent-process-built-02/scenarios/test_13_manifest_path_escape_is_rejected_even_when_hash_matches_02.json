@@ -1,0 +1,17 @@
+{
+  "scenario": "test_process.ProcessScenarioTests.test_13_manifest_path_escape_is_rejected_even_when_hash_matches",
+  "command": [
+    "C:\\Users\\VUHUY\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+    "-X",
+    "utf8",
+    "C:\\Users\\VUHUY\\Desktop\\vietcell-app\\tools\\process\\check.py",
+    "--root",
+    "C:\\Users\\VUHUY\\AppData\\Local\\Temp\\vietcell-independent-process-m34u80rd\\repo",
+    "--json"
+  ],
+  "cwd": "C:\\Users\\VUHUY\\Desktop\\vietcell-app",
+  "exit_code": 1,
+  "stdout": "{\n  \"ok\": false,\n  \"errors\": [\n    \"kb-source: file reference escapes its root: C:\\\\Users\\\\VUHUY\\\\AppData\\\\Local\\\\Temp\\\\vietcell-independent-process-m34u80rd\\\\outside-kb.md\"\n  ],\n  \"pending\": [\n    \"candidate-commit\",\n    \"dod-1\",\n    \"dod-2\",\n    \"dod-3\",\n    \"dod-4\",\n    \"dod-5\",\n    \"dod-6\",\n    \"dod-7\",\n    \"dod-8\",\n    \"dod-9\",\n    \"g1\",\n    \"g2\",\n    \"g3\",\n    \"g4\",\n    \"legacy:foundation-core-and-command-model\",\n    \"legacy:runnable-shell-and-feature-reachability\",\n    \"pm-assignment\"\n  ],\n  \"release_ready\": false,\n  \"features\": {\n    \"total\": 48,\n    \"phases\": {\n      \"MVP\": 37,\n      \"GA\": 3,\n      \"Beta\": 8\n    },\n    \"mvp\": {\n      \"partial\": 17,\n      \"done\": 3,\n      \"planned\": 17\n    }\n  },\n  \"checks\": [\n    \"source-snapshot\",\n    \"feature-source\",\n    \"wbs.csv\",\n    \"daily.csv\",\n    \"changes.csv\",\n    \"releases.csv\",\n    \"tests.csv\",\n    \"defects.csv\",\n    \"feature-traceability\",\n    \"change-tracking\",\n    \"release-record\",\n    \"release-gates\",\n    \"release-csv\",\n    \"readiness-plan\"\n  ],\n  \"warnings\": []\n}\n",
+  "stderr": "",
+  "classification": "PROVISIONAL; synthetic inputs are not approvals"
+}

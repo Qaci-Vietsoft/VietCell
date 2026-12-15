@@ -1,0 +1,43 @@
+test_01_valid_structure_remains_pending_and_release_is_refused (test_process.ProcessScenarioTests.test_01_valid_structure_remains_pending_and_release_is_refused) ... ok
+test_02_each_required_tracking_table_is_required (test_process.ProcessScenarioTests.test_02_each_required_tracking_table_is_required) ... ok
+test_03_csv_missing_cel_is_rejected (test_process.ProcessScenarioTests.test_03_csv_missing_cel_is_rejected) ... ok
+test_04_csv_duplicate_or_unknown_cel_is_rejected (test_process.ProcessScenarioTests.test_04_csv_duplicate_or_unknown_cel_is_rejected) ... ok
+test_05_csv_phase_mismatch_with_snapshot_is_rejected (test_process.ProcessScenarioTests.test_05_csv_phase_mismatch_with_snapshot_is_rejected) ... ok
+test_06_csv_stale_status_against_current_wbs_json_is_rejected (test_process.ProcessScenarioTests.test_06_csv_stale_status_against_current_wbs_json_is_rejected) ... ok
+test_07_wbs_json_phase_disagreement_with_snapshot_is_rejected (test_process.ProcessScenarioTests.test_07_wbs_json_phase_disagreement_with_snapshot_is_rejected) ... ok
+test_08_invalid_json_is_rejected_without_traceback (test_process.ProcessScenarioTests.test_08_invalid_json_is_rejected_without_traceback) ... ok
+test_09_malformed_csv_is_rejected (test_process.ProcessScenarioTests.test_09_malformed_csv_is_rejected) ... ok
+test_10_csv_missing_header_or_extra_column_is_rejected (test_process.ProcessScenarioTests.test_10_csv_missing_header_or_extra_column_is_rejected) ... ok
+test_11_kb_wrong_hash_is_rejected (test_process.ProcessScenarioTests.test_11_kb_wrong_hash_is_rejected) ... ok
+test_12_kb_missing_file_is_rejected (test_process.ProcessScenarioTests.test_12_kb_missing_file_is_rejected) ... ok
+test_13_manifest_path_escape_is_rejected_even_when_hash_matches (test_process.ProcessScenarioTests.test_13_manifest_path_escape_is_rejected_even_when_hash_matches) ... ok
+test_14_checker_does_not_write_downloads_source (test_process.ProcessScenarioTests.test_14_checker_does_not_write_downloads_source) ... ok
+test_15_accepted_gate_requires_reviewer_time_and_evidence (test_process.ProcessScenarioTests.test_15_accepted_gate_requires_reviewer_time_and_evidence) ... ok
+test_16_accepted_gate_missing_evidence_file_is_rejected (test_process.ProcessScenarioTests.test_16_accepted_gate_missing_evidence_file_is_rejected) ... ok
+test_17_evidence_path_escape_is_rejected (test_process.ProcessScenarioTests.test_17_evidence_path_escape_is_rejected) ... ok
+test_18_http_evidence_is_rejected (test_process.ProcessScenarioTests.test_18_http_evidence_is_rejected) ... ok
+test_19_accepted_records_allow_local_file_and_https_evidence (test_process.ProcessScenarioTests.test_19_accepted_records_allow_local_file_and_https_evidence) ... ok
+test_20_unknown_gate_status_remains_pending (test_process.ProcessScenarioTests.test_20_unknown_gate_status_remains_pending) ... FAIL
+test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending (test_process.ProcessScenarioTests.test_21_each_dod_and_g1_g2_g3_g4_blocks_release_when_pending) ... ok
+test_22_missing_required_gate_blocks_release (test_process.ProcessScenarioTests.test_22_missing_required_gate_blocks_release) ... ok
+test_23_pm_assignment_pending_blocks_release_even_with_accepted_gates (test_process.ProcessScenarioTests.test_23_pm_assignment_pending_blocks_release_even_with_accepted_gates) ... ok
+test_24_current_repository_preserves_48_cel_and_37_mvp_statuses (test_process.ProcessScenarioTests.test_24_current_repository_preserves_48_cel_and_37_mvp_statuses) ... ok
+test_25_current_register_headers_and_unrecorded_approvals_are_preserved (test_process.ProcessScenarioTests.test_25_current_register_headers_and_unrecorded_approvals_are_preserved) ... ok
+test_26_completed_checklist_cannot_be_promoted_without_acceptance (test_process.ProcessScenarioTests.test_26_completed_checklist_cannot_be_promoted_without_acceptance) ... ok
+test_27_readiness_has_separate_dates_pm_dependency_and_schedule_conflict (test_process.ProcessScenarioTests.test_27_readiness_has_separate_dates_pm_dependency_and_schedule_conflict) ... ok
+test_28_consistent_sources_cannot_reduce_the_37_mvp_scope (test_process.ProcessScenarioTests.test_28_consistent_sources_cannot_reduce_the_37_mvp_scope) ... ok
+test_29_missing_json_inputs_are_rejected (test_process.ProcessScenarioTests.test_29_missing_json_inputs_are_rejected) ... ok
+
+======================================================================
+FAIL: test_20_unknown_gate_status_remains_pending (test_process.ProcessScenarioTests.test_20_unknown_gate_status_remains_pending)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\VUHUY\Desktop\vietcell-app\tests\scenario\process\test_process.py", line 338, in test_20_unknown_gate_status_remains_pending
+    self.assertEqual(result.returncode, 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0
+
+----------------------------------------------------------------------
+Ran 29 tests in 11.152s
+
+FAILED (failures=1)

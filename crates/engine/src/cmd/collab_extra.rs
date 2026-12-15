@@ -1,4 +1,5 @@
 //! Collaboration & extra commands:
+//! - Analyze Data (`home.analyzeData`)
 //! - Forecast Sheet (`analysis.forecastSheet`)
 //! - Translate (`review.translate`)
 //! - Import CSV with encoding selection (`file.importCsv`)
@@ -8,6 +9,7 @@
 
 use super::*;
 use crate::cmd::charts::{load_json_name, store_json_name};
+use crate::cmd::outcome::Warning;
 use crate::locale;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -132,6 +134,151 @@ fn set_cell_value(sheet: &mut Sheet, row: u32, col: u32, val: Value) -> Result<(
     Ok(())
 }
 
+/// A numeric column's simple descriptive stats, gathered in one pass for the Analyze Data
+/// heuristic. Not the Descriptive Statistics tool (`analysis.describe`): this is a lighter,
+/// always-on summary meant to read at a glance, not a statistics-package report.
+struct ColumnStats {
+    header: String,
+    count: usize,
+    sum: f64,
+    min: f64,
+    max: f64,
+}
+
+/// `home.analyzeData`: a fixed-rule heuristic over a data range's column shapes, in the spirit
+/// of Google Sheets' Explore panel and Excel's Analyze Data, without calling out to an AI
+/// provider. It scans which columns are numeric and which are text, summarises the numeric
+/// ones, and suggests one chart shape and one PivotTable shape -- the same column-scan this
+/// module's `pivot_recommend` already does, reused here with a chart suggestion added.
+fn analyze_data(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
+    let raw_source = match p.text("source") {
+        Ok(v) => v.value().to_owned(),
+        Err(e) => return Outcome::failed(e.to_string()),
+    };
+    let Some(selection) = w.selection().cloned() else {
+        return Outcome::failed(t!("No workbook is open"));
+    };
+    let Some(book) = w
+        .content()
+        .and_then(|c| c.as_any().downcast_ref::<Workbook>())
+    else {
+        return Outcome::failed(t!("No workbook is open"));
+    };
+
+    let (sheet_name, range) = match parse_range_on_sheet(book, &selection.sheet, &raw_source) {
+        Ok(v) => v,
+        Err(o) => return o,
+    };
+    let Some(sheet) = book.sheet_named(&sheet_name) else {
+        return Outcome::failed("Không tìm thấy trang tính được chỉ định");
+    };
+    if range.row_count() < 2 {
+        return Outcome::DoneWithWarnings {
+            warnings: vec![Warning::plain(
+                "Vùng dữ liệu cần ít nhất một hàng tiêu đề và một hàng dữ liệu",
+            )],
+        };
+    }
+
+    let header_row = range.top_row();
+    let mut headers = Vec::new();
+    for col in range.left_column()..=range.right_column() {
+        let Ok(addr) = CellAddr::new(header_row, col) else {
+            continue;
+        };
+        let text = match sheet.cells.get(addr).cached_value() {
+            Value::Text(s) => s.to_string(),
+            Value::Number(n) => format!("{n}"),
+            _ => String::new(),
+        };
+        headers.push(if text.trim().is_empty() {
+            format!("Cột {}", col - range.left_column() + 1)
+        } else {
+            text
+        });
+    }
+
+    let mut numeric_cols: Vec<ColumnStats> = Vec::new();
+    let mut text_cols: Vec<String> = Vec::new();
+    let data_start = header_row.saturating_add(1);
+    for (idx, header) in headers.iter().enumerate() {
+        let col = range.left_column().saturating_add(idx as u32);
+        let mut count = 0usize;
+        let mut sum = 0.0;
+        let mut min = f64::INFINITY;
+        let mut max = f64::NEG_INFINITY;
+        let mut has_text = false;
+        for row in data_start..=range.bottom_row() {
+            let Ok(addr) = CellAddr::new(row, col) else {
+                continue;
+            };
+            match sheet.cells.get(addr).cached_value() {
+                Value::Number(n) if n.is_finite() => {
+                    count += 1;
+                    sum += n;
+                    min = min.min(*n);
+                    max = max.max(*n);
+                }
+                Value::Text(_) => has_text = true,
+                _ => {}
+            }
+        }
+        if count > 0 {
+            numeric_cols.push(ColumnStats {
+                header: header.clone(),
+                count,
+                sum,
+                min,
+                max,
+            });
+        } else if has_text {
+            text_cols.push(header.clone());
+        }
+    }
+
+    if numeric_cols.is_empty() {
+        return Outcome::DoneWithWarnings {
+            warnings: vec![Warning::plain("Không có cột số để phân tích")],
+        };
+    }
+
+    let stats_text = numeric_cols
+        .iter()
+        .map(|c| {
+            let avg = c.sum / (c.count as f64);
+            format!(
+                "{}: Tổng {}, TB {:.2}, Nhỏ nhất {}, Lớn nhất {}",
+                c.header, c.sum, avg, c.min, c.max
+            )
+        })
+        .collect::<Vec<_>>()
+        .join(" · ");
+
+    let chart_suggestion = if !text_cols.is_empty() && numeric_cols.len() == 1 {
+        format!("Biểu đồ cột ({} theo {})", numeric_cols[0].header, text_cols[0])
+    } else if numeric_cols.len() >= 2 {
+        format!(
+            "Biểu đồ đường so sánh ({})",
+            numeric_cols.iter().map(|c| c.header.as_str()).collect::<Vec<_>>().join(", ")
+        )
+    } else {
+        format!("Biểu đồ cột ({})", numeric_cols[0].header)
+    };
+
+    let pivot_suggestion = if let Some(row_col) = text_cols.first() {
+        format!("Hàng = {}, Giá trị = {}:sum", row_col, numeric_cols[0].header)
+    } else {
+        format!("Giá trị = {}:sum", numeric_cols[0].header)
+    };
+
+    Outcome::DoneWithText {
+        text: format!(
+            "Thống kê: {stats_text}. Gợi ý biểu đồ: {chart_suggestion}. Gợi ý PivotTable: {pivot_suggestion}."
+        ),
+        warnings: Vec::new(),
+    }
+}
+
 fn forecast_sheet(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let raw_values = match p.text("values") {
         Ok(v) => v.value().to_owned(),
@@ -140,6 +287,7 @@ fn forecast_sheet(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let raw_timeline = p.text("timeline").map(|v| v.value().to_owned()).unwrap_or_default();
     let periods_f = p.number("periods").map(|v| v.value()).unwrap_or(6.0);
     let confidence = p.number("confidence").map(|v| v.value()).unwrap_or(0.95);
+    let season_f = p.number("seasonLength").map(|v| v.value()).unwrap_or(0.0);
     let target_name = p
         .text("sheet")
         .map(|v| v.value().trim().to_owned())
@@ -151,7 +299,13 @@ fn forecast_sheet(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     if !confidence.is_finite() || confidence <= 0.0 || confidence >= 1.0 {
         return Outcome::failed("Độ tin cậy phải nằm trong khoảng (0, 1)");
     }
+    if !season_f.is_finite() || season_f < 0.0 || season_f > 366.0 {
+        return Outcome::failed("Chu kỳ mùa vụ phải từ 0 đến 366");
+    }
     let periods = periods_f.round() as usize;
+    // 0 means "no seasonality"; 1 would be a cycle of one point, which is the same as none.
+    let season_length = season_f.round() as usize;
+    let season_length = if season_length <= 1 { 0 } else { season_length };
 
     let Some(selection) = w.selection().cloned() else {
         return Outcome::failed(t!("No workbook is open"));
@@ -174,6 +328,16 @@ fn forecast_sheet(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let ys = collect_numbers(val_sheet, val_range);
     if ys.len() < 2 {
         return Outcome::failed("Cần ít nhất 2 giá trị số để tạo bảng dự báo");
+    }
+    if season_length >= 2 && ys.len() < season_length.saturating_mul(2) {
+        return Outcome::failed_with(
+            "Chu kỳ mùa vụ {season} cần ít nhất {needed} giá trị; vùng này có {have}",
+            [
+                ("season", season_length.to_string()),
+                ("needed", (season_length * 2).to_string()),
+                ("have", ys.len().to_string()),
+            ],
+        );
     }
 
     let xs: Vec<f64> = if raw_timeline.trim().is_empty() {
@@ -211,9 +375,40 @@ fn forecast_sheet(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     };
     let intercept = y_mean - slope * x_mean;
 
+    // Additive seasonal indices: average the detrended residual at each phase of the cycle,
+    // then centre them around zero so the seasonal component never shifts the trend itself.
+    let seasonal: Vec<f64> = if season_length >= 2 {
+        let mut sums = vec![0.0; season_length];
+        let mut counts = vec![0usize; season_length];
+        for (i, (&x, &y)) in xs.iter().zip(ys.iter()).enumerate() {
+            let phase = i % season_length;
+            sums[phase] += y - (intercept + slope * x);
+            counts[phase] += 1;
+        }
+        let mut idx: Vec<f64> = sums
+            .iter()
+            .zip(counts.iter())
+            .map(|(&s, &c)| if c > 0 { s / (c as f64) } else { 0.0 })
+            .collect();
+        let mean_idx = idx.iter().sum::<f64>() / (season_length as f64);
+        for v in &mut idx {
+            *v -= mean_idx;
+        }
+        idx
+    } else {
+        Vec::new()
+    };
+    let seasonal_at = |phase_index: usize| -> f64 {
+        if seasonal.is_empty() {
+            0.0
+        } else {
+            seasonal[phase_index % seasonal.len()]
+        }
+    };
+
     let mut sse = 0.0;
-    for (&x, &y) in xs.iter().zip(ys.iter()) {
-        let pred = intercept + slope * x;
+    for (i, (&x, &y)) in xs.iter().zip(ys.iter()).enumerate() {
+        let pred = intercept + slope * x + seasonal_at(i);
         let err = y - pred;
         sse += err * err;
     }
@@ -290,7 +485,7 @@ fn forecast_sheet(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
 
     for k in 1..=periods {
         let x_next = last_x + (k as f64) * step;
-        let y_hat = intercept + slope * x_next;
+        let y_hat = intercept + slope * x_next + seasonal_at(ys.len() - 1 + k);
         let leverage = if sxx.abs() < f64::EPSILON {
             1.0 + 1.0 / n
         } else {
@@ -656,11 +851,19 @@ fn workbook_settings(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         }
     }
 
-    records.push(current);
+    records.push(current.clone());
     if let Err(o) = store_json_name(book, SETTINGS_NAME, &records) {
         return o;
     }
-    Outcome::Done
+    Outcome::DoneWithContext {
+        message: t!("Locale: {locale}. Time zone: {timezone}. Recalculation: {recalculation}."),
+        arguments: vec![
+            ("locale", current.locale),
+            ("timezone", current.timezone),
+            ("recalculation", current.recalculation),
+        ],
+        warnings: Vec::new(),
+    }
 }
 
 fn version_save(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
@@ -839,12 +1042,24 @@ fn collab_lock_range(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     Outcome::Done
 }
 
+const ANALYZE_PARAMS: &[ParamSpec] = &[ParamSpec::required(
+    "source",
+    ParamKind::Text,
+    t!("Source data range"),
+)];
+
 const FORECAST_PARAMS: &[ParamSpec] = &[
     ParamSpec::required("values", ParamKind::Text, t!("Values range")),
     ParamSpec::optional("timeline", ParamKind::Text, t!("Timeline range"), ""),
     ParamSpec::optional("periods", ParamKind::Number, t!("Forecast periods"), "6"),
     ParamSpec::optional("confidence", ParamKind::Number, t!("Confidence level"), "0.95"),
     ParamSpec::optional("sheet", ParamKind::Text, t!("Forecast sheet name"), "Dự báo"),
+    ParamSpec::optional(
+        "seasonLength",
+        ParamKind::Number,
+        t!("Seasonal cycle length (0 for none)"),
+        "0",
+    ),
 ];
 
 const TRANSLATE_PARAMS: &[ParamSpec] = &[
@@ -918,7 +1133,14 @@ pub fn register(registry: &mut Registry) -> Result<(), RegistryError> {
         spec::RunFn,
         Undo,
     );
-    let entries: [Entry; 8] = [
+    let entries: [Entry; 9] = [
+        (
+            "home.analyzeData",
+            t!("Analyze data"),
+            ANALYZE_PARAMS,
+            analyze_data,
+            Undo::ViewOnly,
+        ),
         (
             "analysis.forecastSheet",
             t!("Forecast sheet"),

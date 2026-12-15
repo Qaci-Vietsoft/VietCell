@@ -3333,6 +3333,30 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
             });
         });
     });
+    draw_group(ui, t!("Analysis"), false, cat, |ui| {
+        let analyze_enabled = is_enabled(ctx.session, "home.analyzeData");
+        let analyze_resp = ui
+            .add_enabled_ui(analyze_enabled, |ui| {
+                widgets::big_button(
+                    ui,
+                    Icon::Function,
+                    cat.translate(t!("Analyze data")),
+                    cat.translate(t!("Analyze data")),
+                    false,
+                )
+            })
+            .inner;
+        if analyze_resp.clicked() {
+            if let Some(range) = active_selection_range(ctx.session) {
+                *ctx.action = Some(Action::RunWith(
+                    "home.analyzeData",
+                    ParamValues::new().with("source", ParamValue::Text(range)),
+                ));
+            } else {
+                *ctx.action = Some(Action::Configure("home.analyzeData"));
+            }
+        }
+    });
 }
 
 fn draw_control(

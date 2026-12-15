@@ -120,6 +120,29 @@ fn reaches_pivot_recommend() {
     ok(&h);
 }
 #[test]
+fn reaches_home_analyze_data() {
+    let mut h = harness();
+    type_and_commit(&mut h, "Khu vực");
+    h.get_by_label("Ô B1").click();
+    h.run();
+    type_and_commit(&mut h, "Doanh thu");
+    h.get_by_label("Ô A2").click();
+    h.run();
+    type_and_commit(&mut h, "Bắc");
+    h.get_by_label("Ô B2").click();
+    h.run();
+    type_and_commit(&mut h, "100");
+    h.get_by_label("Ô A1").click();
+    h.run();
+    h.key_press_modifiers(egui::Modifiers::SHIFT, egui::Key::ArrowRight);
+    h.run();
+    h.key_press_modifiers(egui::Modifiers::SHIFT, egui::Key::ArrowDown);
+    h.run();
+    h.get_by_label(&label("Analyze data")).click();
+    h.run();
+    ok(&h);
+}
+#[test]
 fn reaches_whatif_goal_seek() {
     let mut h = harness();
     type_and_commit(&mut h, "=A2*2");

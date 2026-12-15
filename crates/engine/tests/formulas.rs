@@ -200,6 +200,35 @@ fn autosum_places_total_below_selection_and_can_be_undone() {
     assert_eq!(value(&s, "A3"), Value::Blank);
 }
 #[test]
+fn autosum_on_a_single_cell_falls_back_to_the_row_to_the_left() {
+    let mut s = session();
+    set(&mut s, "B5", "4");
+    set(&mut s, "C5", "6");
+    select(&mut s, "D5");
+    assert!(
+        s.execute("home.autoSum", ParamValues::new())
+            .outcome
+            .is_complete()
+    );
+    assert_eq!(source(&s, "D5"), "SUM(B5:C5)");
+    assert_eq!(value(&s, "D5"), Value::Number(10.0));
+}
+#[test]
+fn autosum_on_a_single_cell_with_nothing_adjacent_reports_in_vietnamese() {
+    let mut s = session();
+    select(&mut s, "D5");
+    let result = s.execute("home.autoSum", ParamValues::new());
+    assert!(!result.outcome.is_complete());
+    let formatted = result.format(&vietcell_i18n::Catalogue::vietnamese().unwrap());
+    assert!(
+        formatted
+            .text
+            .contains("Nhập số phía trên hoặc bên trái ô tính tổng"),
+        "unexpected error text: {}",
+        formatted.text
+    );
+}
+#[test]
 fn syntax_errors_and_hostile_nesting_leave_the_previous_cell_and_history_intact() {
     let mut s = session();
     set(&mut s, "A1", "7");
@@ -512,6 +541,26 @@ fn defined_name_validation_and_named_lambdas_use_the_pinned_parser() {
     );
     set(&mut s, "A1", "=Double(5)");
     assert_eq!(value(&s, "A1"), Value::Number(10.0));
+}
+#[test]
+fn calling_a_named_lambda_with_the_wrong_argument_count_errors_without_panicking() {
+    let mut s = session();
+    assert!(
+        define(&mut s, "Add", "LAMBDA(x;y;x+y)", "", false)
+            .outcome
+            .is_complete()
+    );
+    set(&mut s, "A1", "=Add(5)");
+    assert!(matches!(value(&s, "A1"), Value::Error(_)));
+}
+#[test]
+fn calling_a_name_that_is_not_a_lambda_reports_unknown_name() {
+    let mut s = session();
+    set(&mut s, "B1", "5");
+    select(&mut s, "B1");
+    assert!(define(&mut s, "Foo", "", "", false).outcome.is_complete());
+    set(&mut s, "A1", "=Foo(1)");
+    assert_eq!(value(&s, "A1"), Value::Error(CellError::UnknownName));
 }
 #[test]
 fn xlsx_defined_names_keep_scopes_and_renamed_references() {

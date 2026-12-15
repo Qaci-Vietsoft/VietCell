@@ -1749,6 +1749,25 @@ fn draw_formulas_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &m
                     t!("Delete defined name"),
                     false,
                 );
+                draw_cmd_small(ui, &mut ctx, "formulas.listNames", Icon::Name, t!("List names"), false);
+            });
+            ui.vertical(|ui| {
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "formulas.defineLambda",
+                    Icon::Function,
+                    t!("Define LAMBDA"),
+                    false,
+                );
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "formulas.evalLet",
+                    Icon::Calc,
+                    t!("Evaluate LET"),
+                    false,
+                );
             });
         });
     });
@@ -1775,9 +1794,35 @@ fn draw_formulas_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &m
                 draw_cmd_small(
                     ui,
                     &mut ctx,
+                    "formulas.traceError",
+                    Icon::Trace,
+                    t!("Trace Error"),
+                    false,
+                );
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
                     "formulas.removeArrows",
                     Icon::Close,
                     t!("Remove Arrows"),
+                    false,
+                );
+            });
+            ui.vertical(|ui| {
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "formulas.selectPrecedents",
+                    Icon::Trace,
+                    t!("Select Precedents"),
+                    false,
+                );
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "formulas.selectDependents",
+                    Icon::Trace,
+                    t!("Select Dependents"),
                     false,
                 );
             });
@@ -2837,6 +2882,10 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                     ));
                     ui.close();
                 }
+                if ui.button(cat.translate(t!("Manage rules"))).clicked() {
+                    *ctx.action = Some(trigger_command(ctx.session, "home.manageRules"));
+                    ui.close();
+                }
                 ui.separator();
                 if ui.button("Quy tắc tuỳ chỉnh...").clicked() {
                     *ctx.action = Some(Action::Configure("home.conditionalFormat"));
@@ -2903,6 +2952,47 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                         ui.close();
                     }
                 }
+                ui.separator();
+                if ui.button(cat.translate(t!("New cell style"))).clicked() {
+                    *ctx.action = Some(Action::Configure("home.newCellStyle"));
+                    ui.close();
+                }
+            });
+            ui.vertical(|ui| {
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "home.increaseIndent",
+                    Icon::IndentInc,
+                    t!("Increase indent"),
+                    false,
+                );
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "home.decreaseIndent",
+                    Icon::IndentDec,
+                    t!("Decrease indent"),
+                    false,
+                );
+            });
+            ui.vertical(|ui| {
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "home.doubleUnderline",
+                    Icon::Underline,
+                    t!("Double underline"),
+                    false,
+                );
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "home.shrinkToFit",
+                    Icon::Wrap,
+                    t!("Shrink to fit"),
+                    false,
+                );
             });
         });
     });

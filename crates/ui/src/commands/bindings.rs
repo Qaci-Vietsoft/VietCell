@@ -953,6 +953,66 @@ pub const BINDINGS: &[Binding] = &[
         label: t!("Outline settings"),
         kind: PathKind::Ribbon,
     },
+    Binding {
+        command: "home.manageRules",
+        label: t!("Manage rules"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.newCellStyle",
+        label: t!("New cell style"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.increaseIndent",
+        label: t!("Increase indent"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.decreaseIndent",
+        label: t!("Decrease indent"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.doubleUnderline",
+        label: t!("Double underline"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "home.shrinkToFit",
+        label: t!("Shrink to fit"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "formulas.listNames",
+        label: t!("List names"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "formulas.defineLambda",
+        label: t!("Define LAMBDA"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "formulas.evalLet",
+        label: t!("Evaluate LET"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "formulas.traceError",
+        label: t!("Trace Error"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "formulas.selectPrecedents",
+        label: t!("Select Precedents"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "formulas.selectDependents",
+        label: t!("Select Dependents"),
+        kind: PathKind::Ribbon,
+    },
 ];
 pub fn label(command: &str) -> &'static str {
     BINDINGS

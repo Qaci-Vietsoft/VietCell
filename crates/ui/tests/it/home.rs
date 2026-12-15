@@ -547,3 +547,71 @@ fn reaches_column_delete() {
     h.run();
     assert_eq!(value_at(h.state(), "A1"), Value::Blank);
 }
+fn ok(h: &Harness<'static, Shell>) {
+    assert!(
+        h.state().last_outcome().unwrap().outcome.is_complete(),
+        "{:?}",
+        h.state().last_outcome()
+    );
+}
+#[test]
+fn reaches_home_increase_indent() {
+    let mut h = harness();
+    let before = style(&h).align.indent;
+    h.get_by_label(&label("Increase indent")).click();
+    h.run();
+    assert!(style(&h).align.indent > before);
+}
+#[test]
+fn reaches_home_decrease_indent() {
+    let mut h = harness();
+    h.get_by_label(&label("Increase indent")).click();
+    h.run();
+    let before = style(&h).align.indent;
+    h.get_by_label(&label("Decrease indent")).click();
+    h.run();
+    assert!(style(&h).align.indent < before);
+}
+#[test]
+fn reaches_home_double_underline() {
+    let mut h = harness();
+    h.get_by_label(&label("Double underline")).click();
+    h.run();
+    assert_eq!(style(&h).font.underline, Underline::Double);
+}
+#[test]
+fn reaches_home_shrink_to_fit() {
+    let mut h = harness();
+    assert!(!style(&h).align.shrink);
+    h.get_by_label(&label("Shrink to fit")).click();
+    h.run();
+    assert!(style(&h).align.shrink);
+}
+#[test]
+fn reaches_home_manage_rules() {
+    let mut h = harness();
+    h.get_by_label(&label("Conditional formatting")).click();
+    h.run();
+    h.get_by_label(&label("Manage rules")).click();
+    h.run();
+    ok(&h);
+}
+#[test]
+fn reaches_home_new_cell_style() {
+    let mut h = harness();
+    h.get_by_label("Kiểu ô").click();
+    h.run();
+    h.get_by_label(&label("New cell style")).click();
+    h.run();
+    let name_field = label("Cell style name");
+    h.get_by_role_and_label(egui::Role::TextInput, &name_field)
+        .click();
+    h.run();
+    h.get_by_role_and_label(egui::Role::TextInput, &name_field)
+        .type_text("Điểm cao");
+    h.run();
+    h.get_by_role_and_label(egui::Role::Button, &label("Apply"))
+        .click();
+    h.run();
+    ok(&h);
+}

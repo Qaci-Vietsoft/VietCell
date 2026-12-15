@@ -446,6 +446,11 @@ pub fn show(
                 file_font,
                 if file_active { Color32::WHITE } else { t.text },
             );
+            file_resp.widget_info(|| {
+                egui::WidgetInfo::selected(egui::Role::Tab, true, file_active, file_label)
+            });
+            ui.ctx()
+                .accesskit_node_builder(file_resp.id, |node| node.set_selected(file_active));
             if file_resp.clicked() {
                 state.tab = "File";
                 state.collapsed = false;
@@ -1641,6 +1646,12 @@ fn draw_page_layout_tab(
                     )
                 })
                 .inner;
+            if pa_resp.clicked() {
+                *ctx.action = Some(Action::RunWith(
+                    "page.printArea",
+                    ParamValues::new().with("mode", ParamValue::Choice("selection".to_owned())),
+                ));
+            }
             egui::Popup::menu(&pa_resp).show(|ui| {
                 if ui.button("Đặt vùng in (theo vùng chọn)").clicked() {
                     *ctx.action = Some(Action::RunWith(
@@ -1694,6 +1705,21 @@ fn draw_page_layout_tab(
                         Icon::Sheet,
                         cat.translate(t!("Print titles")),
                         cat.translate(t!("Print titles")),
+                        false,
+                    )
+                })
+                .inner
+                .clicked()
+            {
+                *ctx.action = Some(Action::Configure("page.setup"));
+            }
+            if ui
+                .add_enabled_ui(setup_enabled, |ui| {
+                    widgets::small_button(
+                        ui,
+                        Icon::Sheet,
+                        cat.translate(t!("Page setup")),
+                        cat.translate(t!("Page setup")),
                         false,
                     )
                 })

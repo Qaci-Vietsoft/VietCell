@@ -8,14 +8,18 @@ use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashSet};
 use vietcell_core::{
     addr::{CellAddr, RangeAddr},
+    serial::DateSystem,
+    style::StyleTable,
     value::Value,
 };
 use vietcell_i18n::t;
 use vietcell_model::{
     Workbook,
     cells::{Cell, CellContent},
+    display::moment,
     sheet::Sheet,
 };
+use vietcell_numfmt::parse::datetime::{self, Field as DtField};
 
 const PIVOTS_NAME: &str = "_vc_pivots";
 
@@ -51,10 +55,136 @@ impl AggKind {
     }
 }
 
+/// How a value field's aggregated numbers are transformed for display, Excel's "Show Values
+/// As". Applied to the body cells only; row/column/grand totals keep the plain aggregate so a
+/// reader can still see what the percentages or ranks are relative to.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+enum ShowAs {
+    #[default]
+    None,
+    PctOfGrandTotal,
+    PctOfRowTotal,
+    PctOfColumnTotal,
+    RunningTotal,
+    RankAsc,
+    RankDesc,
+}
+
+impl ShowAs {
+    fn parse(raw: &str) -> Option<Self> {
+        match raw.trim().to_ascii_lowercase().as_str() {
+            "" | "none" => Some(Self::None),
+            "pctoftotal" | "pct_of_total" | "%tong" | "%total" => Some(Self::PctOfGrandTotal),
+            "pctofrow" | "pct_of_row" | "%hang" | "%row" => Some(Self::PctOfRowTotal),
+            "pctofcolumn" | "pctofcol" | "pct_of_column" | "%cot" | "%column" => {
+                Some(Self::PctOfColumnTotal)
+            }
+            "runningtotal" | "running_total" | "luyke" => Some(Self::RunningTotal),
+            "rankasc" | "rank_asc" => Some(Self::RankAsc),
+            "rankdesc" | "rank_desc" | "rank" => Some(Self::RankDesc),
+            _ => None,
+        }
+    }
+
+    fn label_suffix(self) -> Option<&'static str> {
+        match self {
+            Self::None => None,
+            Self::PctOfGrandTotal => Some("% tổng"),
+            Self::PctOfRowTotal => Some("% hàng"),
+            Self::PctOfColumnTotal => Some("% cột"),
+            Self::RunningTotal => Some("luỹ kế"),
+            Self::RankAsc => Some("hạng tăng dần"),
+            Self::RankDesc => Some("hạng giảm dần"),
+        }
+    }
+}
+
+/// How a row/column field groups its raw values, Excel's date grouping. Only applied to a
+/// field whose source cells carry a date number format; a field that does not is read as-is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum DateGroup {
+    Year,
+    Quarter,
+    Month,
+    Day,
+}
+
+impl DateGroup {
+    fn parse(raw: &str) -> Option<Self> {
+        match raw.trim().to_ascii_lowercase().as_str() {
+            "year" | "nam" | "năm" => Some(Self::Year),
+            "quarter" | "quy" | "quý" => Some(Self::Quarter),
+            "month" | "thang" | "tháng" => Some(Self::Month),
+            "day" | "ngay" | "ngày" => Some(Self::Day),
+            _ => None,
+        }
+    }
+
+    fn label(self) -> &'static str {
+        match self {
+            Self::Year => "Năm",
+            Self::Quarter => "Quý",
+            Self::Month => "Tháng",
+            Self::Day => "Ngày",
+        }
+    }
+}
+
+/// Split a row/column field entry into its field name and an optional date-grouping suffix
+/// (`"Ngày phát hành:month"`). A colon followed by anything other than one of the four known
+/// grouping words is not a suffix -- it is part of the field name, same as a field whose name
+/// happens to contain a colon in `parse_value_specs`.
+fn parse_group_field(raw: &str) -> (String, Option<DateGroup>) {
+    if let Some((field, group_str)) = raw.rsplit_once(':')
+        && let Some(group) = DateGroup::parse(group_str)
+    {
+        return (field.trim().to_owned(), Some(group));
+    }
+    (raw.trim().to_owned(), None)
+}
+
+/// Whether a number format code lays out a date (year/month/day), as opposed to a time-only or
+/// non-temporal code. Only the first section is read: the positive-number section is what a
+/// pivot source cell's own value is shown under.
+fn is_date_format(code: &str) -> bool {
+    let section = code.split(';').next().unwrap_or(code);
+    datetime::parse(section)
+        .iter()
+        .any(|f| matches!(f, DtField::Year(_) | DtField::Month(_) | DtField::Day(_)))
+}
+
+/// The grouping key for one source cell: the plain `value_to_key` text unless the field asked
+/// for date grouping and the cell's own style is a date format, in which case the key becomes
+/// the year/quarter/month/day bucket instead of the literal value.
+fn group_key(
+    value: &Value,
+    style_code: &str,
+    date_system: DateSystem,
+    group: Option<DateGroup>,
+) -> String {
+    let (Some(group), Value::Number(n)) = (group, value) else {
+        return value_to_key(value);
+    };
+    if !is_date_format(style_code) {
+        return value_to_key(value);
+    }
+    let Some(m) = moment(*n, date_system) else {
+        return value_to_key(value);
+    };
+    match group {
+        DateGroup::Year => format!("{}", m.year),
+        DateGroup::Quarter => format!("{} Q{}", m.year, (m.month - 1) / 3 + 1),
+        DateGroup::Month => format!("{}-{:02}", m.year, m.month),
+        DateGroup::Day => format!("{:04}-{:02}-{:02}", m.year, m.month, m.day),
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 struct ValueFieldSpec {
     field: String,
     agg: AggKind,
+    #[serde(default)]
+    show_as: ShowAs,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -167,29 +297,66 @@ fn parse_field_list(raw: &str) -> Vec<String> {
 fn parse_value_specs(raw: &str) -> Result<Vec<ValueFieldSpec>, Outcome> {
     let mut out = Vec::new();
     for piece in raw.split(',').map(str::trim).filter(|s| !s.is_empty()) {
-        if let Some((field, agg_str)) = piece.rsplit_once(':') {
-            let Some(agg) = AggKind::parse(agg_str) else {
-                return Err(Outcome::failed("Hàm tổng hợp PivotTable không hợp lệ"));
-            };
-            let field_name = field.trim();
-            if field_name.is_empty() {
-                return Err(Outcome::failed("Tên trường giá trị không được để trống"));
-            }
-            out.push(ValueFieldSpec {
-                field: field_name.to_owned(),
-                agg,
-            });
-        } else {
-            out.push(ValueFieldSpec {
-                field: piece.to_owned(),
-                agg: AggKind::Sum,
-            });
+        let mut parts = piece.splitn(3, ':');
+        let field_name = parts.next().unwrap_or("").trim();
+        if field_name.is_empty() {
+            return Err(Outcome::failed("Tên trường giá trị không được để trống"));
         }
+        let agg = match parts.next() {
+            Some(agg_str) => match AggKind::parse(agg_str) {
+                Some(agg) => agg,
+                None => return Err(Outcome::failed("Hàm tổng hợp PivotTable không hợp lệ")),
+            },
+            None => AggKind::Sum,
+        };
+        let show_as = match parts.next() {
+            Some(show_str) => match ShowAs::parse(show_str) {
+                Some(show_as) => show_as,
+                None => return Err(Outcome::failed("Kiểu hiển thị giá trị PivotTable không hợp lệ")),
+            },
+            None => ShowAs::None,
+        };
+        out.push(ValueFieldSpec {
+            field: field_name.to_owned(),
+            agg,
+            show_as,
+        });
     }
     if out.is_empty() {
         return Err(Outcome::failed("Cần ít nhất một trường giá trị cho PivotTable"));
     }
     Ok(out)
+}
+
+/// One filter field's allowed values, parsed from `"Field:Value1|Value2"`. A filter entry with
+/// no `:` restricts nothing -- same as before this field did anything -- rather than failing,
+/// so a pivot whose filter list only ever named fields keeps working unchanged.
+struct FilterSpec {
+    field: String,
+    allowed: HashSet<String>,
+}
+
+fn parse_filter_specs(filters: &[String]) -> Vec<FilterSpec> {
+    let mut out = Vec::new();
+    for raw in filters {
+        let Some((field, values)) = raw.split_once(':') else {
+            continue;
+        };
+        let allowed: HashSet<String> = values
+            .split('|')
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(ToOwned::to_owned)
+            .collect();
+        if allowed.is_empty() {
+            continue;
+        }
+        out.push(FilterSpec {
+            field: field.trim().to_owned(),
+            allowed,
+        });
+    }
+    out
 }
 
 fn find_header_index(headers: &[String], name: &str) -> Option<usize> {
@@ -251,29 +418,53 @@ fn compute_pivot_grid(
     rows: &[String],
     columns: &[String],
     values: &[ValueFieldSpec],
+    filters: &[String],
+    styles: &StyleTable,
+    date_system: DateSystem,
 ) -> Result<Vec<Vec<Value>>, Outcome> {
     let headers = read_headers(source_sheet, source_range)?;
-    let mut row_indices = Vec::with_capacity(rows.len());
+    let mut row_fields = Vec::with_capacity(rows.len());
     for r in rows {
-        let Some(idx) = find_header_index(&headers, r) else {
+        let (field, group) = parse_group_field(r);
+        let Some(idx) = find_header_index(&headers, &field) else {
             return Err(Outcome::failed("Không tìm thấy trường hàng trong dữ liệu nguồn"));
         };
-        row_indices.push(idx);
+        row_fields.push((idx, field, group));
     }
-    let mut col_indices = Vec::with_capacity(columns.len());
+    let mut col_fields = Vec::with_capacity(columns.len());
     for c in columns {
-        let Some(idx) = find_header_index(&headers, c) else {
+        let (field, group) = parse_group_field(c);
+        let Some(idx) = find_header_index(&headers, &field) else {
             return Err(Outcome::failed("Không tìm thấy trường cột trong dữ liệu nguồn"));
         };
-        col_indices.push(idx);
+        col_fields.push((idx, field, group));
     }
     let mut val_indices = Vec::with_capacity(values.len());
     for v in values {
         let Some(idx) = find_header_index(&headers, &v.field) else {
             return Err(Outcome::failed("Không tìm thấy trường giá trị trong dữ liệu nguồn"));
         };
-        val_indices.push((idx, v.agg, v.field.clone()));
+        val_indices.push((idx, v.agg, v.field.clone(), v.show_as));
     }
+    // A filter on a field that is also grouped as a row or column keeps the row/column's
+    // grouping: filtering "Ngày" to "2026-01" only makes sense against the same month buckets
+    // the row axis groups by, not the raw per-day serial underneath them.
+    let grouped_by_idx: std::collections::HashMap<usize, DateGroup> = row_fields
+        .iter()
+        .chain(col_fields.iter())
+        .filter_map(|&(idx, _, group)| group.map(|g| (idx, g)))
+        .collect();
+    let mut filter_specs = Vec::with_capacity(filters.len());
+    for fs in parse_filter_specs(filters) {
+        let Some(idx) = find_header_index(&headers, &fs.field) else {
+            return Err(Outcome::failed("Không tìm thấy trường bộ lọc trong dữ liệu nguồn"));
+        };
+        let group = grouped_by_idx.get(&idx).copied();
+        filter_specs.push((idx, fs.allowed, group));
+    }
+
+    let row_indices: Vec<usize> = row_fields.iter().map(|&(idx, _, _)| idx).collect();
+    let col_indices: Vec<usize> = col_fields.iter().map(|&(idx, _, _)| idx).collect();
 
     let mut row_key_order: Vec<Vec<String>> = Vec::new();
     let mut row_key_set: HashSet<Vec<String>> = HashSet::new();
@@ -285,32 +476,51 @@ fn compute_pivot_grid(
     let mut grand_totals: Vec<Accumulator> = vec![Accumulator::default(); val_indices.len()];
 
     let data_start = source_range.top_row().saturating_add(1);
-    for r in data_start..=source_range.bottom_row() {
+    'rows: for r in data_start..=source_range.bottom_row() {
         let mut row_vals = Vec::with_capacity(headers.len());
+        let mut row_styles = Vec::with_capacity(headers.len());
         for c in source_range.left_column()..=source_range.right_column() {
             let addr = CellAddr::new(r, c).map_err(|e| Outcome::failed(e.to_string()))?;
-            row_vals.push(source_sheet.cells.get(addr).cached_value().clone());
+            let cell = source_sheet.cells.get(addr);
+            row_vals.push(cell.cached_value().clone());
+            row_styles.push(styles.get(cell.style).num_fmt.as_str().to_owned());
         }
 
-        let mut r_key = Vec::with_capacity(row_indices.len());
-        for &idx in &row_indices {
-            let key = row_vals.get(idx).map(value_to_key).unwrap_or_default();
+        for (idx, allowed, group) in &filter_specs {
+            let key = row_vals
+                .get(*idx)
+                .map(|v| group_key(v, &row_styles[*idx], date_system, *group))
+                .unwrap_or_default();
+            if !allowed.contains(&key) {
+                continue 'rows;
+            }
+        }
+
+        let mut r_key = Vec::with_capacity(row_fields.len());
+        for &(idx, _, group) in &row_fields {
+            let key = row_vals
+                .get(idx)
+                .map(|v| group_key(v, &row_styles[idx], date_system, group))
+                .unwrap_or_default();
             r_key.push(key);
         }
         if row_key_set.insert(r_key.clone()) {
             row_key_order.push(r_key.clone());
         }
 
-        let mut c_key = Vec::with_capacity(col_indices.len());
-        for &idx in &col_indices {
-            let key = row_vals.get(idx).map(value_to_key).unwrap_or_default();
+        let mut c_key = Vec::with_capacity(col_fields.len());
+        for &(idx, _, group) in &col_fields {
+            let key = row_vals
+                .get(idx)
+                .map(|v| group_key(v, &row_styles[idx], date_system, group))
+                .unwrap_or_default();
             c_key.push(key);
         }
         if !col_indices.is_empty() && col_key_set.insert(c_key.clone()) {
             col_key_order.push(c_key.clone());
         }
 
-        for (v_pos, &(v_idx, _, _)) in val_indices.iter().enumerate() {
+        for (v_pos, &(v_idx, _, _, _)) in val_indices.iter().enumerate() {
             let Some(val) = row_vals.get(v_idx) else {
                 continue;
             };
@@ -340,17 +550,134 @@ fn compute_pivot_grid(
     if row_indices.is_empty() && row_key_order.is_empty() {
         row_key_order.push(Vec::new());
     }
+    // Grouped keys are built so their text sorts chronologically; a field with no grouping at
+    // all keeps the original first-seen order, same as before this change.
+    if row_fields.iter().any(|&(_, _, g)| g.is_some()) {
+        row_key_order.sort();
+    }
+    if col_fields.iter().any(|&(_, _, g)| g.is_some()) {
+        col_key_order.sort();
+    }
+
+    fn as_f64(v: Value) -> f64 {
+        match v {
+            Value::Number(n) => n,
+            _ => 0.0,
+        }
+    }
+    fn pct(v: f64, total: f64) -> f64 {
+        if total == 0.0 { 0.0 } else { v / total * 100.0 }
+    }
+    fn rank(vals: &[f64], desc: bool) -> Vec<f64> {
+        let mut order: Vec<usize> = (0..vals.len()).collect();
+        order.sort_by(|&a, &b| {
+            if desc {
+                vals[b].partial_cmp(&vals[a]).unwrap_or(std::cmp::Ordering::Equal)
+            } else {
+                vals[a].partial_cmp(&vals[b]).unwrap_or(std::cmp::Ordering::Equal)
+            }
+        });
+        let mut out = vec![0.0; vals.len()];
+        let mut current_rank = 1.0;
+        for (pos, &i) in order.iter().enumerate() {
+            if pos > 0 && (vals[i] - vals[order[pos - 1]]).abs() > f64::EPSILON {
+                current_rank = (pos + 1) as f64;
+            }
+            out[i] = current_rank;
+        }
+        out
+    }
+
+    // Raw aggregated body, before any "show values as" transform -- row-major, then column,
+    // then value field, so a transform can walk one value field down every row of one column.
+    let mut body: Vec<Vec<Vec<f64>>> = row_key_order
+        .iter()
+        .map(|r_key| {
+            col_key_order
+                .iter()
+                .map(|c_key| {
+                    val_indices
+                        .iter()
+                        .enumerate()
+                        .map(|(v_pos, &(_, agg, _, _))| {
+                            cells_acc
+                                .get(&(r_key.clone(), c_key.clone(), v_pos))
+                                .map(|acc| as_f64(acc.finish(agg)))
+                                .unwrap_or(0.0)
+                        })
+                        .collect()
+                })
+                .collect()
+        })
+        .collect();
+
+    for (v_pos, &(_, agg, _, show_as)) in val_indices.iter().enumerate() {
+        if matches!(show_as, ShowAs::None) {
+            continue;
+        }
+        for (col_i, c_key) in col_key_order.iter().enumerate() {
+            let column: Vec<f64> = (0..row_key_order.len()).map(|r_i| body[r_i][col_i][v_pos]).collect();
+            let transformed: Vec<f64> = match show_as {
+                ShowAs::None => unreachable!(),
+                ShowAs::PctOfGrandTotal => {
+                    let gt = grand_totals.get(v_pos).map(|a| as_f64(a.finish(agg))).unwrap_or(0.0);
+                    column.iter().map(|v| pct(*v, gt)).collect()
+                }
+                ShowAs::PctOfRowTotal => row_key_order
+                    .iter()
+                    .zip(column.iter())
+                    .map(|(r_key, v)| {
+                        let rt = row_totals
+                            .get(&(r_key.clone(), v_pos))
+                            .map(|a| as_f64(a.finish(agg)))
+                            .unwrap_or(0.0);
+                        pct(*v, rt)
+                    })
+                    .collect(),
+                ShowAs::PctOfColumnTotal => {
+                    let ct = if col_indices.is_empty() {
+                        grand_totals.get(v_pos).map(|a| as_f64(a.finish(agg))).unwrap_or(0.0)
+                    } else {
+                        col_totals
+                            .get(&(c_key.clone(), v_pos))
+                            .map(|a| as_f64(a.finish(agg)))
+                            .unwrap_or(0.0)
+                    };
+                    column.iter().map(|v| pct(*v, ct)).collect()
+                }
+                ShowAs::RunningTotal => {
+                    let mut running = 0.0;
+                    column
+                        .iter()
+                        .map(|v| {
+                            running += v;
+                            running
+                        })
+                        .collect()
+                }
+                ShowAs::RankAsc => rank(&column, false),
+                ShowAs::RankDesc => rank(&column, true),
+            };
+            for (r_i, v) in transformed.into_iter().enumerate() {
+                body[r_i][col_i][v_pos] = v;
+            }
+        }
+    }
 
     let mut grid: Vec<Vec<Value>> = Vec::new();
     let row_label_cols = row_indices.len().max(1);
 
     // Header row
     let mut header_row: Vec<Value> = Vec::new();
-    if row_indices.is_empty() {
+    if row_fields.is_empty() {
         header_row.push(Value::text("Nhãn hàng"));
     } else {
-        for r in rows {
-            header_row.push(Value::text(r));
+        for &(_, ref field, group) in &row_fields {
+            let label = match group {
+                Some(g) => format!("{field} ({})", g.label()),
+                None => field.clone(),
+            };
+            header_row.push(Value::text(label));
         }
     }
     for c_key in &col_key_order {
@@ -359,15 +686,16 @@ fn compute_pivot_grid(
         } else {
             format!("{} - ", c_key.join(" / "))
         };
-        for (_, agg, field_name) in &val_indices {
-            header_row.push(Value::text(format!(
-                "{col_prefix}{} ({field_name})",
-                agg.label()
-            )));
+        for (_, agg, field_name, show_as) in &val_indices {
+            let mut label = format!("{col_prefix}{} ({field_name})", agg.label());
+            if let Some(suffix) = show_as.label_suffix() {
+                label = format!("{label} - {suffix}");
+            }
+            header_row.push(Value::text(label));
         }
     }
     if !col_indices.is_empty() {
-        for (_, agg, field_name) in &val_indices {
+        for (_, agg, field_name, _) in &val_indices {
             header_row.push(Value::text(format!(
                 "Tổng {} ({field_name})",
                 agg.label()
@@ -377,7 +705,7 @@ fn compute_pivot_grid(
     grid.push(header_row);
 
     // Data rows
-    for r_key in &row_key_order {
+    for (r_i, r_key) in row_key_order.iter().enumerate() {
         let mut line = Vec::new();
         if row_indices.is_empty() {
             line.push(Value::text("Tất cả"));
@@ -386,17 +714,13 @@ fn compute_pivot_grid(
                 line.push(Value::text(k));
             }
         }
-        for c_key in &col_key_order {
-            for (v_pos, &(_, agg, _)) in val_indices.iter().enumerate() {
-                let val = cells_acc
-                    .get(&(r_key.clone(), c_key.clone(), v_pos))
-                    .map(|acc| acc.finish(agg))
-                    .unwrap_or(Value::Number(0.0));
-                line.push(val);
+        for (col_i, _) in col_key_order.iter().enumerate() {
+            for v_pos in 0..val_indices.len() {
+                line.push(Value::Number(body[r_i][col_i][v_pos]));
             }
         }
         if !col_indices.is_empty() {
-            for (v_pos, &(_, agg, _)) in val_indices.iter().enumerate() {
+            for (v_pos, &(_, agg, _, _)) in val_indices.iter().enumerate() {
                 let val = row_totals
                     .get(&(r_key.clone(), v_pos))
                     .map(|acc| acc.finish(agg))
@@ -414,7 +738,7 @@ fn compute_pivot_grid(
         total_row.push(Value::Blank);
     }
     if col_indices.is_empty() {
-        for (v_pos, &(_, agg, _)) in val_indices.iter().enumerate() {
+        for (v_pos, &(_, agg, _, _)) in val_indices.iter().enumerate() {
             let val = grand_totals
                 .get(v_pos)
                 .map(|acc| acc.finish(agg))
@@ -423,7 +747,7 @@ fn compute_pivot_grid(
         }
     } else {
         for c_key in &col_key_order {
-            for (v_pos, &(_, agg, _)) in val_indices.iter().enumerate() {
+            for (v_pos, &(_, agg, _, _)) in val_indices.iter().enumerate() {
                 let val = col_totals
                     .get(&(c_key.clone(), v_pos))
                     .map(|acc| acc.finish(agg))
@@ -431,7 +755,7 @@ fn compute_pivot_grid(
                 total_row.push(val);
             }
         }
-        for (v_pos, &(_, agg, _)) in val_indices.iter().enumerate() {
+        for (v_pos, &(_, agg, _, _)) in val_indices.iter().enumerate() {
             let val = grand_totals
                 .get(v_pos)
                 .map(|acc| acc.finish(agg))
@@ -544,6 +868,7 @@ fn pivot_create(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let Some(selection) = w.selection().cloned() else {
         return Outcome::failed(t!("No workbook is open"));
     };
+    let date_system = w.date_system().unwrap_or_default();
     let Some(book) = w
         .command_content_mut()
         .and_then(|c| c.as_any_mut().downcast_mut::<Workbook>())
@@ -559,7 +884,16 @@ fn pivot_create(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let Some(source_sheet) = book.sheet_named(&source_sheet_name) else {
         return Outcome::failed("Không tìm thấy vùng dữ liệu nguồn");
     };
-    let grid = match compute_pivot_grid(source_sheet, source_range, &rows, &columns, &values) {
+    let grid = match compute_pivot_grid(
+        source_sheet,
+        source_range,
+        &rows,
+        &columns,
+        &values,
+        &filters,
+        &book.styles,
+        date_system,
+    ) {
         Ok(g) => g,
         Err(o) => return o,
     };
@@ -610,6 +944,7 @@ fn pivot_refresh(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         Ok(v) => v.value().trim().to_owned(),
         Err(e) => return Outcome::failed(e.to_string()),
     };
+    let date_system = w.date_system().unwrap_or_default();
     let Some(book) = w
         .command_content_mut()
         .and_then(|c| c.as_any_mut().downcast_mut::<Workbook>())
@@ -638,6 +973,9 @@ fn pivot_refresh(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         &pivot.rows,
         &pivot.columns,
         &pivot.values,
+        &pivot.filters,
+        &book.styles,
+        date_system,
     ) {
         Ok(g) => g,
         Err(o) => return o,
@@ -704,6 +1042,7 @@ fn pivot_update(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         Ok(v) => v.value().trim().to_owned(),
         Err(e) => return Outcome::failed(e.to_string()),
     };
+    let date_system = w.date_system().unwrap_or_default();
     let Some(book) = w
         .command_content_mut()
         .and_then(|c| c.as_any_mut().downcast_mut::<Workbook>())
@@ -756,6 +1095,9 @@ fn pivot_update(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         &pivot.rows,
         &pivot.columns,
         &pivot.values,
+        &pivot.filters,
+        &book.styles,
+        date_system,
     ) {
         Ok(g) => g,
         Err(o) => return o,

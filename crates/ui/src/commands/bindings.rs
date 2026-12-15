@@ -729,11 +729,6 @@ pub const BINDINGS: &[Binding] = &[
         kind: PathKind::Ribbon,
     },
     Binding {
-        command: "file.importCsv",
-        label: t!("Import CSV"),
-        kind: PathKind::Ribbon,
-    },
-    Binding {
         command: "pageLayout.theme",
         label: t!("Themes"),
         kind: PathKind::Ribbon,

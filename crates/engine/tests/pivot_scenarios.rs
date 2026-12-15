@@ -498,3 +498,322 @@ fn scenario_pivot_update_adds_row_field_and_undoes() {
     };
     assert!(before_update.same_content(after_undo));
 }
+
+/// Scenario: a filter field with chosen values excludes every other row from aggregation, not
+/// only from the axis it would otherwise appear on -- a filter that did nothing would still
+/// show 870 as the grand total.
+#[test]
+fn scenario_filter_field_restricts_which_rows_are_aggregated() {
+    let mut s = session();
+    seed_sales_records(&mut s);
+
+    run_ok(
+        &mut s,
+        "pivot.create",
+        ParamValues::new()
+            .with("source", ParamValue::Text("A1:C6".into()))
+            .with("destination", ParamValue::Cell(cell("F1")))
+            .with("rows", ParamValue::Text("Khu vực".into()))
+            .with("values", ParamValue::Text("Doanh thu:sum".into()))
+            .with("filters", ParamValue::Text("Khu vực:Bắc|Nam".into())),
+    );
+
+    assert!(pivot_has_number(&s, 300.0), "Bắc sum must still be 300");
+    assert!(pivot_has_number(&s, 420.0), "Nam sum must still be 420");
+    assert!(!pivot_has_number(&s, 150.0), "Trung must be filtered out entirely");
+    assert!(
+        !pivot_has_number(&s, 870.0),
+        "grand total must drop Trung's 150, landing on 720"
+    );
+    assert!(pivot_has_number(&s, 720.0), "grand total must be 300 + 420");
+}
+
+/// Scenario: an unknown filter field is rejected the same way an unknown row/column field is.
+#[test]
+fn scenario_unknown_filter_field_is_rejected() {
+    let mut s = session();
+    seed_sales_records(&mut s);
+    let before = snapshot(&s);
+
+    let out = s.execute(
+        "pivot.create",
+        ParamValues::new()
+            .with("source", ParamValue::Text("A1:C6".into()))
+            .with("destination", ParamValue::Cell(cell("F1")))
+            .with("rows", ParamValue::Text("Khu vực".into()))
+            .with("values", ParamValue::Text("Doanh thu:sum".into()))
+            .with("filters", ParamValue::Text("Không tồn tại:X".into())),
+    );
+    assert!(!out.outcome.is_complete());
+    let current = match s.active_document() {
+        Some(doc) => doc.content(),
+        None => unreachable!("active document must exist"),
+    };
+    assert!(before.same_content(current));
+}
+
+fn seed_dated_orders(s: &mut Session) {
+    put(s, "A1", "Ngày");
+    put(s, "B1", "Số tiền");
+    let rows = [
+        ("5/1/2026", "100"),
+        ("20/1/2026", "50"),
+        ("10/2/2026", "80"),
+        ("1/5/2026", "60"),
+    ];
+    for (idx, (date, amount)) in rows.iter().enumerate() {
+        let r = idx + 2;
+        put(s, &format!("A{r}"), date);
+        put(s, &format!("B{r}"), amount);
+    }
+}
+
+/// Scenario: grouping a date row field by month buckets same-month dates together, using the
+/// cell's own date number format (set automatically when "5/1/2026" is typed) to tell a date
+/// field from a plain number.
+#[test]
+fn scenario_date_grouping_buckets_rows_by_month() {
+    let mut s = session();
+    seed_dated_orders(&mut s);
+
+    run_ok(
+        &mut s,
+        "pivot.create",
+        ParamValues::new()
+            .with("source", ParamValue::Text("A1:B5".into()))
+            .with("destination", ParamValue::Cell(cell("F1")))
+            .with("rows", ParamValue::Text("Ngày:month".into()))
+            .with("values", ParamValue::Text("Số tiền:sum".into())),
+    );
+
+    assert!(
+        pivot_has_number(&s, 150.0),
+        "January's two orders (100 + 50) must land in one bucket"
+    );
+    assert!(pivot_has_number(&s, 80.0), "February's single order stays 80");
+    assert!(pivot_has_number(&s, 60.0), "May's single order stays 60");
+    assert!(pivot_has_number(&s, 290.0), "grand total must still be 290");
+
+    let sh = first_sheet(&s);
+    let mut labels = Vec::new();
+    for row in 1..=6u32 {
+        if let Ok(addr) = CellAddr::new(row, 6)
+            && let Value::Text(t) = sh.cells.get(addr).cached_value()
+        {
+            labels.push(t.to_string());
+        }
+    }
+    assert!(
+        labels.iter().any(|l| l == "2026-01"),
+        "January bucket must be labelled 2026-01, got {labels:?}"
+    );
+    assert!(
+        labels.iter().any(|l| l == "2026-02"),
+        "February bucket must be labelled 2026-02, got {labels:?}"
+    );
+}
+
+/// Scenario: grouping a field that is not a date number format falls back to the plain value,
+/// instead of failing -- "group by month" on a text field is a no-op, not an error.
+#[test]
+fn scenario_date_grouping_on_a_non_date_field_falls_back_to_plain_value() {
+    let mut s = session();
+    seed_sales_records(&mut s);
+
+    run_ok(
+        &mut s,
+        "pivot.create",
+        ParamValues::new()
+            .with("source", ParamValue::Text("A1:C6".into()))
+            .with("destination", ParamValue::Cell(cell("F1")))
+            .with("rows", ParamValue::Text("Khu vực:month".into()))
+            .with("values", ParamValue::Text("Doanh thu:sum".into())),
+    );
+
+    assert!(pivot_has_number(&s, 300.0), "Bắc sum must still be 300");
+    assert!(pivot_has_number(&s, 150.0), "Trung sum must still be 150");
+    assert!(pivot_has_number(&s, 420.0), "Nam sum must still be 420");
+}
+
+/// Scenario: a filter on a field that is also grouped as a row matches against the same
+/// month buckets the row axis groups by, not the raw per-day serial underneath them -- so
+/// "filter Ngày to 2026-01" keeps every January order, not none of them.
+#[test]
+fn scenario_filter_on_a_date_grouped_field_matches_the_group_bucket() {
+    let mut s = session();
+    seed_dated_orders(&mut s);
+
+    run_ok(
+        &mut s,
+        "pivot.create",
+        ParamValues::new()
+            .with("source", ParamValue::Text("A1:B5".into()))
+            .with("destination", ParamValue::Cell(cell("F1")))
+            .with("rows", ParamValue::Text("Ngày:month".into()))
+            .with("values", ParamValue::Text("Số tiền:sum".into()))
+            .with("filters", ParamValue::Text("Ngày:2026-01".into())),
+    );
+
+    assert!(
+        pivot_has_number(&s, 150.0),
+        "both January orders (100 + 50) must pass the month-bucket filter"
+    );
+    assert!(!pivot_has_number(&s, 80.0), "February's order must be filtered out");
+    assert!(!pivot_has_number(&s, 60.0), "May's order must be filtered out");
+}
+
+/// Scenario: "show values as % of grand total" replaces each body cell with its share of the
+/// value field's grand total, leaving the underlying aggregation untouched.
+#[test]
+fn scenario_show_values_as_percent_of_grand_total() {
+    let mut s = session();
+    seed_sales_records(&mut s);
+
+    run_ok(
+        &mut s,
+        "pivot.create",
+        ParamValues::new()
+            .with("source", ParamValue::Text("A1:C6".into()))
+            .with("destination", ParamValue::Cell(cell("F1")))
+            .with("rows", ParamValue::Text("Khu vực".into()))
+            .with("values", ParamValue::Text("Doanh thu:sum:pctoftotal".into())),
+    );
+
+    // Bắc = 300/870, Trung = 150/870, Nam = 420/870, each times 100.
+    assert!(pivot_has_number(&s, 300.0 / 870.0 * 100.0));
+    assert!(pivot_has_number(&s, 150.0 / 870.0 * 100.0));
+    assert!(pivot_has_number(&s, 420.0 / 870.0 * 100.0));
+}
+
+/// Scenario: "show values as running total" accumulates down the row axis in the order rows
+/// first appear in the source, matching the plain pivot's own row order.
+#[test]
+fn scenario_show_values_as_running_total() {
+    let mut s = session();
+    seed_sales_records(&mut s);
+
+    run_ok(
+        &mut s,
+        "pivot.create",
+        ParamValues::new()
+            .with("source", ParamValue::Text("A1:C6".into()))
+            .with("destination", ParamValue::Cell(cell("F1")))
+            .with("rows", ParamValue::Text("Khu vực".into()))
+            .with("values", ParamValue::Text("Doanh thu:sum:runningtotal".into())),
+    );
+
+    // Source order is Bắc, Trung, Nam -- running totals 300, 450, 870.
+    assert!(pivot_has_number(&s, 300.0));
+    assert!(pivot_has_number(&s, 450.0));
+    assert!(pivot_has_number(&s, 870.0));
+}
+
+/// Scenario: "show values as rank, largest first" ranks the row items for one value field,
+/// leaving ties and totals out of the computation.
+#[test]
+fn scenario_show_values_as_rank_descending() {
+    let mut s = session();
+    seed_sales_records(&mut s);
+
+    run_ok(
+        &mut s,
+        "pivot.create",
+        ParamValues::new()
+            .with("source", ParamValue::Text("A1:C6".into()))
+            .with("destination", ParamValue::Cell(cell("F1")))
+            .with("rows", ParamValue::Text("Khu vực".into()))
+            .with("values", ParamValue::Text("Doanh thu:sum:rankdesc".into())),
+    );
+
+    // Source order is Bắc, Trung, Nam -- rows keep that order, so Bắc (300) is rank 2, Trung
+    // (150) rank 3, Nam (420) rank 1. Checked by position, not just set membership: "ranks
+    // asc instead of desc" would produce the same {1, 2, 3} and must not pass this test.
+    assert_eq!(value_at(&s, "F2"), Value::text("Bắc"));
+    assert_eq!(value_at(&s, "G2"), Value::Number(2.0));
+    assert_eq!(value_at(&s, "F3"), Value::text("Trung"));
+    assert_eq!(value_at(&s, "G3"), Value::Number(3.0));
+    assert_eq!(value_at(&s, "F4"), Value::text("Nam"));
+    assert_eq!(value_at(&s, "G4"), Value::Number(1.0));
+}
+
+/// Scenario: an invalid "show values as" keyword is rejected the same way an invalid
+/// aggregation keyword already is.
+#[test]
+fn scenario_invalid_show_as_keyword_is_rejected() {
+    let mut s = session();
+    seed_sales_records(&mut s);
+    let before = snapshot(&s);
+
+    let out = s.execute(
+        "pivot.create",
+        ParamValues::new()
+            .with("source", ParamValue::Text("A1:C6".into()))
+            .with("destination", ParamValue::Cell(cell("F1")))
+            .with("rows", ParamValue::Text("Khu vực".into()))
+            .with("values", ParamValue::Text("Doanh thu:sum:notarealthing".into())),
+    );
+    assert!(!out.outcome.is_complete());
+    let current = match s.active_document() {
+        Some(doc) => doc.content(),
+        None => unreachable!("active document must exist"),
+    };
+    assert!(before.same_content(current));
+}
+
+/// Scenario: refreshing a pivot that uses a filter and date grouping recomputes both, not just
+/// the plain aggregation -- the chokepoint both features share with create.
+#[test]
+fn scenario_refresh_reapplies_filter_and_date_grouping() {
+    let mut s = session();
+    put(&mut s, "A1", "Ngày");
+    put(&mut s, "B1", "Vùng");
+    put(&mut s, "C1", "Số tiền");
+    let rows = [
+        ("5/1/2026", "Bắc", "100"),
+        ("20/1/2026", "Nam", "50"),
+        ("10/2/2026", "Bắc", "80"),
+        ("1/5/2026", "Nam", "60"),
+    ];
+    for (idx, (date, region, amount)) in rows.iter().enumerate() {
+        let r = idx + 2;
+        put(&mut s, &format!("A{r}"), date);
+        put(&mut s, &format!("B{r}"), region);
+        put(&mut s, &format!("C{r}"), amount);
+    }
+
+    run_ok(
+        &mut s,
+        "pivot.create",
+        ParamValues::new()
+            .with("source", ParamValue::Text("A1:C5".into()))
+            .with("destination", ParamValue::Cell(cell("F1")))
+            .with("rows", ParamValue::Text("Ngày:month".into()))
+            .with("values", ParamValue::Text("Số tiền:sum:pctoftotal".into()))
+            .with("filters", ParamValue::Text("Vùng:Bắc".into())),
+    );
+
+    // Filtered to Bắc only: January = 100, February = 80, so January is 100/180 * 100%.
+    assert!(
+        pivot_has_number(&s, 100.0 / 180.0 * 100.0),
+        "percent-of-total must be computed over the filtered 180, not the unfiltered 290"
+    );
+    assert!(!pivot_has_number(&s, 50.0), "Nam's row must stay filtered out");
+
+    // Round-trips the pivot definition (filters, date grouping and show_as) through storage
+    // and back via pivot.refresh, not just the values pivot.create held onto directly.
+    put(&mut s, "C2", "900");
+    run_ok(
+        &mut s,
+        "pivot.refresh",
+        ParamValues::new().with("id", ParamValue::Text("pivot1".into())),
+    );
+
+    assert!(
+        pivot_has_number(&s, 900.0 / 980.0 * 100.0),
+        "after refresh, January's percent must reflect the edited 900 over the new 980 total"
+    );
+    assert!(
+        !pivot_has_number(&s, 100.0 / 180.0 * 100.0),
+        "the stale percentage must be gone after refresh"
+    );
+}

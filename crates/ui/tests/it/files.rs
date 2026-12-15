@@ -1270,3 +1270,65 @@ fn reaches_file_import_csv() {
     assert_eq!(value_at(h.state(), "A1"), Value::text("Nguyễn Vũ Huy"));
     assert_eq!(value_at(h.state(), "B1"), Value::Number(8.75));
 }
+fn ok(h: &egui_kittest::Harness<'static, vietcell_ui::Shell>) {
+    assert!(
+        h.state().last_outcome().unwrap().outcome.is_complete(),
+        "{:?}",
+        h.state().last_outcome()
+    );
+}
+#[test]
+fn reaches_workbook_settings() {
+    let mut h = harness_over(shell_with("A1", "8,75"));
+    h.get_by_label(&label("File")).click();
+    h.run();
+    h.get_by_label(&label("Workbook settings")).click();
+    h.run();
+    ok(&h);
+}
+#[test]
+fn reaches_history_version_save() {
+    let mut h = harness_over(shell_with("A1", "8,75"));
+    h.get_by_label(&label("File")).click();
+    h.run();
+    h.get_by_label(&label("Save version")).click();
+    h.run();
+    ok(&h);
+}
+#[test]
+fn reaches_history_version_list() {
+    let mut h = harness_over(shell_with("A1", "8,75"));
+    h.get_by_label(&label("File")).click();
+    h.run();
+    h.get_by_label(&label("Version history")).click();
+    h.run();
+    ok(&h);
+}
+#[test]
+fn reaches_collab_share() {
+    let mut h = harness_over(shell_with("A1", "8,75"));
+    h.get_by_label(&label("File")).click();
+    h.run();
+    h.get_by_label(&label("Share")).click();
+    h.run();
+    ok(&h);
+}
+#[test]
+fn reaches_collab_lock_range() {
+    let mut h = harness_over(shell_with("A1", "8,75"));
+    h.get_by_label(&label("File")).click();
+    h.run();
+    h.get_by_label(&label("Lock range")).click();
+    h.run();
+    let field = label("Range to lock");
+    h.get_by_role_and_label(egui::Role::TextInput, &field)
+        .click();
+    h.run();
+    h.get_by_role_and_label(egui::Role::TextInput, &field)
+        .type_text("A1:A1");
+    h.run();
+    h.get_by_role_and_label(egui::Role::Button, &label("Apply"))
+        .click();
+    h.run();
+    ok(&h);
+}

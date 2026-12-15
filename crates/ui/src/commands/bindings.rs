@@ -1013,6 +1013,131 @@ pub const BINDINGS: &[Binding] = &[
         label: t!("Select Dependents"),
         kind: PathKind::Ribbon,
     },
+    Binding {
+        command: "analysis.describe",
+        label: t!("Descriptive Statistics"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "whatif.dataTable",
+        label: t!("Data Table"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "whatif.scenarioSave",
+        label: t!("Save Scenario"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "whatif.scenarioApply",
+        label: t!("Apply Scenario"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "whatif.scenarioDelete",
+        label: t!("Delete Scenario"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "solver.run",
+        label: t!("Solver"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "view.split",
+        label: t!("Split"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "view.sheetView",
+        label: t!("Sheet view"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "view.customViews",
+        label: t!("Custom Views"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "sparkline.clear",
+        label: t!("Clear sparkline"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "workbook.settings",
+        label: t!("Workbook settings"),
+        kind: PathKind::FileMenu,
+    },
+    Binding {
+        command: "history.versionSave",
+        label: t!("Save version"),
+        kind: PathKind::FileMenu,
+    },
+    Binding {
+        command: "history.versionList",
+        label: t!("Version history"),
+        kind: PathKind::FileMenu,
+    },
+    Binding {
+        command: "collab.share",
+        label: t!("Share"),
+        kind: PathKind::FileMenu,
+    },
+    Binding {
+        command: "collab.lockRange",
+        label: t!("Lock range"),
+        kind: PathKind::FileMenu,
+    },
+    Binding {
+        command: "review.addToDictionary",
+        label: t!("Add to dictionary"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "review.changeSpelling",
+        label: t!("Change spelling"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "pivot.refresh",
+        label: t!("Refresh PivotTable"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "pivot.update",
+        label: t!("Update PivotTable"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "pivot.delete",
+        label: t!("Delete PivotTable"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "pivot.insertChart",
+        label: t!("PivotChart"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "object.update",
+        label: t!("Update object"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "object.delete",
+        label: t!("Delete object"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "chart.update",
+        label: t!("Update chart"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "chart.delete",
+        label: t!("Delete chart"),
+        kind: PathKind::Ribbon,
+    },
 ];
 pub fn label(command: &str) -> &'static str {
     BINDINGS

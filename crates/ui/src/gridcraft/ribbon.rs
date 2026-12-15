@@ -693,6 +693,10 @@ fn draw_file_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
             t!("Recover unsaved work"),
             Icon::Folder,
         ),
+        ("workbook.settings", t!("Workbook settings"), Icon::Format),
+        ("history.versionSave", t!("Save version"), Icon::Save),
+        ("history.versionList", t!("Version history"), Icon::Folder),
+        ("collab.share", t!("Share"), Icon::Comment),
     ] {
         let enabled = is_enabled(session, id);
         if ui
@@ -710,6 +714,22 @@ fn draw_file_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
         {
             *action = Some(Action::Run(id));
         }
+    }
+    let lr_enabled = is_enabled(session, "collab.lockRange");
+    if ui
+        .add_enabled_ui(lr_enabled, |ui| {
+            widgets::big_button(
+                ui,
+                Icon::Lock,
+                cat.translate(t!("Lock range")),
+                cat.translate(t!("Lock range")),
+                false,
+            )
+        })
+        .inner
+        .clicked()
+    {
+        *action = Some(Action::Configure("collab.lockRange"));
     }
 }
 
@@ -917,6 +937,42 @@ fn draw_insert_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                 }
             }
             draw_cmd_big(ui, &mut ctx, "insert.table", Icon::Table, t!("Table"), false);
+            ui.vertical(|ui| {
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "pivot.refresh",
+                    Icon::PivotTable,
+                    t!("Refresh PivotTable"),
+                    false,
+                );
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "pivot.update",
+                    Icon::PivotTable,
+                    t!("Update PivotTable"),
+                    false,
+                );
+            });
+            ui.vertical(|ui| {
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "pivot.delete",
+                    Icon::Delete,
+                    t!("Delete PivotTable"),
+                    false,
+                );
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "pivot.insertChart",
+                    Icon::PivotTable,
+                    t!("PivotChart"),
+                    false,
+                );
+            });
         });
     });
 
@@ -1026,6 +1082,22 @@ fn draw_insert_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                         ui.close();
                     }
                 });
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "object.update",
+                    Icon::Format,
+                    t!("Update object"),
+                    false,
+                );
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "object.delete",
+                    Icon::Delete,
+                    t!("Delete object"),
+                    false,
+                );
             });
         });
     });
@@ -1185,6 +1257,16 @@ fn draw_insert_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                             ui.close();
                         }
                     });
+                    draw_cmd_small(
+                        ui,
+                        &mut ctx,
+                        "sparkline.clear",
+                        Icon::Close,
+                        t!("Clear sparkline"),
+                        false,
+                    );
+                    draw_cmd_small(ui, &mut ctx, "chart.update", Icon::Chart, t!("Update chart"), false);
+                    draw_cmd_small(ui, &mut ctx, "chart.delete", Icon::Delete, t!("Delete chart"), false);
                 });
             });
         });
@@ -2136,6 +2218,53 @@ fn draw_data_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                 t!("Forecast Sheet"),
                 false,
             );
+            draw_cmd_big(
+                ui,
+                &mut ctx,
+                "analysis.describe",
+                Icon::ChartBar,
+                t!("Descriptive Statistics"),
+                false,
+            );
+        });
+    });
+    draw_group(ui, t!("What-If Analysis"), false, cat, |ui| {
+        ui.horizontal_top(|ui| {
+            draw_cmd_small(
+                ui,
+                &mut ctx,
+                "whatif.dataTable",
+                Icon::Table,
+                t!("Data Table"),
+                false,
+            );
+            ui.vertical(|ui| {
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "whatif.scenarioSave",
+                    Icon::Save,
+                    t!("Save Scenario"),
+                    false,
+                );
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "whatif.scenarioApply",
+                    Icon::Play,
+                    t!("Apply Scenario"),
+                    false,
+                );
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "whatif.scenarioDelete",
+                    Icon::Delete,
+                    t!("Delete Scenario"),
+                    false,
+                );
+            });
+            draw_cmd_small(ui, &mut ctx, "solver.run", Icon::Calc, t!("Solver"), false);
         });
     });
     draw_group(ui, t!("Outline"), true, cat, |ui| {
@@ -2239,6 +2368,24 @@ fn draw_review_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                 t!("Workbook Statistics"),
                 false,
             );
+            ui.vertical(|ui| {
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "review.addToDictionary",
+                    Icon::Spell,
+                    t!("Add to dictionary"),
+                    false,
+                );
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "review.changeSpelling",
+                    Icon::Spell,
+                    t!("Change spelling"),
+                    false,
+                );
+            });
         });
     });
     draw_group(ui, t!("Accessibility"), false, cat, |ui| {
@@ -2500,6 +2647,59 @@ fn draw_view_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                 t!("Unfreeze Panes"),
                 false,
             );
+            let sv_enabled = is_enabled(ctx.session, "view.sheetView");
+            let sv_resp = ui
+                .add_enabled_ui(sv_enabled, |ui| {
+                    widgets::small_button(
+                        ui,
+                        Icon::Normal,
+                        cat.translate(t!("Sheet view")),
+                        cat.translate(t!("Sheet view")),
+                        true,
+                    )
+                })
+                .inner;
+            egui::Popup::menu(&sv_resp).show(|ui| {
+                for (label, mode) in [
+                    ("Bình thường", "normal"),
+                    ("Bố cục trang", "pageLayout"),
+                    ("Xem trước ngắt trang", "pageBreakPreview"),
+                ] {
+                    if ui.button(label).clicked() {
+                        *ctx.action = Some(Action::RunWith(
+                            "view.sheetView",
+                            ParamValues::new().with("mode", ParamValue::Choice(mode.to_owned())),
+                        ));
+                        ui.close();
+                    }
+                }
+            });
+            let cv_enabled = is_enabled(ctx.session, "view.customViews");
+            let cv_resp = ui
+                .add_enabled_ui(cv_enabled, |ui| {
+                    widgets::small_button(
+                        ui,
+                        Icon::Normal,
+                        cat.translate(t!("Custom Views")),
+                        cat.translate(t!("Custom Views")),
+                        true,
+                    )
+                })
+                .inner;
+            egui::Popup::menu(&cv_resp).show(|ui| {
+                if ui.button("Danh sách").clicked() {
+                    *ctx.action = Some(Action::RunWith(
+                        "view.customViews",
+                        ParamValues::new().with("action", ParamValue::Choice("list".to_owned())),
+                    ));
+                    ui.close();
+                }
+                if ui.button("Tuỳ chỉnh...").clicked() {
+                    *ctx.action = Some(Action::Configure("view.customViews"));
+                    ui.close();
+                }
+            });
+            draw_cmd_small(ui, &mut ctx, "view.split", Icon::Freeze, t!("Split"), false);
         });
     });
     draw_group(ui, t!("Sheets"), true, cat, |ui| {

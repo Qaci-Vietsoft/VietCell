@@ -102,3 +102,46 @@ fn reaches_review_protect_workbook() {
     click(&mut h, "Protect workbook");
     ok(&h);
 }
+#[test]
+fn reaches_review_add_to_dictionary() {
+    let mut h = harness();
+    open_review_tab(&mut h);
+    click(&mut h, "Add to dictionary");
+    let field = label("Word to add to the dictionary");
+    h.get_by_role_and_label(egui::Role::TextInput, &field)
+        .click();
+    h.run();
+    h.get_by_role_and_label(egui::Role::TextInput, &field)
+        .type_text("vietcell");
+    h.run();
+    h.get_by_role_and_label(egui::Role::Button, &label("Apply"))
+        .click();
+    h.run();
+    ok(&h);
+}
+#[test]
+fn reaches_review_change_spelling() {
+    let mut h = harness_over(shell_with("A1", "teh"));
+    h.set_size(egui::vec2(1920.0, 900.0));
+    h.run();
+    open_review_tab(&mut h);
+    click(&mut h, "Change spelling");
+    let from_field = label("Word to replace");
+    h.get_by_role_and_label(egui::Role::TextInput, &from_field)
+        .click();
+    h.run();
+    h.get_by_role_and_label(egui::Role::TextInput, &from_field)
+        .type_text("teh");
+    h.run();
+    let to_field = label("Replacement text");
+    h.get_by_role_and_label(egui::Role::TextInput, &to_field)
+        .click();
+    h.run();
+    h.get_by_role_and_label(egui::Role::TextInput, &to_field)
+        .type_text("the");
+    h.run();
+    h.get_by_role_and_label(egui::Role::Button, &label("Apply"))
+        .click();
+    h.run();
+    ok(&h);
+}

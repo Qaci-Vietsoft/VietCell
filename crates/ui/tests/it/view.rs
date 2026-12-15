@@ -116,3 +116,42 @@ fn reaches_view_freeze_panes() {
     h.run();
     assert!(sheet_flag(&h, |s| s.freeze.is_some()));
 }
+fn ok(h: &Harness<'static, Shell>) {
+    assert!(
+        h.state().last_outcome().unwrap().outcome.is_complete(),
+        "{:?}",
+        h.state().last_outcome()
+    );
+}
+#[test]
+fn reaches_view_split() {
+    let mut h = harness();
+    open_view_tab(&mut h);
+    h.get_by_label(&label("Split")).click();
+    h.run();
+    ok(&h);
+    assert!(sheet_flag(&h, |s| s.freeze.is_some()));
+}
+#[test]
+fn reaches_view_sheet_view() {
+    let mut h = harness();
+    open_view_tab(&mut h);
+    h.get_by_label(&label("Sheet view")).click();
+    h.run();
+    h.get_all_by_role_and_label(egui::Role::Button, "Bố cục trang")
+        .last()
+        .unwrap()
+        .click();
+    h.run();
+    ok(&h);
+}
+#[test]
+fn reaches_view_custom_views() {
+    let mut h = harness();
+    open_view_tab(&mut h);
+    h.get_by_label(&label("Custom Views")).click();
+    h.run();
+    h.get_by_label("Danh sách").click();
+    h.run();
+    ok(&h);
+}

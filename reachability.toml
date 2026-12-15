@@ -113,6 +113,16 @@ surface = "interface"
 reason = "No timeline object exists to delete. See insert.timeline."
 
 [[absent]]
+command = "edit.flashFill"
+surface = "interface"
+reason = """
+A second identifier for the same command and handler as data.flashFill, kept for API/script
+callers that spell it the Excel way (see crates/engine/tests/flash_fill_t2c_scenarios.rs). A
+second ribbon button bound to the same behaviour would not add a path a person needs; the
+control data.flashFill already has covers it.
+"""
+
+[[absent]]
 command = "assist.formula.draft"
 surface = "interface"
 reason = """

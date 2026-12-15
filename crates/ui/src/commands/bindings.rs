@@ -683,6 +683,21 @@ pub const BINDINGS: &[Binding] = &[
         label: t!("Delete columns"),
         kind: PathKind::Ribbon,
     },
+    Binding {
+        command: "insert.checkbox",
+        label: t!("Checkbox"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "insert.table",
+        label: t!("Table"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "insert.equation",
+        label: t!("Equation"),
+        kind: PathKind::Ribbon,
+    },
 ];
 pub fn label(command: &str) -> &'static str {
     BINDINGS

@@ -1358,6 +1358,9 @@ fn draw_insert_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                     .inner;
                 egui::Popup::menu(&eq_resp).show(|ui| {
                     for eq in ["a² + b² = c²", "E = mc²", "Δ = b² - 4ac", "∑ xᵢ / n"] {
+                        if !ui.fonts_mut(|fonts| fonts.has_glyphs(&egui::FontId::proportional(14.0), eq)) {
+                            continue;
+                        }
                         if ui.button(eq).clicked() {
                             *ctx.action = Some(Action::RunWith(
                                 "insert.equation",

@@ -758,6 +758,46 @@ pub const BINDINGS: &[Binding] = &[
         label: t!("Freeze panes"),
         kind: PathKind::Ribbon,
     },
+    Binding {
+        command: "macro.record",
+        label: t!("Record action"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "macro.play",
+        label: t!("Replay action"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "chart.insert",
+        label: t!("Chart"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "sparkline.insert",
+        label: t!("Sparklines"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "pivot.create",
+        label: t!("Pivot table"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "pivot.recommend",
+        label: t!("Recommended PivotTables"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "whatif.goalSeek",
+        label: t!("Goal Seek"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "analysis.forecastSheet",
+        label: t!("Forecast Sheet"),
+        kind: PathKind::Ribbon,
+    },
 ];
 pub fn label(command: &str) -> &'static str {
     BINDINGS

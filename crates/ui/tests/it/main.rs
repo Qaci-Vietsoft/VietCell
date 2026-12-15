@@ -77,3 +77,9 @@ mod objects;
 
 #[cfg(test)]
 mod pagelayout;
+
+#[cfg(test)]
+mod macro_record;
+
+#[cfg(test)]
+mod bigfeatures;

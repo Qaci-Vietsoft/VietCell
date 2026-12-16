@@ -702,6 +702,11 @@ fn draw_file_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
         ("history.versionSave", t!("Save version"), Icon::Save),
         ("history.versionList", t!("Version history"), Icon::Folder),
         ("collab.share", t!("Share"), Icon::Comment),
+        (
+            "assist.connect",
+            t!("Connect the AI assistant"),
+            Icon::Assist,
+        ),
     ] {
         let enabled = is_enabled(session, id);
         if ui

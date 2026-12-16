@@ -90,6 +90,9 @@ command.
 - `reaches_history_redo` — the redo control reapplies what undo took away.
 - `reaches_document_close` — the close control closes, when there is nothing unsaved to lose.
 - `reaches_cell_set` — the editing surface reaches the cell command.
+- `reaches_assist_formula_draft` — typing a description after `=` sends nothing by itself; Tab
+  (after confirming the consent disclosure) reaches the drafting command, the draft is shown
+  unaccepted, and accepting it writes the formula through the ordinary cell command.
 - `reaches_selection_set` — clicking a cell in the grid reaches the selection command.
 - `the_toolbar_is_built_from_the_binding_table_and_not_alongside_it` — the toolbar draws exactly
   as many controls as the table declares, so removing an entry removes a control and the table

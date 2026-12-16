@@ -1,12 +1,8 @@
 //! The OpenAI-compatible chat-completions shape: what to send, and how to read the answer.
 //!
-//! The two halves that need no network live here and are tested here. The transport that would
-//! carry them does **not** exist yet, and deliberately: an HTTP client with TLS pulls
-//! `webpki-roots`, whose `CDLA-Permissive-2.0` is on neither list in `licences.toml`, and that
-//! file's rule is to leave such a dependency out rather than quietly widen the policy. So there
-//! is no [`crate::provider::Provider`] implementation in this module -- nothing here can be
-//! mistaken for a working provider -- and wiring these two functions to a client is the whole
-//! of the change that follows once the licence question is settled.
+//! Pure functions, tested without a network. [`crate::http::HttpProvider`] is what calls these
+//! and sends the result; this module stays agnostic of the transport so the shape itself is
+//! tested the same way whether or not a request ever goes out.
 
 use crate::provider::Error;
 

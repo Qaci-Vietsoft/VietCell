@@ -427,6 +427,14 @@ pub trait Workspace {
     fn assist_hook(&self) -> Option<&std::sync::Arc<dyn crate::assist_hook::FormulaDraftHook>> {
         None
     }
+    /// The hook that validates, stores and enables a pasted assistant credential, if one has
+    /// been wired in. `None` is the default for every workspace that never called
+    /// `Session::with_assist_connect_hook`.
+    fn assist_connect_hook(
+        &self,
+    ) -> Option<&std::sync::Arc<dyn crate::assist_hook::AssistConnectHook>> {
+        None
+    }
     fn print_service(&self) -> Option<&std::sync::Arc<dyn crate::print_hook::PrintService>> {
         None
     }

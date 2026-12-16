@@ -250,6 +250,12 @@ impl Rules {
         self.ordered.iter().enumerate()
     }
 
+    /// Every rule, mutably -- for a structural edit (row/column insert or delete) to adjust each
+    /// rule's `ranges` in place, the same way a table's or a chart's range is adjusted.
+    pub fn iter_mut(&mut self) -> impl Iterator<Item = &mut Rule> + '_ {
+        self.ordered.iter_mut()
+    }
+
     /// The rules covering a cell, in priority order.
     pub fn covering(&self, cell: CellAddr) -> impl Iterator<Item = (usize, &Rule)> + '_ {
         self.iter().filter(move |(_, rule)| rule.covers(cell))

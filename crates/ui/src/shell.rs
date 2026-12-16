@@ -42,6 +42,17 @@ pub struct Shell {
     window_title: String,
     macro_recording: bool,
     macro_steps: Vec<(String, ParamValues)>,
+    /// Per-category consent for the AI assistant, this session. Own `Arc` regardless of which
+    /// `FormulaDraftHook` is installed (a fixture in tests, the real one in `Shell::new`), since
+    /// the disclosure gate is a UI-level concern that must exist even when no hook does -- the
+    /// Tab trigger always checks it before asking.
+    assist_consent: std::sync::Arc<std::sync::Mutex<vietcell_assist::consent::Consent>>,
+    /// Set while the disclosure is shown, waiting on the user's confirm or decline.
+    assist_pending_description: Option<String>,
+    /// A drafted formula awaiting Accept or Reject.
+    assist_draft: Option<crate::assist::draft::DraftPopup>,
+    /// The connect panel, shown while the user is connecting the AI assistant.
+    assist_connect: Option<crate::assist::connect::ConnectPanel>,
 }
 impl Shell {
     pub fn new(ctx: &egui::Context) -> Result<Self, Box<dyn std::error::Error + Send + Sync>> {
@@ -49,7 +60,10 @@ impl Shell {
         theme::install(ctx);
         let mut session = Session::new(cmd::workbook::registry()?)?;
         session.execute("file.new", ParamValues::new());
-        Ok(Self::from_session(session, Catalogue::vietnamese()?))
+        let (session, consent) = crate::assist::wire_real_hook(session);
+        let mut shell = Self::from_session(session, Catalogue::vietnamese()?);
+        shell.assist_consent = consent;
+        Ok(shell)
     }
     pub fn from_session(session: Session, catalogue: Catalogue) -> Self {
         let mut shell = Self {
@@ -77,6 +91,10 @@ impl Shell {
             window_title: String::new(),
             macro_recording: false,
             macro_steps: Vec::new(),
+            assist_consent: std::sync::Arc::default(),
+            assist_pending_description: None,
+            assist_draft: None,
+            assist_connect: None,
         };
         shell.sync_editor();
         shell.offer_recovery();
@@ -380,6 +398,47 @@ impl Shell {
             false
         }
     }
+    /// Tab was pressed on a draft starting with `=`: ask the assistant for a formula from the
+    /// rest of the text. Shows the first-request disclosure instead of asking, if the
+    /// `Structure` category has not yet been confirmed this session; the actual request is then
+    /// made only once the user confirms (see the `assist-consent-disclosure` window in `show`).
+    fn request_draft(&mut self) {
+        let Some(description) = self
+            .editor
+            .draft
+            .trim_start()
+            .strip_prefix('=')
+            .map(|rest| rest.trim().to_owned())
+        else {
+            return;
+        };
+        if description.is_empty() {
+            return;
+        }
+        let needs_disclosure = self
+            .assist_consent
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .needs_disclosure(vietcell_assist::consent::DataCategory::Structure);
+        if needs_disclosure {
+            self.assist_pending_description = Some(description);
+        } else {
+            self.run_draft_request(&description);
+        }
+    }
+    fn run_draft_request(&mut self, description: &str) {
+        let Some((_, cell)) = self.active() else {
+            return;
+        };
+        if self.execute(
+            "assist.formula.draft",
+            ParamValues::new().with("description", ParamValue::Text(description.to_owned())),
+        ) && let Some(cmd::Outcome::DoneWithText { text, .. }) =
+            self.last.as_ref().map(|outcome| outcome.outcome.clone())
+        {
+            self.assist_draft = Some(crate::assist::draft::DraftPopup { cell, formula: text });
+        }
+    }
     fn select(&mut self, cell: CellAddr) {
         self.grid.anchor = None;
         if !self.commit() {
@@ -553,6 +612,10 @@ impl Shell {
             }
             return;
         }
+        if command == "assist.connect" {
+            self.assist_connect = Some(crate::assist::connect::ConnectPanel::default());
+            return;
+        }
         if command == "data.setLocale" {
             self.settings_locale = Some(
                 if self.session.locale().is_some_and(|s| s.tag() == "en-US") {
@@ -613,6 +676,7 @@ impl Shell {
             || self.pdf_export.is_some()
             || self.template.is_some()
             || self.settings_locale.is_some()
+            || self.assist_connect.is_some()
         {
             return;
         }
@@ -1027,6 +1091,12 @@ impl Shell {
                             self.sync_editor();
                             response.surrender_focus();
                         }
+                        if response.has_focus()
+                            && self.editor.draft.trim_start().starts_with('=')
+                            && ui.input(|i| i.key_pressed(Key::Tab) && i.modifiers.is_none())
+                        {
+                            self.request_draft();
+                        }
                     });
                 }
                 ui.add_space(2.0);
@@ -1233,6 +1303,7 @@ impl Shell {
                     Some(grid::Action::PointFormula(range)) => {
                         self.editor.insert_or_replace_ref(&range.to_a1());
                     }
+                    Some(grid::Action::RequestDraft) => self.request_draft(),
                     Some(grid::Action::ResizeColumns { range, size }) => {
                         if self.commit() {
                             let pixels = if size <= 0.5 {
@@ -1371,6 +1442,54 @@ impl Shell {
                 });
             });
         }
+        if let Some(description) = self.assist_pending_description.clone() {
+            // The disclosure names the configured provider; the assistant's own settings are
+            // not yet surfaced in `Shell` (task 2.11's follow-up), so the documented default
+            // provider is named here rather than a provider this slice has no way to read.
+            let label = vietcell_assist::config::Provider::OpenAiCompatible.label();
+            match crate::assist::draft::show_disclosure(ui.ctx(), label, &self.catalogue) {
+                Some(crate::assist::draft::ConsentAction::Confirm) => {
+                    self.assist_consent
+                        .lock()
+                        .unwrap_or_else(|e| e.into_inner())
+                        .confirm(vietcell_assist::consent::DataCategory::Structure);
+                    self.assist_pending_description = None;
+                    self.run_draft_request(&description);
+                }
+                Some(crate::assist::draft::ConsentAction::Decline) => {
+                    self.assist_consent
+                        .lock()
+                        .unwrap_or_else(|e| e.into_inner())
+                        .decline(vietcell_assist::consent::DataCategory::Structure);
+                    self.assist_pending_description = None;
+                    self.last = Some(
+                        cmd::Outcome::Failed {
+                            reason: t!(&self.catalogue, "Cancelled").to_owned(),
+                        }
+                        .into(),
+                    );
+                }
+                None => {}
+            }
+        }
+        if let Some(popup) = self.assist_draft.clone() {
+            match crate::assist::draft::show_draft(ui.ctx(), &popup, &self.catalogue) {
+                Some(crate::assist::draft::DraftAction::Accept) => {
+                    self.assist_draft = None;
+                    self.execute(
+                        "cell.set",
+                        ParamValues::new()
+                            .with("cell", ParamValue::Cell(popup.cell))
+                            .with("text", ParamValue::Text(popup.formula)),
+                    );
+                    self.sync_editor();
+                }
+                Some(crate::assist::draft::DraftAction::Reject) => {
+                    self.assist_draft = None;
+                }
+                None => {}
+            }
+        }
         self.show_file_dialogs(ui);
         if let Some(text) = self.clipboard_output.take() {
             ui.ctx().copy_text(text);
@@ -1450,6 +1569,36 @@ impl Shell {
             });
             if modal.should_close() {
                 self.settings_locale = None;
+            }
+        }
+        if let Some(mut panel) = self.assist_connect.take() {
+            let mut close = false;
+            let modal = egui::Modal::new(Id::unique("assist-connect")).show(ui.ctx(), |ui| {
+                ui.set_width(360.0);
+                if let Some((provider, api_key)) = panel.show(ui, &self.catalogue) {
+                    let ok = self.execute(
+                        "assist.connect",
+                        ParamValues::new()
+                            .with("provider", ParamValue::Choice(provider.to_owned()))
+                            .with("apiKey", ParamValue::Text(api_key)),
+                    );
+                    let result = if ok {
+                        Ok(())
+                    } else {
+                        Err(self
+                            .last
+                            .as_ref()
+                            .map(|o| o.format(&self.catalogue).text)
+                            .unwrap_or_default())
+                    };
+                    panel.set_result(result);
+                }
+                if ui.button(t!(&self.catalogue, "Close")).clicked() {
+                    close = true;
+                }
+            });
+            if !close && !modal.should_close() {
+                self.assist_connect = Some(panel);
             }
         }
         if let Some(path) = self.read_only_open.clone() {

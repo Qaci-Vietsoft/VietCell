@@ -40,13 +40,33 @@ const VALIDATION_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice(
         "kind",
         t!("Validation rule kind"),
-        &["list", "any", "clear"],
+        &[
+            "list", "any", "clear", "integer", "decimal", "date", "time", "length", "custom",
+        ],
         Some("list"),
     ),
     ParamSpec::optional(
         "items",
         ParamKind::Text,
         t!("Comma-separated list items or cell range"),
+        "",
+    ),
+    ParamSpec::optional(
+        "min",
+        ParamKind::Text,
+        t!("Lower bound (integer, decimal, date, time or length rules)"),
+        "",
+    ),
+    ParamSpec::optional(
+        "max",
+        ParamKind::Text,
+        t!("Upper bound (integer, decimal, date, time or length rules)"),
+        "",
+    ),
+    ParamSpec::optional(
+        "formula",
+        ParamKind::Text,
+        t!("Formula a custom rule must evaluate as true"),
         "",
     ),
     ParamSpec::choice(
@@ -56,6 +76,39 @@ const VALIDATION_PARAMS: &[ParamSpec] = &[
         Some("stop"),
     ),
 ];
+
+/// Reads an optional numeric bound (`min`/`max`), accepting a plain number, a date or a time in
+/// the Vietnamese locale's conventions. Blank means "no bound".
+fn parse_bound(p: &ValidatedParams, name: &str) -> Result<Option<f64>, Outcome> {
+    let text = p.text(name).map(|v| v.value().trim()).unwrap_or("");
+    if text.is_empty() {
+        return Ok(None);
+    }
+    match vietcell_core::typed_input::resolve(text, vietcell_core::typed_input::EntryConventions::VIETNAMESE) {
+        vietcell_core::typed_input::TypedEntry::Value {
+            value: Value::Number(n),
+            ..
+        } => Ok(Some(n)),
+        _ => Err(Outcome::failed_with(
+            t!("{bound} is not a valid number: {text}"),
+            [("bound", name.to_owned()), ("text", text.to_owned())],
+        )),
+    }
+}
+
+/// Reads an optional integer bound (`min`/`max`) for a text-length rule.
+fn parse_length_bound(p: &ValidatedParams, name: &str) -> Result<Option<u32>, Outcome> {
+    let text = p.text(name).map(|v| v.value().trim()).unwrap_or("");
+    if text.is_empty() {
+        return Ok(None);
+    }
+    text.parse::<u32>().map(Some).map_err(|_| {
+        Outcome::failed_with(
+            t!("{bound} is not a valid whole number: {text}"),
+            [("bound", name.to_owned()), ("text", text.to_owned())],
+        )
+    })
+}
 
 /// Whether a cell is styled as a checkbox (`num_fmt == "checkbox"`).
 pub fn is_checkbox_cell(book: &Workbook, sheet: &Sheet, addr: CellAddr) -> bool {
@@ -117,6 +170,11 @@ pub fn list_items(sheet: &Sheet, rule: &Validation) -> Vec<String> {
     }
 }
 
+/// Whether `n` falls within an optional `[min, max]` range (either end may be absent).
+fn in_bounds(n: f64, min: Option<f64>, max: Option<f64>) -> bool {
+    min.is_none_or(|m| n >= m) && max.is_none_or(|m| n <= m)
+}
+
 /// Check whether `value` satisfies any Stop-level validation rule on `sheet` at `addr`.
 /// Checks a write against every validation rule covering the cell, one of three ways
 /// depending on each rule's error style: `Stop` refuses the write outright; `Warning` and
@@ -142,7 +200,25 @@ pub fn check_cell_write(
                 let items = list_items(sheet, rule);
                 items.iter().any(|item| item == &text)
             }
-            _ => true,
+            ValidationKind::Integer { min, max } => match value {
+                Value::Number(n) if n.fract() == 0.0 => in_bounds(*n, *min, *max),
+                _ => false,
+            },
+            ValidationKind::Decimal { min, max } => match value {
+                Value::Number(n) => in_bounds(*n, *min, *max),
+                _ => false,
+            },
+            ValidationKind::Date { min, max } | ValidationKind::Time { min, max } => match value {
+                Value::Number(n) => in_bounds(*n, *min, *max),
+                _ => false,
+            },
+            ValidationKind::Length { min, max } => {
+                let len = text.chars().count() as u32;
+                min.is_none_or(|m| len >= m) && max.is_none_or(|m| len <= m)
+            }
+            // Custom-formula rules need the formula evaluator, which this cell-level check does
+            // not have access to; not yet enforced.
+            ValidationKind::Custom { .. } => true,
         };
         if allowed {
             continue;
@@ -322,22 +398,83 @@ fn set_validation(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         return Outcome::Done;
     }
 
-    let validation_kind = if items_text.starts_with('=') {
-        let raw = items_text.trim_start_matches('=').trim();
-        let Ok(source) = raw.parse::<RangeAddr>() else {
-            return Outcome::failed(t!("Enter a valid list or cell range"));
-        };
-        ValidationKind::Range { source }
-    } else {
-        let items: Vec<String> = items_text
-            .split(',')
-            .map(|s| s.trim().to_owned())
-            .filter(|s| !s.is_empty())
-            .collect();
-        if items.is_empty() {
-            return Outcome::failed(t!("Enter at least one list item"));
+    let validation_kind = match kind {
+        "integer" | "decimal" => {
+            let min = match parse_bound(p, "min") {
+                Ok(v) => v,
+                Err(o) => return o,
+            };
+            let max = match parse_bound(p, "max") {
+                Ok(v) => v,
+                Err(o) => return o,
+            };
+            if kind == "integer" {
+                ValidationKind::Integer { min, max }
+            } else {
+                ValidationKind::Decimal { min, max }
+            }
         }
-        ValidationKind::List { items }
+        "date" => {
+            let min = match parse_bound(p, "min") {
+                Ok(v) => v,
+                Err(o) => return o,
+            };
+            let max = match parse_bound(p, "max") {
+                Ok(v) => v,
+                Err(o) => return o,
+            };
+            ValidationKind::Date { min, max }
+        }
+        "time" => {
+            let min = match parse_bound(p, "min") {
+                Ok(v) => v,
+                Err(o) => return o,
+            };
+            let max = match parse_bound(p, "max") {
+                Ok(v) => v,
+                Err(o) => return o,
+            };
+            ValidationKind::Time { min, max }
+        }
+        "length" => {
+            let min = match parse_length_bound(p, "min") {
+                Ok(v) => v,
+                Err(o) => return o,
+            };
+            let max = match parse_length_bound(p, "max") {
+                Ok(v) => v,
+                Err(o) => return o,
+            };
+            ValidationKind::Length { min, max }
+        }
+        "custom" => {
+            let formula = p
+                .text("formula")
+                .map(|v| v.value().trim().to_owned())
+                .unwrap_or_default();
+            if formula.is_empty() {
+                return Outcome::failed(t!("Enter a formula for the custom rule"));
+            }
+            ValidationKind::Custom { formula }
+        }
+        _ if items_text.starts_with('=') => {
+            let raw = items_text.trim_start_matches('=').trim();
+            let Ok(source) = raw.parse::<RangeAddr>() else {
+                return Outcome::failed(t!("Enter a valid list or cell range"));
+            };
+            ValidationKind::Range { source }
+        }
+        _ => {
+            let items: Vec<String> = items_text
+                .split(',')
+                .map(|s| s.trim().to_owned())
+                .filter(|s| !s.is_empty())
+                .collect();
+            if items.is_empty() {
+                return Outcome::failed(t!("Enter at least one list item"));
+            }
+            ValidationKind::List { items }
+        }
     };
 
     sheet

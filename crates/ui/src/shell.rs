@@ -1086,6 +1086,14 @@ impl Shell {
                         {
                             self.invoke_control("assist.connect");
                         }
+                        // Keep Tab for the assistant while a description is being written.
+                        // egui's focus system claims Tab before any widget sees it unless the
+                        // focused widget's event filter asks for it, so without this the
+                        // "press Tab for an AI suggestion" the hint promises would only ever
+                        // move focus to the next control -- the key never reaches the handler
+                        // below. Only claimed while the draft is a formula, so Tab still
+                        // navigates away from a plain value, as it does everywhere else.
+                        let wants_tab = self.editor.draft.trim_start().starts_with('=');
                         let response = ui.add_sized(
                             [ui.available_width(), 28.0],
                             egui::TextEdit::singleline(&mut self.editor.draft)
@@ -1093,15 +1101,24 @@ impl Shell {
                                     &self.catalogue,
                                     "Enter a value or formula; type = and a description, then Tab for an AI suggestion"
                                 ))
+                                .event_filter(egui::EventFilter {
+                                    tab: wants_tab,
+                                    horizontal_arrows: true,
+                                    vertical_arrows: true,
+                                    escape: false,
+                                })
                                 .id(Id::unique(editor::BAR_ID)),
                         );
                         response.widget_info(|| {
-                            egui::WidgetInfo::text_edit(
-                                true,
-                                "",
-                                &self.editor.draft,
-                                self.catalogue.translate(bindings::label("cell.set")),
-                            )
+                            // `text_edit`'s fourth argument is the *hint*, which assistive
+                            // technology reads as a placeholder, not as the field's name. Set
+                            // `label` as well, or the formula bar exposes no accessible name at
+                            // all -- which the shell's own accessibility rule forbids.
+                            let name = self.catalogue.translate(bindings::label("cell.set"));
+                            egui::WidgetInfo {
+                                label: Some(name.to_owned()),
+                                ..egui::WidgetInfo::text_edit(true, "", &self.editor.draft, name)
+                            }
                         });
                         if self.editor.request_focus && self.editor.surface == Some(Surface::Bar) {
                             response.request_focus();

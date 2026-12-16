@@ -418,3 +418,52 @@ fn reaches_sheet_tab_colour() {
     apply(&mut h);
     assert_eq!(workbook(&h).sheets()[0].tab_colour, Some([8, 119, 77]));
 }
+
+/// The same Tab trigger, but from the formula bar rather than the in-cell editor -- the surface
+/// the formula bar's own hint text tells people to use ("gõ = kèm mô tả rồi nhấn Tab").
+#[test]
+fn reaches_assist_formula_draft_from_the_formula_bar() {
+    use vietcell_engine::assist_hook::{DraftError, DraftRequest, FormulaDraftHook};
+
+    #[derive(Debug)]
+    struct Fixed;
+    impl FormulaDraftHook for Fixed {
+        fn draft(&self, _request: &DraftRequest) -> Result<String, DraftError> {
+            Ok("=SUM(A1:A2)".to_owned())
+        }
+    }
+
+    let shell = shell_with_assist_hook(std::sync::Arc::new(Fixed));
+    let mut h = crate::support::harness_over(shell);
+
+    h.get_by_role_and_label(egui::Role::TextInput, "Nội dung ô")
+        .click();
+    h.run();
+    h.get_by_role_and_label(egui::Role::TextInput, "Nội dung ô")
+        .type_text("=tổng A1 và A2");
+    h.run();
+    h.key_press(egui::Key::Tab);
+    h.run();
+
+    assert!(
+        h.query_by_label("Gửi").is_some(),
+        "Tab in the formula bar must reach the assistant, the same as Tab in a cell",
+    );
+}
+
+/// Tab still navigates away from the formula bar when the draft is a plain value, not a
+/// formula -- the assistant only claims the key while there is a description to send.
+#[test]
+fn tab_still_leaves_the_formula_bar_when_the_draft_is_not_a_formula() {
+    let mut h = harness();
+    h.get_by_role(egui::Role::TextInput).click();
+    h.run();
+    h.get_by_role(egui::Role::TextInput).type_text("123");
+    h.run();
+    h.key_press(egui::Key::Tab);
+    h.run();
+    assert!(
+        h.query_by_label("Gửi").is_none(),
+        "a plain value has no description to draft from, so Tab must not reach the assistant",
+    );
+}

@@ -9,7 +9,7 @@ use crate::{
     sheet_tabs, theme,
 };
 use egui::{Id, Key, RichText};
-use vietcell_core::addr::CellAddr;
+use vietcell_core::addr::{CellAddr, MAX_COLUMN, MAX_ROW, RangeAddr};
 use vietcell_core::value::Value;
 use vietcell_engine::{
     Session,
@@ -265,6 +265,20 @@ impl Shell {
         self.editor.surface = None;
         self.editor.request_focus = false;
         self.editor.reset_pointing();
+    }
+    /// The selection's single area, if it spans every row of some columns or every column of
+    /// some rows -- the only shapes Ctrl+Plus/Ctrl+Minus can unambiguously insert or delete
+    /// whole rows or columns for, without the dialog Excel shows for any other selection shape.
+    fn whole_row_or_column_selection(&self) -> Option<RangeAddr> {
+        let doc = self.session.active_document()?;
+        let selection = doc.selection();
+        let area = match selection.areas.as_slice() {
+            [area] => *area,
+            _ => return None,
+        };
+        let is_full_row = area.left_column() == 1 && area.right_column() == MAX_COLUMN;
+        let is_full_col = area.top_row() == 1 && area.bottom_row() == MAX_ROW;
+        (is_full_row || is_full_col).then_some(area)
     }
     fn execute(&mut self, id: &str, params: ParamValues) -> bool {
         let recordable = self.macro_recording
@@ -767,6 +781,59 @@ impl Shell {
                     }
                     if modifiers.command && modifiers.shift && key == Key::L {
                         self.invoke_control("data.filter");
+                        continue;
+                    }
+                    if modifiers.command && matches!(key, Key::Num9 | Key::Num0) {
+                        let visibility = if modifiers.shift { "visible" } else { "hidden" };
+                        let command = if key == Key::Num9 {
+                            "row.format"
+                        } else {
+                            "column.format"
+                        };
+                        if self.commit() {
+                            self.execute(
+                                command,
+                                ParamValues::new()
+                                    .with("visibility", ParamValue::Choice(visibility.to_owned())),
+                            );
+                        }
+                        continue;
+                    }
+                    if modifiers.command && matches!(key, Key::Plus | Key::Equals | Key::Minus) {
+                        let inserting = key != Key::Minus;
+                        if let Some(area) = self.whole_row_or_column_selection() {
+                            let is_row =
+                                area.left_column() == 1 && area.right_column() == MAX_COLUMN;
+                            let (command, at, count) = if is_row {
+                                (
+                                    if inserting {
+                                        "row.insert"
+                                    } else {
+                                        "row.delete"
+                                    },
+                                    area.top_row(),
+                                    area.bottom_row() - area.top_row() + 1,
+                                )
+                            } else {
+                                (
+                                    if inserting {
+                                        "column.insert"
+                                    } else {
+                                        "column.delete"
+                                    },
+                                    area.left_column(),
+                                    area.right_column() - area.left_column() + 1,
+                                )
+                            };
+                            if self.commit() {
+                                self.execute(
+                                    command,
+                                    ParamValues::new()
+                                        .with("at", ParamValue::Text(at.to_string()))
+                                        .with("count", ParamValue::Text(count.to_string())),
+                                );
+                            }
+                        }
                         continue;
                     }
                     if key == Key::Space && !modifiers.any() {

@@ -512,8 +512,8 @@ pub fn table_cell_style(table: &Table, addr: CellAddr, cell_style: &Style) -> St
             .row()
             .saturating_sub(table.range.top_row() + u32::from(table.header_row));
         let data_col_offset = addr.column().saturating_sub(table.range.left_column());
-        let row_band = table.style.show_row_stripes && data_row_offset % 2 == 0;
-        let col_band = table.style.show_column_stripes && data_col_offset % 2 == 0;
+        let row_band = table.style.show_row_stripes && data_row_offset.is_multiple_of(2);
+        let col_band = table.style.show_column_stripes && data_col_offset.is_multiple_of(2);
         let banded = row_band || col_band;
         let band_fill = if banded {
             let tint = match tier {

@@ -678,6 +678,7 @@ impl Accumulator {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn compute_pivot_grid(
     source_sheet: &Sheet,
     source_range: RangeAddr,
@@ -1217,8 +1218,10 @@ fn write_grid(sheet: &mut Sheet, dest: CellAddr, grid: &[Vec<Value>]) -> Result<
                 dest.column().saturating_add(c_off as u32),
             )
             .map_err(|e| Outcome::failed(e.to_string()))?;
-            let mut cell = Cell::default();
-            cell.content = CellContent::Value(val.clone());
+            let cell = Cell {
+                content: CellContent::Value(val.clone()),
+                ..Cell::default()
+            };
             sheet
                 .cells
                 .set(addr, cell)

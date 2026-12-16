@@ -115,6 +115,7 @@ fn normalize_chip_kind(raw: &str) -> Option<&'static str> {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn insert_object(
     w: &mut dyn Workspace,
     prefix: &str,

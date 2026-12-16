@@ -1523,14 +1523,15 @@ pub fn register(registry: &mut Registry) -> Result<(), RegistryError> {
         ParamSpec::optional("input", ParamKind::Text, "Input value", ""),
     ];
 
-    let specs: [(
+    type Entry = (
         &'static str,
         &'static str,
         &'static [ParamSpec],
         spec::EnablementFn,
         Undo,
         spec::RunFn,
-    ); 16] = [
+    );
+    let specs: [Entry; 16] = [
         (
             "formulas.tracePrecedents",
             "Trace precedents",

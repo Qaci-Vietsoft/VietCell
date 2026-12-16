@@ -361,6 +361,8 @@ fn column_insert(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     // Shift axis metadata.
     sheet.lines.cols.shift_insert(start_col, count);
 
+    super::row_tools::adjust_structural_ranges_for_col_insert(sheet, start_col, count);
+
     // Build column permutation for annotations.
     let affected: Vec<u32> = sheet
         .notes
@@ -450,6 +452,8 @@ fn column_delete(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
 
     // Shift axis metadata.
     sheet.lines.cols.shift_delete(start_col, count);
+
+    super::row_tools::adjust_structural_ranges_for_col_delete(sheet, start_col, count);
 
     // Build column permutation for annotations: deleted range dropped, rest shifted down.
     let first_kept = end_col.saturating_add(1);

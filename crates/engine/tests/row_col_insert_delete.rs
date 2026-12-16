@@ -433,3 +433,97 @@ fn deleting_a_row_through_a_cf_rules_middle_shrinks_it() {
         "the conditional formatting rule must shrink by the deleted row",
     );
 }
+
+// ---------------------------------------------------------------------------
+// The column-side counterpart: a table's range and a CF rule's ranges must track a column
+// insert/delete exactly as they already track a row insert/delete.
+// ---------------------------------------------------------------------------
+
+#[test]
+fn inserting_a_column_through_a_tables_middle_grows_it() {
+    let mut s = session();
+    put(&mut s, "A1", "Tên");
+    put(&mut s, "B1", "Tuổi");
+    put(&mut s, "C1", "Email");
+    make_table(&mut s, "A1:C1");
+    col_insert(&mut s, "B", 1);
+    assert_eq!(table_range(&s), "A1:D1", "the table must grow by the inserted column");
+}
+
+#[test]
+fn inserting_a_column_entirely_left_of_a_table_shifts_it_without_growing() {
+    let mut s = session();
+    put(&mut s, "A1", "Tên");
+    put(&mut s, "B1", "Tuổi");
+    make_table(&mut s, "A1:B1");
+    col_insert(&mut s, "A", 1);
+    assert_eq!(
+        table_range(&s),
+        "B1:C1",
+        "a column inserted left of the table shifts it right, not growing it",
+    );
+}
+
+#[test]
+fn inserting_a_column_right_of_a_table_leaves_it_unchanged() {
+    let mut s = session();
+    put(&mut s, "A1", "Tên");
+    put(&mut s, "B1", "Tuổi");
+    make_table(&mut s, "A1:B1");
+    col_insert(&mut s, "E", 1);
+    assert_eq!(table_range(&s), "A1:B1", "a column inserted well to the right must not touch it");
+}
+
+#[test]
+fn deleting_a_column_through_a_tables_middle_shrinks_it() {
+    let mut s = session();
+    put(&mut s, "A1", "Tên");
+    put(&mut s, "B1", "Tuổi");
+    put(&mut s, "C1", "Email");
+    put(&mut s, "D1", "SĐT");
+    make_table(&mut s, "A1:D1");
+    col_delete(&mut s, "C", 1);
+    assert_eq!(table_range(&s), "A1:C1", "the table must shrink by the deleted column");
+}
+
+#[test]
+fn deleting_a_column_entirely_left_of_a_table_shifts_it_left() {
+    let mut s = session();
+    put(&mut s, "A1", "pad");
+    put(&mut s, "B1", "Tên");
+    put(&mut s, "C1", "Tuổi");
+    make_table(&mut s, "B1:C1");
+    col_delete(&mut s, "A", 1);
+    assert_eq!(table_range(&s), "A1:B1", "the table shifts left by the deleted column");
+}
+
+#[test]
+fn inserting_a_column_through_a_cf_rules_middle_grows_it() {
+    let mut s = session();
+    put(&mut s, "A1", "10");
+    put(&mut s, "B1", "20");
+    put(&mut s, "C1", "30");
+    make_cf_rule(&mut s, "A1:C1");
+    col_insert(&mut s, "B", 1);
+    assert_eq!(
+        cf_rule_range(&s),
+        "A1:D1",
+        "the conditional formatting rule must grow by the inserted column",
+    );
+}
+
+#[test]
+fn deleting_a_column_through_a_cf_rules_middle_shrinks_it() {
+    let mut s = session();
+    put(&mut s, "A1", "10");
+    put(&mut s, "B1", "20");
+    put(&mut s, "C1", "30");
+    put(&mut s, "D1", "40");
+    make_cf_rule(&mut s, "A1:D1");
+    col_delete(&mut s, "B", 1);
+    assert_eq!(
+        cf_rule_range(&s),
+        "A1:C1",
+        "the conditional formatting rule must shrink by the deleted column",
+    );
+}

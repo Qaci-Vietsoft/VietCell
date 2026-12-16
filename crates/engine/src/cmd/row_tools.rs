@@ -66,6 +66,86 @@ pub(super) fn shift_range_for_row_delete(range: RangeAddr, at: u32, count: u32) 
     Some(RangeAddr::new(first, second))
 }
 
+/// The column counterpart of [`shift_range_for_row_insert`]. Columns `at..at+count` (1-indexed,
+/// `count` columns) are new.
+pub(super) fn shift_range_for_col_insert(range: RangeAddr, at: u32, count: u32) -> RangeAddr {
+    let (left, right) = (range.left_column(), range.right_column());
+    let (new_left, new_right) = if at <= left {
+        (left.saturating_add(count), right.saturating_add(count))
+    } else if at <= right {
+        (left, right.saturating_add(count))
+    } else {
+        (left, right)
+    };
+    let (Ok(first), Ok(second)) = (
+        CellAddr::new(range.top_row(), new_left),
+        CellAddr::new(range.bottom_row(), new_right),
+    ) else {
+        return range;
+    };
+    RangeAddr::new(first, second)
+}
+
+/// The column counterpart of [`shift_range_for_row_delete`]. Columns `at..at+count` (1-indexed)
+/// are being removed.
+pub(super) fn shift_range_for_col_delete(range: RangeAddr, at: u32, count: u32) -> Option<RangeAddr> {
+    let del_end = at.saturating_add(count).saturating_sub(1);
+    let (left, right) = (range.left_column(), range.right_column());
+    let new_left = if left < at {
+        left
+    } else if left > del_end {
+        left.saturating_sub(count)
+    } else {
+        at
+    };
+    let new_right = if right < at {
+        right
+    } else if right > del_end {
+        right.saturating_sub(count)
+    } else {
+        at.saturating_sub(1)
+    };
+    if new_left > new_right || new_right == 0 {
+        return None;
+    }
+    let (Ok(first), Ok(second)) = (
+        CellAddr::new(range.top_row(), new_left),
+        CellAddr::new(range.bottom_row(), new_right),
+    ) else {
+        return None;
+    };
+    Some(RangeAddr::new(first, second))
+}
+
+/// Grow or shift every table's range and every conditional-formatting rule's ranges for a column
+/// insert, the column-side counterpart of [`adjust_structural_ranges_for_row_insert`].
+pub(super) fn adjust_structural_ranges_for_col_insert(sheet: &mut Sheet, at: u32, count: u32) {
+    for table in &mut sheet.tables {
+        table.range = shift_range_for_col_insert(table.range, at, count);
+    }
+    for rule in sheet.cf_rules.iter_mut() {
+        for r in &mut rule.ranges {
+            *r = shift_range_for_col_insert(*r, at, count);
+        }
+    }
+}
+
+/// The column-delete counterpart of [`adjust_structural_ranges_for_col_insert`].
+pub(super) fn adjust_structural_ranges_for_col_delete(sheet: &mut Sheet, at: u32, count: u32) {
+    for table in &mut sheet.tables {
+        if let Some(shifted) = shift_range_for_col_delete(table.range, at, count) {
+            table.range = shifted;
+        }
+    }
+    for rule in sheet.cf_rules.iter_mut() {
+        for r in &mut rule.ranges {
+            if let Some(shifted) = shift_range_for_col_delete(*r, at, count) {
+                *r = shifted;
+            }
+        }
+    }
+}
+
 /// Grow or shift every table's range and every conditional-formatting rule's ranges for a row
 /// insert, the structural-edit coverage a table and a CF rule need exactly like a formula
 /// reference does.

@@ -501,6 +501,18 @@ fn choice_label<'a>(cat: &'a Catalogue, command: &str, field: &str, value: &'a s
         ("print.submit", "duplex", "off") => t!(cat, "One-sided"),
         ("print.submit", "duplex", "long") => t!(cat, "Two-sided, long edge"),
         ("print.submit", "duplex", "short") => t!(cat, "Two-sided, short edge"),
+        ("data.validation", "kind", "list") => t!(cat, "List"),
+        ("data.validation", "kind", "any") => t!(cat, "Any value"),
+        ("data.validation", "kind", "clear") => t!(cat, "Clear validation"),
+        ("data.validation", "kind", "integer") => t!(cat, "Whole number"),
+        ("data.validation", "kind", "decimal") => t!(cat, "Decimal"),
+        ("data.validation", "kind", "date") => t!(cat, "Date"),
+        ("data.validation", "kind", "time") => t!(cat, "Time"),
+        ("data.validation", "kind", "length") => t!(cat, "Text length"),
+        ("data.validation", "kind", "custom") => t!(cat, "Custom formula"),
+        ("data.validation", "mode", "stop") => t!(cat, "Stop"),
+        ("data.validation", "mode", "warning") => t!(cat, "Warning"),
+        ("data.validation", "mode", "info") => t!(cat, "Information"),
         _ => value,
     }
 }

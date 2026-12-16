@@ -18,6 +18,28 @@ pub const ERROR_BACKGROUND: Color32 = Color32::from_rgb(254, 242, 242);
 pub const SELECTION_FILL: Color32 = Color32::from_rgb(239, 247, 242);
 pub const GRID_LINE: Color32 = Color32::from_rgb(225, 230, 234);
 pub const NOTE_BACKGROUND: Color32 = Color32::from_rgb(255, 255, 210);
+/// Text and glyphs drawn on a filled `APP_TINT` or `PRIMARY` surface: a table's header row, the
+/// active File tab, a primary button, a filter arrow.
+pub const ON_TINT: Color32 = Color32::WHITE;
+/// Every other row of a banded table.
+pub const TABLE_STRIPE: Color32 = Color32::from_rgb(242, 247, 245);
+/// The tint an image is drawn with. White leaves the picture exactly as stored.
+pub const IMAGE_TINT: Color32 = Color32::WHITE;
+/// Chart series colours after the four semantic ones (`APP_TINT`, `PRIMARY`, `WARNING`, `ERROR`).
+pub const CHART_TEAL: Color32 = Color32::from_rgb(14, 116, 144);
+pub const CHART_VIOLET: Color32 = Color32::from_rgb(124, 58, 237);
+/// Smart chip backgrounds, one per kind of chip; the chip's text is a foreground token.
+pub const CHIP_INDIGO: Color32 = Color32::from_rgb(238, 242, 255);
+pub const CHIP_GREEN: Color32 = Color32::from_rgb(236, 253, 245);
+pub const CHIP_ORANGE: Color32 = Color32::from_rgb(255, 247, 237);
+pub const CHIP_TEAL: Color32 = Color32::from_rgb(240, 253, 250);
+/// A drawn shape's fill: `APP_TINT` at low opacity, so cells under the shape stay readable.
+pub const SHAPE_FILL: Color32 = Color32::from_rgba_unmultiplied_const(8, 119, 77, 36);
+/// A colour the user picked -- a fill, a font colour, a swatch they chose. Data, not a design
+/// colour, so it is never relied on for the interface's own text contrast.
+pub fn user_colour(r: u8, g: u8, b: u8) -> Color32 {
+    Color32::from_rgb(r, g, b)
+}
 /// Glyph coverage is an alpha mask, tinted by the text colour when painted.
 pub fn glyph_coverage(opaque: bool) -> Color32 {
     if opaque {
@@ -31,10 +53,16 @@ pub const HEADER_HEIGHT: f32 = 26.0;
 
 /// Workbook colours are user data. They are not used for required interface text contrast.
 pub fn tab_colour([r, g, b]: [u8; 3]) -> Color32 {
-    Color32::from_rgb(r, g, b)
+    user_colour(r, g, b)
 }
 
 pub fn install(ctx: &egui::Context) {
+    // Pin the light theme. egui follows the operating system's theme by default and keeps a
+    // separate style per theme, and both `set_visuals` and `global_style_mut` below change only
+    // the style active right now -- so on Windows in dark mode the other, untouched dark style
+    // (light text) would be drawn over this module's white surfaces and the text would all but
+    // vanish. Every token here is designed for a light ground.
+    ctx.set_theme(egui::Theme::Light);
     ctx.set_visuals(Visuals::light());
     ctx.global_style_mut(|style| {
         style.visuals.override_text_color = Some(TEXT);
@@ -74,14 +102,26 @@ pub const FOREGROUNDS: [(&str, Color32); 7] = [
     ("SUCCESS", SUCCESS),
 ];
 
+/// Text on a filled surface, checked pair by pair: these are not legible on the light grounds
+/// above, and are never drawn there.
+pub const ON_FILLED: [(&str, Color32, Color32); 2] = [
+    ("ON_TINT on APP_TINT", ON_TINT, APP_TINT),
+    ("ON_TINT on PRIMARY", ON_TINT, PRIMARY),
+];
+
 /// Every colour a foreground is drawn on.
-pub const BACKGROUNDS: [(&str, Color32); 6] = [
+pub const BACKGROUNDS: [(&str, Color32); 11] = [
     ("BACKGROUND", BACKGROUND),
     ("CARD", CARD),
     ("MUTED", MUTED),
     ("SELECTION_FILL", SELECTION_FILL),
     ("NOTE_BACKGROUND", NOTE_BACKGROUND),
     ("ERROR_BACKGROUND", ERROR_BACKGROUND),
+    ("TABLE_STRIPE", TABLE_STRIPE),
+    ("CHIP_INDIGO", CHIP_INDIGO),
+    ("CHIP_GREEN", CHIP_GREEN),
+    ("CHIP_ORANGE", CHIP_ORANGE),
+    ("CHIP_TEAL", CHIP_TEAL),
 ];
 
 /// Relative luminance, as WCAG 2.1 defines it.
@@ -116,13 +156,27 @@ mod tests {
     /// Colour constants that are neither a foreground nor a background, with the reason. A
     /// constant absent from here and from the two lists fails
     /// `every_colour_token_is_covered_by_a_contrast_check`.
-    const NOT_A_TEXT_PAIR: [&str; 2] = [
+    const NOT_A_TEXT_PAIR: [&str; 6] = [
         // A 1px divider between blocks, not an input boundary and never a glyph. The shared
         // design system records it at 1.32:1 against the card and says so; relying on it for a
         // control boundary is what the note there warns against.
         "BORDER",
         "GRID_LINE",
+        // A tint multiplied into a picture, never text.
+        "IMAGE_TINT",
+        // Chart series and shape fills: areas and lines, never text.
+        "CHART_TEAL",
+        "CHART_VIOLET",
+        "SHAPE_FILL",
     ];
+
+    #[test]
+    fn text_on_a_filled_surface_is_legible() {
+        for (name, fg, bg) in ON_FILLED {
+            let ratio = contrast(fg, bg);
+            assert!(ratio >= 4.5, "{name} is {ratio:.2}:1, below 4.5:1");
+        }
+    }
 
     #[test]
     fn the_contrast_formula_matches_its_two_fixed_points() {
@@ -160,7 +214,36 @@ mod tests {
                 checked += 1;
             }
         }
-        assert_eq!(checked, 42, "every pair of the two lists was checked");
+        assert_eq!(
+            checked,
+            FOREGROUNDS.len() * BACKGROUNDS.len(),
+            "every pair of the two lists was checked"
+        );
+    }
+
+    /// On a machine whose operating system is in dark mode, the interface must still draw this
+    /// module's dark text, not egui's own dark-theme light text over the light surfaces.
+    #[test]
+    fn a_dark_operating_system_theme_does_not_wash_out_the_text() {
+        let ctx = egui::Context::default();
+        // The operating system reports its theme with every frame's input, as here.
+        let input = egui::RawInput {
+            system_theme: Some(egui::Theme::Dark),
+            ..Default::default()
+        };
+        for _ in 0..2 {
+            // Two frames: the first installs, the second is drawn under whatever theme stuck.
+            let mut output = ctx.run_ui(input.clone(), |ui| install(ui.ctx()));
+            output.textures_delta.clear();
+        }
+        assert_eq!(ctx.theme(), egui::Theme::Light, "the light theme is pinned");
+        let style = ctx.global_style();
+        assert_eq!(style.visuals.override_text_color, Some(TEXT));
+        assert_eq!(style.visuals.window_fill, CARD);
+        assert!(
+            contrast(TEXT, CARD) >= 4.5,
+            "the pinned text colour stays legible on the pinned surface"
+        );
     }
 
     #[test]
@@ -184,6 +267,9 @@ mod tests {
                 !FOREGROUNDS.iter().any(|(listed, _)| listed == *name)
                     && !BACKGROUNDS.iter().any(|(listed, _)| listed == *name)
                     && !NOT_A_TEXT_PAIR.contains(name)
+                    && !ON_FILLED
+                        .iter()
+                        .any(|(pair, _, _)| pair.starts_with(&format!("{name} ")))
             })
             .collect();
         assert!(

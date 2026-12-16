@@ -360,7 +360,7 @@ fn apply_tint(rgb: [u8; 3], tint: f64) -> [u8; 3] {
 
 fn paint_swatch(ui: &mut Ui, rgb: [u8; 3], t: &Tokens) -> bool {
     let [r, g, b] = rgb;
-    let color = Color32::from_rgb(r, g, b);
+    let color = crate::theme::user_colour(r, g, b);
     let (rect, resp) = ui.allocate_exact_size(vec2(16.0, 14.0), Sense::click());
     ui.painter().rect_filled(rect, 1.0, color);
     ui.painter()

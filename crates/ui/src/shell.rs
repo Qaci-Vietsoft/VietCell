@@ -66,6 +66,18 @@ impl Shell {
         shell.assist_consent = consent;
         Ok(shell)
     }
+    /// Like [`Shell::from_session`], but also wires the real assistant hooks onto `session`
+    /// first -- for an app that needs a customized session (a print service, a recovery store, a
+    /// startup file) and still wants the AI assistant to actually work, which neither
+    /// [`Shell::new`] (builds its own bare session, no way to inject customizations) nor plain
+    /// [`Shell::from_session`] (deliberately skips assistant wiring, so tests can install a
+    /// fixture hook instead) can do alone.
+    pub fn from_session_with_assistant(session: Session, catalogue: Catalogue) -> Self {
+        let (session, consent) = crate::assist::wire_real_hook(session);
+        let mut shell = Self::from_session(session, catalogue);
+        shell.assist_consent = consent;
+        shell
+    }
     pub fn from_session(session: Session, catalogue: Catalogue) -> Self {
         let mut shell = Self {
             recovery: crate::recovery::State::default(),
@@ -1803,6 +1815,47 @@ fn state(session: &Session) -> State {
             can_redo: d.history().can_redo(),
             selected_cells: d.selection().selected_cells(),
         })
+}
+
+#[cfg(test)]
+mod assistant_wiring_tests {
+    use super::*;
+    use crate::Shell;
+    use vietcell_engine::{Session, cmd};
+
+    /// `apps/vietcell`'s real entry point must produce a shell whose assistant actually works
+    /// end to end once connected -- not just a shell that compiles. Before
+    /// `Shell::from_session_with_assistant` existed, the app called plain `Shell::from_session`,
+    /// which deliberately never wires a hook (so tests can install a fixture instead), so the
+    /// real app's assistant was permanently unconfigured regardless of what the user connected.
+    #[test]
+    fn from_session_with_assistant_makes_connect_available() {
+        let mut session = Session::new(cmd::workbook::registry().unwrap()).unwrap();
+        session.execute("file.new", ParamValues::new());
+        let shell = Shell::from_session_with_assistant(
+            session,
+            vietcell_i18n::Catalogue::vietnamese().unwrap(),
+        );
+        assert!(
+            shell.session().has_assist_connect_hook(),
+            "the real connect hook must be wired in, or `assist.connect` can never succeed"
+        );
+        assert!(
+            shell.session().has_assist_hook(),
+            "the real formula-draft hook must be wired in"
+        );
+    }
+
+    /// The opposite case stays true: a plain `from_session` -- what every other test in this
+    /// file uses -- still wires nothing, so a test's fixture hook is never silently overridden.
+    #[test]
+    fn plain_from_session_wires_no_assistant_hook() {
+        let mut session = Session::new(cmd::workbook::registry().unwrap()).unwrap();
+        session.execute("file.new", ParamValues::new());
+        let shell = Shell::from_session(session, vietcell_i18n::Catalogue::vietnamese().unwrap());
+        assert!(!shell.session().has_assist_connect_hook());
+        assert!(!shell.session().has_assist_hook());
+    }
 }
 
 #[cfg(test)]

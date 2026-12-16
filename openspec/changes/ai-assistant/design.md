@@ -92,6 +92,54 @@ composition test covers the overlap case.
 headers, nearby shapes and the target cell — never a sheet scan. On a fifty-thousand-row sheet the
 payload is the same size as on a fifty-row one.
 
+### A formula draft is requested by an explicit key, never by ambient typing
+
+Typing `=` followed by a natural-language description sends nothing by itself. A dedicated key —
+Tab, not Enter — asks for a draft. Enter keeps its existing meaning: commit whatever is in the
+formula bar through the ordinary cell-entry command, exactly as `editor.rs` already does. This
+keeps the two actions — "finish typing" and "ask the assistant" — on different keys, so a person
+who merely pauses mid-formula, or presses Enter out of habit, never triggers a request.
+
+This is what makes the no-request-on-fresh-install guarantee (task 1.3) compatible with an
+autocomplete-shaped feature at all: the trigger is the one and only place a request can originate
+from typing, and it is a deliberate keystroke distinct from every other one the formula bar
+already binds.
+
+*Why not debounce on keystrokes, the way Colab's inline completion does:* a debounce still sends
+without an explicit action, which is exactly what the off-by-default and consent requirements
+forbid. A dedicated key is one frame simpler to specify, to test, and to explain to the user than
+"a pause of N milliseconds," and it composes cleanly with per-category consent: the disclosure is
+shown on the first Tab press of a session, not on the first keystroke.
+
+### The provider is connected through a guided key wizard, not a sign-in
+
+Enabling the assistant is one button, labelled "Connect" (Kết nối), but it cannot be a sign-in the
+way Microsoft's own Copilot is: Microsoft is the provider and bills the account; VietCell is not,
+and neither Anthropic nor OpenAI offers a public OAuth flow that hands a third-party desktop app
+an API credential. There is no button that skips creating a key, because someone has to be billed
+for inference and that someone is the user, through their own provider account.
+
+So "Connect" is a three-step wizard, not a settings form: choose a provider from a short list;
+the button opens that provider's key-creation page in the user's browser and waits; pasting the
+key into the one field it asks for immediately sends a single minimal request to validate it
+before anything is saved, and reports success or failure in Vietnamese, naming the failure kind
+rather than a generic error. Only on success is the credential written to the platform store and
+the assistant enabled. A person who has never heard the term "API key" still only takes three
+actions: click, paste, done.
+
+This keeps the honesty rule the rest of the change already states — the user confirms before
+anything is sent — while removing every screen that assumes the reader knows what a provider,
+an endpoint or a credential is. The provider abstraction `config.rs` already has (`Provider`,
+`default_endpoint`, `default_model`) is what lets the wizard stay provider-agnostic: adding a
+hosted VietCell-account option later is a new `Provider` variant and a different wizard step,
+not a rewrite of the connect flow.
+
+*Alternative considered:* a traditional settings page with provider dropdown, endpoint field,
+model field and key field, all visible at once. Rejected as the default surface — it is correct
+and should still exist for anyone who wants it (a fixed endpoint, a self-hosted gateway, a
+non-default model), but it is not what a "person who doesn't know what an API key is" can act on
+unassisted, which is this feature's stated audience.
+
 ### Consent is per data category, not a one-time switch
 
 Enabling the assistant is one action; agreeing to send *cell values* rather than only *headers and
@@ -179,6 +227,10 @@ validate; then data assistance. The injection corpus lands with payload composit
 
 - Which providers to support first, and whether a provider interface is abstracted from the start.
   Deferrable: the spec requires one documented request shape and a configured provider, not a
-  particular one.
+  particular one. Resolved in part: OpenAI-compatible and Anthropic are both configured in
+  `config.rs`; the connect wizard works for either.
+- Whether a hosted VietCell-account option (no key at all, billed through VietCell) is ever
+  offered. Out of scope for this change — the connect wizard's job is to make a bring-your-own-key
+  flow as easy as a sign-in, not to become one.
 - Whether the request log persists across sessions. Deferrable: the spec requires the session's
   payloads to be inspectable; persistence would be additive and raises its own retention question.

@@ -46,6 +46,36 @@ networking crate, and the layer check SHALL fail on any such dependency.
 - **WHEN** the workspace is built without the assistant crate
 - **THEN** every other crate builds and every non-assistant feature works
 
+### Requirement: Enabling is a guided connect wizard, validated before it takes effect
+
+The assistant SHALL be enabled through a single guided flow rather than a settings form requiring
+prior knowledge of providers, endpoints or credentials. A pasted credential SHALL be validated
+before the assistant is marked enabled or the credential is stored.
+
+#### Scenario: The flow needs no prior knowledge of providers or keys
+
+- **WHEN** the user opens the connect wizard
+- **THEN** it offers a provider choice, a browser deep-link to that provider's key-creation page,
+  and a single field to paste the credential into — no endpoint, model or other field is required
+
+#### Scenario: A valid key completes the connect flow
+
+- **WHEN** the user chooses a provider, opens its key page, and pastes a working credential
+- **THEN** a single validating request succeeds, the credential is stored in the platform
+  credential store, and the assistant becomes enabled
+
+#### Scenario: An invalid key is rejected without enabling anything
+
+- **WHEN** the pasted credential fails the validating request
+- **THEN** the wizard reports the failure naming its kind, the assistant remains disabled, and no
+  credential is stored
+
+#### Scenario: A settings form remains available for direct configuration
+
+- **WHEN** a user who already knows the provider, endpoint and model wants to set them directly
+- **THEN** a non-wizard settings surface accepts them without going through the connect flow,
+  subject to the same validation before the assistant is enabled
+
 ### Requirement: The user is told what will be sent, before it is sent
 
 Before the first request of a session, and whenever the data a task would send changes category,

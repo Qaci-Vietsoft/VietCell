@@ -52,6 +52,16 @@
 - [ ] 2.6 Implement credential storage in the platform store with a documented fallback in
   `crates/assist/src/credential.rs`; verify a saved workbook contains no credential and that the
   fallback location is documented.
+- [ ] 2.6a Implement credential validation — one minimal request against the configured provider
+  — in `crates/assist/src/validate.rs`, called before a credential is stored or the assistant is
+  marked enabled; verify a working credential enables the assistant and stores it, a rejected one
+  does neither and names the failure kind, and validation reuses the same failure-kind taxonomy as
+  task 2.9 rather than inventing a seventh.
+- [ ] 2.11 Implement the guided connect wizard in `crates/ui/src/assist/connect.rs`: a provider
+  picker, a browser deep-link to that provider's key-creation page, and a single paste field that
+  calls 2.6a before enabling; verify the wizard never marks the assistant enabled on a failed
+  validation, and that a settings surface for direct provider/endpoint/model entry remains
+  reachable for a user who does not want the wizard.
 - [ ] 2.7 Implement the no-retention request option and the honest disclosure wording in
   `crates/assist/src/retention.rs`; verify the composed request carries the provider's no-retention
   option where one exists, and that the disclosure states what VietCell cannot enforce.
@@ -85,6 +95,11 @@
   shown in the vi-VN dialect while the accepted formula stores the interchange form, the ranges it
   references are outlined on the sheet, and a result preview is labelled as computed from an
   unaccepted suggestion.
+- [ ] 3.4a Implement the explicit draft trigger in `crates/ui/src/editor.rs` — Tab requests a
+  draft for formula-bar text starting with `=` followed by a non-formula description, Enter keeps
+  committing exactly as task 4.5 of `runnable-shell-and-feature-reachability` already built it;
+  verify no request is made for any keystroke before Tab, exactly one request is made per Tab
+  press, and committing a real formula with Enter is unaffected.
 - [ ] 3.5 Implement structural unverified labelling as a field on the result type in
   `crates/assist/src/outcome.rs`; verify the interface, the command line, the structured output and
   the agent interface all carry it, and that a model-reported confidence is not displayed as a

@@ -35,6 +35,33 @@ undoable as that command.
 - **WHEN** an automation client requests a draft
 - **THEN** it receives the formula text and must issue a separate cell-entry command to apply it
 
+### Requirement: Drafting is requested by an explicit key, never by ambient typing
+
+Typing `=` followed by a natural-language description in the formula bar SHALL send no request by
+itself. A draft SHALL be requested only when the user presses a dedicated trigger key, distinct
+from the key that commits an ordinary formula entry. No keystroke before that trigger SHALL cause
+an outbound request.
+
+#### Scenario: Typing a description alone sends nothing
+
+- **WHEN** the user types `=` and a Vietnamese description into the formula bar without pressing
+  the trigger key
+- **THEN** no request is made, which the network-observing test from the fresh-install scenario
+  also covers for this surface
+
+#### Scenario: The trigger key requests a draft
+
+- **WHEN** the user presses the trigger key after typing a description
+- **THEN** exactly one request is composed for that description, subject to the same consent and
+  payload rules as every other drafting request
+
+#### Scenario: Committing still works exactly as before
+
+- **WHEN** the formula bar holds text that already parses as a formula and the user presses the
+  ordinary commit key
+- **THEN** the cell-entry command runs as it did before this requirement existed, and no draft
+  request is made
+
 ### Requirement: A draft is validated and reported before it is offered
 
 A drafted formula SHALL be parsed and checked before being shown. A draft that does not parse, that

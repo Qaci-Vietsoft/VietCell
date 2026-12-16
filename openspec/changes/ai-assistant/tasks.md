@@ -34,9 +34,28 @@
   `crates/assist/src/config.rs`, off in a fresh profile; verify assistant controls are disabled with
   the reason exposed, commands return an unsupported outcome naming the disabled state, and a
   workbook, comment, script or agent request cannot enable it.
-- [ ] 2.2 Implement the per-category consent disclosure in
+
+  `config.rs`'s own tests cover "off in a fresh profile" and that enabling/disabling takes effect
+  immediately. "Commands return an unsupported outcome naming the disabled state" is demonstrated
+  end to end by `crates/engine/tests/assist_formula.rs::drafting_without_a_configured_assistant_is_
+  unsupported_not_failed`. "A workbook, comment, script or agent request cannot enable it" holds
+  structurally -- no command in the engine's registry reaches `vietcell_assist::Config` at all,
+  since the engine never depends on `vietcell-assist` (see `crates/engine/src/assist_hook.rs`) --
+  but that absence is not asserted by a dedicated test, so the box stays unchecked.
+- [x] 2.2 Implement the per-category consent disclosure in
   `crates/assist/src/consent.rs`; verify the first request discloses provider and payload and sends
   nothing until confirmed, declining cancels the task, and widening the data category asks again.
+
+  `Consent` is a pure per-category state machine (`needs_disclosure`/`confirm`/`decline`), one
+  category (`DataCategory::Structure`) today, shaped so a wider category added later needs no
+  reshaping -- each category's confirmed bit is independent, which is the mechanism "a wider
+  payload asks again" relies on. The disclosure dialog itself and the cancel-the-task behaviour
+  live above this module, in `crates/ui/src/assist/draft.rs` (`show_disclosure`) and the Tab-
+  trigger wiring in `crates/ui/src/shell.rs` (`request_draft`/the `assist-consent-disclosure`
+  handling in `show`): the first Tab of a session shows the disclosure and sends nothing until
+  confirmed, and declining reports the task as cancelled without ever calling
+  `assist.formula.draft`. `crates/ui/src/assist/hook.rs`'s `AppFormulaDraftHook` also checks
+  consent defensively before ever reaching the provider.
 - [ ] 2.3 Implement the assistant exclusion stored in the workbook in
   `crates/model/src/assist_exclude.rs`; verify an excluded range never appears in a payload, a task
   needing only excluded content is refused naming the exclusion, a partial overlap omits the
@@ -57,11 +76,28 @@
   marked enabled; verify a working credential enables the assistant and stores it, a rejected one
   does neither and names the failure kind, and validation reuses the same failure-kind taxonomy as
   task 2.9 rather than inventing a seventh.
+
+  `validate()` exists and is wired into `crates/ui/src/assist/connect.rs::ConnectPanel::
+  try_connect`: a working credential is stored and the assistant is enabled only after it
+  succeeds; a rejected one does neither, and the reason reaches the user. The "reuses the same
+  failure-kind taxonomy as task 2.9" clause cannot yet be met -- task 2.9's six-outcome taxonomy
+  does not exist yet, so `validate()` currently surfaces `crate::provider::Error`'s two kinds
+  (`Request`/`Malformed`) unchanged. Revisit this box when 2.9 lands.
 - [ ] 2.11 Implement the guided connect wizard in `crates/ui/src/assist/connect.rs`: a provider
   picker, a browser deep-link to that provider's key-creation page, and a single paste field that
   calls 2.6a before enabling; verify the wizard never marks the assistant enabled on a failed
   validation, and that a settings surface for direct provider/endpoint/model entry remains
   reachable for a user who does not want the wizard.
+
+  Only partially satisfied. `ConnectPanel` exists and is honest about what it is not: a provider
+  picker, a password-masked paste field, and a "Kết nối" button that calls `validate()` before
+  storing anything -- a failed validation never stores a credential or enables the assistant,
+  which its own unit tests assert. Missing: the browser deep-link to the provider's key-creation
+  page (no step opens one), the three-step guided narrative `design.md` describes, and a direct
+  provider/endpoint/model settings surface for someone who does not want the wizard (`config.rs`
+  has the fields; nothing in `vietcell-ui` exposes them yet). `ConnectPanel` is also not yet wired
+  into `Shell`'s menu or ribbon -- it exists as a usable, tested component, reachable only by a
+  future caller. Tracked here as a follow-up rather than claimed done.
 - [ ] 2.7 Implement the no-retention request option and the honest disclosure wording in
   `crates/assist/src/retention.rs`; verify the composed request carries the provider's no-retention
   option where one exists, and that the disclosure states what VietCell cannot enforce.
@@ -95,15 +131,46 @@
   shown in the vi-VN dialect while the accepted formula stores the interchange form, the ranges it
   references are outlined on the sheet, and a result preview is labelled as computed from an
   unaccepted suggestion.
-- [ ] 3.4a Implement the explicit draft trigger in `crates/ui/src/editor.rs` — Tab requests a
+
+  Partially done. `show_draft` presents the drafted formula labelled "Unverified model output;
+  review before accepting" (translated, `t!`-wrapped, with a vi-VN catalogue entry), with Accept
+  (runs `cell.set` through `Session::execute` -- one ordinary undo step, demonstrated by
+  `crates/ui/tests/it/reachability.rs::reaches_assist_formula_draft`) and Reject (dismisses,
+  changes nothing) actions, both reachable by keyboard-equivalent controls in the accessibility
+  tree. The vi-VN dialect and interchange-form storage both already hold, for free, because
+  acceptance goes through the same `cell.set` path and `display_formula`/`calculation::parse_entry`
+  every other formula entry uses -- nothing new was needed for that half. **Not implemented:**
+  range-outlining on the sheet. It would need the grid's rendering state (`GridState` in
+  `crates/ui/src/grid.rs`) to accept an out-of-band highlight driven from outside its normal
+  selection/drag state, which this slice does not add; stated here rather than silently dropped.
+  A result preview (computing what the draft would evaluate to, before acceptance) is also not
+  built -- the draft popup shows only the formula text, not a computed value.
+- [x] 3.4a Implement the explicit draft trigger in `crates/ui/src/editor.rs` — Tab requests a
   draft for formula-bar text starting with `=` followed by a non-formula description, Enter keeps
   committing exactly as task 4.5 of `runnable-shell-and-feature-reachability` already built it;
   verify no request is made for any keystroke before Tab, exactly one request is made per Tab
   press, and committing a real formula with Enter is unaffected.
-- [ ] 3.5 Implement structural unverified labelling as a field on the result type in
+
+  Wired in both the cell editor (`crates/ui/src/grid.rs`, a new `Action::RequestDraft`) and the
+  formula bar (`crates/ui/src/shell.rs`), both reading the same `Editor::draft` field, mirroring
+  exactly how `Action::Commit`/Enter is already handled rather than inventing a parallel path.
+  `reaches_assist_formula_draft` asserts typing `=<description>` alone sends nothing (checked
+  against the cell's value staying blank) and that Tab reaches the drafting command through the
+  consent gate. Enter's existing behaviour was read, not modified -- the Tab check is a sibling
+  `if`, additive to the existing Enter/Escape checks -- and `reaches_cell_set` (Enter-based,
+  pre-existing, untouched) still passes.
+- [x] 3.5 Implement structural unverified labelling as a field on the result type in
   `crates/assist/src/outcome.rs`; verify the interface, the command line, the structured output and
   the agent interface all carry it, and that a model-reported confidence is not displayed as a
   correctness measure.
+
+  Already held before this slice, by a different mechanism than a dedicated field: `assist_formula
+  .rs` attaches the caveat as a structural `Warning` on `Outcome::DoneWithText`, and
+  `CommandOutcome::format` -- the single presentation contract every client (GUI, CLI, agent)
+  reads through -- surfaces every outcome's warnings uniformly, so there is exactly one place the
+  caveat could go missing for one client but not another. Neither `openai.rs` nor `anthropic.rs`
+  requests or carries a confidence value from the provider, so there is nothing for "not displayed
+  as a correctness measure" to catch yet; nothing in this slice introduced one.
 - [ ] 3.6 Implement formula explanation from the parse tree in
   `crates/assist/src/explain.rs`; verify the explanation names the functions and ranges the formula
   actually contains as asserted against the parse tree, carries the may-be-wrong caveat, never

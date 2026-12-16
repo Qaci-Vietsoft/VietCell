@@ -82,7 +82,11 @@ impl ConnectPanel {
             key_response.request_focus();
             self.focus_key_field = false;
         }
-        if ui.button(t!(cat, "Connect")).clicked() {
+        // Pressing Enter in the field submits too -- the same expectation every password/login
+        // field sets, and one keystroke faster than reaching for the mouse right after pasting.
+        let submitted = ui.button(t!(cat, "Connect")).clicked()
+            || (key_response.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)));
+        if submitted {
             let key = self.key_input.trim().to_owned();
             if key.is_empty() {
                 self.status = Some(Err(
@@ -171,6 +175,48 @@ mod tests {
         assert!(
             focused.get(),
             "clicking the button must move focus to the paste field"
+        );
+    }
+
+    /// Pressing Enter after typing the key submits the same request as clicking "Connect" --
+    /// no need to reach for the mouse right after pasting.
+    #[test]
+    fn enter_in_the_key_field_submits_like_clicking_connect() {
+        use egui_kittest::kittest::Queryable;
+
+        let cat = Catalogue::vietnamese().unwrap();
+        let key_field_name = t!(&cat, "Paste your API key").to_owned();
+        let mut panel = ConnectPanel::default();
+        let requested = std::rc::Rc::new(std::cell::RefCell::new(None));
+        let requested_write = requested.clone();
+        let mut installed = false;
+        let mut harness = egui_kittest::Harness::new_ui(move |ui| {
+            if !installed {
+                crate::fonts::install(ui.ctx());
+                installed = true;
+            }
+            if let Some(result) = panel.show(ui, &cat) {
+                *requested_write.borrow_mut() = Some(result);
+            }
+        });
+        harness.run();
+
+        harness
+            .get_by_role_and_label(egui::Role::TextInput, &key_field_name)
+            .click();
+        harness.run();
+        harness
+            .get_by_role_and_label(egui::Role::TextInput, &key_field_name)
+            .type_text("sk-example");
+        harness.run();
+        harness.key_press(egui::Key::Enter);
+        harness.run();
+
+        let got = requested.borrow_mut().take();
+        assert_eq!(
+            got,
+            Some(("openai", "sk-example".to_owned())),
+            "Enter must submit the typed key for the selected provider"
         );
     }
 

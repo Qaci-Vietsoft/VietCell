@@ -404,6 +404,11 @@ pub const BINDINGS: &[Binding] = &[
         kind: PathKind::Editor,
     },
     Binding {
+        command: "assist.formula.draft",
+        label: t!("Draft formula from description"),
+        kind: PathKind::Editor,
+    },
+    Binding {
         command: "selection.set",
         label: t!("Select cell"),
         kind: PathKind::Grid,

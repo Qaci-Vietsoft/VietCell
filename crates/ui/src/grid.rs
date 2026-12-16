@@ -120,6 +120,10 @@ pub enum Action {
     ResizeRows { range: String, size: f32 },
     Fill { range: RangeAddr, direction: &'static str },
     PointFormula(RangeAddr),
+    /// Tab was pressed in the cell editor while its draft starts with `=`: ask the assistant
+    /// for a formula draft from the rest of the text. Never fired by any keystroke before Tab;
+    /// see `ai-assistant` task 3.4a.
+    RequestDraft,
 }
 
 pub struct View<'a> {
@@ -616,6 +620,14 @@ pub fn draw(
                         }
                         if ui.input(|i| i.key_pressed(egui::Key::Escape)) {
                             action = Some(Action::Cancel);
+                        }
+                        // Tab asks the assistant for a draft; it never commits. Gated on the
+                        // leading `=` here too, so Tab on a plain value (no draft possible)
+                        // does nothing rather than silently eating focus-navigation.
+                        if editor.draft.trim_start().starts_with('=')
+                            && ui.input(|i| i.key_pressed(egui::Key::Tab) && i.modifiers.is_none())
+                        {
+                            action = Some(Action::RequestDraft);
                         }
                     } else {
                         let response = ui.interact(

@@ -169,6 +169,20 @@
   consent gate. Enter's existing behaviour was read, not modified -- the Tab check is a sibling
   `if`, additive to the existing Enter/Escape checks -- and `reaches_cell_set` (Enter-based,
   pre-existing, untouched) still passes.
+- [x] 3.4b Implement the formula bar's description field in `crates/ui/src/shell.rs`: the
+  assistant control opens a field that takes a description with no leading `=`, Enter or the
+  create control requests one draft, Escape or the close control leaves without a request, and a
+  pending request first draws a "creating formula" state. Verify with
+  `reaches_assist_formula_draft_in_description_mode_without_an_equals_sign` (typing sends nothing,
+  Enter asks exactly once with the text as typed, the draft names its target cell, accepting
+  writes it) and `escape_closes_the_description_field_without_sending`.
+
+  Found while building this: Tab after `=` in the formula bar had never reached the assistant
+  (egui moves focus on Tab before the field sees it, so the bar now claims Tab while its text is
+  a formula -- `reaches_assist_formula_draft_from_the_formula_bar`), and Enter in the formula bar
+  had never committed (a single-line field drops focus on Enter before a "focused and Enter"
+  check runs -- `enter_in_the_formula_bar_commits_the_formula`). 3.4a's own test only exercised
+  the in-cell editor, which is why neither showed up there.
 - [x] 3.5 Implement structural unverified labelling as a field on the result type in
   `crates/assist/src/outcome.rs`; verify the interface, the command line, the structured output and
   the agent interface all carry it, and that a model-reported confidence is not displayed as a

@@ -739,12 +739,14 @@ impl Shell {
                 argument_hint(ui.ctx(), response.rect, function);
             }
         }
-        if response.has_focus() && ui.input(|i| i.key_pressed(Key::Enter)) && self.commit() {
-            response.surrender_focus();
+        // A single-line field gives up focus itself the moment Enter or Escape is pressed, before
+        // this code runs, so `has_focus()` is already false here: `lost_focus()` together with
+        // the key is how egui reports "the field was left with this key".
+        if response.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {
+            self.commit();
         }
-        if response.has_focus() && ui.input(|i| i.key_pressed(Key::Escape)) {
+        if response.lost_focus() && ui.input(|i| i.key_pressed(Key::Escape)) {
             self.sync_editor();
-            response.surrender_focus();
         }
         if response.has_focus()
             && completion.accepted.is_none()

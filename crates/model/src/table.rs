@@ -63,10 +63,8 @@ impl Table {
 
     /// The body range (excluding header and totals rows).
     pub fn body_range(&self) -> Option<RangeAddr> {
-        let top = self.range.top_row()
-            + if self.header_row { 1 } else { 0 };
-        let bottom = self.range.bottom_row()
-            - if self.totals_row { 1 } else { 0 };
+        let top = self.range.top_row() + if self.header_row { 1 } else { 0 };
+        let bottom = self.range.bottom_row() - if self.totals_row { 1 } else { 0 };
         if top > bottom {
             return None;
         }

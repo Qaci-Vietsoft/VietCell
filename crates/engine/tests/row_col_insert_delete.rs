@@ -309,7 +309,10 @@ fn make_table(s: &mut Session, range: &str) {
         s,
         "selection.set",
         ParamValues::new()
-            .with("cell", ParamValue::Cell(cell(range.split(':').next().unwrap())))
+            .with(
+                "cell",
+                ParamValue::Cell(cell(range.split(':').next().unwrap())),
+            )
             .with("range", ParamValue::Text(range.into())),
     );
     run_ok(s, "insert.table", ParamValues::new());
@@ -353,7 +356,11 @@ fn inserting_a_row_through_a_tables_middle_grows_it() {
     put(&mut s, "A3", "Bình");
     make_table(&mut s, "A1:A3");
     row_insert(&mut s, 2, 1);
-    assert_eq!(table_range(&s), "A1:A4", "the table must grow by the inserted row");
+    assert_eq!(
+        table_range(&s),
+        "A1:A4",
+        "the table must grow by the inserted row"
+    );
 }
 
 #[test]
@@ -377,7 +384,11 @@ fn inserting_a_row_below_a_table_leaves_it_unchanged() {
     put(&mut s, "A2", "An");
     make_table(&mut s, "A1:A2");
     row_insert(&mut s, 5, 1);
-    assert_eq!(table_range(&s), "A1:A2", "a row inserted well below the table must not touch it");
+    assert_eq!(
+        table_range(&s),
+        "A1:A2",
+        "a row inserted well below the table must not touch it"
+    );
 }
 
 #[test]
@@ -389,7 +400,11 @@ fn deleting_a_row_through_a_tables_middle_shrinks_it() {
     put(&mut s, "A4", "Cường");
     make_table(&mut s, "A1:A4");
     row_delete(&mut s, 3, 1);
-    assert_eq!(table_range(&s), "A1:A3", "the table must shrink by the deleted row");
+    assert_eq!(
+        table_range(&s),
+        "A1:A3",
+        "the table must shrink by the deleted row"
+    );
 }
 
 #[test]
@@ -400,7 +415,11 @@ fn deleting_a_row_entirely_above_a_table_shifts_it_up() {
     put(&mut s, "A3", "An");
     make_table(&mut s, "A2:A3");
     row_delete(&mut s, 1, 1);
-    assert_eq!(table_range(&s), "A1:A2", "the table shifts up by the deleted row");
+    assert_eq!(
+        table_range(&s),
+        "A1:A2",
+        "the table shifts up by the deleted row"
+    );
 }
 
 #[test]
@@ -447,7 +466,11 @@ fn inserting_a_column_through_a_tables_middle_grows_it() {
     put(&mut s, "C1", "Email");
     make_table(&mut s, "A1:C1");
     col_insert(&mut s, "B", 1);
-    assert_eq!(table_range(&s), "A1:D1", "the table must grow by the inserted column");
+    assert_eq!(
+        table_range(&s),
+        "A1:D1",
+        "the table must grow by the inserted column"
+    );
 }
 
 #[test]
@@ -471,7 +494,11 @@ fn inserting_a_column_right_of_a_table_leaves_it_unchanged() {
     put(&mut s, "B1", "Tuổi");
     make_table(&mut s, "A1:B1");
     col_insert(&mut s, "E", 1);
-    assert_eq!(table_range(&s), "A1:B1", "a column inserted well to the right must not touch it");
+    assert_eq!(
+        table_range(&s),
+        "A1:B1",
+        "a column inserted well to the right must not touch it"
+    );
 }
 
 #[test]
@@ -483,7 +510,11 @@ fn deleting_a_column_through_a_tables_middle_shrinks_it() {
     put(&mut s, "D1", "SĐT");
     make_table(&mut s, "A1:D1");
     col_delete(&mut s, "C", 1);
-    assert_eq!(table_range(&s), "A1:C1", "the table must shrink by the deleted column");
+    assert_eq!(
+        table_range(&s),
+        "A1:C1",
+        "the table must shrink by the deleted column"
+    );
 }
 
 #[test]
@@ -494,7 +525,11 @@ fn deleting_a_column_entirely_left_of_a_table_shifts_it_left() {
     put(&mut s, "C1", "Tuổi");
     make_table(&mut s, "B1:C1");
     col_delete(&mut s, "A", 1);
-    assert_eq!(table_range(&s), "A1:B1", "the table shifts left by the deleted column");
+    assert_eq!(
+        table_range(&s),
+        "A1:B1",
+        "the table shifts left by the deleted column"
+    );
 }
 
 #[test]

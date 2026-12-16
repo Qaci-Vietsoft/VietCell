@@ -22,7 +22,11 @@ fn put(session: &mut Session, address: &str, text: &str) {
             .with("cell", ParamValue::Cell(cell(address)))
             .with("text", ParamValue::Text(text.to_owned())),
     );
-    assert!(outcome.outcome.is_complete(), "{address}: {:?}", outcome.outcome);
+    assert!(
+        outcome.outcome.is_complete(),
+        "{address}: {:?}",
+        outcome.outcome
+    );
 }
 
 fn harness() -> Harness<'static, Shell> {
@@ -54,23 +58,38 @@ fn harness() -> Harness<'static, Shell> {
 fn value_at(h: &Harness<'static, Shell>, address: &str) -> Value {
     let d = h.state().session().active_document().unwrap();
     let b: &Workbook = d.content().as_any().downcast_ref().unwrap();
-    b.sheets()[0].cells.get(cell(address)).cached_value().clone()
+    b.sheets()[0]
+        .cells
+        .get(cell(address))
+        .cached_value()
+        .clone()
 }
 
 #[test]
 fn right_clicking_a_cell_opens_a_menu_with_insert_and_delete_row() {
     let mut h = harness();
-    h.get_by_role_and_label(egui::Role::Cell, "Ô A2").click_secondary();
+    h.get_by_role_and_label(egui::Role::Cell, "Ô A2")
+        .click_secondary();
     h.run();
-    assert!(h.query_by_label("Chèn hàng").is_some(), "context menu must offer Insert row");
-    assert!(h.query_by_label("Xoá hàng").is_some(), "context menu must offer Delete row");
-    assert!(h.query_by_label("Xoá nội dung").is_some(), "context menu must offer Clear contents");
+    assert!(
+        h.query_by_label("Chèn hàng").is_some(),
+        "context menu must offer Insert row"
+    );
+    assert!(
+        h.query_by_label("Xoá hàng").is_some(),
+        "context menu must offer Delete row"
+    );
+    assert!(
+        h.query_by_label("Xoá nội dung").is_some(),
+        "context menu must offer Clear contents"
+    );
 }
 
 #[test]
 fn insert_row_from_the_context_menu_shifts_data_down() {
     let mut h = harness();
-    h.get_by_role_and_label(egui::Role::Cell, "Ô A2").click_secondary();
+    h.get_by_role_and_label(egui::Role::Cell, "Ô A2")
+        .click_secondary();
     h.run();
     h.get_by_label("Chèn hàng").click();
     h.run();
@@ -80,16 +99,29 @@ fn insert_row_from_the_context_menu_shifts_data_down() {
         "{:?}",
         h.state().last_outcome(),
     );
-    assert_eq!(value_at(&h, "A1"), Value::text("Một"), "row above stays put");
-    assert_eq!(value_at(&h, "A2"), Value::Blank, "a new blank row is inserted at the click point");
-    assert_eq!(value_at(&h, "A3"), Value::text("Hai"), "Hai shifts down to make room");
+    assert_eq!(
+        value_at(&h, "A1"),
+        Value::text("Một"),
+        "row above stays put"
+    );
+    assert_eq!(
+        value_at(&h, "A2"),
+        Value::Blank,
+        "a new blank row is inserted at the click point"
+    );
+    assert_eq!(
+        value_at(&h, "A3"),
+        Value::text("Hai"),
+        "Hai shifts down to make room"
+    );
     assert_eq!(value_at(&h, "A4"), Value::text("Ba"));
 }
 
 #[test]
 fn clear_contents_from_the_context_menu_blanks_the_selected_cell() {
     let mut h = harness();
-    h.get_by_role_and_label(egui::Role::Cell, "Ô A2").click_secondary();
+    h.get_by_role_and_label(egui::Role::Cell, "Ô A2")
+        .click_secondary();
     h.run();
     h.get_by_label("Xoá nội dung").click();
     h.run();
@@ -100,5 +132,9 @@ fn clear_contents_from_the_context_menu_blanks_the_selected_cell() {
         h.state().last_outcome(),
     );
     assert_eq!(value_at(&h, "A2"), Value::Blank);
-    assert_eq!(value_at(&h, "A1"), Value::text("Một"), "other cells are untouched");
+    assert_eq!(
+        value_at(&h, "A1"),
+        Value::text("Một"),
+        "other cells are untouched"
+    );
 }

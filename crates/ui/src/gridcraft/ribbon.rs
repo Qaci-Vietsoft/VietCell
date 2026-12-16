@@ -181,11 +181,23 @@ const HOME: &[Control] = &[
 
 const DRAW: &[Control] = &[
     control!(t!("Drawing"), "draw.pen", t!("Pen"), Pen, large),
-    control!(t!("Drawing"), "object.insertShape", t!("Shapes"), Shapes, large),
+    control!(
+        t!("Drawing"),
+        "object.insertShape",
+        t!("Shapes"),
+        Shapes,
+        large
+    ),
 ];
 
 const DATA: &[Control] = &[
-    control!(t!("Import"), "file.importCsv", t!("Import CSV"), Folder, large),
+    control!(
+        t!("Import"),
+        "file.importCsv",
+        t!("Import CSV"),
+        Folder,
+        large
+    ),
     control!(
         t!("Sort and filter"),
         "data.sort",
@@ -291,7 +303,13 @@ const REVIEW: &[Control] = &[
         Spell,
         large
     ),
-    control!(t!("Notes"), "review.newComment", t!("Comment"), Comment, large),
+    control!(
+        t!("Notes"),
+        "review.newComment",
+        t!("Comment"),
+        Comment,
+        large
+    ),
     control!(t!("Notes"), "insert.note", t!("Edit note"), Note, large),
     control!(
         t!("Protection"),
@@ -329,12 +347,7 @@ const VIEW: &[Control] = &[
     control!(t!("Show"), "view.headings", t!("Headings"), Table),
     control!(t!("Zoom"), "view.zoom", t!("Zoom"), Zoom, large),
     control!(t!("Zoom"), "view.zoom100", "100%", Search, large),
-    control!(
-        t!("Window"),
-        "view.freezePanes",
-        t!("Freeze panes"),
-        Freeze
-    ),
+    control!(t!("Window"), "view.freezePanes", t!("Freeze panes"), Freeze),
     control!(
         t!("Window"),
         "view.freezeTopRow",
@@ -436,7 +449,14 @@ pub fn show(
             ui.painter().rect_stroke(
                 file_rect,
                 5.0,
-                Stroke::new(1.0, if file_active { t.accent } else { t.ribbon_border }),
+                Stroke::new(
+                    1.0,
+                    if file_active {
+                        t.accent
+                    } else {
+                        t.ribbon_border
+                    },
+                ),
                 StrokeKind::Inside,
             );
             ui.painter().text(
@@ -711,13 +731,7 @@ fn draw_file_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
         let enabled = is_enabled(session, id);
         if ui
             .add_enabled_ui(enabled, |ui| {
-                widgets::big_button(
-                    ui,
-                    icon,
-                    cat.translate(label),
-                    cat.translate(label),
-                    false,
-                )
+                widgets::big_button(ui, icon, cat.translate(label), cat.translate(label), false)
             })
             .inner
             .clicked()
@@ -891,18 +905,21 @@ fn draw_insert_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                         let c1 = area.right_column();
                         let row_field = vietcell_core::addr::CellAddr::new(r0, c0)
                             .ok()
-                            .map(|a| vietcell_model::display::plain(sheet.cells.get(a).cached_value()))
+                            .map(|a| {
+                                vietcell_model::display::plain(sheet.cells.get(a).cached_value())
+                            })
                             .filter(|s| !s.is_empty())
                             .unwrap_or_else(|| "Cột1".to_owned());
                         let val_field = vietcell_core::addr::CellAddr::new(r0, c1)
                             .ok()
-                            .map(|a| vietcell_model::display::plain(sheet.cells.get(a).cached_value()))
+                            .map(|a| {
+                                vietcell_model::display::plain(sheet.cells.get(a).cached_value())
+                            })
                             .filter(|s| !s.is_empty())
                             .unwrap_or_else(|| row_field.clone());
-                        if let Ok(dest) = vietcell_core::addr::CellAddr::new(
-                            r0,
-                            c1.saturating_add(2),
-                        ) {
+                        if let Ok(dest) =
+                            vietcell_core::addr::CellAddr::new(r0, c1.saturating_add(2))
+                        {
                             *ctx.action = Some(Action::RunWith(
                                 "pivot.create",
                                 ParamValues::new()
@@ -946,7 +963,14 @@ fn draw_insert_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                     *ctx.action = Some(Action::Configure("pivot.recommend"));
                 }
             }
-            draw_cmd_big(ui, &mut ctx, "insert.table", Icon::Table, t!("Table"), false);
+            draw_cmd_big(
+                ui,
+                &mut ctx,
+                "insert.table",
+                Icon::Table,
+                t!("Table"),
+                false,
+            );
             ui.vertical(|ui| {
                 draw_cmd_small(
                     ui,
@@ -1029,22 +1053,36 @@ fn draw_insert_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                 let icon_enabled = is_enabled(ctx.session, "object.insertIcon");
                 let icon_resp = ui
                     .add_enabled_ui(icon_enabled, |ui| {
-                        widgets::small_button(ui, Icon::Theme, cat.translate(t!("Icons")), cat.translate(t!("Icons")), true)
+                        widgets::small_button(
+                            ui,
+                            Icon::Theme,
+                            cat.translate(t!("Icons")),
+                            cat.translate(t!("Icons")),
+                            true,
+                        )
                     })
                     .inner;
                 egui::Popup::menu(&icon_resp).show(|ui| {
                     ui.set_width(210.0);
                     egui::Grid::new("insert_icon_grid").show(ui, |ui| {
                         for (idx, (name, ic)) in icons::LIBRARY.iter().enumerate() {
-                            let (r, resp) = ui.allocate_exact_size(vec2(30.0, 30.0), Sense::click());
+                            let (r, resp) =
+                                ui.allocate_exact_size(vec2(30.0, 30.0), Sense::click());
                             if resp.hovered() {
-                                ui.painter().rect_filled(r, 4.0, Tokens::get(ui.ctx()).hover);
+                                ui.painter()
+                                    .rect_filled(r, 4.0, Tokens::get(ui.ctx()).hover);
                             }
-                            icons::paint(ui.painter(), r.shrink(5.0), *ic, Tokens::get(ui.ctx()).text);
+                            icons::paint(
+                                ui.painter(),
+                                r.shrink(5.0),
+                                *ic,
+                                Tokens::get(ui.ctx()).text,
+                            );
                             if resp.on_hover_text(*name).clicked() {
                                 *ctx.action = Some(Action::RunWith(
                                     "object.insertIcon",
-                                    ParamValues::new().with("name", ParamValue::Text((*name).to_owned())),
+                                    ParamValues::new()
+                                        .with("name", ParamValue::Text((*name).to_owned())),
                                 ));
                                 ui.close();
                             }
@@ -1233,28 +1271,22 @@ fn draw_insert_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                                 *ctx.action = Some(Action::Configure("sparkline.insert"));
                                 if let Some(doc) = ctx.session.active_document()
                                     && let Some(area) = doc.selection().areas.first()
-                                    && let Ok(dest_col) =
-                                        vietcell_core::addr::CellAddr::new(
-                                            area.top_row(),
-                                            area.right_column().saturating_add(1),
-                                        )
+                                    && let Ok(dest_col) = vietcell_core::addr::CellAddr::new(
+                                        area.top_row(),
+                                        area.right_column().saturating_add(1),
+                                    )
                                     && let Ok(dest_end) = vietcell_core::addr::CellAddr::new(
                                         area.bottom_row(),
                                         area.right_column().saturating_add(1),
                                     )
                                 {
-                                    let dest = vietcell_core::addr::RangeAddr::new(
-                                        dest_col,
-                                        dest_end,
-                                    );
+                                    let dest =
+                                        vietcell_core::addr::RangeAddr::new(dest_col, dest_end);
                                     *ctx.action = Some(Action::RunWith(
                                         "sparkline.insert",
                                         ParamValues::new()
                                             .with("source", ParamValue::Text(area.to_string()))
-                                            .with(
-                                                "destination",
-                                                ParamValue::Text(dest.to_string()),
-                                            )
+                                            .with("destination", ParamValue::Text(dest.to_string()))
                                             .with("kind", ParamValue::Text(kind.to_owned())),
                                     ));
                                 }
@@ -1275,8 +1307,22 @@ fn draw_insert_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                         t!("Clear sparkline"),
                         false,
                     );
-                    draw_cmd_small(ui, &mut ctx, "chart.update", Icon::Chart, t!("Update chart"), false);
-                    draw_cmd_small(ui, &mut ctx, "chart.delete", Icon::Delete, t!("Delete chart"), false);
+                    draw_cmd_small(
+                        ui,
+                        &mut ctx,
+                        "chart.update",
+                        Icon::Chart,
+                        t!("Update chart"),
+                        false,
+                    );
+                    draw_cmd_small(
+                        ui,
+                        &mut ctx,
+                        "chart.delete",
+                        Icon::Delete,
+                        t!("Delete chart"),
+                        false,
+                    );
                 });
             });
         });
@@ -1452,7 +1498,9 @@ fn draw_insert_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                     .inner;
                 egui::Popup::menu(&eq_resp).show(|ui| {
                     for eq in ["a² + b² = c²", "E = mc²", "Δ = b² - 4ac", "∑ xᵢ / n"] {
-                        if !ui.fonts_mut(|fonts| fonts.has_glyphs(&egui::FontId::proportional(14.0), eq)) {
+                        if !ui.fonts_mut(|fonts| {
+                            fonts.has_glyphs(&egui::FontId::proportional(14.0), eq)
+                        }) {
                             continue;
                         }
                         if ui.button(eq).clicked() {
@@ -1476,9 +1524,30 @@ fn draw_insert_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
     // Links, Notes & Symbols
     draw_group(ui, t!("Links and notes"), true, cat, |ui| {
         ui.vertical(|ui| {
-            draw_cmd_small(ui, &mut ctx, "insert.hyperlink", Icon::Link, t!("Link"), false);
-            draw_cmd_small(ui, &mut ctx, "insert.note", Icon::Note, t!("Edit note"), false);
-            draw_cmd_small(ui, &mut ctx, "review.newComment", Icon::Comment, t!("Comment"), false);
+            draw_cmd_small(
+                ui,
+                &mut ctx,
+                "insert.hyperlink",
+                Icon::Link,
+                t!("Link"),
+                false,
+            );
+            draw_cmd_small(
+                ui,
+                &mut ctx,
+                "insert.note",
+                Icon::Note,
+                t!("Edit note"),
+                false,
+            );
+            draw_cmd_small(
+                ui,
+                &mut ctx,
+                "review.newComment",
+                Icon::Comment,
+                t!("Comment"),
+                false,
+            );
         });
         ui.vertical(|ui| {
             let sym_enabled = is_enabled(ctx.session, "insert.symbol");
@@ -1535,11 +1604,36 @@ fn draw_page_layout_tab(
             .inner;
         egui::Popup::menu(&th_resp).show(|ui| {
             for (name, swatches) in [
-                ("Office", [[68, 114, 196], [237, 125, 49], [165, 165, 165], [255, 192, 0]]),
-                ("VietCell", [[8, 119, 77], [67, 56, 202], [217, 119, 6], [14, 165, 233]]),
-                ("Emerald", [[5, 150, 105], [13, 148, 136], [132, 204, 22], [2, 132, 199]]),
-                ("Slate", [[71, 85, 105], [100, 116, 139], [14, 165, 233], [99, 102, 241]]),
-                ("Warm", [[217, 119, 6], [234, 88, 12], [220, 38, 38], [202, 138, 4]]),
+                (
+                    "Office",
+                    [
+                        [68, 114, 196],
+                        [237, 125, 49],
+                        [165, 165, 165],
+                        [255, 192, 0],
+                    ],
+                ),
+                (
+                    "VietCell",
+                    [[8, 119, 77], [67, 56, 202], [217, 119, 6], [14, 165, 233]],
+                ),
+                (
+                    "Emerald",
+                    [[5, 150, 105], [13, 148, 136], [132, 204, 22], [2, 132, 199]],
+                ),
+                (
+                    "Slate",
+                    [
+                        [71, 85, 105],
+                        [100, 116, 139],
+                        [14, 165, 233],
+                        [99, 102, 241],
+                    ],
+                ),
+                (
+                    "Warm",
+                    [[217, 119, 6], [234, 88, 12], [220, 38, 38], [202, 138, 4]],
+                ),
             ] {
                 ui.horizontal(|ui| {
                     for [r, g, b] in swatches {
@@ -1601,10 +1695,7 @@ fn draw_page_layout_tab(
                 })
                 .inner;
             egui::Popup::menu(&orient_resp).show(|ui| {
-                for (label, val) in [
-                    (t!("Portrait"), "portrait"),
-                    (t!("Landscape"), "landscape"),
-                ] {
+                for (label, val) in [(t!("Portrait"), "portrait"), (t!("Landscape"), "landscape")] {
                     if ui.button(cat.translate(label)).clicked() {
                         *ctx.action = Some(Action::RunWith(
                             "page.setup",
@@ -1661,8 +1752,7 @@ fn draw_page_layout_tab(
                 if ui.button("Đặt vùng in (theo vùng chọn)").clicked() {
                     *ctx.action = Some(Action::RunWith(
                         "page.printArea",
-                        ParamValues::new()
-                            .with("mode", ParamValue::Choice("selection".to_owned())),
+                        ParamValues::new().with("mode", ParamValue::Choice("selection".to_owned())),
                     ));
                     ui.close();
                 }
@@ -1823,7 +1913,14 @@ fn draw_formulas_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &m
                 t!("Insert function"),
                 false,
             );
-            draw_cmd_big(ui, &mut ctx, "home.autoSum", Icon::Sum, t!("Auto sum"), false);
+            draw_cmd_big(
+                ui,
+                &mut ctx,
+                "home.autoSum",
+                Icon::Sum,
+                t!("Auto sum"),
+                false,
+            );
             let vn_enabled = is_enabled(ctx.session, "formulas.vnFunction");
             let vn_resp = ui
                 .add_enabled_ui(vn_enabled, |ui| {
@@ -1883,7 +1980,14 @@ fn draw_formulas_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &m
                     t!("Delete defined name"),
                     false,
                 );
-                draw_cmd_small(ui, &mut ctx, "formulas.listNames", Icon::Name, t!("List names"), false);
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "formulas.listNames",
+                    Icon::Name,
+                    t!("List names"),
+                    false,
+                );
             });
             ui.vertical(|ui| {
                 draw_cmd_small(
@@ -2008,7 +2112,8 @@ fn draw_formulas_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &m
                     if ui.button(label).clicked() {
                         *ctx.action = Some(Action::RunWith(
                             "formulas.watchWindow",
-                            ParamValues::new().with("action", ParamValue::Choice(act_name.to_owned())),
+                            ParamValues::new()
+                                .with("action", ParamValue::Choice(act_name.to_owned())),
                         ));
                         ui.close();
                     }
@@ -2125,10 +2230,31 @@ fn draw_data_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                     ui.close();
                 }
             });
-            draw_cmd_big(ui, &mut ctx, "data.filter", Icon::Filter, t!("Filter"), false);
+            draw_cmd_big(
+                ui,
+                &mut ctx,
+                "data.filter",
+                Icon::Filter,
+                t!("Filter"),
+                false,
+            );
             ui.vertical(|ui| {
-                draw_cmd_small(ui, &mut ctx, "data.clearFilter", Icon::Eraser, t!("Clear"), false);
-                draw_cmd_small(ui, &mut ctx, "data.reapply", Icon::Calc, t!("Reapply"), false);
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "data.clearFilter",
+                    Icon::Eraser,
+                    t!("Clear"),
+                    false,
+                );
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "data.reapply",
+                    Icon::Calc,
+                    t!("Reapply"),
+                    false,
+                );
             });
             ui.vertical(|ui| {
                 draw_cmd_small(
@@ -2139,7 +2265,14 @@ fn draw_data_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                     t!("Advanced"),
                     false,
                 );
-                draw_cmd_small(ui, &mut ctx, "data.filterBy", Icon::Filter, t!("Filter by"), false);
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "data.filterBy",
+                    Icon::Filter,
+                    t!("Filter by"),
+                    false,
+                );
             });
             let fv_enabled = is_enabled(ctx.session, "data.filterView");
             let fv_resp = ui
@@ -2322,7 +2455,14 @@ fn draw_data_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
     draw_group(ui, t!("Outline"), true, cat, |ui| {
         ui.vertical(|ui| {
             draw_cmd_small(ui, &mut ctx, "data.group", Icon::Plus, t!("Group"), false);
-            draw_cmd_small(ui, &mut ctx, "data.ungroup", Icon::Minus, t!("Ungroup"), false);
+            draw_cmd_small(
+                ui,
+                &mut ctx,
+                "data.ungroup",
+                Icon::Minus,
+                t!("Ungroup"),
+                false,
+            );
             let sub_enabled = is_enabled(ctx.session, "data.subtotal");
             let sub_resp = ui
                 .add_enabled_ui(sub_enabled, |ui| {
@@ -2346,7 +2486,8 @@ fn draw_data_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                     if ui.button(label).clicked() {
                         *ctx.action = Some(Action::RunWith(
                             "data.subtotal",
-                            ParamValues::new().with("function", ParamValue::Choice(func.to_owned())),
+                            ParamValues::new()
+                                .with("function", ParamValue::Choice(func.to_owned())),
                         ));
                         ui.close();
                     }
@@ -2357,8 +2498,22 @@ fn draw_data_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                     ui.close();
                 }
             });
-            draw_cmd_small(ui, &mut ctx, "data.hideDetail", Icon::Minus, t!("Hide Detail"), false);
-            draw_cmd_small(ui, &mut ctx, "data.showDetail", Icon::Plus, t!("Show Detail"), false);
+            draw_cmd_small(
+                ui,
+                &mut ctx,
+                "data.hideDetail",
+                Icon::Minus,
+                t!("Hide Detail"),
+                false,
+            );
+            draw_cmd_small(
+                ui,
+                &mut ctx,
+                "data.showDetail",
+                Icon::Plus,
+                t!("Show Detail"),
+                false,
+            );
             let lvl_enabled = is_enabled(ctx.session, "data.showLevels");
             let lvl_resp = ui
                 .add_enabled_ui(lvl_enabled, |ui| {
@@ -2411,7 +2566,14 @@ fn draw_review_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
     };
     draw_group(ui, t!("Proofing"), false, cat, |ui| {
         ui.horizontal_top(|ui| {
-            draw_cmd_big(ui, &mut ctx, "review.spelling", Icon::Spell, t!("Spelling"), false);
+            draw_cmd_big(
+                ui,
+                &mut ctx,
+                "review.spelling",
+                Icon::Spell,
+                t!("Spelling"),
+                false,
+            );
             draw_cmd_big(
                 ui,
                 &mut ctx,
@@ -2464,10 +2626,8 @@ fn draw_review_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
             })
             .inner;
         egui::Popup::menu(&tr_resp).show(|ui| {
-            for (label, from, to) in [
-                ("Việt -> Anh", "vi", "en"),
-                ("Anh -> Việt", "en", "vi"),
-            ] {
+            for (label, from, to) in [("Việt -> Anh", "vi", "en"), ("Anh -> Việt", "en", "vi")]
+            {
                 if ui.button(label).clicked() {
                     let mut values = ParamValues::new()
                         .with("from", ParamValue::Text(from.to_owned()))
@@ -2488,8 +2648,22 @@ fn draw_review_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
     });
     draw_group(ui, t!("Notes"), false, cat, |ui| {
         ui.horizontal_top(|ui| {
-            draw_cmd_big(ui, &mut ctx, "review.newComment", Icon::Comment, t!("Comment"), false);
-            draw_cmd_big(ui, &mut ctx, "insert.note", Icon::Note, t!("Edit note"), false);
+            draw_cmd_big(
+                ui,
+                &mut ctx,
+                "review.newComment",
+                Icon::Comment,
+                t!("Comment"),
+                false,
+            );
+            draw_cmd_big(
+                ui,
+                &mut ctx,
+                "insert.note",
+                Icon::Note,
+                t!("Edit note"),
+                false,
+            );
         });
     });
     draw_group(ui, t!("Comments"), false, cat, |ui| {
@@ -2593,7 +2767,14 @@ fn draw_review_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                     t!("Allow edit ranges"),
                     false,
                 );
-                draw_cmd_small(ui, &mut ctx, "review.lockCell", Icon::Lock, t!("Lock cells"), false);
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "review.lockCell",
+                    Icon::Lock,
+                    t!("Lock cells"),
+                    false,
+                );
             });
         });
     });
@@ -2607,7 +2788,14 @@ fn draw_view_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
     };
     draw_group(ui, t!("Views"), false, cat, |ui| {
         ui.horizontal_top(|ui| {
-            draw_cmd_big(ui, &mut ctx, "view.normal", Icon::Normal, t!("Normal view"), false);
+            draw_cmd_big(
+                ui,
+                &mut ctx,
+                "view.normal",
+                Icon::Normal,
+                t!("Normal view"),
+                false,
+            );
             draw_cmd_big(
                 ui,
                 &mut ctx,
@@ -2628,8 +2816,22 @@ fn draw_view_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
     });
     draw_group(ui, t!("Show"), false, cat, |ui| {
         ui.vertical(|ui| {
-            draw_cmd_small(ui, &mut ctx, "view.gridlines", Icon::Gridlines, t!("Gridlines"), false);
-            draw_cmd_small(ui, &mut ctx, "view.headings", Icon::Table, t!("Headings"), false);
+            draw_cmd_small(
+                ui,
+                &mut ctx,
+                "view.gridlines",
+                Icon::Gridlines,
+                t!("Gridlines"),
+                false,
+            );
+            draw_cmd_small(
+                ui,
+                &mut ctx,
+                "view.headings",
+                Icon::Table,
+                t!("Headings"),
+                false,
+            );
         });
     });
     draw_group(ui, t!("Zoom"), false, cat, |ui| {
@@ -2756,7 +2958,14 @@ fn draw_view_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
     });
     draw_group(ui, t!("Sheets"), true, cat, |ui| {
         ui.vertical(|ui| {
-            draw_cmd_small(ui, &mut ctx, "sheet.move", Icon::Sheet, t!("Reorder sheets"), false);
+            draw_cmd_small(
+                ui,
+                &mut ctx,
+                "sheet.move",
+                Icon::Sheet,
+                t!("Reorder sheets"),
+                false,
+            );
             draw_cmd_small(
                 ui,
                 &mut ctx,
@@ -2787,7 +2996,9 @@ fn draw_view_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                         ParamValues::new()
                             .with(
                                 "sheet",
-                                ParamValue::Text(active_sheet_name(ctx.session).unwrap_or_default()),
+                                ParamValue::Text(
+                                    active_sheet_name(ctx.session).unwrap_or_default(),
+                                ),
                             )
                             .with("colour", ParamValue::Text(hex)),
                     ));
@@ -2798,7 +3009,12 @@ fn draw_view_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
     });
 }
 
-fn draw_table_design_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut Option<Action>) {
+fn draw_table_design_tab(
+    ui: &mut Ui,
+    session: &Session,
+    cat: &Catalogue,
+    action: &mut Option<Action>,
+) {
     let mut ctx = Ctx {
         session,
         cat,
@@ -2835,8 +3051,22 @@ fn draw_table_design_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action
     draw_group(ui, t!("Table style options"), false, cat, |ui| {
         ui.vertical(|ui| {
             ui.horizontal(|ui| {
-                draw_cmd_small(ui, &mut ctx, "table.headerRow", Icon::Table, t!("Header row"), false);
-                draw_cmd_small(ui, &mut ctx, "table.totalRow", Icon::Sum, t!("Total row"), false);
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "table.headerRow",
+                    Icon::Table,
+                    t!("Header row"),
+                    false,
+                );
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "table.totalRow",
+                    Icon::Sum,
+                    t!("Total row"),
+                    false,
+                );
             });
             ui.horizontal(|ui| {
                 draw_cmd_small(
@@ -2847,7 +3077,14 @@ fn draw_table_design_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action
                     t!("First column"),
                     false,
                 );
-                draw_cmd_small(ui, &mut ctx, "table.lastColumn", Icon::Table, t!("Last column"), false);
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "table.lastColumn",
+                    Icon::Table,
+                    t!("Last column"),
+                    false,
+                );
             });
             ui.horizontal(|ui| {
                 draw_cmd_small(
@@ -2989,11 +3226,23 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                 });
             });
             ui.vertical(|ui| {
-                draw_cmd_small(ui, &mut ctx, "home.wrapText", Icon::Wrap, t!("Wrap text"), false);
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "home.wrapText",
+                    Icon::Wrap,
+                    t!("Wrap text"),
+                    false,
+                );
                 let merge_enabled = is_enabled(ctx.session, "home.mergeCenter");
                 let (m_clicked, m_arrow) = ui
                     .add_enabled_ui(merge_enabled, |ui| {
-                        widgets::split_button(ui, Icon::Merge, None, cat.translate(t!("Merge cells")))
+                        widgets::split_button(
+                            ui,
+                            Icon::Merge,
+                            None,
+                            cat.translate(t!("Merge cells")),
+                        )
                     })
                     .inner;
                 if m_clicked {
@@ -3030,7 +3279,8 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                         if ui.button(label).clicked() {
                             *ctx.action = Some(Action::RunWith(
                                 "home.orientation",
-                                ParamValues::new().with("angle", ParamValue::Text(angle.to_owned())),
+                                ParamValues::new()
+                                    .with("angle", ParamValue::Text(angle.to_owned())),
                             ));
                             ui.close();
                         }
@@ -3045,7 +3295,12 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
             let nf_enabled = is_enabled(ctx.session, "home.numberFormat");
             let nf_resp = ui
                 .add_enabled_ui(nf_enabled, |ui| {
-                    widgets::combo_button(ui, "Định dạng số", 112.0, cat.translate(t!("Custom format")))
+                    widgets::combo_button(
+                        ui,
+                        "Định dạng số",
+                        112.0,
+                        cat.translate(t!("Custom format")),
+                    )
                 })
                 .inner;
             egui::Popup::menu(&nf_resp).show(|ui| {
@@ -3123,14 +3378,18 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                         "home.conditionalFormat",
                         ParamValues::new()
                             .with("kind", ParamValue::Text("colorScale".to_owned()))
-                            .with("stops", ParamValue::Text("0:#F8696B,50:#FFEB84,100:#63BE7B".to_owned())),
+                            .with(
+                                "stops",
+                                ParamValue::Text("0:#F8696B,50:#FFEB84,100:#63BE7B".to_owned()),
+                            ),
                     ));
                     ui.close();
                 }
                 if ui.button("Xoá quy tắc vùng chọn").clicked() {
                     *ctx.action = Some(Action::RunWith(
                         "home.clearRules",
-                        ParamValues::new().with("scope", ParamValue::Choice("selection".to_owned())),
+                        ParamValues::new()
+                            .with("scope", ParamValue::Choice("selection".to_owned())),
                     ));
                     ui.close();
                 }
@@ -3178,13 +3437,7 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
             let cs_enabled = is_enabled(ctx.session, "home.cellStyle");
             let cs_resp = ui
                 .add_enabled_ui(cs_enabled, |ui| {
-                    widgets::big_button(
-                        ui,
-                        Icon::CellStyles,
-                        "Kiểu ô",
-                        "Kiểu ô",
-                        true,
-                    )
+                    widgets::big_button(ui, Icon::CellStyles, "Kiểu ô", "Kiểu ô", true)
                 })
                 .inner;
             egui::Popup::menu(&cs_resp).show(|ui| {
@@ -3251,7 +3504,8 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
 
     draw_group(ui, t!("Cells"), false, cat, |ui| {
         ui.vertical(|ui| {
-            let ins_resp = widgets::small_button(ui, Icon::Insert, "Chèn", "Chèn hàng/cột/trang", true);
+            let ins_resp =
+                widgets::small_button(ui, Icon::Insert, "Chèn", "Chèn hàng/cột/trang", true);
             egui::Popup::menu(&ins_resp).show(|ui| {
                 for (label, id) in [
                     ("Chèn hàng", "row.insert"),
@@ -3274,7 +3528,8 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                     }
                 }
             });
-            let del_resp = widgets::small_button(ui, Icon::Delete, "Xoá", "Xoá hàng/cột/trang", true);
+            let del_resp =
+                widgets::small_button(ui, Icon::Delete, "Xoá", "Xoá hàng/cột/trang", true);
             egui::Popup::menu(&del_resp).show(|ui| {
                 for (label, id) in [
                     ("Xoá hàng", "row.delete"),
@@ -3297,7 +3552,8 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                     }
                 }
             });
-            let fmt_resp = widgets::small_button(ui, Icon::Format, "Định dạng", "Định dạng ô/trang", true);
+            let fmt_resp =
+                widgets::small_button(ui, Icon::Format, "Định dạng", "Định dạng ô/trang", true);
             egui::Popup::menu(&fmt_resp).show(|ui| {
                 for (label, id) in [
                     ("Độ rộng cột...", "column.format"),
@@ -3316,9 +3572,17 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
 
     draw_group(ui, t!("Editing"), true, cat, |ui| {
         ui.horizontal_top(|ui| {
-            draw_cmd_big(ui, &mut ctx, "home.autoSum", Icon::Sum, t!("Auto sum"), false);
+            draw_cmd_big(
+                ui,
+                &mut ctx,
+                "home.autoSum",
+                Icon::Sum,
+                t!("Auto sum"),
+                false,
+            );
             ui.vertical(|ui| {
-                let fill_resp = widgets::small_button(ui, Icon::FillDown, "Điền", "Điền dữ liệu", true);
+                let fill_resp =
+                    widgets::small_button(ui, Icon::FillDown, "Điền", "Điền dữ liệu", true);
                 egui::Popup::menu(&fill_resp).show(|ui| {
                     for (label, id) in [
                         ("Điền xuống (Ctrl+D)", "home.fillDown"),
@@ -3331,7 +3595,8 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                         }
                     }
                 });
-                let clr_resp = widgets::small_button(ui, Icon::Eraser, t!("Clear"), t!("Clear"), true);
+                let clr_resp =
+                    widgets::small_button(ui, Icon::Eraser, t!("Clear"), t!("Clear"), true);
                 egui::Popup::menu(&clr_resp).show(|ui| {
                     for (label, id) in [
                         ("Xoá tất cả", "home.clear"),
@@ -3394,12 +3659,7 @@ fn draw_control(
     draw_control_as(ui, control, session, cat, None, false)
 }
 
-fn draw_font_group(
-    ui: &mut Ui,
-    session: &Session,
-    cat: &Catalogue,
-    action: &mut Option<Action>,
-) {
+fn draw_font_group(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut Option<Action>) {
     let style = session.active_document().and_then(|d| {
         let book = d
             .content()
@@ -3498,7 +3758,8 @@ fn draw_font_group(
                     "home.underline",
                     Icon::Underline,
                     t!("Underline"),
-                    style.is_some_and(|s| s.font.underline != vietcell_core::style::Underline::None),
+                    style
+                        .is_some_and(|s| s.font.underline != vietcell_core::style::Underline::None),
                 ),
                 (
                     "home.strikethrough",
@@ -3525,134 +3786,134 @@ fn draw_font_group(
                 }
             }
 
-        // Borders split button + dropdown
-        let border_id = egui::Id::unique("ribbon_last_border");
-        let last_border: String = ui
-            .ctx()
-            .data(|d| d.get_temp::<String>(border_id))
-            .unwrap_or_else(|| "all".to_owned());
-        let border_enabled = is_enabled(session, "home.borders");
-        let (border_main, border_arrow) = ui
-            .add_enabled_ui(border_enabled, |ui| {
-                widgets::split_button(ui, Icon::Borders, None, cat.translate(t!("Borders")))
-            })
-            .inner;
-        if border_main {
-            *action = Some(Action::RunWith(
-                "home.borders",
-                ParamValues::new().with("preset", ParamValue::Text(last_border.clone())),
-            ));
-        }
-        egui::Popup::menu(&border_arrow).show(|ui| {
-            for (label, preset) in [
-                (t!("All Borders"), "all"),
-                (t!("Outside Borders"), "outside"),
-                (t!("Top Border"), "top"),
-                (t!("Bottom Border"), "bottom"),
-                (t!("Left Border"), "left"),
-                (t!("Right Border"), "right"),
-                (t!("No Border"), "none"),
-            ] {
-                if ui.button(cat.translate(label)).clicked() {
-                    ui.ctx()
-                        .data_mut(|d| d.insert_temp(border_id, preset.to_owned()));
+            // Borders split button + dropdown
+            let border_id = egui::Id::unique("ribbon_last_border");
+            let last_border: String = ui
+                .ctx()
+                .data(|d| d.get_temp::<String>(border_id))
+                .unwrap_or_else(|| "all".to_owned());
+            let border_enabled = is_enabled(session, "home.borders");
+            let (border_main, border_arrow) = ui
+                .add_enabled_ui(border_enabled, |ui| {
+                    widgets::split_button(ui, Icon::Borders, None, cat.translate(t!("Borders")))
+                })
+                .inner;
+            if border_main {
+                *action = Some(Action::RunWith(
+                    "home.borders",
+                    ParamValues::new().with("preset", ParamValue::Text(last_border.clone())),
+                ));
+            }
+            egui::Popup::menu(&border_arrow).show(|ui| {
+                for (label, preset) in [
+                    (t!("All Borders"), "all"),
+                    (t!("Outside Borders"), "outside"),
+                    (t!("Top Border"), "top"),
+                    (t!("Bottom Border"), "bottom"),
+                    (t!("Left Border"), "left"),
+                    (t!("Right Border"), "right"),
+                    (t!("No Border"), "none"),
+                ] {
+                    if ui.button(cat.translate(label)).clicked() {
+                        ui.ctx()
+                            .data_mut(|d| d.insert_temp(border_id, preset.to_owned()));
+                        *action = Some(Action::RunWith(
+                            "home.borders",
+                            ParamValues::new().with("preset", ParamValue::Text(preset.to_owned())),
+                        ));
+                        ui.close();
+                    }
+                }
+            });
+
+            // Fill Color split button + palette
+            let fill_id = egui::Id::unique("ribbon_last_fill_color");
+            let last_fill: [u8; 3] = ui
+                .ctx()
+                .data(|d| d.get_temp::<[u8; 3]>(fill_id))
+                .unwrap_or([255, 242, 204]);
+            let fill_enabled = is_enabled(session, "home.fillColor");
+            let [fr, fg, fb] = last_fill;
+            let (fill_main, fill_arrow) = ui
+                .add_enabled_ui(fill_enabled, |ui| {
+                    widgets::split_button(
+                        ui,
+                        Icon::Fill,
+                        Some(Color32::from_rgb(fr, fg, fb)),
+                        cat.translate(t!("Fill colour")),
+                    )
+                })
+                .inner;
+            if fill_main {
+                *action = Some(Action::RunWith(
+                    "home.fillColor",
+                    ParamValues::new().with(
+                        "colour",
+                        ParamValue::Text(format!("#{fr:02X}{fg:02X}{fb:02X}")),
+                    ),
+                ));
+            }
+            egui::Popup::menu(&fill_arrow).show(|ui| {
+                if let Some(picked) = widgets::color_palette(ui, cat.translate(t!("No fill"))) {
+                    let hex = match picked {
+                        Some(rgb @ [r, g, b]) => {
+                            ui.ctx().data_mut(|d| d.insert_temp(fill_id, rgb));
+                            format!("#{r:02X}{g:02X}{b:02X}")
+                        }
+                        None => String::new(),
+                    };
                     *action = Some(Action::RunWith(
-                        "home.borders",
-                        ParamValues::new().with("preset", ParamValue::Text(preset.to_owned())),
+                        "home.fillColor",
+                        ParamValues::new().with("colour", ParamValue::Text(hex)),
                     ));
                     ui.close();
                 }
-            }
-        });
+            });
 
-        // Fill Color split button + palette
-        let fill_id = egui::Id::unique("ribbon_last_fill_color");
-        let last_fill: [u8; 3] = ui
-            .ctx()
-            .data(|d| d.get_temp::<[u8; 3]>(fill_id))
-            .unwrap_or([255, 242, 204]);
-        let fill_enabled = is_enabled(session, "home.fillColor");
-        let [fr, fg, fb] = last_fill;
-        let (fill_main, fill_arrow) = ui
-            .add_enabled_ui(fill_enabled, |ui| {
-                widgets::split_button(
-                    ui,
-                    Icon::Fill,
-                    Some(Color32::from_rgb(fr, fg, fb)),
-                    cat.translate(t!("Fill colour")),
-                )
-            })
-            .inner;
-        if fill_main {
-            *action = Some(Action::RunWith(
-                "home.fillColor",
-                ParamValues::new().with(
-                    "colour",
-                    ParamValue::Text(format!("#{fr:02X}{fg:02X}{fb:02X}")),
-                ),
-            ));
-        }
-        egui::Popup::menu(&fill_arrow).show(|ui| {
-            if let Some(picked) = widgets::color_palette(ui, cat.translate(t!("No fill"))) {
-                let hex = match picked {
-                    Some(rgb @ [r, g, b]) => {
-                        ui.ctx().data_mut(|d| d.insert_temp(fill_id, rgb));
-                        format!("#{r:02X}{g:02X}{b:02X}")
-                    }
-                    None => String::new(),
-                };
-                *action = Some(Action::RunWith(
-                    "home.fillColor",
-                    ParamValues::new().with("colour", ParamValue::Text(hex)),
-                ));
-                ui.close();
-            }
-        });
-
-        // Font Color split button + palette
-        let font_color_id = egui::Id::unique("ribbon_last_font_color");
-        let last_font_color: [u8; 3] = ui
-            .ctx()
-            .data(|d| d.get_temp::<[u8; 3]>(font_color_id))
-            .unwrap_or([192, 0, 0]);
-        let font_color_enabled = is_enabled(session, "home.fontColor");
-        let [cr, cg, cb] = last_font_color;
-        let (fc_main, fc_arrow) = ui
-            .add_enabled_ui(font_color_enabled, |ui| {
-                widgets::split_button(
-                    ui,
-                    Icon::FontColor,
-                    Some(Color32::from_rgb(cr, cg, cb)),
-                    cat.translate(t!("Font colour")),
-                )
-            })
-            .inner;
-        if fc_main {
-            *action = Some(Action::RunWith(
-                "home.fontColor",
-                ParamValues::new().with(
-                    "colour",
-                    ParamValue::Text(format!("#{cr:02X}{cg:02X}{cb:02X}")),
-                ),
-            ));
-        }
-        egui::Popup::menu(&fc_arrow).show(|ui| {
-            if let Some(picked) = widgets::color_palette(ui, cat.translate(t!("Automatic"))) {
-                let hex = match picked {
-                    Some(rgb @ [r, g, b]) => {
-                        ui.ctx().data_mut(|d| d.insert_temp(font_color_id, rgb));
-                        format!("#{r:02X}{g:02X}{b:02X}")
-                    }
-                    None => String::new(),
-                };
+            // Font Color split button + palette
+            let font_color_id = egui::Id::unique("ribbon_last_font_color");
+            let last_font_color: [u8; 3] = ui
+                .ctx()
+                .data(|d| d.get_temp::<[u8; 3]>(font_color_id))
+                .unwrap_or([192, 0, 0]);
+            let font_color_enabled = is_enabled(session, "home.fontColor");
+            let [cr, cg, cb] = last_font_color;
+            let (fc_main, fc_arrow) = ui
+                .add_enabled_ui(font_color_enabled, |ui| {
+                    widgets::split_button(
+                        ui,
+                        Icon::FontColor,
+                        Some(Color32::from_rgb(cr, cg, cb)),
+                        cat.translate(t!("Font colour")),
+                    )
+                })
+                .inner;
+            if fc_main {
                 *action = Some(Action::RunWith(
                     "home.fontColor",
-                    ParamValues::new().with("colour", ParamValue::Text(hex)),
+                    ParamValues::new().with(
+                        "colour",
+                        ParamValue::Text(format!("#{cr:02X}{cg:02X}{cb:02X}")),
+                    ),
                 ));
-                ui.close();
             }
+            egui::Popup::menu(&fc_arrow).show(|ui| {
+                if let Some(picked) = widgets::color_palette(ui, cat.translate(t!("Automatic"))) {
+                    let hex = match picked {
+                        Some(rgb @ [r, g, b]) => {
+                            ui.ctx().data_mut(|d| d.insert_temp(font_color_id, rgb));
+                            format!("#{r:02X}{g:02X}{b:02X}")
+                        }
+                        None => String::new(),
+                    };
+                    *action = Some(Action::RunWith(
+                        "home.fontColor",
+                        ParamValues::new().with("colour", ParamValue::Text(hex)),
+                    ));
+                    ui.close();
+                }
+            });
         });
-    });
     });
 }
 

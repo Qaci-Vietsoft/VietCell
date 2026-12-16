@@ -39,7 +39,10 @@ fn session() -> Session {
         Err(e) => unreachable!("session must open: {e}"),
     };
     let open = s.execute("file.new", ParamValues::new());
-    assert!(open.outcome.is_complete(), "file.new must succeed: {open:?}");
+    assert!(
+        open.outcome.is_complete(),
+        "file.new must succeed: {open:?}"
+    );
     s
 }
 
@@ -93,7 +96,11 @@ fn first_sheet(s: &Session) -> &Sheet {
 }
 
 fn value_at(s: &Session, address: &str) -> Value {
-    first_sheet(s).cells.get(cell(address)).cached_value().clone()
+    first_sheet(s)
+        .cells
+        .get(cell(address))
+        .cached_value()
+        .clone()
 }
 
 fn number_at(s: &Session, address: &str) -> f64 {
@@ -362,7 +369,10 @@ fn scenario_solver_feasible_linear_problem() {
             .with("objective", ParamValue::Cell(cell("C1")))
             .with("goal", ParamValue::Text("max".into()))
             .with("variables", ParamValue::Text("B1,B2".into()))
-            .with("constraints", ParamValue::Text("C2<=4;B1<=3;B1>=0;B2>=0".into())),
+            .with(
+                "constraints",
+                ParamValue::Text("C2<=4;B1<=3;B1>=0;B2>=0".into()),
+            ),
     );
     assert_approx(number_at(&s, "B1"), 3.0, 1e-3, "solver B1");
     assert_approx(number_at(&s, "B2"), 1.0, 1e-3, "solver B2");
@@ -403,7 +413,12 @@ fn scenario_solver_infeasible_constraints_restores_inputs() {
         "unexpected error text: {}",
         formatted.text
     );
-    assert_approx(number_at(&s, "B1"), 1.0, 1e-9, "B1 unchanged when infeasible");
+    assert_approx(
+        number_at(&s, "B1"),
+        1.0,
+        1e-9,
+        "B1 unchanged when infeasible",
+    );
 }
 
 /// Scenario: Time limit reached
@@ -638,7 +653,15 @@ fn seed_workbook_with_tables(s: &mut Session, duplicate_customer_key: bool) {
     put(s, "B1", "Tên");
     put(s, "A2", "KH01");
     put(s, "B2", "An");
-    put(s, "A3", if duplicate_customer_key { "KH01" } else { "KH02" });
+    put(
+        s,
+        "A3",
+        if duplicate_customer_key {
+            "KH01"
+        } else {
+            "KH02"
+        },
+    );
     put(s, "B3", "Bình");
 
     put(s, "D1", "MãĐơn");
@@ -706,13 +729,11 @@ fn seed_workbook_with_tables(s: &mut Session, duplicate_customer_key: bool) {
         });
     }
 
-    let bytes = match vietcell_io::spreadsheet::write(&cmd::file::export_book(
-        &book,
-        Default::default(),
-    )) {
-        Ok(b) => b,
-        Err(e) => unreachable!("export must succeed: {e}"),
-    };
+    let bytes =
+        match vietcell_io::spreadsheet::write(&cmd::file::export_book(&book, Default::default())) {
+            Ok(b) => b,
+            Err(e) => unreachable!("export must succeed: {e}"),
+        };
     let path = std::env::temp_dir().join(format!(
         "vietcell-rel-{}-{}.xlsx",
         std::process::id(),

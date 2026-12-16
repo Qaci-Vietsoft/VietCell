@@ -229,7 +229,10 @@ fn resolve_cell(selection: &Selection, p: &ValidatedParams) -> Result<CellAddr, 
         return Ok(selection.active_cell);
     }
     raw.parse::<CellAddr>().map_err(|e| {
-        Outcome::failed_with(t!("Invalid cell address: {detail}"), [("detail", e.to_string())])
+        Outcome::failed_with(
+            t!("Invalid cell address: {detail}"),
+            [("detail", e.to_string())],
+        )
     })
 }
 
@@ -352,9 +355,7 @@ fn new_comment(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         return outcome;
     }
     if !sheet.threads.contains_key(&addr) && sheet.threads.len() >= MAX_THREADS_PER_SHEET {
-        return Outcome::failed(t!(
-            "A worksheet supports at most 100000 comment threads"
-        ));
+        return Outcome::failed(t!("A worksheet supports at most 100000 comment threads"));
     }
     let entry = CommentEntry::new(author, now_iso8601(), text);
     sheet.threads.insert(
@@ -605,9 +606,7 @@ fn protect_sheet(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         return Outcome::failed(t!("No worksheet is available"));
     };
     if sheet.protect_sheet {
-        return Outcome::failed(t!(
-            "The sheet is already protected. Unprotect it first."
-        ));
+        return Outcome::failed(t!("The sheet is already protected. Unprotect it first."));
     }
     sheet.protect_sheet = true;
     Outcome::Done

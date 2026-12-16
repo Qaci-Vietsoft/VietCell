@@ -90,7 +90,14 @@ fn active_book_and_sheet(
 
 fn active_book_and_sheet_mut(
     w: &mut dyn Workspace,
-) -> Result<(crate::session::Selection, &mut Workbook, vietcell_model::sheet::SheetId), Outcome> {
+) -> Result<
+    (
+        crate::session::Selection,
+        &mut Workbook,
+        vietcell_model::sheet::SheetId,
+    ),
+    Outcome,
+> {
     let Some(selection) = w.selection().cloned() else {
         return Err(Outcome::failed(t!("No workbook is open")));
     };
@@ -196,8 +203,14 @@ fn parse_line_span(text: &str, rows: bool) -> Option<(u32, u32)> {
         }
         Some((a.min(b), a.max(b)))
     } else {
-        let a = a_str.parse::<u32>().ok().or_else(|| parse_col_letter(a_str))?;
-        let b = b_str.parse::<u32>().ok().or_else(|| parse_col_letter(b_str))?;
+        let a = a_str
+            .parse::<u32>()
+            .ok()
+            .or_else(|| parse_col_letter(a_str))?;
+        let b = b_str
+            .parse::<u32>()
+            .ok()
+            .or_else(|| parse_col_letter(b_str))?;
         if a == 0 || b == 0 || a > MAX_COLUMN || b > MAX_COLUMN {
             return None;
         }
@@ -268,8 +281,7 @@ fn write_stash<T: Serialize>(
     value: &T,
 ) -> Result<(), Outcome> {
     let json = serde_json::to_string(value).map_err(|e| Outcome::failed(e.to_string()))?;
-    book.names
-        .retain(|n| !(n.name == name && n.scope == scope));
+    book.names.retain(|n| !(n.name == name && n.scope == scope));
     book.names.push(DefinedName {
         name: name.to_owned(),
         scope,
@@ -294,14 +306,20 @@ fn check_table_filter_overlap(sheet: &Sheet, range: RangeAddr) -> Result<(), Out
             && range.bottom_row() <= t.range.bottom_row()
     });
     if let Some(t) = host {
-        if t.body_range().is_some_and(|b| range.bottom_row() < b.bottom_row()) {
+        if t.body_range()
+            .is_some_and(|b| range.bottom_row() < b.bottom_row())
+        {
             return Err(Outcome::failed(
                 "Vùng lọc không thể cắt ngang một phần bảng; hãy lọc trong bảng.",
             ));
         }
         return Ok(());
     }
-    if sheet.tables.iter().any(|t| ranges_intersect(t.range, range)) {
+    if sheet
+        .tables
+        .iter()
+        .any(|t| ranges_intersect(t.range, range))
+    {
         return Err(Outcome::failed(
             "Vùng lọc không thể cắt ngang một phần bảng; hãy lọc trong bảng.",
         ));
@@ -327,7 +345,10 @@ fn criterion_passes(
     col_filter: &ColumnFilter,
     vietnamese: bool,
 ) -> bool {
-    let col = af.range.left_column().saturating_add(col_filter.column_offset);
+    let col = af
+        .range
+        .left_column()
+        .saturating_add(col_filter.column_offset);
     let (val, text) = cell_plain_text(sheet, row, col);
     let is_blank = matches!(val, Value::Blank) || text.trim().is_empty();
     let trimmed = text.trim();
@@ -363,11 +384,17 @@ fn criterion_passes(
                 FilterOp::NotEqual => cmp != Some(std::cmp::Ordering::Equal),
                 FilterOp::Greater => cmp == Some(std::cmp::Ordering::Greater),
                 FilterOp::GreaterOrEqual => {
-                    matches!(cmp, Some(std::cmp::Ordering::Greater | std::cmp::Ordering::Equal))
+                    matches!(
+                        cmp,
+                        Some(std::cmp::Ordering::Greater | std::cmp::Ordering::Equal)
+                    )
                 }
                 FilterOp::Less => cmp == Some(std::cmp::Ordering::Less),
                 FilterOp::LessOrEqual => {
-                    matches!(cmp, Some(std::cmp::Ordering::Less | std::cmp::Ordering::Equal))
+                    matches!(
+                        cmp,
+                        Some(std::cmp::Ordering::Less | std::cmp::Ordering::Equal)
+                    )
                 }
             }
         }
@@ -443,13 +470,7 @@ fn compare_values(lhs: &Value, rhs: &Value, vietnamese: bool) -> Option<std::cmp
     }
 }
 
-fn custom_op_matches(
-    val: &Value,
-    text: &str,
-    op: CustomOp,
-    crit: &str,
-    vietnamese: bool,
-) -> bool {
+fn custom_op_matches(val: &Value, text: &str, op: CustomOp, crit: &str, vietnamese: bool) -> bool {
     let crit_num = crit.trim().parse::<f64>().ok();
     let cmp = match (val, crit_num) {
         (Value::Number(a), Some(b)) => a.partial_cmp(&b),
@@ -489,11 +510,17 @@ fn custom_op_matches(
         }
         CustomOp::Greater => cmp == Some(std::cmp::Ordering::Greater),
         CustomOp::GreaterOrEqual => {
-            matches!(cmp, Some(std::cmp::Ordering::Greater | std::cmp::Ordering::Equal))
+            matches!(
+                cmp,
+                Some(std::cmp::Ordering::Greater | std::cmp::Ordering::Equal)
+            )
         }
         CustomOp::Less => cmp == Some(std::cmp::Ordering::Less),
         CustomOp::LessOrEqual => {
-            matches!(cmp, Some(std::cmp::Ordering::Less | std::cmp::Ordering::Equal))
+            matches!(
+                cmp,
+                Some(std::cmp::Ordering::Less | std::cmp::Ordering::Equal)
+            )
         }
         CustomOp::BeginsWith => lhs_l.starts_with(&rhs_l),
         CustomOp::EndsWith => lhs_l.ends_with(&rhs_l),
@@ -797,11 +824,19 @@ fn adv_criterion_matches(val: &Value, text: &str, crit: &Value, vietnamese: bool
         }
         ">" => cmp == Some(std::cmp::Ordering::Greater),
         "<" => cmp == Some(std::cmp::Ordering::Less),
-        ">=" => matches!(cmp, Some(std::cmp::Ordering::Greater | std::cmp::Ordering::Equal)),
-        "<=" => matches!(cmp, Some(std::cmp::Ordering::Less | std::cmp::Ordering::Equal)),
+        ">=" => matches!(
+            cmp,
+            Some(std::cmp::Ordering::Greater | std::cmp::Ordering::Equal)
+        ),
+        "<=" => matches!(
+            cmp,
+            Some(std::cmp::Ordering::Less | std::cmp::Ordering::Equal)
+        ),
         _ => match (val, num) {
             (Value::Number(a), Some(b)) => (a - b).abs() <= 1e-12 * b.abs().max(1.0),
-            _ => !matches!(val, Value::Blank) && wildcard_match(&lower_text, &format!("{lower_op}*")),
+            _ => {
+                !matches!(val, Value::Blank) && wildcard_match(&lower_text, &format!("{lower_op}*"))
+            }
         },
     }
 }
@@ -906,7 +941,10 @@ fn cmd_advanced_filter(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
             .right_column()
             .saturating_sub(list.left_column())
             .saturating_add(1);
-        let Some(end_row) = dest.row().checked_add((rows_out.len() as u32).saturating_sub(1)) else {
+        let Some(end_row) = dest
+            .row()
+            .checked_add((rows_out.len() as u32).saturating_sub(1))
+        else {
             return Outcome::failed("Vùng kết quả vượt quá giới hạn trang tính.");
         };
         let Some(end_col) = dest.column().checked_add(width.saturating_sub(1)) else {
@@ -925,9 +963,7 @@ fn cmd_advanced_filter(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         if let Some(crit) = criteria_range
             && ranges_intersect(out_range, crit)
         {
-            return Outcome::failed(
-                "Vùng đích sao chép không thể chồng lấn với vùng điều kiện.",
-            );
+            return Outcome::failed("Vùng đích sao chép không thể chồng lấn với vùng điều kiện.");
         }
 
         let mut writes: Vec<(CellAddr, Cell)> = Vec::new();
@@ -999,7 +1035,12 @@ fn encode_filter_view(af: &AutoFilter) -> FilterViewRecord {
                 FilterCriterion::Blanks => rec.kind = "blanks".to_owned(),
                 FilterCriterion::NonBlanks => rec.kind = "nonBlanks".to_owned(),
                 FilterCriterion::AboveAverage { above } => {
-                    rec.kind = if *above { "aboveAverage" } else { "belowAverage" }.to_owned();
+                    rec.kind = if *above {
+                        "aboveAverage"
+                    } else {
+                        "belowAverage"
+                    }
+                    .to_owned();
                 }
                 _ => return None,
             }
@@ -1183,9 +1224,9 @@ fn cmd_group(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     };
     match axis.add(start, end) {
         Ok(()) => Outcome::Done,
-        Err(OutlineError::TooDeep) => Outcome::failed(
-            "Không thể tạo nhóm phân cấp vượt quá 8 cấp lồng nhau.",
-        ),
+        Err(OutlineError::TooDeep) => {
+            Outcome::failed("Không thể tạo nhóm phân cấp vượt quá 8 cấp lồng nhau.")
+        }
         Err(OutlineError::InvalidRange) => {
             Outcome::failed("Điểm bắt đầu nhóm phải nhỏ hơn hoặc bằng điểm kết thúc.")
         }
@@ -1390,10 +1431,14 @@ fn parse_outline_level(raw: &str) -> Result<Option<u8>, Outcome> {
         return Ok(None);
     }
     let Ok(n) = trimmed.parse::<u8>() else {
-        return Err(Outcome::failed("Cấp phân cấp phải là số nguyên từ 1 đến 8."));
+        return Err(Outcome::failed(
+            "Cấp phân cấp phải là số nguyên từ 1 đến 8.",
+        ));
     };
     if !(1..=MAX_DEPTH).contains(&n) {
-        return Err(Outcome::failed("Cấp phân cấp phải nằm trong khoảng từ 1 đến 8."));
+        return Err(Outcome::failed(
+            "Cấp phân cấp phải nằm trong khoảng từ 1 đến 8.",
+        ));
     }
     Ok(Some(n))
 }
@@ -1434,9 +1479,7 @@ fn cmd_show_levels(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         Err(o) => return o,
     };
     if row_lvl.is_none() && col_lvl.is_none() {
-        return Outcome::failed(
-            "Vui lòng chỉ định cấp phân cấp cho hàng hoặc cột (từ 1 đến 8).",
-        );
+        return Outcome::failed("Vui lòng chỉ định cấp phân cấp cho hàng hoặc cột (từ 1 đến 8).");
     }
 
     let (_, book, sheet_id) = match active_book_and_sheet_mut(w) {
@@ -1491,13 +1534,23 @@ fn subtotal_meta(func: &str) -> (u8, &'static str, &'static str) {
     }
 }
 
-fn write_cell_value(cells: &mut SheetCells, row: u32, col: u32, value: Value) -> Result<(), Outcome> {
+fn write_cell_value(
+    cells: &mut SheetCells,
+    row: u32,
+    col: u32,
+    value: Value,
+) -> Result<(), Outcome> {
     let Ok(addr) = CellAddr::new(row, col) else {
         return Err(Outcome::failed("Địa chỉ ô vượt quá giới hạn."));
     };
-    let mut cell = cells.get(addr).try_clone().map_err(|e| Outcome::failed(e.to_string()))?;
+    let mut cell = cells
+        .get(addr)
+        .try_clone()
+        .map_err(|e| Outcome::failed(e.to_string()))?;
     cell.content = CellContent::Value(value);
-    cells.set(addr, cell).map_err(|e| Outcome::failed(e.to_string()))?;
+    cells
+        .set(addr, cell)
+        .map_err(|e| Outcome::failed(e.to_string()))?;
     Ok(())
 }
 
@@ -1510,23 +1563,36 @@ fn write_cell_formula(
     let Ok(addr) = CellAddr::new(row, col) else {
         return Err(Outcome::failed("Địa chỉ ô vượt quá giới hạn."));
     };
-    let mut cell = cells.get(addr).try_clone().map_err(|e| Outcome::failed(e.to_string()))?;
+    let mut cell = cells
+        .get(addr)
+        .try_clone()
+        .map_err(|e| Outcome::failed(e.to_string()))?;
     cell.content = CellContent::Formula {
         source,
         cached: Value::Blank,
         dirty: true,
     };
-    cells.set(addr, cell).map_err(|e| Outcome::failed(e.to_string()))?;
+    cells
+        .set(addr, cell)
+        .map_err(|e| Outcome::failed(e.to_string()))?;
     Ok(())
 }
 
 fn cmd_subtotal(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let range_raw = p.text("range").map_or("", |v| v.value()).to_owned();
-    let group_by_raw = p.text("groupBy").map_or("", |v| v.value()).trim().to_owned();
+    let group_by_raw = p
+        .text("groupBy")
+        .map_or("", |v| v.value())
+        .trim()
+        .to_owned();
     let func = p.choice("function").map_or("sum", |v| v.value()).to_owned();
     let cols_raw = p.text("columns").map_or("", |v| v.value()).to_owned();
     let header = p.logical("header").is_ok_and(|v| v.value());
-    let has_header = if p.logical("header").is_ok() { header } else { true };
+    let has_header = if p.logical("header").is_ok() {
+        header
+    } else {
+        true
+    };
 
     let (selection, book, sheet_id) = match active_book_and_sheet_mut(w) {
         Ok(v) => v,
@@ -1599,7 +1665,11 @@ fn cmd_subtotal(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     }
 
     let inserted = groups.len() as u32;
-    let Some(grand_row) = r.bottom_row().checked_add(inserted).and_then(|v| v.checked_add(1)) else {
+    let Some(grand_row) = r
+        .bottom_row()
+        .checked_add(inserted)
+        .and_then(|v| v.checked_add(1))
+    else {
         return Outcome::failed("Bảng dữ liệu vượt quá số dòng tối đa.");
     };
     if grand_row > MAX_ROW {
@@ -1634,7 +1704,8 @@ fn cmd_subtotal(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         } else {
             format!("{name} {suffix}")
         };
-        if let Err(o) = write_cell_value(&mut sheet.cells, sub_row, group_col, Value::text(caption)) {
+        if let Err(o) = write_cell_value(&mut sheet.cells, sub_row, group_col, Value::text(caption))
+        {
             return o;
         }
         for &c in &value_cols {
@@ -1652,13 +1723,19 @@ fn cmd_subtotal(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         }
     }
 
-    if let Err(o) =
-        write_cell_value(&mut sheet.cells, grand_row, group_col, Value::text(grand_label))
-    {
+    if let Err(o) = write_cell_value(
+        &mut sheet.cells,
+        grand_row,
+        group_col,
+        Value::text(grand_label),
+    ) {
         return o;
     }
     for &c in &value_cols {
-        let (Ok(tl), Ok(br)) = (CellAddr::new(first_data, c), CellAddr::new(grand_row - 1, c)) else {
+        let (Ok(tl), Ok(br)) = (
+            CellAddr::new(first_data, c),
+            CellAddr::new(grand_row - 1, c),
+        ) else {
             return Outcome::failed("Địa chỉ ô vượt quá giới hạn.");
         };
         let range_str = RangeAddr::new(tl, br).to_a1();
@@ -1821,7 +1898,10 @@ fn cmd_custom_views(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
 }
 
 fn cmd_page_breaks(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
-    let action = p.choice("action").map_or("insert", |v| v.value()).to_owned();
+    let action = p
+        .choice("action")
+        .map_or("insert", |v| v.value())
+        .to_owned();
     let cell_raw = p.text("cell").map_or("", |v| v.value()).trim().to_owned();
 
     let (selection, book, sheet_id) = match active_book_and_sheet_mut(w) {
@@ -1880,20 +1960,49 @@ const FILTER_PARAMS: &[ParamSpec] = &[ParamSpec::optional(
 )];
 
 const FILTER_BY_PARAMS: &[ParamSpec] = &[
-    ParamSpec::required("column", ParamKind::Text, "Cột cần lọc (chỉ số từ 0 hoặc chữ cái cột)"),
-    ParamSpec::optional("values", ParamKind::Text, "Danh sách giá trị lọc, phân tách bởi dấu phẩy", ""),
-    ParamSpec::optional("clear", ParamKind::Logical, "Xóa điều kiện lọc của cột", "false"),
+    ParamSpec::required(
+        "column",
+        ParamKind::Text,
+        "Cột cần lọc (chỉ số từ 0 hoặc chữ cái cột)",
+    ),
+    ParamSpec::optional(
+        "values",
+        ParamKind::Text,
+        "Danh sách giá trị lọc, phân tách bởi dấu phẩy",
+        "",
+    ),
+    ParamSpec::optional(
+        "clear",
+        ParamKind::Logical,
+        "Xóa điều kiện lọc của cột",
+        "false",
+    ),
     ParamSpec::optional("blanks", ParamKind::Logical, "Bao gồm ô trống", "false"),
     ParamSpec::optional("op", ParamKind::Text, "Toán tử lọc tùy chỉnh", ""),
-    ParamSpec::optional("value", ParamKind::Text, "Giá trị so sánh cho toán tử lọc", ""),
+    ParamSpec::optional(
+        "value",
+        ParamKind::Text,
+        "Giá trị so sánh cho toán tử lọc",
+        "",
+    ),
 ];
 
 const ADV_FILTER_PARAMS: &[ParamSpec] = &[
     ParamSpec::optional("range", ParamKind::Text, "Vùng dữ liệu nguồn", ""),
     ParamSpec::optional("criteria", ParamKind::Text, "Vùng điều kiện lọc", ""),
-    ParamSpec::choice("mode", "Chế độ lọc nâng cao", &["inPlace", "copy"], Some("inPlace")),
+    ParamSpec::choice(
+        "mode",
+        "Chế độ lọc nâng cao",
+        &["inPlace", "copy"],
+        Some("inPlace"),
+    ),
     ParamSpec::optional("copyTo", ParamKind::Text, "Ô đích khi sao chép kết quả", ""),
-    ParamSpec::optional("unique", ParamKind::Logical, "Chỉ giữ các dòng duy nhất", "false"),
+    ParamSpec::optional(
+        "unique",
+        ParamKind::Logical,
+        "Chỉ giữ các dòng duy nhất",
+        "false",
+    ),
 ];
 
 const FILTER_VIEW_PARAMS: &[ParamSpec] = &[
@@ -1909,7 +2018,12 @@ const FILTER_VIEW_PARAMS: &[ParamSpec] = &[
 const OUTLINE_PARAMS: &[ParamSpec] = &[
     ParamSpec::optional("rows", ParamKind::Text, "Phạm vi hàng (ví dụ 2:5)", ""),
     ParamSpec::optional("cols", ParamKind::Text, "Phạm vi cột (ví dụ B:D)", ""),
-    ParamSpec::choice("by", "Trục phân nhóm", &["auto", "rows", "cols"], Some("auto")),
+    ParamSpec::choice(
+        "by",
+        "Trục phân nhóm",
+        &["auto", "rows", "cols"],
+        Some("auto"),
+    ),
 ];
 
 const SHOW_LEVELS_PARAMS: &[ParamSpec] = &[
@@ -1918,21 +2032,51 @@ const SHOW_LEVELS_PARAMS: &[ParamSpec] = &[
 ];
 
 const OUTLINE_SETTINGS_PARAMS: &[ParamSpec] = &[
-    ParamSpec::optional("summaryBelow", ParamKind::Logical, "Dòng tổng hợp nằm dưới chi tiết", "true"),
-    ParamSpec::optional("summaryRight", ParamKind::Logical, "Cột tổng hợp nằm bên phải chi tiết", "true"),
+    ParamSpec::optional(
+        "summaryBelow",
+        ParamKind::Logical,
+        "Dòng tổng hợp nằm dưới chi tiết",
+        "true",
+    ),
+    ParamSpec::optional(
+        "summaryRight",
+        ParamKind::Logical,
+        "Cột tổng hợp nằm bên phải chi tiết",
+        "true",
+    ),
 ];
 
 const SUBTOTAL_PARAMS: &[ParamSpec] = &[
-    ParamSpec::optional("range", ParamKind::Text, "Vùng dữ liệu cần tính tổng phụ", ""),
+    ParamSpec::optional(
+        "range",
+        ParamKind::Text,
+        "Vùng dữ liệu cần tính tổng phụ",
+        "",
+    ),
     ParamSpec::optional("groupBy", ParamKind::Text, "Cột phân nhóm", ""),
     ParamSpec::choice(
         "function",
         "Hàm tổng hợp",
-        &["sum", "count", "average", "max", "min", "product", "countNums", "stdDev", "var"],
+        &[
+            "sum",
+            "count",
+            "average",
+            "max",
+            "min",
+            "product",
+            "countNums",
+            "stdDev",
+            "var",
+        ],
         Some("sum"),
     ),
     ParamSpec::optional("columns", ParamKind::Text, "Các cột tính tổng phụ", ""),
-    ParamSpec::optional("header", ParamKind::Logical, "Dòng đầu tiên là tiêu đề", "true"),
+    ParamSpec::optional(
+        "header",
+        ParamKind::Logical,
+        "Dòng đầu tiên là tiêu đề",
+        "true",
+    ),
 ];
 
 const SHEET_VIEW_PARAMS: &[ParamSpec] = &[ParamSpec::choice(
@@ -1971,25 +2115,139 @@ pub fn register(registry: &mut Registry) -> Result<(), RegistryError> {
         Undo,
     );
     let entries: [Entry; 19] = [
-        ("data.filter", "Lọc tự động", FILTER_PARAMS, cmd_filter, Undo::Undoable),
-        ("data.filterBy", "Lọc theo cột", FILTER_BY_PARAMS, cmd_filter_by, Undo::Undoable),
-        ("data.clearFilter", "Xóa bộ lọc", &[], cmd_clear_filter, Undo::Undoable),
-        ("data.reapply", "Áp dụng lại bộ lọc", &[], cmd_reapply, Undo::Undoable),
-        ("data.advancedFilter", "Lọc nâng cao", ADV_FILTER_PARAMS, cmd_advanced_filter, Undo::Undoable),
-        ("data.filterView", "Chế độ lọc", FILTER_VIEW_PARAMS, cmd_filter_view, Undo::Undoable),
-        ("data.group", "Nhóm phân cấp", OUTLINE_PARAMS, cmd_group, Undo::Undoable),
-        ("data.ungroup", "Bỏ nhóm phân cấp", OUTLINE_PARAMS, cmd_ungroup, Undo::Undoable),
-        ("data.hideDetail", "Ẩn chi tiết", OUTLINE_PARAMS, |w, p| cmd_detail(w, p, true), Undo::Undoable),
-        ("data.showDetail", "Hiện chi tiết", OUTLINE_PARAMS, |w, p| cmd_detail(w, p, false), Undo::Undoable),
-        ("data.showLevels", "Hiển thị cấp phân cấp", SHOW_LEVELS_PARAMS, cmd_show_levels, Undo::Undoable),
-        ("data.outlineSettings", "Cài đặt phân cấp", OUTLINE_SETTINGS_PARAMS, cmd_outline_settings, Undo::Undoable),
-        ("data.subtotal", "Tổng phụ", SUBTOTAL_PARAMS, cmd_subtotal, Undo::Undoable),
-        ("view.normal", "Chế độ xem bình thường", &[], |w, _| set_sheet_view_mode(w, "normal"), Undo::Undoable),
-        ("view.pageLayout", "Bố cục trang", &[], |w, _| set_sheet_view_mode(w, "pageLayout"), Undo::Undoable),
-        ("view.pageBreakPreview", "Xem trước ngắt trang", &[], |w, _| set_sheet_view_mode(w, "pageBreakPreview"), Undo::Undoable),
-        ("view.customViews", "Chế độ xem tùy chỉnh", CUSTOM_VIEWS_PARAMS, cmd_custom_views, Undo::Undoable),
-        ("view.sheetView", "Chế độ xem trang tính", SHEET_VIEW_PARAMS, cmd_sheet_view, Undo::Undoable),
-        ("pageLayout.breaks", "Ngắt trang", PAGE_BREAKS_PARAMS, cmd_page_breaks, Undo::Undoable),
+        (
+            "data.filter",
+            "Lọc tự động",
+            FILTER_PARAMS,
+            cmd_filter,
+            Undo::Undoable,
+        ),
+        (
+            "data.filterBy",
+            "Lọc theo cột",
+            FILTER_BY_PARAMS,
+            cmd_filter_by,
+            Undo::Undoable,
+        ),
+        (
+            "data.clearFilter",
+            "Xóa bộ lọc",
+            &[],
+            cmd_clear_filter,
+            Undo::Undoable,
+        ),
+        (
+            "data.reapply",
+            "Áp dụng lại bộ lọc",
+            &[],
+            cmd_reapply,
+            Undo::Undoable,
+        ),
+        (
+            "data.advancedFilter",
+            "Lọc nâng cao",
+            ADV_FILTER_PARAMS,
+            cmd_advanced_filter,
+            Undo::Undoable,
+        ),
+        (
+            "data.filterView",
+            "Chế độ lọc",
+            FILTER_VIEW_PARAMS,
+            cmd_filter_view,
+            Undo::Undoable,
+        ),
+        (
+            "data.group",
+            "Nhóm phân cấp",
+            OUTLINE_PARAMS,
+            cmd_group,
+            Undo::Undoable,
+        ),
+        (
+            "data.ungroup",
+            "Bỏ nhóm phân cấp",
+            OUTLINE_PARAMS,
+            cmd_ungroup,
+            Undo::Undoable,
+        ),
+        (
+            "data.hideDetail",
+            "Ẩn chi tiết",
+            OUTLINE_PARAMS,
+            |w, p| cmd_detail(w, p, true),
+            Undo::Undoable,
+        ),
+        (
+            "data.showDetail",
+            "Hiện chi tiết",
+            OUTLINE_PARAMS,
+            |w, p| cmd_detail(w, p, false),
+            Undo::Undoable,
+        ),
+        (
+            "data.showLevels",
+            "Hiển thị cấp phân cấp",
+            SHOW_LEVELS_PARAMS,
+            cmd_show_levels,
+            Undo::Undoable,
+        ),
+        (
+            "data.outlineSettings",
+            "Cài đặt phân cấp",
+            OUTLINE_SETTINGS_PARAMS,
+            cmd_outline_settings,
+            Undo::Undoable,
+        ),
+        (
+            "data.subtotal",
+            "Tổng phụ",
+            SUBTOTAL_PARAMS,
+            cmd_subtotal,
+            Undo::Undoable,
+        ),
+        (
+            "view.normal",
+            "Chế độ xem bình thường",
+            &[],
+            |w, _| set_sheet_view_mode(w, "normal"),
+            Undo::Undoable,
+        ),
+        (
+            "view.pageLayout",
+            "Bố cục trang",
+            &[],
+            |w, _| set_sheet_view_mode(w, "pageLayout"),
+            Undo::Undoable,
+        ),
+        (
+            "view.pageBreakPreview",
+            "Xem trước ngắt trang",
+            &[],
+            |w, _| set_sheet_view_mode(w, "pageBreakPreview"),
+            Undo::Undoable,
+        ),
+        (
+            "view.customViews",
+            "Chế độ xem tùy chỉnh",
+            CUSTOM_VIEWS_PARAMS,
+            cmd_custom_views,
+            Undo::Undoable,
+        ),
+        (
+            "view.sheetView",
+            "Chế độ xem trang tính",
+            SHEET_VIEW_PARAMS,
+            cmd_sheet_view,
+            Undo::Undoable,
+        ),
+        (
+            "pageLayout.breaks",
+            "Ngắt trang",
+            PAGE_BREAKS_PARAMS,
+            cmd_page_breaks,
+            Undo::Undoable,
+        ),
     ];
 
     for (id, label, params, run, undo) in entries {

@@ -177,63 +177,42 @@ fn zoom(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
 }
 
 pub fn register(registry: &mut Registry) -> Result<(), RegistryError> {
-    type Entry = (&'static str, &'static str, &'static [ParamSpec], spec::RunFn);
+    type Entry = (
+        &'static str,
+        &'static str,
+        &'static [ParamSpec],
+        spec::RunFn,
+    );
     let entries: [Entry; 10] = [
-        (
-            "view.freezeTopRow",
-            t!("Freeze top row"),
-            &[],
-            |w, _| set_freeze(w, "top_row"),
-        ),
+        ("view.freezeTopRow", t!("Freeze top row"), &[], |w, _| {
+            set_freeze(w, "top_row")
+        }),
         (
             "view.freezeFirstColumn",
             t!("Freeze first column"),
             &[],
             |w, _| set_freeze(w, "first_col"),
         ),
-        (
-            "view.freezePanes",
-            t!("Freeze panes"),
-            &[],
-            |w, _| set_freeze(w, "panes"),
-        ),
-        (
-            "view.unfreezePanes",
-            t!("Unfreeze panes"),
-            &[],
-            |w, _| set_freeze(w, "unfreeze"),
-        ),
-        (
-            "view.split",
-            t!("Split"),
-            &[],
-            |w, _| set_freeze(w, "split"),
-        ),
-        (
-            "view.gridlines",
-            t!("Gridlines"),
-            TOGGLE_PARAMS,
-            |w, p| toggle_flag(w, p, true),
-        ),
-        (
-            "view.headings",
-            t!("Headings"),
-            TOGGLE_PARAMS,
-            |w, p| toggle_flag(w, p, false),
-        ),
+        ("view.freezePanes", t!("Freeze panes"), &[], |w, _| {
+            set_freeze(w, "panes")
+        }),
+        ("view.unfreezePanes", t!("Unfreeze panes"), &[], |w, _| {
+            set_freeze(w, "unfreeze")
+        }),
+        ("view.split", t!("Split"), &[], |w, _| {
+            set_freeze(w, "split")
+        }),
+        ("view.gridlines", t!("Gridlines"), TOGGLE_PARAMS, |w, p| {
+            toggle_flag(w, p, true)
+        }),
+        ("view.headings", t!("Headings"), TOGGLE_PARAMS, |w, p| {
+            toggle_flag(w, p, false)
+        }),
         ("view.zoom", t!("Zoom"), ZOOM_PARAMS, zoom),
-        (
-            "view.zoom100",
-            t!("Zoom 100%"),
-            &[],
-            |w, _| set_zoom(w, 100.0),
-        ),
-        (
-            "pageLayout.theme",
-            t!("Themes"),
-            THEME_PARAMS,
-            apply_theme,
-        ),
+        ("view.zoom100", t!("Zoom 100%"), &[], |w, _| {
+            set_zoom(w, 100.0)
+        }),
+        ("pageLayout.theme", t!("Themes"), THEME_PARAMS, apply_theme),
     ];
     for (id, label, params, run) in entries {
         registry.register(CommandSpec {

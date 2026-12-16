@@ -164,7 +164,10 @@ fn reaches_table_total_function() {
         .click();
     h.run();
     assert!(
-        table0(&h).columns.iter().any(|c| c.name == "Điểm" && c.totals_formula.is_some()),
+        table0(&h)
+            .columns
+            .iter()
+            .any(|c| c.name == "Điểm" && c.totals_formula.is_some()),
         "{:?}",
         table0(&h)
     );

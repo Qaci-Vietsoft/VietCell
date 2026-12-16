@@ -28,7 +28,10 @@ fn session() -> Session {
         Err(e) => unreachable!("session must open: {e}"),
     };
     let open = s.execute("file.new", ParamValues::new());
-    assert!(open.outcome.is_complete(), "file.new must succeed: {open:?}");
+    assert!(
+        open.outcome.is_complete(),
+        "file.new must succeed: {open:?}"
+    );
     s
 }
 
@@ -56,7 +59,10 @@ fn set_list_validation(s: &mut Session, at: &str, items: &str, mode: &str) {
             .with("items", ParamValue::Text(items.into()))
             .with("mode", ParamValue::Choice(mode.into())),
     );
-    assert!(o.outcome.is_complete(), "data.validation must succeed: {o:?}");
+    assert!(
+        o.outcome.is_complete(),
+        "data.validation must succeed: {o:?}"
+    );
 }
 
 fn value_at(s: &Session, address: &str) -> Value {
@@ -68,7 +74,11 @@ fn value_at(s: &Session, address: &str) -> Value {
         Some(book) => book,
         None => unreachable!("active document must be Workbook"),
     };
-    book.sheets()[0].cells.get(cell(address)).cached_value().clone()
+    book.sheets()[0]
+        .cells
+        .get(cell(address))
+        .cached_value()
+        .clone()
 }
 
 /// Scenario: "stop" refuses an invalid value and leaves the cell unchanged
@@ -101,7 +111,10 @@ fn scenario_warning_keeps_the_value_and_reports_a_warning() {
     assert_eq!(value_at(&s, "A1"), Value::text("Có lẽ"));
     let formatted = out.format(&vi_catalogue());
     assert!(
-        formatted.warnings.iter().any(|w| w.contains("nhưng vẫn được giữ lại")),
+        formatted
+            .warnings
+            .iter()
+            .any(|w| w.contains("nhưng vẫn được giữ lại")),
         "unexpected warnings: {:?}",
         formatted.warnings
     );
@@ -122,12 +135,18 @@ fn scenario_info_keeps_the_value_with_informational_wording() {
     assert_eq!(value_at(&s, "A1"), Value::text("Có lẽ"));
     let formatted = out.format(&vi_catalogue());
     assert!(
-        formatted.warnings.iter().any(|w| w.contains("chỉ mang tính thông tin")),
+        formatted
+            .warnings
+            .iter()
+            .any(|w| w.contains("chỉ mang tính thông tin")),
         "unexpected warnings: {:?}",
         formatted.warnings
     );
     assert!(
-        !formatted.warnings.iter().any(|w| w.contains("nhưng vẫn được giữ lại")),
+        !formatted
+            .warnings
+            .iter()
+            .any(|w| w.contains("nhưng vẫn được giữ lại")),
         "info-level wording must not be the warning-level wording: {:?}",
         formatted.warnings
     );

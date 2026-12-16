@@ -171,8 +171,14 @@ fn insert_image(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         Ok(v) => v.value().to_owned(),
         Err(e) => return Outcome::failed(e.to_string()),
     };
-    let anchor = p.text("anchor").map(|v| v.value().to_owned()).unwrap_or_default();
-    let alt_text = p.text("altText").map(|v| v.value().to_owned()).unwrap_or_default();
+    let anchor = p
+        .text("anchor")
+        .map(|v| v.value().to_owned())
+        .unwrap_or_default();
+    let alt_text = p
+        .text("altText")
+        .map(|v| v.value().to_owned())
+        .unwrap_or_default();
     let width = p.number("width").map(|v| v.value()).unwrap_or(200.0);
     let height = p.number("height").map(|v| v.value()).unwrap_or(150.0);
 
@@ -219,8 +225,14 @@ fn insert_textbox(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         Ok(v) => v.value().to_owned(),
         Err(e) => return Outcome::failed(e.to_string()),
     };
-    let anchor = p.text("anchor").map(|v| v.value().to_owned()).unwrap_or_default();
-    let alt_text = p.text("altText").map(|v| v.value().to_owned()).unwrap_or_default();
+    let anchor = p
+        .text("anchor")
+        .map(|v| v.value().to_owned())
+        .unwrap_or_default();
+    let alt_text = p
+        .text("altText")
+        .map(|v| v.value().to_owned())
+        .unwrap_or_default();
     let width = p.number("width").map(|v| v.value()).unwrap_or(180.0);
     let height = p.number("height").map(|v| v.value()).unwrap_or(80.0);
 
@@ -246,9 +258,18 @@ fn insert_shape(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let Some(kind) = normalize_shape_kind(&raw_kind) else {
         return Outcome::failed("Loại hình khối không được hỗ trợ");
     };
-    let anchor = p.text("anchor").map(|v| v.value().to_owned()).unwrap_or_default();
-    let text = p.text("text").map(|v| v.value().to_owned()).unwrap_or_default();
-    let alt_text = p.text("altText").map(|v| v.value().to_owned()).unwrap_or_default();
+    let anchor = p
+        .text("anchor")
+        .map(|v| v.value().to_owned())
+        .unwrap_or_default();
+    let text = p
+        .text("text")
+        .map(|v| v.value().to_owned())
+        .unwrap_or_default();
+    let alt_text = p
+        .text("altText")
+        .map(|v| v.value().to_owned())
+        .unwrap_or_default();
     let width = p.number("width").map(|v| v.value()).unwrap_or(100.0);
     let height = p.number("height").map(|v| v.value()).unwrap_or(50.0);
 
@@ -274,8 +295,14 @@ fn insert_wordart(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     if text.trim().is_empty() {
         return Outcome::failed("Nội dung WordArt không được để trống");
     }
-    let style = p.text("style").map(|v| v.value().to_owned()).unwrap_or_else(|_| "classic".into());
-    let anchor = p.text("anchor").map(|v| v.value().to_owned()).unwrap_or_default();
+    let style = p
+        .text("style")
+        .map(|v| v.value().to_owned())
+        .unwrap_or_else(|_| "classic".into());
+    let anchor = p
+        .text("anchor")
+        .map(|v| v.value().to_owned())
+        .unwrap_or_default();
     let width = p.number("width").map(|v| v.value()).unwrap_or(240.0);
     let height = p.number("height").map(|v| v.value()).unwrap_or(80.0);
 
@@ -301,8 +328,14 @@ fn insert_icon(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     if name.is_empty() {
         return Outcome::failed("Tên biểu tượng không được để trống");
     }
-    let anchor = p.text("anchor").map(|v| v.value().to_owned()).unwrap_or_default();
-    let color = p.text("color").map(|v| v.value().to_owned()).unwrap_or_default();
+    let anchor = p
+        .text("anchor")
+        .map(|v| v.value().to_owned())
+        .unwrap_or_default();
+    let color = p
+        .text("color")
+        .map(|v| v.value().to_owned())
+        .unwrap_or_default();
     let width = p.number("width").map(|v| v.value()).unwrap_or(48.0);
     let height = p.number("height").map(|v| v.value()).unwrap_or(48.0);
 
@@ -335,8 +368,14 @@ fn insert_smart_chip(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     if label.is_empty() {
         return Outcome::failed("Nhãn thẻ thông minh không được để trống");
     }
-    let target = p.text("target").map(|v| v.value().to_owned()).unwrap_or_default();
-    let anchor = p.text("anchor").map(|v| v.value().to_owned()).unwrap_or_default();
+    let target = p
+        .text("target")
+        .map(|v| v.value().to_owned())
+        .unwrap_or_default();
+    let anchor = p
+        .text("anchor")
+        .map(|v| v.value().to_owned())
+        .unwrap_or_default();
 
     insert_object(
         w,
@@ -448,7 +487,10 @@ fn insert_equation(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     if text.trim().is_empty() {
         return Outcome::failed("Phương trình không được để trống");
     }
-    let anchor = p.text("anchor").map(|v| v.value().to_owned()).unwrap_or_default();
+    let anchor = p
+        .text("anchor")
+        .map(|v| v.value().to_owned())
+        .unwrap_or_default();
     let width = p.number("width").map(|v| v.value()).unwrap_or(200.0);
     let height = p.number("height").map(|v| v.value()).unwrap_or(60.0);
 
@@ -475,13 +517,19 @@ fn translate_header_footer_fields(raw: &str) -> Result<String, Outcome> {
         };
         out.push_str(before);
         let Some(after_open) = rest.get(idx + 2..) else {
-            return Err(Outcome::failed("Mã trường đầu trang/chân trang không hợp lệ"));
+            return Err(Outcome::failed(
+                "Mã trường đầu trang/chân trang không hợp lệ",
+            ));
         };
         let Some(close_idx) = after_open.find(']') else {
-            return Err(Outcome::failed("Mã trường đầu trang/chân trang không hợp lệ"));
+            return Err(Outcome::failed(
+                "Mã trường đầu trang/chân trang không hợp lệ",
+            ));
         };
         let Some(token) = after_open.get(..close_idx) else {
-            return Err(Outcome::failed("Mã trường đầu trang/chân trang không hợp lệ"));
+            return Err(Outcome::failed(
+                "Mã trường đầu trang/chân trang không hợp lệ",
+            ));
         };
         let code = match token.trim().to_lowercase().as_str() {
             "trang" | "page" => "&P",
@@ -492,7 +540,11 @@ fn translate_header_footer_fields(raw: &str) -> Result<String, Outcome> {
             "tên trang" | "tab" | "sheet" => "&A",
             "đường dẫn" | "path" => "&Z",
             "ảnh" | "picture" => "&G",
-            _ => return Err(Outcome::failed("Mã trường đầu trang/chân trang không hợp lệ")),
+            _ => {
+                return Err(Outcome::failed(
+                    "Mã trường đầu trang/chân trang không hợp lệ",
+                ));
+            }
         };
         out.push_str(code);
         rest = after_open.get(close_idx + 1..).unwrap_or("");
@@ -610,11 +662,8 @@ const UPDATE_OBJECT_PARAMS: &[ParamSpec] = &[
     ParamSpec::optional("text", ParamKind::Text, t!("Object text"), ""),
 ];
 
-const DELETE_OBJECT_PARAMS: &[ParamSpec] = &[ParamSpec::required(
-    "id",
-    ParamKind::Text,
-    t!("Object ID"),
-)];
+const DELETE_OBJECT_PARAMS: &[ParamSpec] =
+    &[ParamSpec::required("id", ParamKind::Text, t!("Object ID"))];
 
 const EQUATION_PARAMS: &[ParamSpec] = &[
     ParamSpec::required("text", ParamKind::Text, t!("Equation text")),
@@ -641,30 +690,60 @@ pub fn register(registry: &mut Registry) -> Result<(), RegistryError> {
         spec::RunFn,
     );
     let entries: [Entry; 10] = [
-        ("object.insertImage", t!("Insert image"), INSERT_IMAGE_PARAMS, insert_image),
+        (
+            "object.insertImage",
+            t!("Insert image"),
+            INSERT_IMAGE_PARAMS,
+            insert_image,
+        ),
         (
             "object.insertTextBox",
             t!("Insert text box"),
             INSERT_TEXTBOX_PARAMS,
             insert_textbox,
         ),
-        ("object.insertShape", t!("Insert shape"), INSERT_SHAPE_PARAMS, insert_shape),
+        (
+            "object.insertShape",
+            t!("Insert shape"),
+            INSERT_SHAPE_PARAMS,
+            insert_shape,
+        ),
         (
             "object.insertWordArt",
             t!("Insert WordArt"),
             INSERT_WORDART_PARAMS,
             insert_wordart,
         ),
-        ("object.insertIcon", t!("Insert icon"), INSERT_ICON_PARAMS, insert_icon),
+        (
+            "object.insertIcon",
+            t!("Insert icon"),
+            INSERT_ICON_PARAMS,
+            insert_icon,
+        ),
         (
             "object.insertSmartChip",
             t!("Insert smart chip"),
             INSERT_SMART_CHIP_PARAMS,
             insert_smart_chip,
         ),
-        ("object.update", t!("Update object"), UPDATE_OBJECT_PARAMS, update_object),
-        ("object.delete", t!("Delete object"), DELETE_OBJECT_PARAMS, delete_object),
-        ("insert.equation", t!("Insert equation"), EQUATION_PARAMS, insert_equation),
+        (
+            "object.update",
+            t!("Update object"),
+            UPDATE_OBJECT_PARAMS,
+            update_object,
+        ),
+        (
+            "object.delete",
+            t!("Delete object"),
+            DELETE_OBJECT_PARAMS,
+            delete_object,
+        ),
+        (
+            "insert.equation",
+            t!("Insert equation"),
+            EQUATION_PARAMS,
+            insert_equation,
+        ),
         (
             "page.setHeaderFooter",
             t!("Header and footer"),

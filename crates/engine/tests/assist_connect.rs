@@ -79,7 +79,10 @@ fn a_blank_api_key_is_refused_before_the_hook_is_called() {
     }
     let mut session = session_with(Some(Arc::new(Panicking)));
     let outcome = connect(&mut session, "anthropic", "   ");
-    assert!(matches!(outcome, cmd::Outcome::Failed { .. }), "{outcome:?}");
+    assert!(
+        matches!(outcome, cmd::Outcome::Failed { .. }),
+        "{outcome:?}"
+    );
 }
 
 /// A successful connection reports done, writes no cell and adds no undo step -- connecting the
@@ -92,7 +95,10 @@ fn a_successful_connection_is_done_and_touches_no_document() {
     assert!(matches!(outcome, cmd::Outcome::Done), "{outcome:?}");
     let doc = session.active_document().expect("file.new opened one");
     assert!(!doc.is_modified(), "connecting must not touch the document");
-    assert!(!doc.history().can_undo(), "connecting must add no undo step");
+    assert!(
+        !doc.history().can_undo(),
+        "connecting must add no undo step"
+    );
 }
 
 /// A rejected credential is reported with the provider's own words, and the hook -- not this
@@ -133,5 +139,8 @@ fn a_storage_failure_is_reported_rather_than_silently_connected() {
 fn no_resolvable_storage_location_is_reported() {
     let mut session = session_with(Some(Arc::new(Fixed(Err(ConnectError::NoStorageLocation)))));
     let outcome = connect(&mut session, "anthropic", "sk-example");
-    assert!(matches!(outcome, cmd::Outcome::Failed { .. }), "{outcome:?}");
+    assert!(
+        matches!(outcome, cmd::Outcome::Failed { .. }),
+        "{outcome:?}"
+    );
 }

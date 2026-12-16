@@ -98,7 +98,10 @@ impl Shell {
         };
         shell.sync_editor();
         shell.offer_recovery();
-        if shell.active().is_some_and(|(_, c)| c.row() > 1 || c.column() > 1) {
+        if shell
+            .active()
+            .is_some_and(|(_, c)| c.row() > 1 || c.column() > 1)
+        {
             shell.grid.reveal = true;
         }
         shell
@@ -265,11 +268,9 @@ impl Shell {
     fn execute(&mut self, id: &str, params: ParamValues) -> bool {
         let recordable = self.macro_recording
             && !id.starts_with("macro.")
-            && self
-                .session
-                .registry()
-                .find(id)
-                .is_some_and(|s| matches!(s.recording, vietcell_engine::cmd::Recording::Recordable));
+            && self.session.registry().find(id).is_some_and(|s| {
+                matches!(s.recording, vietcell_engine::cmd::Recording::Recordable)
+            });
         let kept = recordable.then(|| params.clone());
         let outcome = self.session.execute(id, params);
         let success = outcome.outcome.is_complete();
@@ -288,11 +289,15 @@ impl Shell {
         if self.macro_recording {
             self.macro_recording = false;
             let n = self.macro_steps.len();
-            self.macro_note(format!("Đã dừng ghi macro: {n} thao tác. Bấm \"Phát lại\" để chạy lại."));
+            self.macro_note(format!(
+                "Đã dừng ghi macro: {n} thao tác. Bấm \"Phát lại\" để chạy lại."
+            ));
         } else {
             self.macro_steps.clear();
             self.macro_recording = true;
-            self.macro_note("Đang ghi macro: mọi thao tác ghi được sẽ được lưu. Bấm lại để dừng.".to_owned());
+            self.macro_note(
+                "Đang ghi macro: mọi thao tác ghi được sẽ được lưu. Bấm lại để dừng.".to_owned(),
+            );
         }
     }
     fn macro_play(&mut self) {
@@ -306,7 +311,9 @@ impl Shell {
         }
         let steps = self.macro_steps.clone();
         let total = steps.len();
-        let _ = self.session.execute("history.groupBegin", ParamValues::new());
+        let _ = self
+            .session
+            .execute("history.groupBegin", ParamValues::new());
         let mut done = 0;
         for (id, params) in steps {
             if self.execute(&id, params) {
@@ -436,7 +443,10 @@ impl Shell {
         ) && let Some(cmd::Outcome::DoneWithText { text, .. }) =
             self.last.as_ref().map(|outcome| outcome.outcome.clone())
         {
-            self.assist_draft = Some(crate::assist::draft::DraftPopup { cell, formula: text });
+            self.assist_draft = Some(crate::assist::draft::DraftPopup {
+                cell,
+                formula: text,
+            });
         }
     }
     fn select(&mut self, cell: CellAddr) {
@@ -971,7 +981,9 @@ impl Shell {
                         }
                         ribbon::Action::Configure(command) => {
                             if self.commit() {
-                                if command == "object.insertImage" || command == "page.setBackground" {
+                                if command == "object.insertImage"
+                                    || command == "page.setBackground"
+                                {
                                     if let Some(path) = self
                                         .file_picker
                                         .choose(crate::files::Purpose::InsertImage, &self.catalogue)
@@ -1056,9 +1068,11 @@ impl Shell {
                                     .draft
                                     .get(..byte_idx)
                                     .map_or(0, |s| s.chars().count());
-                                state.cursor.set_char_range(Some(egui::text::CCursorRange::one(
-                                    egui::text::CCursor::new(char_idx),
-                                )));
+                                state
+                                    .cursor
+                                    .set_char_range(Some(egui::text::CCursorRange::one(
+                                        egui::text::CCursor::new(char_idx),
+                                    )));
                                 state.store(ui.ctx(), response.id);
                             }
                             self.editor.request_focus = false;
@@ -1202,7 +1216,11 @@ impl Shell {
                             self.sync_editor();
                         }
                     }
-                    Some(grid::Action::FilterByValues { column, values, blanks }) => {
+                    Some(grid::Action::FilterByValues {
+                        column,
+                        values,
+                        blanks,
+                    }) => {
                         let Ok(key_addr) = CellAddr::new(1, column) else {
                             return;
                         };

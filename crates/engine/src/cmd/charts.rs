@@ -93,7 +93,9 @@ pub(crate) fn store_json_name<T: Serialize>(
 ) -> Result<(), Outcome> {
     let json = serde_json::to_string(items).map_err(|e| Outcome::failed(e.to_string()))?;
     if json.chars().count() > MAX_FORMULA_CHARS {
-        return Err(Outcome::failed("Dữ liệu lưu trữ vượt quá giới hạn cho phép"));
+        return Err(Outcome::failed(
+            "Dữ liệu lưu trữ vượt quá giới hạn cho phép",
+        ));
     }
     if let Some(existing) = book
         .names
@@ -226,9 +228,18 @@ fn chart_insert(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let Some(chart_type) = normalize_chart_type(raw_type) else {
         return Outcome::failed("Loại biểu đồ không được hỗ trợ");
     };
-    let title = p.text("title").map(|v| v.value().to_owned()).unwrap_or_default();
-    let anchor = p.text("anchor").map(|v| v.value().to_owned()).unwrap_or_default();
-    let pivot_id = p.text("pivotId").map(|v| v.value().to_owned()).unwrap_or_default();
+    let title = p
+        .text("title")
+        .map(|v| v.value().to_owned())
+        .unwrap_or_default();
+    let anchor = p
+        .text("anchor")
+        .map(|v| v.value().to_owned())
+        .unwrap_or_default();
+    let pivot_id = p
+        .text("pivotId")
+        .map(|v| v.value().to_owned())
+        .unwrap_or_default();
 
     let Some(selection) = w.selection().cloned() else {
         return Outcome::failed(t!("No workbook is open"));
@@ -290,15 +301,36 @@ fn chart_update(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         Ok(v) => v.value().trim().to_owned(),
         Err(e) => return Outcome::failed(e.to_string()),
     };
-    let raw_range = p.text("range").map(|v| v.value().trim().to_owned()).unwrap_or_default();
-    let raw_type = p.text("type").map(|v| v.value().trim().to_owned()).unwrap_or_default();
-    let title = p.text("title").map(|v| v.value().to_owned()).unwrap_or_default();
-    let anchor = p.text("anchor").map(|v| v.value().trim().to_owned()).unwrap_or_default();
+    let raw_range = p
+        .text("range")
+        .map(|v| v.value().trim().to_owned())
+        .unwrap_or_default();
+    let raw_type = p
+        .text("type")
+        .map(|v| v.value().trim().to_owned())
+        .unwrap_or_default();
+    let title = p
+        .text("title")
+        .map(|v| v.value().to_owned())
+        .unwrap_or_default();
+    let anchor = p
+        .text("anchor")
+        .map(|v| v.value().trim().to_owned())
+        .unwrap_or_default();
     let title_supplied = !p.defaults().iter().any(|d| d.name == "title");
     let supplied = |name: &str| !p.defaults().iter().any(|d| d.name == name);
-    let axis_min_raw = p.text("axisMin").map(|v| v.value().trim().to_owned()).unwrap_or_default();
-    let axis_max_raw = p.text("axisMax").map(|v| v.value().trim().to_owned()).unwrap_or_default();
-    let error_bar_raw = p.text("errorBar").map(|v| v.value().trim().to_owned()).unwrap_or_default();
+    let axis_min_raw = p
+        .text("axisMin")
+        .map(|v| v.value().trim().to_owned())
+        .unwrap_or_default();
+    let axis_max_raw = p
+        .text("axisMax")
+        .map(|v| v.value().trim().to_owned())
+        .unwrap_or_default();
+    let error_bar_raw = p
+        .text("errorBar")
+        .map(|v| v.value().trim().to_owned())
+        .unwrap_or_default();
     for (name, raw) in [
         ("axisMin", &axis_min_raw),
         ("axisMax", &axis_max_raw),
@@ -579,9 +611,24 @@ pub fn register(registry: &mut Registry) -> Result<(), RegistryError> {
         spec::RunFn,
     );
     let entries: [Entry; 5] = [
-        ("chart.insert", t!("Insert chart"), CHART_INSERT_PARAMS, chart_insert),
-        ("chart.update", t!("Update chart"), CHART_UPDATE_PARAMS, chart_update),
-        ("chart.delete", t!("Delete chart"), CHART_ID_PARAMS, chart_delete),
+        (
+            "chart.insert",
+            t!("Insert chart"),
+            CHART_INSERT_PARAMS,
+            chart_insert,
+        ),
+        (
+            "chart.update",
+            t!("Update chart"),
+            CHART_UPDATE_PARAMS,
+            chart_update,
+        ),
+        (
+            "chart.delete",
+            t!("Delete chart"),
+            CHART_ID_PARAMS,
+            chart_delete,
+        ),
         (
             "sparkline.insert",
             t!("Insert sparkline"),

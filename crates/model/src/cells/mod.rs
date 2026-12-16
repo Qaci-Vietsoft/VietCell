@@ -8,6 +8,6 @@ pub mod used_range;
 pub use alloc::{AllocationBudget, StorageError};
 pub use cell::{Cell, CellAttributes, CellContent, ClearKind, StyleId};
 pub use sheet_cells::{
-    SheetCells, WriteStats, shift_cells_down, shift_cells_up, shift_cells_left, shift_cells_right,
+    SheetCells, WriteStats, shift_cells_down, shift_cells_left, shift_cells_right, shift_cells_up,
 };
 pub use used_range::UsedRange;

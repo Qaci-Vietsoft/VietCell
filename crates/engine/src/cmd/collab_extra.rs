@@ -255,18 +255,28 @@ fn analyze_data(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         .join(" · ");
 
     let chart_suggestion = if !text_cols.is_empty() && numeric_cols.len() == 1 {
-        format!("Biểu đồ cột ({} theo {})", numeric_cols[0].header, text_cols[0])
+        format!(
+            "Biểu đồ cột ({} theo {})",
+            numeric_cols[0].header, text_cols[0]
+        )
     } else if numeric_cols.len() >= 2 {
         format!(
             "Biểu đồ đường so sánh ({})",
-            numeric_cols.iter().map(|c| c.header.as_str()).collect::<Vec<_>>().join(", ")
+            numeric_cols
+                .iter()
+                .map(|c| c.header.as_str())
+                .collect::<Vec<_>>()
+                .join(", ")
         )
     } else {
         format!("Biểu đồ cột ({})", numeric_cols[0].header)
     };
 
     let pivot_suggestion = if let Some(row_col) = text_cols.first() {
-        format!("Hàng = {}, Giá trị = {}:sum", row_col, numeric_cols[0].header)
+        format!(
+            "Hàng = {}, Giá trị = {}:sum",
+            row_col, numeric_cols[0].header
+        )
     } else {
         format!("Giá trị = {}:sum", numeric_cols[0].header)
     };
@@ -284,7 +294,10 @@ fn forecast_sheet(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         Ok(v) => v.value().to_owned(),
         Err(e) => return Outcome::failed(e.to_string()),
     };
-    let raw_timeline = p.text("timeline").map(|v| v.value().to_owned()).unwrap_or_default();
+    let raw_timeline = p
+        .text("timeline")
+        .map(|v| v.value().to_owned())
+        .unwrap_or_default();
     let periods_f = p.number("periods").map(|v| v.value()).unwrap_or(6.0);
     let confidence = p.number("confidence").map(|v| v.value()).unwrap_or(0.95);
     let season_f = p.number("seasonLength").map(|v| v.value()).unwrap_or(0.0);
@@ -429,7 +442,10 @@ fn forecast_sheet(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
 
     let step = if xs.len() >= 2 {
         let last = xs.last().copied().unwrap_or(n);
-        let prev = xs.get(xs.len().saturating_sub(2)).copied().unwrap_or(last - 1.0);
+        let prev = xs
+            .get(xs.len().saturating_sub(2))
+            .copied()
+            .unwrap_or(last - 1.0);
         let diff = last - prev;
         if diff.abs() < f64::EPSILON { 1.0 } else { diff }
     } else {
@@ -565,10 +581,22 @@ fn translate_phrase(input: &str, to_lang: &str) -> String {
 }
 
 fn translate_cmd(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
-    let text_arg = p.text("text").map(|v| v.value().to_owned()).unwrap_or_default();
-    let range_arg = p.text("range").map(|v| v.value().to_owned()).unwrap_or_default();
-    let to_lang = p.text("to").map(|v| v.value().trim().to_owned()).unwrap_or_else(|_| "en".to_owned());
-    let dest_arg = p.text("destination").map(|v| v.value().trim().to_owned()).unwrap_or_default();
+    let text_arg = p
+        .text("text")
+        .map(|v| v.value().to_owned())
+        .unwrap_or_default();
+    let range_arg = p
+        .text("range")
+        .map(|v| v.value().to_owned())
+        .unwrap_or_default();
+    let to_lang = p
+        .text("to")
+        .map(|v| v.value().trim().to_owned())
+        .unwrap_or_else(|_| "en".to_owned());
+    let dest_arg = p
+        .text("destination")
+        .map(|v| v.value().trim().to_owned())
+        .unwrap_or_default();
 
     if text_arg.trim().is_empty() && range_arg.trim().is_empty() {
         return Outcome::failed("Cần nhập văn bản hoặc vùng dữ liệu để dịch");
@@ -787,8 +815,14 @@ fn import_csv(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
 }
 
 fn workbook_settings(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
-    let locale_arg = p.text("locale").map(|v| v.value().trim().to_owned()).unwrap_or_default();
-    let tz_arg = p.text("timezone").map(|v| v.value().trim().to_owned()).unwrap_or_default();
+    let locale_arg = p
+        .text("locale")
+        .map(|v| v.value().trim().to_owned())
+        .unwrap_or_default();
+    let tz_arg = p
+        .text("timezone")
+        .map(|v| v.value().trim().to_owned())
+        .unwrap_or_default();
     let recalc_arg = p
         .text("recalculation")
         .map(|v| v.value().trim().to_ascii_lowercase())
@@ -867,8 +901,14 @@ fn workbook_settings(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
 }
 
 fn version_save(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
-    let label = p.text("label").map(|v| v.value().trim().to_owned()).unwrap_or_default();
-    let author = p.text("author").map(|v| v.value().trim().to_owned()).unwrap_or_default();
+    let label = p
+        .text("label")
+        .map(|v| v.value().trim().to_owned())
+        .unwrap_or_default();
+    let author = p
+        .text("author")
+        .map(|v| v.value().trim().to_owned())
+        .unwrap_or_default();
 
     let Some(book) = w
         .command_content_mut()
@@ -880,7 +920,12 @@ fn version_save(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let sheet_count = book.sheets().len();
     let cell_count: usize = book.sheets().iter().map(|s| s.cells.iter().count()).sum();
     let mut versions: Vec<VersionEntry> = load_json_name(book, VERSIONS_NAME);
-    let next_id = versions.iter().map(|v| v.id).max().unwrap_or(0).saturating_add(1);
+    let next_id = versions
+        .iter()
+        .map(|v| v.id)
+        .max()
+        .unwrap_or(0)
+        .saturating_add(1);
     versions.push(VersionEntry {
         id: next_id,
         label: if label.is_empty() {
@@ -936,7 +981,10 @@ fn version_list(w: &mut dyn Workspace, _p: &ValidatedParams) -> Outcome {
 }
 
 fn collab_share(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
-    let user = p.text("user").map(|v| v.value().trim().to_owned()).unwrap_or_default();
+    let user = p
+        .text("user")
+        .map(|v| v.value().trim().to_owned())
+        .unwrap_or_default();
     let role = p
         .choice("role")
         .map(|v| v.value().to_owned())
@@ -960,7 +1008,10 @@ fn collab_share(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
             role,
             link_access,
         });
-    } else if let Some(existing) = shares.iter_mut().find(|s| s.user.eq_ignore_ascii_case(&user)) {
+    } else if let Some(existing) = shares
+        .iter_mut()
+        .find(|s| s.user.eq_ignore_ascii_case(&user))
+    {
         existing.role = role;
         existing.link_access = link_access;
     } else {
@@ -990,11 +1041,11 @@ fn collab_lock_range(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     } else {
         owner
     };
-    let mode = p
-        .choice("mode")
-        .map(|v| v.value())
-        .unwrap_or("lock");
-    let reason = p.text("reason").map(|v| v.value().to_owned()).unwrap_or_default();
+    let mode = p.choice("mode").map(|v| v.value()).unwrap_or("lock");
+    let reason = p
+        .text("reason")
+        .map(|v| v.value().to_owned())
+        .unwrap_or_default();
 
     let Some(selection) = w.selection().cloned() else {
         return Outcome::failed(t!("No workbook is open"));
@@ -1052,8 +1103,18 @@ const FORECAST_PARAMS: &[ParamSpec] = &[
     ParamSpec::required("values", ParamKind::Text, t!("Values range")),
     ParamSpec::optional("timeline", ParamKind::Text, t!("Timeline range"), ""),
     ParamSpec::optional("periods", ParamKind::Number, t!("Forecast periods"), "6"),
-    ParamSpec::optional("confidence", ParamKind::Number, t!("Confidence level"), "0.95"),
-    ParamSpec::optional("sheet", ParamKind::Text, t!("Forecast sheet name"), "Dự báo"),
+    ParamSpec::optional(
+        "confidence",
+        ParamKind::Number,
+        t!("Confidence level"),
+        "0.95",
+    ),
+    ParamSpec::optional(
+        "sheet",
+        ParamKind::Text,
+        t!("Forecast sheet name"),
+        "Dự báo",
+    ),
     ParamSpec::optional(
         "seasonLength",
         ParamKind::Number,
@@ -1093,7 +1154,12 @@ const IMPORT_CSV_PARAMS: &[ParamSpec] = &[
 const SETTINGS_PARAMS: &[ParamSpec] = &[
     ParamSpec::optional("locale", ParamKind::Text, t!("Locale tag"), ""),
     ParamSpec::optional("timezone", ParamKind::Text, t!("Time zone"), ""),
-    ParamSpec::optional("recalculation", ParamKind::Text, t!("Recalculation mode"), ""),
+    ParamSpec::optional(
+        "recalculation",
+        ParamKind::Text,
+        t!("Recalculation mode"),
+        "",
+    ),
 ];
 
 const VERSION_SAVE_PARAMS: &[ParamSpec] = &[

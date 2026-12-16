@@ -635,11 +635,18 @@ fn background_image_never_reaches_pagination_or_pdf_output() {
     run(
         &mut s,
         "file.exportPdf",
-        &[("path", pdf_before.to_str().unwrap()), ("timestamp", "2026-12-12T19:30:00")],
+        &[
+            ("path", pdf_before.to_str().unwrap()),
+            ("timestamp", "2026-12-12T19:30:00"),
+        ],
     );
     let bytes_before = std::fs::read(&pdf_before).unwrap();
 
-    run(&mut s, "page.setBackground", &[("path", img_path.to_str().unwrap())]);
+    run(
+        &mut s,
+        "page.setBackground",
+        &[("path", img_path.to_str().unwrap())],
+    );
     assert_eq!(
         book(&s).sheets()[0].background_image.as_deref(),
         Some(img_path.to_str().unwrap())
@@ -654,7 +661,10 @@ fn background_image_never_reaches_pagination_or_pdf_output() {
     run(
         &mut s,
         "file.exportPdf",
-        &[("path", pdf_after.to_str().unwrap()), ("timestamp", "2026-12-12T19:30:00")],
+        &[
+            ("path", pdf_after.to_str().unwrap()),
+            ("timestamp", "2026-12-12T19:30:00"),
+        ],
     );
     let bytes_after = std::fs::read(&pdf_after).unwrap();
     assert_eq!(

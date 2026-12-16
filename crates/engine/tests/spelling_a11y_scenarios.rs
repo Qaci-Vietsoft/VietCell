@@ -47,7 +47,10 @@ fn session() -> Session {
         Err(e) => unreachable!("session must open: {e}"),
     };
     let open = s.execute("file.new", ParamValues::new());
-    assert!(open.outcome.is_complete(), "file.new must succeed: {open:?}");
+    assert!(
+        open.outcome.is_complete(),
+        "file.new must succeed: {open:?}"
+    );
     s
 }
 
@@ -101,7 +104,11 @@ fn first_sheet(s: &Session) -> &Sheet {
 }
 
 fn value_at(s: &Session, address: &str) -> Value {
-    first_sheet(s).cells.get(cell(address)).cached_value().clone()
+    first_sheet(s)
+        .cells
+        .get(cell(address))
+        .cached_value()
+        .clone()
 }
 
 fn undo_len(s: &Session) -> usize {
@@ -268,13 +275,11 @@ fn scenario_workbook_statistics_reflect_sheet_and_workbook_totals() {
             style: TableStyle::default(),
         });
     }
-    let bytes = match vietcell_io::spreadsheet::write(&cmd::file::export_book(
-        &book,
-        Default::default(),
-    )) {
-        Ok(b) => b,
-        Err(e) => unreachable!("export must succeed: {e}"),
-    };
+    let bytes =
+        match vietcell_io::spreadsheet::write(&cmd::file::export_book(&book, Default::default())) {
+            Ok(b) => b,
+            Err(e) => unreachable!("export must succeed: {e}"),
+        };
     let path = std::env::temp_dir().join(format!(
         "vietcell-stats-{}-{}.xlsx",
         std::process::id(),

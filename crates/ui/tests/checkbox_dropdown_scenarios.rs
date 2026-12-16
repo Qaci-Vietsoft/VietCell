@@ -92,7 +92,11 @@ fn first_sheet(s: &Session) -> &Sheet {
 }
 
 fn value_at(s: &Session, address: &str) -> Value {
-    first_sheet(s).cells.get(cell(address)).cached_value().clone()
+    first_sheet(s)
+        .cells
+        .get(cell(address))
+        .cached_value()
+        .clone()
 }
 
 fn undo_len(s: &Session) -> usize {

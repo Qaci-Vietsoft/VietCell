@@ -137,8 +137,7 @@ impl Config {
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent)?;
         }
-        let json = serde_json::to_string_pretty(self)
-            .unwrap_or_else(|_| "{}".to_owned());
+        let json = serde_json::to_string_pretty(self).unwrap_or_else(|_| "{}".to_owned());
         std::fs::write(path, json)
     }
 }
@@ -240,7 +239,9 @@ mod tests {
         assert!(path.to_string_lossy().contains("VietCell"));
         assert_ne!(
             path.file_name(),
-            crate::credential::fallback_path().as_ref().and_then(|p| p.file_name()),
+            crate::credential::fallback_path()
+                .as_ref()
+                .and_then(|p| p.file_name()),
         );
     }
 

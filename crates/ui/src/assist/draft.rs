@@ -43,11 +43,8 @@ pub fn show_draft(ctx: &egui::Context, popup: &DraftPopup, cat: &Catalogue) -> O
         .resizable(false)
         .show(ctx, |ui| {
             ui.label(
-                RichText::new(t!(
-                    cat,
-                    "Unverified model output; review before accepting"
-                ))
-                .color(Color32::from_rgb(138, 75, 8)),
+                RichText::new(t!(cat, "Unverified model output; review before accepting"))
+                    .color(Color32::from_rgb(138, 75, 8)),
             );
             ui.add(
                 egui::Label::new(RichText::new(&popup.formula).monospace().strong())

@@ -95,7 +95,11 @@ fn first_sheet(s: &Session) -> &Sheet {
 }
 
 fn value_at(s: &Session, address: &str) -> Value {
-    first_sheet(s).cells.get(cell(address)).cached_value().clone()
+    first_sheet(s)
+        .cells
+        .get(cell(address))
+        .cached_value()
+        .clone()
 }
 
 fn formula_source(s: &Session, address: &str) -> String {
@@ -179,7 +183,10 @@ fn create_table(s: &mut Session, range: &str, header: bool) -> CommandOutcome {
         "insert.table",
         &[
             (&["range", "ref"], range),
-            (&["header", "hasHeaders", "hasHeader", "headers"], header_str),
+            (
+                &["header", "hasHeaders", "hasHeader", "headers"],
+                header_str,
+            ),
         ],
     )
 }
@@ -192,9 +199,16 @@ fn scenario_create_a_table_with_header_row() {
     let undo_before = undo_len(&s);
 
     let outcome = create_table(&mut s, "A1:C5", true);
-    assert!(outcome.outcome.is_complete(), "insert.table must succeed: {outcome:?}");
+    assert!(
+        outcome.outcome.is_complete(),
+        "insert.table must succeed: {outcome:?}"
+    );
 
-    assert_eq!(undo_len(&s), undo_before + 1, "undo must increase by 1 step");
+    assert_eq!(
+        undo_len(&s),
+        undo_before + 1,
+        "undo must increase by 1 step"
+    );
     let tables = &first_sheet(&s).tables;
     assert_eq!(tables.len(), 1, "workbook must contain 1 table");
     let table = match tables.first() {
@@ -208,7 +222,10 @@ fn scenario_create_a_table_with_header_row() {
     assert_eq!(col_names, vec!["Tên", "Lớp", "Điểm"]);
 
     run_ok(&mut s, "history.undo", ParamValues::new());
-    assert!(first_sheet(&s).tables.is_empty(), "one undo must remove Bang1");
+    assert!(
+        first_sheet(&s).tables.is_empty(),
+        "one undo must remove Bang1"
+    );
 }
 
 /// Scenario: Header row missing text generates column names
@@ -222,7 +239,10 @@ fn scenario_header_row_missing_text_generates_column_names() {
     put(&mut s, "B3", "9");
 
     let outcome = create_table(&mut s, "A1:B3", true);
-    assert!(outcome.outcome.is_complete(), "insert.table must succeed: {outcome:?}");
+    assert!(
+        outcome.outcome.is_complete(),
+        "insert.table must succeed: {outcome:?}"
+    );
 
     let table = match first_sheet(&s).tables.first() {
         Some(t) => t,
@@ -247,7 +267,10 @@ fn scenario_overlapping_table_is_rejected_in_vietnamese() {
     let undo_before = undo_len(&s);
 
     let overlap = create_table(&mut s, "B3:D8", true);
-    assert!(!overlap.outcome.is_complete(), "overlapping table must be rejected");
+    assert!(
+        !overlap.outcome.is_complete(),
+        "overlapping table must be rejected"
+    );
     assert_eq!(book(&s), &before, "data must stay unchanged on rejection");
     assert_eq!(undo_len(&s), undo_before);
 
@@ -273,7 +296,10 @@ fn scenario_rename_to_duplicate_name() {
     let rename1 = exec_with_candidates(
         &mut s,
         "table.rename",
-        &[(&["table", "oldName", "from"], "Bang1"), (&["name", "newName", "to"], "DoanhThu")],
+        &[
+            (&["table", "oldName", "from"], "Bang1"),
+            (&["name", "newName", "to"], "DoanhThu"),
+        ],
     );
     assert!(rename1.outcome.is_complete(), "{rename1:?}");
 
@@ -287,9 +313,15 @@ fn scenario_rename_to_duplicate_name() {
     let dup = exec_with_candidates(
         &mut s,
         "table.rename",
-        &[(&["table", "oldName", "from"], "Bang2"), (&["name", "newName", "to"], "DoanhThu")],
+        &[
+            (&["table", "oldName", "from"], "Bang2"),
+            (&["name", "newName", "to"], "DoanhThu"),
+        ],
     );
-    assert!(!dup.outcome.is_complete(), "duplicate table name must be rejected");
+    assert!(
+        !dup.outcome.is_complete(),
+        "duplicate table name must be rejected"
+    );
     let vi = vi_catalogue();
     let msg = dup.format(&vi).text;
     assert!(
@@ -309,9 +341,15 @@ fn scenario_rename_to_cell_like_name() {
     let res = exec_with_candidates(
         &mut s,
         "table.rename",
-        &[(&["table", "oldName", "from"], "Bang1"), (&["name", "newName", "to"], "A1")],
+        &[
+            (&["table", "oldName", "from"], "Bang1"),
+            (&["name", "newName", "to"], "A1"),
+        ],
     );
-    assert!(!res.outcome.is_complete(), "cell-like table name `A1` must be rejected");
+    assert!(
+        !res.outcome.is_complete(),
+        "cell-like table name `A1` must be rejected"
+    );
     let vi = vi_catalogue();
     let msg = res.format(&vi).text;
     assert!(
@@ -338,7 +376,10 @@ fn scenario_rename_with_vietnamese_letters() {
             (&["name", "newName", "to"], "DoanhThuQuý"),
         ],
     );
-    assert!(res.outcome.is_complete(), "Vietnamese table name must succeed: {res:?}");
+    assert!(
+        res.outcome.is_complete(),
+        "Vietnamese table name must succeed: {res:?}"
+    );
 
     let table = match first_sheet(&s).tables.first() {
         Some(t) => t,
@@ -368,7 +409,10 @@ fn scenario_convert_table_to_range_keeps_values() {
         "table.convertToRange",
         &[(&["table", "name"], "Bang1")],
     );
-    assert!(res.outcome.is_complete(), "convertToRange must succeed: {res:?}");
+    assert!(
+        res.outcome.is_complete(),
+        "convertToRange must succeed: {res:?}"
+    );
 
     assert!(first_sheet(&s).tables.is_empty(), "table must be deleted");
     assert_eq!(value_at(&s, "A1"), Value::text("Tên"));
@@ -394,7 +438,10 @@ fn scenario_resize_that_drops_the_header_row_is_rejected() {
         "table.resize",
         &[(&["table", "name"], "Bang1"), (&["range", "ref"], "A2:C5")],
     );
-    assert!(!res.outcome.is_complete(), "resize dropping header row must be rejected");
+    assert!(
+        !res.outcome.is_complete(),
+        "resize dropping header row must be rejected"
+    );
     let vi = vi_catalogue();
     let msg = res.format(&vi).text;
     assert!(
@@ -461,9 +508,15 @@ fn scenario_toggle_total_row() {
     let res = exec_with_candidates(
         &mut s,
         "table.totalRow",
-        &[(&["table", "name"], "Bang1"), (&["enabled", "show"], "true")],
+        &[
+            (&["table", "name"], "Bang1"),
+            (&["enabled", "show"], "true"),
+        ],
     );
-    assert!(res.outcome.is_complete(), "table.totalRow must succeed: {res:?}");
+    assert!(
+        res.outcome.is_complete(),
+        "table.totalRow must succeed: {res:?}"
+    );
     assert_eq!(undo_len(&s), undo_before + 1);
 
     let table = match first_sheet(&s).tables.first() {
@@ -513,7 +566,10 @@ fn scenario_structured_references_and_xlsx_roundtrip() {
         ParamValues::new().with("path", ParamValue::Text(path.display().to_string())),
     );
     let _ = std::fs::remove_file(&path);
-    assert!(opened.outcome.is_complete(), "file.open must succeed: {opened:?}");
+    assert!(
+        opened.outcome.is_complete(),
+        "file.open must succeed: {opened:?}"
+    );
 
     let tables_back = &first_sheet(&reopened).tables;
     assert_eq!(tables_back.len(), 1);

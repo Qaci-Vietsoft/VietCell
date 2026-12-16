@@ -50,17 +50,16 @@ fn connect(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
             t!("{provider} is not a supported AI provider"),
             [("provider", name)],
         ),
-        Err(ConnectError::Invalid(reason)) => Outcome::failed_with(
-            t!("Connection failed: {reason}"),
-            [("reason", reason)],
-        ),
+        Err(ConnectError::Invalid(reason)) => {
+            Outcome::failed_with(t!("Connection failed: {reason}"), [("reason", reason)])
+        }
         Err(ConnectError::Storage(reason)) => Outcome::failed_with(
             t!("The credential could not be stored: {reason}"),
             [("reason", reason)],
         ),
-        Err(ConnectError::NoStorageLocation) => {
-            Outcome::failed(t!("No place to store configuration was found on this machine."))
-        }
+        Err(ConnectError::NoStorageLocation) => Outcome::failed(t!(
+            "No place to store configuration was found on this machine."
+        )),
     }
 }
 

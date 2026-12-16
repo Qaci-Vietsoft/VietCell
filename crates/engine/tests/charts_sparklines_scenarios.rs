@@ -32,7 +32,10 @@ fn session() -> Session {
         Err(e) => unreachable!("session must open: {e}"),
     };
     let open = s.execute("file.new", ParamValues::new());
-    assert!(open.outcome.is_complete(), "file.new must succeed: {open:?}");
+    assert!(
+        open.outcome.is_complete(),
+        "file.new must succeed: {open:?}"
+    );
     s
 }
 
@@ -420,7 +423,10 @@ fn scenario_save_and_reopen_keeps_the_chart_definition() {
         &Value::Number(450.0)
     );
     assert!(
-        matches!(sheet.cells.get(cell("B5")).content, CellContent::Formula { .. }),
+        matches!(
+            sheet.cells.get(cell("B5")).content,
+            CellContent::Formula { .. }
+        ),
         "formula in B5 must be preserved across XLSX round-trip"
     );
 
@@ -635,12 +641,22 @@ fn scenario_manual_axis_bounds_are_stored_and_clearable() {
             .with("axisMin", ParamValue::Text("0".into()))
             .with("axisMax", ParamValue::Text("500".into())),
     );
-    let book: &Workbook = match s.active_document().unwrap().content().as_any().downcast_ref() {
+    let book: &Workbook = match s
+        .active_document()
+        .unwrap()
+        .content()
+        .as_any()
+        .downcast_ref()
+    {
         Some(b) => b,
         None => unreachable!("active document must be Workbook"),
     };
-    let charts = vietcell_engine::cmd::charts::charts_for_sheet(book, &first_sheet(&s).name().to_owned());
-    let chart = charts.iter().find(|c| c.id == "chart1").expect("chart1 must exist");
+    let charts =
+        vietcell_engine::cmd::charts::charts_for_sheet(book, &first_sheet(&s).name().to_owned());
+    let chart = charts
+        .iter()
+        .find(|c| c.id == "chart1")
+        .expect("chart1 must exist");
     assert_eq!(chart.axis_min.as_deref(), Some("0"));
     assert_eq!(chart.axis_max.as_deref(), Some("500"));
 
@@ -651,14 +667,31 @@ fn scenario_manual_axis_bounds_are_stored_and_clearable() {
             .with("id", ParamValue::Text("chart1".into()))
             .with("axisMin", ParamValue::Text("".into())),
     );
-    let book: &Workbook = match s.active_document().unwrap().content().as_any().downcast_ref() {
+    let book: &Workbook = match s
+        .active_document()
+        .unwrap()
+        .content()
+        .as_any()
+        .downcast_ref()
+    {
         Some(b) => b,
         None => unreachable!("active document must be Workbook"),
     };
-    let charts = vietcell_engine::cmd::charts::charts_for_sheet(book, &first_sheet(&s).name().to_owned());
-    let chart = charts.iter().find(|c| c.id == "chart1").expect("chart1 must exist");
-    assert_eq!(chart.axis_min, None, "an empty axisMin clears the manual minimum");
-    assert_eq!(chart.axis_max.as_deref(), Some("500"), "axisMax is untouched");
+    let charts =
+        vietcell_engine::cmd::charts::charts_for_sheet(book, &first_sheet(&s).name().to_owned());
+    let chart = charts
+        .iter()
+        .find(|c| c.id == "chart1")
+        .expect("chart1 must exist");
+    assert_eq!(
+        chart.axis_min, None,
+        "an empty axisMin clears the manual minimum"
+    );
+    assert_eq!(
+        chart.axis_max.as_deref(),
+        Some("500"),
+        "axisMax is untouched"
+    );
 }
 
 /// Scenario: a non-numeric axis or error-bar value is refused in Vietnamese
@@ -736,11 +769,21 @@ fn scenario_error_bar_is_stored_and_clearable() {
             .with("id", ParamValue::Text("chart1".into()))
             .with("errorBar", ParamValue::Text("12.5".into())),
     );
-    let book: &Workbook = match s.active_document().unwrap().content().as_any().downcast_ref() {
+    let book: &Workbook = match s
+        .active_document()
+        .unwrap()
+        .content()
+        .as_any()
+        .downcast_ref()
+    {
         Some(b) => b,
         None => unreachable!("active document must be Workbook"),
     };
-    let charts = vietcell_engine::cmd::charts::charts_for_sheet(book, &first_sheet(&s).name().to_owned());
-    let chart = charts.iter().find(|c| c.id == "chart1").expect("chart1 must exist");
+    let charts =
+        vietcell_engine::cmd::charts::charts_for_sheet(book, &first_sheet(&s).name().to_owned());
+    let chart = charts
+        .iter()
+        .find(|c| c.id == "chart1")
+        .expect("chart1 must exist");
     assert_eq!(chart.error_bar.as_deref(), Some("12.5"));
 }

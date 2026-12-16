@@ -75,8 +75,14 @@ impl ColorScale {
     pub fn two_point() -> Self {
         Self {
             points: vec![
-                ColorScalePoint { bound: Bound::AutoMin, color: Color::Rgb(0xF8696B) },
-                ColorScalePoint { bound: Bound::AutoMax, color: Color::Rgb(0x63BE7B) },
+                ColorScalePoint {
+                    bound: Bound::AutoMin,
+                    color: Color::Rgb(0xF8696B),
+                },
+                ColorScalePoint {
+                    bound: Bound::AutoMax,
+                    color: Color::Rgb(0x63BE7B),
+                },
             ],
         }
     }
@@ -85,9 +91,18 @@ impl ColorScale {
     pub fn three_point() -> Self {
         Self {
             points: vec![
-                ColorScalePoint { bound: Bound::AutoMin, color: Color::Rgb(0xF8696B) },
-                ColorScalePoint { bound: Bound::Percentile(50.0), color: Color::Rgb(0xFFEB84) },
-                ColorScalePoint { bound: Bound::AutoMax, color: Color::Rgb(0x63BE7B) },
+                ColorScalePoint {
+                    bound: Bound::AutoMin,
+                    color: Color::Rgb(0xF8696B),
+                },
+                ColorScalePoint {
+                    bound: Bound::Percentile(50.0),
+                    color: Color::Rgb(0xFFEB84),
+                },
+                ColorScalePoint {
+                    bound: Bound::AutoMax,
+                    color: Color::Rgb(0x63BE7B),
+                },
             ],
         }
     }

@@ -10,8 +10,8 @@
 //! that repainted something without executing its command would pass a visual check.
 
 use crate::support::{
-    active_cell, harness, shell_with_assist_connect_hook, shell_with_assist_hook,
-    type_and_commit, type_and_request_draft, value_at,
+    active_cell, harness, shell_with_assist_connect_hook, shell_with_assist_hook, type_and_commit,
+    type_and_request_draft, value_at,
 };
 use egui_kittest::kittest::Queryable;
 use vietcell_core::value::Value;
@@ -345,7 +345,12 @@ fn reaches_assist_formula_draft() {
     harness.get_by_label("Chấp nhận").click();
     harness.run();
 
-    match &harness.state().session().active_document().unwrap().content()
+    match &harness
+        .state()
+        .session()
+        .active_document()
+        .unwrap()
+        .content()
         .as_any()
         .downcast_ref::<vietcell_model::Workbook>()
         .unwrap()

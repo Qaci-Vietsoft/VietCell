@@ -64,11 +64,16 @@ fn has_default(p: &ValidatedParams, name: &str) -> bool {
     p.defaults().iter().any(|d| d.name == name)
 }
 
-fn active_book(w: &dyn Workspace) -> Result<(&Workbook, crate::session::Selection, SheetId), Outcome> {
+fn active_book(
+    w: &dyn Workspace,
+) -> Result<(&Workbook, crate::session::Selection, SheetId), Outcome> {
     let Some(selection) = w.selection().cloned() else {
         return Err(Outcome::failed(t!("No workbook is open")));
     };
-    let Some(book) = w.content().and_then(|c| c.as_any().downcast_ref::<Workbook>()) else {
+    let Some(book) = w
+        .content()
+        .and_then(|c| c.as_any().downcast_ref::<Workbook>())
+    else {
         return Err(Outcome::failed(t!("No workbook is open")));
     };
     let Some(sheet_id) = book.sheet_named(&selection.sheet).map(|s| s.id()) else {
@@ -242,7 +247,11 @@ fn split_sheet_prefix(text: &str) -> Result<(Option<String>, &str), Outcome> {
     Ok((None, trimmed))
 }
 
-fn resolve_sheet_idx(book: &Workbook, name: Option<&str>, default_idx: usize) -> Result<usize, Outcome> {
+fn resolve_sheet_idx(
+    book: &Workbook,
+    name: Option<&str>,
+    default_idx: usize,
+) -> Result<usize, Outcome> {
     match name {
         Some(n) => book
             .sheets()
@@ -380,7 +389,11 @@ impl Trial {
         Self { base, calc }
     }
 
-    fn run(&mut self, sets: &[(usize, CellRef, GValue)], reads: &[(usize, CellRef)]) -> Vec<GValue> {
+    fn run(
+        &mut self,
+        sets: &[(usize, CellRef, GValue)],
+        reads: &[(usize, CellRef)],
+    ) -> Vec<GValue> {
         let mut wb = self.base.clone();
         let mut keys = Vec::with_capacity(sets.len());
         for (si, c, v) in sets {
@@ -569,7 +582,10 @@ fn goal_seek(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let tgt_ref = to_grid_cell(target_cell);
     let mut f = |x: f64| -> f64 {
         trial
-            .run(&[(sheet_idx, chg_ref, GValue::number(x))], &[(sheet_idx, tgt_ref)])
+            .run(
+                &[(sheet_idx, chg_ref, GValue::number(x))],
+                &[(sheet_idx, tgt_ref)],
+            )
             .first()
             .and_then(GValue::as_f64)
             .map(|v| v - target_value)
@@ -620,9 +636,12 @@ fn data_table(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         return Outcome::failed(t!("Specify at least one input cell for the data table"));
     }
     if range.row_count() < 2 || range.column_count() < 2 {
-        return Outcome::failed(t!("Data table range must have at least 2 rows and 2 columns"));
+        return Outcome::failed(t!(
+            "Data table range must have at least 2 rows and 2 columns"
+        ));
     }
-    let body_cells = u64::from(range.row_count() - 1).saturating_mul(u64::from(range.column_count() - 1));
+    let body_cells =
+        u64::from(range.row_count() - 1).saturating_mul(u64::from(range.column_count() - 1));
     if body_cells > MAX_TABLE_CELLS {
         return Outcome::failed_with(
             t!("Data table exceeds the limit of {limit} cells"),
@@ -717,16 +736,16 @@ fn data_table(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
                         &[(sheet_idx, rc_ref, rv), (sheet_idx, cc_ref, cv.clone())],
                         &reads,
                     );
-                    let res = vals
-                        .first()
-                        .map_or(Value::Blank, from_grid_value);
+                    let res = vals.first().map_or(Value::Blank, from_grid_value);
                     if let Ok(dest) = CellAddr::new(row, col) {
                         out.push((dest, res));
                     }
                 }
             }
         }
-        (None, None) => return Outcome::failed(t!("Specify at least one input cell for the data table")),
+        (None, None) => {
+            return Outcome::failed(t!("Specify at least one input cell for the data table"));
+        }
     }
     let (book, _, sheet_id) = match active_book_mut(w) {
         Ok(v) => v,
@@ -790,7 +809,12 @@ fn store_json_name(wb: &mut Workbook, name: &str, json_text: Option<&str>, comme
         .chars()
         .collect::<Vec<char>>()
         .chunks(250)
-        .map(|chunk| format!("\"{}\"", chunk.iter().collect::<String>().replace('"', "\"\"")))
+        .map(|chunk| {
+            format!(
+                "\"{}\"",
+                chunk.iter().collect::<String>().replace('"', "\"\"")
+            )
+        })
         .collect::<Vec<_>>()
         .join("&");
     wb.names.push(DefinedName {
@@ -902,7 +926,10 @@ fn scenario_save(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         return Outcome::failed(t!("Scenario name cannot exceed 255 characters"));
     }
     let cells_text = p.text("cells").map(|v| v.value()).unwrap_or_default();
-    let values_text = p.text("values").map(|v| v.value().trim()).unwrap_or_default();
+    let values_text = p
+        .text("values")
+        .map(|v| v.value().trim())
+        .unwrap_or_default();
     let comment = p
         .text("comment")
         .map(|v| v.value().to_owned())
@@ -950,10 +977,9 @@ fn scenario_save(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
 
     let _ = sheet_id;
     let mut list = load_scenarios(book);
-    if let Some(pos) = list
-        .iter()
-        .position(|x| x.name.eq_ignore_ascii_case(&name) && x.sheet.eq_ignore_ascii_case(&sheet_name))
-    {
+    if let Some(pos) = list.iter().position(|x| {
+        x.name.eq_ignore_ascii_case(&name) && x.sheet.eq_ignore_ascii_case(&sheet_name)
+    }) {
         if !replace {
             return Outcome::failed(t!("Scenario name already exists"));
         }
@@ -978,13 +1004,22 @@ fn scenario_save(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     Outcome::Done
 }
 
-fn find_scenario(wb: &Workbook, active_sheet: &str, name: &str) -> Result<(Vec<Scenario>, usize), Outcome> {
+fn find_scenario(
+    wb: &Workbook,
+    active_sheet: &str,
+    name: &str,
+) -> Result<(Vec<Scenario>, usize), Outcome> {
     let trimmed = name.trim();
     let list = load_scenarios(wb);
     let idx = list
         .iter()
-        .position(|x| x.name.eq_ignore_ascii_case(trimmed) && x.sheet.eq_ignore_ascii_case(active_sheet))
-        .or_else(|| list.iter().position(|x| x.name.eq_ignore_ascii_case(trimmed)))
+        .position(|x| {
+            x.name.eq_ignore_ascii_case(trimmed) && x.sheet.eq_ignore_ascii_case(active_sheet)
+        })
+        .or_else(|| {
+            list.iter()
+                .position(|x| x.name.eq_ignore_ascii_case(trimmed))
+        })
         .ok_or_else(|| Outcome::failed(t!("Scenario not found")))?;
     Ok((list, idx))
 }
@@ -1188,7 +1223,9 @@ fn parse_solver_model(
         return Err(Outcome::failed(t!("No worksheet is available")));
     };
     if !matches!(sh.cells.get(objective).content, CellContent::Formula { .. }) {
-        return Err(Outcome::failed(t!("The objective cell must contain a formula")));
+        return Err(Outcome::failed(t!(
+            "The objective cell must contain a formula"
+        )));
     }
     let goal_str = p
         .text("goal")
@@ -1270,7 +1307,8 @@ fn parse_solver_model(
                 if let Some(n) = parse_number_flexible(rhs_clean) {
                     Rhs::Const(n)
                 } else {
-                    let (rsi, cells) = parse_cell_list(book, active_idx, rhs_clean, MAX_CONSTRAINTS)?;
+                    let (rsi, cells) =
+                        parse_cell_list(book, active_idx, rhs_clean, MAX_CONSTRAINTS)?;
                     if rsi != active_idx {
                         return Err(Outcome::failed(t!(
                             "Constraint cells must be on the objective cell's worksheet"
@@ -1291,7 +1329,12 @@ fn parse_solver_model(
     let non_negative = p.logical("nonNegative").map(|v| v.value()).unwrap_or(true);
     let method_str = p
         .text("method")
-        .map(|v| v.value().trim().to_ascii_lowercase().replace([' ', '_', '-'], ""))
+        .map(|v| {
+            v.value()
+                .trim()
+                .to_ascii_lowercase()
+                .replace([' ', '_', '-'], "")
+        })
         .unwrap_or_else(|_| "auto".to_owned());
     let method = match method_str.as_str() {
         "" | "auto" => SolverMethod::Auto,
@@ -1377,7 +1420,11 @@ fn build_solver_problem(m: &SolverModel) -> SolverProblem {
                     let (rhs, rhs_const) = match &c.rhs {
                         Rhs::Const(v) => (None, *v),
                         Rhs::Cells(cells) => (
-                            cells.get(k).or_else(|| cells.first()).copied().map(to_grid_cell),
+                            cells
+                                .get(k)
+                                .or_else(|| cells.first())
+                                .copied()
+                                .map(to_grid_cell),
                             0.0,
                         ),
                         Rhs::None => (None, 0.0),
@@ -1785,12 +1832,21 @@ fn phase_one(
     }
     let all = vec![true; tableau.width];
     if matches!(
-        simplex(&mut tableau.rows, &mut tableau.basis, &mut objective, &all, budget),
+        simplex(
+            &mut tableau.rows,
+            &mut tableau.basis,
+            &mut objective,
+            &all,
+            budget
+        ),
         SimplexStep::Limit
     ) {
         return Err(LpOutcome::Limit);
     }
-    let scale = normalized.iter().map(|row| row.2.abs()).fold(1.0f64, f64::max);
+    let scale = normalized
+        .iter()
+        .map(|row| row.2.abs())
+        .fold(1.0f64, f64::max);
     if -objective.get(tableau.width).copied().unwrap_or(0.0) > 1e-7 * scale {
         return Err(LpOutcome::Infeasible);
     }
@@ -1857,7 +1913,11 @@ fn solve_lp(
     }
     let mut obj = cost.clone();
     for (i, row) in t.iter().enumerate() {
-        let cb = basis.get(i).and_then(|b| cost.get(*b)).copied().unwrap_or(0.0);
+        let cb = basis
+            .get(i)
+            .and_then(|b| cost.get(*b))
+            .copied()
+            .unwrap_or(0.0);
         if cb != 0.0 {
             for (v, x) in obj.iter_mut().zip(row) {
                 *v -= cb * x;
@@ -2088,12 +2148,11 @@ fn shape(p: &Point, rows: &[SolverRow], goal: Goal) -> (f64, Vec<f64>) {
         Goal::Min => p.f,
         Goal::Value(v) => (p.f - v) * (p.f - v),
     };
-    let cons = p
-        .g
-        .iter()
-        .zip(rows)
-        .map(|(g, r)| if r.sense == Sense::Ge { -g } else { *g })
-        .collect();
+    let cons =
+        p.g.iter()
+            .zip(rows)
+            .map(|(g, r)| if r.sense == Sense::Ge { -g } else { *g })
+            .collect();
     (phi, cons)
 }
 
@@ -2581,7 +2640,15 @@ fn solver_run(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
                         .map(|(c, (l, _))| c * l)
                         .sum::<f64>();
                 if any_int {
-                    branch_and_bound(&prob.lo, &prob.hi, &prob.integer, MAX_NODES_LP, 0.0, fixed, &mut relax)
+                    branch_and_bound(
+                        &prob.lo,
+                        &prob.hi,
+                        &prob.integer,
+                        MAX_NODES_LP,
+                        0.0,
+                        fixed,
+                        &mut relax,
+                    )
                 } else {
                     relax(&prob.lo, &prob.hi)
                 }
@@ -2608,7 +2675,15 @@ fn solver_run(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
                         .map(|(c, (l, _))| c * l)
                         .sum::<f64>();
                 if any_int {
-                    branch_and_bound(&prob.lo, &prob.hi, &prob.integer, MAX_NODES_LP, 0.0, fixed, &mut relax)
+                    branch_and_bound(
+                        &prob.lo,
+                        &prob.hi,
+                        &prob.integer,
+                        MAX_NODES_LP,
+                        0.0,
+                        fixed,
+                        &mut relax,
+                    )
                 } else {
                     relax(&prob.lo, &prob.hi)
                 }
@@ -2623,7 +2698,15 @@ fn solver_run(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
                         project(&mut start, l, h);
                         nlp(&mut ev, &start, l, h, model.goal)
                     };
-                    branch_and_bound(&prob.lo, &prob.hi, &prob.integer, MAX_NODES_NLP, 0.0, 0.0, &mut relax)
+                    branch_and_bound(
+                        &prob.lo,
+                        &prob.hi,
+                        &prob.integer,
+                        MAX_NODES_NLP,
+                        0.0,
+                        0.0,
+                        &mut relax,
+                    )
                 } else {
                     nlp(&mut ev, &x0, &prob.lo, &prob.hi, model.goal)
                 }
@@ -2637,7 +2720,15 @@ fn solver_run(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
                     project(&mut start, l, h);
                     nlp(&mut ev, &start, l, h, model.goal)
                 };
-                branch_and_bound(&prob.lo, &prob.hi, &prob.integer, MAX_NODES_NLP, 0.0, 0.0, &mut relax)
+                branch_and_bound(
+                    &prob.lo,
+                    &prob.hi,
+                    &prob.integer,
+                    MAX_NODES_NLP,
+                    0.0,
+                    0.0,
+                    &mut relax,
+                )
             } else {
                 nlp(&mut ev, &x0, &prob.lo, &prob.hi, model.goal)
             }
@@ -2687,9 +2778,7 @@ fn solver_run(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         LpOutcome::Solved(_, _, false) | LpOutcome::Limit => {
             Outcome::failed(t!("Solver reached iteration limit"))
         }
-        LpOutcome::Infeasible => {
-            Outcome::failed(t!("Constraints conflict, no feasible solution"))
-        }
+        LpOutcome::Infeasible => Outcome::failed(t!("Constraints conflict, no feasible solution")),
         LpOutcome::Unbounded => Outcome::failed(t!("Objective is unbounded")),
     }
 }
@@ -2923,7 +3012,11 @@ fn data_consolidate(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         .text("function")
         .map(|v| v.value().trim().to_owned())
         .unwrap_or_else(|_| "sum".to_owned());
-    let func_str = if func.is_empty() { "sum" } else { func.as_str() };
+    let func_str = if func.is_empty() {
+        "sum"
+    } else {
+        func.as_str()
+    };
     if ![
         "sum",
         "count",
@@ -2974,13 +3067,14 @@ fn data_consolidate(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let mut linked_refs: HashMap<(usize, usize), Vec<(usize, CellAddr)>> = HashMap::new();
     let mut total: u64 = 0;
 
-    let index_of =
-        |keys: &mut Vec<ConsolidateKey>, index: &mut HashMap<ConsolidateKey, usize>, k: ConsolidateKey| {
-            *index.entry(k).or_insert_with_key(|k| {
-                keys.push(k.clone());
-                keys.len() - 1
-            })
-        };
+    let index_of = |keys: &mut Vec<ConsolidateKey>,
+                    index: &mut HashMap<ConsolidateKey, usize>,
+                    k: ConsolidateKey| {
+        *index.entry(k).or_insert_with_key(|k| {
+            keys.push(k.clone());
+            keys.len() - 1
+        })
+    };
 
     for src in &srcs {
         let (si, r) = match parse_sheet_range(book, dest_idx, src) {
@@ -3006,7 +3100,11 @@ fn data_consolidate(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         let label_at = |row: u32, col: u32| -> String {
             CellAddr::new(row, col)
                 .ok()
-                .map(|a| vietcell_model::display::plain(sh.cells.get(a).cached_value()).trim().to_owned())
+                .map(|a| {
+                    vietcell_model::display::plain(sh.cells.get(a).cached_value())
+                        .trim()
+                        .to_owned()
+                })
                 .unwrap_or_default()
         };
         let mut cols: Vec<(u32, usize)> = Vec::new();
@@ -3101,7 +3199,10 @@ fn data_consolidate(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
                             }
                         })
                         .collect();
-                    writes.push((addr, OutputItem::Formula(format!("{fn_name}({})", arg_strs.join(",")))));
+                    writes.push((
+                        addr,
+                        OutputItem::Formula(format!("{fn_name}({})", arg_strs.join(","))),
+                    ));
                 }
             } else {
                 let v = aggs
@@ -3183,15 +3284,21 @@ fn store_relationships(wb: &mut Workbook, list: &[TableRelationship]) {
 fn parse_table_column_ref(text: &str) -> Result<(&str, &str), Outcome> {
     let trimmed = text.trim();
     let Some(open) = trimmed.find('[') else {
-        return Err(Outcome::failed(t!("Use Table[Column] syntax for table columns")));
+        return Err(Outcome::failed(t!(
+            "Use Table[Column] syntax for table columns"
+        )));
     };
     let Some(rest) = trimmed.strip_suffix(']') else {
-        return Err(Outcome::failed(t!("Use Table[Column] syntax for table columns")));
+        return Err(Outcome::failed(t!(
+            "Use Table[Column] syntax for table columns"
+        )));
     };
     let table_name = trimmed.get(..open).map(str::trim).unwrap_or("");
     let col_name = rest.get(open + 1..).map(str::trim).unwrap_or("");
     if table_name.is_empty() || col_name.is_empty() {
-        return Err(Outcome::failed(t!("Use Table[Column] syntax for table columns")));
+        return Err(Outcome::failed(t!(
+            "Use Table[Column] syntax for table columns"
+        )));
     }
     Ok((table_name, col_name))
 }
@@ -3237,7 +3344,9 @@ fn find_table_column<'a>(
                 })
             });
         let Some(offset) = col_idx else {
-            return Err(Outcome::failed(t!("Referenced column was not found in the table")));
+            return Err(Outcome::failed(t!(
+                "Referenced column was not found in the table"
+            )));
         };
         let col_num = table.range.left_column() + offset as u32;
         return Ok((sheet, table, col_num));
@@ -3261,12 +3370,13 @@ fn data_relationship(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         Ok(v) => v,
         Err(o) => return o,
     };
-    let (from_sheet, from_table, _) =
-        match find_table_column(book, from_table_name, from_col_name) {
-            Ok(v) => v,
-            Err(o) => return o,
-        };
-    let (to_sheet, to_table, to_col_num) = match find_table_column(book, to_table_name, to_col_name) {
+    let (from_sheet, from_table, _) = match find_table_column(book, from_table_name, from_col_name)
+    {
+        Ok(v) => v,
+        Err(o) => return o,
+    };
+    let (to_sheet, to_table, to_col_num) = match find_table_column(book, to_table_name, to_col_name)
+    {
         Ok(v) => v,
         Err(o) => return o,
     };
@@ -3325,7 +3435,12 @@ const GOAL_SEEK_PARAMS: &[ParamSpec] = &[
 const DATA_TABLE_PARAMS: &[ParamSpec] = &[
     ParamSpec::required("range", ParamKind::Range, t!("Data table range")),
     ParamSpec::optional("rowInput", ParamKind::Cell, t!("Row input cell"), "A1"),
-    ParamSpec::optional("columnInput", ParamKind::Cell, t!("Column input cell"), "A1"),
+    ParamSpec::optional(
+        "columnInput",
+        ParamKind::Cell,
+        t!("Column input cell"),
+        "A1",
+    ),
 ];
 
 const SCENARIO_SAVE_PARAMS: &[ParamSpec] = &[
@@ -3376,7 +3491,12 @@ const SOLVER_PARAMS: &[ParamSpec] = &[
 
 const DESCRIBE_PARAMS: &[ParamSpec] = &[
     ParamSpec::required("range", ParamKind::Range, t!("Input numeric range")),
-    ParamSpec::optional("destination", ParamKind::Cell, t!("Output top-left cell"), "A1"),
+    ParamSpec::optional(
+        "destination",
+        ParamKind::Cell,
+        t!("Output top-left cell"),
+        "A1",
+    ),
     ParamSpec::optional(
         "labels",
         ParamKind::Logical,
@@ -3389,8 +3509,18 @@ const CONSOLIDATE_PARAMS: &[ParamSpec] = &[
     ParamSpec::required("sources", ParamKind::Text, t!("Source ranges")),
     ParamSpec::optional("destination", ParamKind::Cell, t!("Destination cell"), "A1"),
     ParamSpec::optional("function", ParamKind::Text, t!("Summary function"), "sum"),
-    ParamSpec::optional("byLabels", ParamKind::Logical, t!("Consolidate by labels"), "false"),
-    ParamSpec::optional("topRow", ParamKind::Logical, t!("Use top row labels"), "false"),
+    ParamSpec::optional(
+        "byLabels",
+        ParamKind::Logical,
+        t!("Consolidate by labels"),
+        "false",
+    ),
+    ParamSpec::optional(
+        "topRow",
+        ParamKind::Logical,
+        t!("Use top row labels"),
+        "false",
+    ),
     ParamSpec::optional(
         "leftColumn",
         ParamKind::Logical,
@@ -3418,8 +3548,18 @@ pub fn register(registry: &mut Registry) -> Result<(), RegistryError> {
         spec::RunFn,
     );
     let entries: [Entry; 9] = [
-        ("whatif.goalSeek", t!("Goal Seek"), GOAL_SEEK_PARAMS, goal_seek),
-        ("whatif.dataTable", t!("Data Table"), DATA_TABLE_PARAMS, data_table),
+        (
+            "whatif.goalSeek",
+            t!("Goal Seek"),
+            GOAL_SEEK_PARAMS,
+            goal_seek,
+        ),
+        (
+            "whatif.dataTable",
+            t!("Data Table"),
+            DATA_TABLE_PARAMS,
+            data_table,
+        ),
         (
             "whatif.scenarioSave",
             t!("Save Scenario"),

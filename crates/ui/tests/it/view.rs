@@ -10,7 +10,10 @@ fn open_view_tab(h: &mut Harness<'static, Shell>) {
         .click();
     h.run();
 }
-fn sheet_flag(h: &Harness<'static, Shell>, flag: impl Fn(&vietcell_model::sheet::Sheet) -> bool) -> bool {
+fn sheet_flag(
+    h: &Harness<'static, Shell>,
+    flag: impl Fn(&vietcell_model::sheet::Sheet) -> bool,
+) -> bool {
     let document = h.state().session().active_document().unwrap();
     let book: &vietcell_model::Workbook = document.content().as_any().downcast_ref().unwrap();
     flag(&book.sheets()[0])

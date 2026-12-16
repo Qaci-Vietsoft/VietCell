@@ -27,7 +27,10 @@ fn session() -> Session {
         Err(e) => unreachable!("session must open: {e}"),
     };
     let open = s.execute("file.new", ParamValues::new());
-    assert!(open.outcome.is_complete(), "file.new must succeed: {open:?}");
+    assert!(
+        open.outcome.is_complete(),
+        "file.new must succeed: {open:?}"
+    );
     s
 }
 
@@ -45,7 +48,10 @@ fn put(s: &mut Session, address: &str, text: &str) {
             .with("cell", ParamValue::Cell(cell(address)))
             .with("text", ParamValue::Text(text.into())),
     );
-    assert!(o.outcome.is_complete(), "cell.set {address} must succeed: {o:?}");
+    assert!(
+        o.outcome.is_complete(),
+        "cell.set {address} must succeed: {o:?}"
+    );
 }
 
 fn forecast_sheet(s: &Session) -> &Sheet {
@@ -84,12 +90,24 @@ fn scenario_perfectly_linear_series_forecasts_on_the_line() {
             .with("values", ParamValue::Text("A1:A5".into()))
             .with("periods", ParamValue::Number(2.0)),
     );
-    assert!(out.outcome.is_complete(), "{}", out.format(&vi_catalogue()).text);
+    assert!(
+        out.outcome.is_complete(),
+        "{}",
+        out.format(&vi_catalogue()).text
+    );
 
     let sheet = forecast_sheet(&s);
     // Rows 2..6 hold the five historical points; rows 7, 8 hold the two forecast points.
-    assert_eq!(number_at(sheet, 7, 3), 12.0, "first forecast point continues the line");
-    assert_eq!(number_at(sheet, 8, 3), 14.0, "second forecast point continues the line");
+    assert_eq!(
+        number_at(sheet, 7, 3),
+        12.0,
+        "first forecast point continues the line"
+    );
+    assert_eq!(
+        number_at(sheet, 8, 3),
+        14.0,
+        "second forecast point continues the line"
+    );
     assert!(
         (number_at(sheet, 7, 4) - 12.0).abs() < 1e-9,
         "a perfectly linear series has a zero-width confidence band"
@@ -126,7 +144,11 @@ fn run_forecast(s: &mut Session, season_length: f64) -> f64 {
             .with("periods", ParamValue::Number(4.0))
             .with("seasonLength", ParamValue::Number(season_length)),
     );
-    assert!(out.outcome.is_complete(), "{}", out.format(&vi_catalogue()).text);
+    assert!(
+        out.outcome.is_complete(),
+        "{}",
+        out.format(&vi_catalogue()).text
+    );
     let sheet = forecast_sheet(s);
     // Rows 2..10 hold the eight historical points; rows 10..14 hold the four forecast points.
     // The confidence-band width at the first forecast point is a stand-in for how much
@@ -175,7 +197,11 @@ fn scenario_season_length_zero_is_unchanged_from_plain_linear_forecast() {
             .with("values", ParamValue::Text("A1:A5".into()))
             .with("periods", ParamValue::Number(1.0)),
     );
-    assert!(out.outcome.is_complete(), "{}", out.format(&vi_catalogue()).text);
+    assert!(
+        out.outcome.is_complete(),
+        "{}",
+        out.format(&vi_catalogue()).text
+    );
     let sheet = forecast_sheet(&s);
     assert_eq!(number_at(sheet, 7, 3), 5.0);
 }

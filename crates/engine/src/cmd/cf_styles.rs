@@ -8,7 +8,9 @@ use std::collections::{BTreeSet, HashMap, HashSet};
 use vietcell_core::{
     addr::{CellAddr, RangeAddr},
     ord::search_key,
-    style::{BorderLine, BorderStyle, Borders, Color, Fill, NumFmt, PatternType, Style, Theme, Underline},
+    style::{
+        BorderLine, BorderStyle, Borders, Color, Fill, NumFmt, PatternType, Style, Theme, Underline,
+    },
     value::Value,
 };
 use vietcell_i18n::t;
@@ -17,7 +19,9 @@ use vietcell_model::{
     cf::{
         Effect, Rule, RuleKind, Rules,
         kinds::{Compare, Kind, Period, TextMatch},
-        visual::{Bound, ColorScale, ColorScalePoint, DataBar, IconSet, IconSetKind, IconThreshold},
+        visual::{
+            Bound, ColorScale, ColorScalePoint, DataBar, IconSet, IconSetKind, IconThreshold,
+        },
     },
     sheet::Sheet,
     table::{Table, TableColumn, TableStyle},
@@ -42,21 +46,46 @@ const CF_PARAMS: &[ParamSpec] = &[
     ParamSpec::optional("italic", ParamKind::Logical, t!("Italic"), "false"),
     ParamSpec::optional("strike", ParamKind::Logical, t!("Strikethrough"), "false"),
     ParamSpec::optional("underline", ParamKind::Text, t!("Underline"), ""),
-    ParamSpec::optional("stopIfTrue", ParamKind::Logical, t!("Stop if true"), "false"),
+    ParamSpec::optional(
+        "stopIfTrue",
+        ParamKind::Logical,
+        t!("Stop if true"),
+        "false",
+    ),
     ParamSpec::optional("range", ParamKind::Text, t!("Target range"), ""),
     ParamSpec::optional("color", ParamKind::Text, t!("Data bar colour"), ""),
     ParamSpec::optional("iconSet", ParamKind::Text, t!("Icon set"), ""),
     ParamSpec::optional("bottom", ParamKind::Logical, t!("Bottom rank"), "false"),
     ParamSpec::optional("percent", ParamKind::Logical, t!("Percent rank"), "false"),
     ParamSpec::optional("below", ParamKind::Logical, t!("Below average"), "false"),
-    ParamSpec::optional("inclusive", ParamKind::Logical, t!("Inclusive average"), "false"),
+    ParamSpec::optional(
+        "inclusive",
+        ParamKind::Logical,
+        t!("Inclusive average"),
+        "false",
+    ),
     ParamSpec::optional("period", ParamKind::Text, t!("Date period"), ""),
-    ParamSpec::optional("reverse", ParamKind::Logical, t!("Reverse icon order"), "false"),
-    ParamSpec::optional("showValue", ParamKind::Logical, t!("Show cell value"), "true"),
+    ParamSpec::optional(
+        "reverse",
+        ParamKind::Logical,
+        t!("Reverse icon order"),
+        "false",
+    ),
+    ParamSpec::optional(
+        "showValue",
+        ParamKind::Logical,
+        t!("Show cell value"),
+        "true",
+    ),
 ];
 
 const MANAGE_RULES_PARAMS: &[ParamSpec] = &[
-    ParamSpec::optional("action", ParamKind::Text, t!("Rule management action"), "list"),
+    ParamSpec::optional(
+        "action",
+        ParamKind::Text,
+        t!("Rule management action"),
+        "list",
+    ),
     ParamSpec::optional("index", ParamKind::Text, t!("Rule index"), ""),
     ParamSpec::optional("to", ParamKind::Text, t!("Target rule position"), ""),
     ParamSpec::optional("kind", ParamKind::Text, t!("Rule kind"), ""),
@@ -72,17 +101,37 @@ const MANAGE_RULES_PARAMS: &[ParamSpec] = &[
     ParamSpec::optional("italic", ParamKind::Logical, t!("Italic"), "false"),
     ParamSpec::optional("strike", ParamKind::Logical, t!("Strikethrough"), "false"),
     ParamSpec::optional("underline", ParamKind::Text, t!("Underline"), ""),
-    ParamSpec::optional("stopIfTrue", ParamKind::Logical, t!("Stop if true"), "false"),
+    ParamSpec::optional(
+        "stopIfTrue",
+        ParamKind::Logical,
+        t!("Stop if true"),
+        "false",
+    ),
     ParamSpec::optional("range", ParamKind::Text, t!("Target range"), ""),
     ParamSpec::optional("color", ParamKind::Text, t!("Data bar colour"), ""),
     ParamSpec::optional("iconSet", ParamKind::Text, t!("Icon set"), ""),
     ParamSpec::optional("bottom", ParamKind::Logical, t!("Bottom rank"), "false"),
     ParamSpec::optional("percent", ParamKind::Logical, t!("Percent rank"), "false"),
     ParamSpec::optional("below", ParamKind::Logical, t!("Below average"), "false"),
-    ParamSpec::optional("inclusive", ParamKind::Logical, t!("Inclusive average"), "false"),
+    ParamSpec::optional(
+        "inclusive",
+        ParamKind::Logical,
+        t!("Inclusive average"),
+        "false",
+    ),
     ParamSpec::optional("period", ParamKind::Text, t!("Date period"), ""),
-    ParamSpec::optional("reverse", ParamKind::Logical, t!("Reverse icon order"), "false"),
-    ParamSpec::optional("showValue", ParamKind::Logical, t!("Show cell value"), "true"),
+    ParamSpec::optional(
+        "reverse",
+        ParamKind::Logical,
+        t!("Reverse icon order"),
+        "false",
+    ),
+    ParamSpec::optional(
+        "showValue",
+        ParamKind::Logical,
+        t!("Show cell value"),
+        "true",
+    ),
 ];
 
 const CLEAR_RULES_PARAMS: &[ParamSpec] = &[
@@ -113,7 +162,12 @@ const FORMAT_AS_TABLE_PARAMS: &[ParamSpec] = &[
         "TableStyleMedium2",
     ),
     ParamSpec::optional("range", ParamKind::Text, t!("Table range"), ""),
-    ParamSpec::optional("header", ParamKind::Logical, t!("Table has header row"), "true"),
+    ParamSpec::optional(
+        "header",
+        ParamKind::Logical,
+        t!("Table has header row"),
+        "true",
+    ),
     ParamSpec::optional("name", ParamKind::Text, t!("Table name"), ""),
 ];
 
@@ -368,13 +422,19 @@ enum TableStyleTier {
 fn parse_table_style_name(name: &str) -> Option<(TableStyleTier, u8)> {
     if let Some(n) = name.strip_prefix("TableStyleLight") {
         let num = n.parse::<u8>().ok()?;
-        (1..=21).contains(&num).then_some((TableStyleTier::Light, num))
+        (1..=21)
+            .contains(&num)
+            .then_some((TableStyleTier::Light, num))
     } else if let Some(n) = name.strip_prefix("TableStyleMedium") {
         let num = n.parse::<u8>().ok()?;
-        (1..=28).contains(&num).then_some((TableStyleTier::Medium, num))
+        (1..=28)
+            .contains(&num)
+            .then_some((TableStyleTier::Medium, num))
     } else if let Some(n) = name.strip_prefix("TableStyleDark") {
         let num = n.parse::<u8>().ok()?;
-        (1..=11).contains(&num).then_some((TableStyleTier::Dark, num))
+        (1..=11)
+            .contains(&num)
+            .then_some((TableStyleTier::Dark, num))
     } else {
         None
     }
@@ -392,7 +452,7 @@ fn table_accent_theme_slot(tier: TableStyleTier, index: u8) -> u8 {
         TableStyleTier::Dark => (index.saturating_sub(1)) % 7,
     };
     match offset {
-        0 => 1, // dk1 / neutral
+        0 => 1,     // dk1 / neutral
         n => 3 + n, // Accent1..Accent6 (slots 4..=9)
     }
 }
@@ -404,8 +464,8 @@ pub fn table_cell_style(table: &Table, addr: CellAddr, cell_style: &Style) -> St
     if !table.contains(addr) {
         return out;
     }
-    let (tier, index) = parse_table_style_name(&table.style.name)
-        .unwrap_or((TableStyleTier::Medium, 2));
+    let (tier, index) =
+        parse_table_style_name(&table.style.name).unwrap_or((TableStyleTier::Medium, 2));
     let theme_slot = table_accent_theme_slot(tier, index);
 
     let is_header = table.header_row && addr.row() == table.range.top_row();
@@ -492,7 +552,9 @@ fn is_supplied(p: &ValidatedParams, name: &str) -> bool {
 }
 
 fn text_arg(p: &ValidatedParams, name: &str) -> String {
-    p.text(name).map(|v| v.value().to_owned()).unwrap_or_default()
+    p.text(name)
+        .map(|v| v.value().to_owned())
+        .unwrap_or_default()
 }
 
 fn first_non_empty(p: &ValidatedParams, names: &[&str]) -> String {
@@ -736,30 +798,42 @@ fn parse_bound_token(token: &str) -> Result<(Bound, Option<Color>), Outcome> {
     let val_part = val_part.trim();
     match kind_part {
         "number" | "num" => {
-            let n = val_part.parse::<f64>().ok().filter(|v| v.is_finite()).ok_or_else(|| {
-                Outcome::failed_with(
-                    t!("Color scale stop \"{stop}\" must have a valid number."),
-                    [("stop", trimmed.to_owned())],
-                )
-            })?;
+            let n = val_part
+                .parse::<f64>()
+                .ok()
+                .filter(|v| v.is_finite())
+                .ok_or_else(|| {
+                    Outcome::failed_with(
+                        t!("Color scale stop \"{stop}\" must have a valid number."),
+                        [("stop", trimmed.to_owned())],
+                    )
+                })?;
             Ok((Bound::Number(n), color))
         }
         "percent" => {
-            let n = val_part.parse::<f64>().ok().filter(|v| v.is_finite()).ok_or_else(|| {
-                Outcome::failed_with(
-                    t!("Color scale stop \"{stop}\" must have a valid number."),
-                    [("stop", trimmed.to_owned())],
-                )
-            })?;
+            let n = val_part
+                .parse::<f64>()
+                .ok()
+                .filter(|v| v.is_finite())
+                .ok_or_else(|| {
+                    Outcome::failed_with(
+                        t!("Color scale stop \"{stop}\" must have a valid number."),
+                        [("stop", trimmed.to_owned())],
+                    )
+                })?;
             Ok((Bound::Percent(n.clamp(0.0, 100.0)), color))
         }
         "percentile" => {
-            let n = val_part.parse::<f64>().ok().filter(|v| v.is_finite()).ok_or_else(|| {
-                Outcome::failed_with(
-                    t!("Color scale stop \"{stop}\" must have a valid number."),
-                    [("stop", trimmed.to_owned())],
-                )
-            })?;
+            let n = val_part
+                .parse::<f64>()
+                .ok()
+                .filter(|v| v.is_finite())
+                .ok_or_else(|| {
+                    Outcome::failed_with(
+                        t!("Color scale stop \"{stop}\" must have a valid number."),
+                        [("stop", trimmed.to_owned())],
+                    )
+                })?;
             Ok((Bound::Percentile(n.clamp(0.0, 100.0)), color))
         }
         "formula" => {
@@ -811,7 +885,11 @@ fn parse_color_scale(stops_raw: &str) -> Result<ColorScale, Outcome> {
     Ok(scale)
 }
 
-fn build_effect(p: &ValidatedParams, base: Option<&Effect>, is_visual: bool) -> Result<Effect, Outcome> {
+fn build_effect(
+    p: &ValidatedParams,
+    base: Option<&Effect>,
+    is_visual: bool,
+) -> Result<Effect, Outcome> {
     let mut effect = base.cloned().unwrap_or_default();
     let mut any_style_given = false;
 
@@ -1059,7 +1137,9 @@ fn build_rule_kind(p: &ValidatedParams, kind_str: &str) -> Result<RuleKind, Outc
     }
 }
 
-fn active_sheet_mut(w: &mut dyn Workspace) -> Result<(&mut Workbook, vietcell_model::sheet::SheetId), Outcome> {
+fn active_sheet_mut(
+    w: &mut dyn Workspace,
+) -> Result<(&mut Workbook, vietcell_model::sheet::SheetId), Outcome> {
     let Some(selection) = w.selection().cloned() else {
         return Err(Outcome::failed(t!("No workbook is open")));
     };
@@ -1382,10 +1462,7 @@ fn cell_style(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         .cloned()
         .or_else(|| builtin_cell_style(&name, &book.theme));
     let Some(template) = template else {
-        return Outcome::failed_with(
-            t!("Cell style \"{name}\" was not found."),
-            [("name", name)],
-        );
+        return Outcome::failed_with(t!("Cell style \"{name}\" was not found."), [("name", name)]);
     };
 
     let only_fmt = matches!(
@@ -1503,10 +1580,7 @@ fn table_name_taken(book: &Workbook, name: &str) -> bool {
         .sheets()
         .iter()
         .any(|s| s.tables.iter().any(|t| t.name.eq_ignore_ascii_case(name)));
-    let in_names = book
-        .names
-        .iter()
-        .any(|n| n.name.eq_ignore_ascii_case(name));
+    let in_names = book.names.iter().any(|n| n.name.eq_ignore_ascii_case(name));
     in_tables || in_names
 }
 
@@ -1545,9 +1619,11 @@ fn format_as_table(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     };
 
     // If the selection is inside an existing table, restyle that table.
-    let inside_idx = book
-        .sheet(sheet_id)
-        .and_then(|s| s.tables.iter().position(|t| range_contains(t.range, target)));
+    let inside_idx = book.sheet(sheet_id).and_then(|s| {
+        s.tables
+            .iter()
+            .position(|t| range_contains(t.range, target))
+    });
     if let Some(idx) = inside_idx {
         let Some(sheet) = book.sheet_mut(sheet_id) else {
             return Outcome::failed(t!("No worksheet is available"));
@@ -1563,7 +1639,11 @@ fn format_as_table(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         let Some(sheet) = book.sheet(sheet_id) else {
             return Outcome::failed(t!("No worksheet is available"));
         };
-        if sheet.tables.iter().any(|t| ranges_intersect(t.range, target)) {
+        if sheet
+            .tables
+            .iter()
+            .any(|t| ranges_intersect(t.range, target))
+        {
             return Outcome::failed(t!("A new table cannot overlap an existing table."));
         }
         if sheet
@@ -1571,9 +1651,7 @@ fn format_as_table(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
             .values()
             .any(|sr| !sr.is_single_cell() && ranges_intersect(*sr, target))
         {
-            return Outcome::failed(t!(
-                "Multi-cell array formulas are not allowed in tables."
-            ));
+            return Outcome::failed(t!("Multi-cell array formulas are not allowed in tables."));
         }
     }
 

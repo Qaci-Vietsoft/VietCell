@@ -65,7 +65,10 @@ fn command_spec<'a>(s: &'a Session, id: &str) -> &'a CommandSpec {
 fn run_ok(s: &mut Session, id: &str, params: ParamValues) -> CommandOutcome {
     let _ = command_spec(s, id);
     let outcome = s.execute(id, params);
-    assert!(outcome.outcome.is_complete(), "{id} must succeed: {outcome:?}");
+    assert!(
+        outcome.outcome.is_complete(),
+        "{id} must succeed: {outcome:?}"
+    );
     outcome
 }
 
@@ -154,13 +157,18 @@ fn scenario_add_a_vietnamese_text_containment_rule_and_undo() {
     select(&mut s, "A1:A5");
     let spec = command_spec(&s, "home.conditionalFormat").clone();
     let kind_key = find_param(&spec, &["kind", "type", "rule"]).unwrap_or("kind");
-    let value_key = find_param(&spec, &["value", "text", "needle", "formula", "first"]).unwrap_or("value");
+    let value_key =
+        find_param(&spec, &["value", "text", "needle", "formula", "first"]).unwrap_or("value");
     let mut pairs = vec![(kind_key, "containsText"), (value_key, "hà")];
     if let Some(fill_key) = find_param(&spec, &["fill", "fillColor", "fillColour", "preset"]) {
         pairs.push((fill_key, "FFCDD2"));
     }
 
-    run_ok(&mut s, "home.conditionalFormat", params_from_pairs(&spec, pairs));
+    run_ok(
+        &mut s,
+        "home.conditionalFormat",
+        params_from_pairs(&spec, pairs),
+    );
 
     let sheet = first_sheet(&s);
     assert_eq!(sheet.cf_rules.len(), 1);
@@ -220,7 +228,11 @@ fn scenario_color_scale_validates_stops_and_clamps_percentages() {
         pairs.push((stops_key, "min,percent:50,max"));
     }
 
-    run_ok(&mut s, "home.conditionalFormat", params_from_pairs(&spec, pairs));
+    run_ok(
+        &mut s,
+        "home.conditionalFormat",
+        params_from_pairs(&spec, pairs),
+    );
 
     let sheet = first_sheet(&s);
     assert_eq!(sheet.cf_rules.len(), 1);
@@ -277,7 +289,10 @@ fn scenario_malformed_color_scale_stops_are_rejected_in_vietnamese() {
     for bad_stops in ["min", "min,number:abc,max"] {
         let outcome = s.execute(
             "home.conditionalFormat",
-            params_from_pairs(&spec, vec![(kind_key, "colorScale"), (stops_key, bad_stops)]),
+            params_from_pairs(
+                &spec,
+                vec![(kind_key, "colorScale"), (stops_key, bad_stops)],
+            ),
         );
         assert!(
             outcome.diagnostic.is_none(),
@@ -313,7 +328,11 @@ fn scenario_reordering_rules_changes_winning_fill_without_modifying_stored_style
         "home.conditionalFormat",
         params_from_pairs(
             &cf_spec,
-            vec![(kind_key, "greaterThan"), (value_key, "0"), (fill_key, "FF0000")],
+            vec![
+                (kind_key, "greaterThan"),
+                (value_key, "0"),
+                (fill_key, "FF0000"),
+            ],
         ),
     );
     run_ok(
@@ -321,7 +340,11 @@ fn scenario_reordering_rules_changes_winning_fill_without_modifying_stored_style
         "home.conditionalFormat",
         params_from_pairs(
             &cf_spec,
-            vec![(kind_key, "greaterThan"), (value_key, "5"), (fill_key, "00FF00")],
+            vec![
+                (kind_key, "greaterThan"),
+                (value_key, "5"),
+                (fill_key, "00FF00"),
+            ],
         ),
     );
 
@@ -338,7 +361,11 @@ fn scenario_reordering_rules_changes_winning_fill_without_modifying_stored_style
     if let Some(to_key) = find_param(&mr_spec, &["to", "target"]) {
         move_pairs.push((to_key, "0"));
     }
-    run_ok(&mut s, "home.manageRules", params_from_pairs(&mr_spec, move_pairs));
+    run_ok(
+        &mut s,
+        "home.manageRules",
+        params_from_pairs(&mr_spec, move_pairs),
+    );
 
     let resolved = first_sheet(&s).cf_rules.resolve(cell("A1"), |_, _| true);
     assert_eq!(resolved.effect.fill, Some(Color::Rgb(0x00FF00)));
@@ -388,7 +415,11 @@ fn scenario_stop_if_true_halts_lower_priority_conditional_rules() {
         "home.conditionalFormat",
         params_from_pairs(
             &cf_spec,
-            vec![(kind_key, "greaterThan"), (value_key, "0"), (fill_key, "FF0000")],
+            vec![
+                (kind_key, "greaterThan"),
+                (value_key, "0"),
+                (fill_key, "FF0000"),
+            ],
         ),
     );
 
@@ -412,7 +443,11 @@ fn scenario_out_of_range_rule_index_is_rejected_in_vietnamese() {
         "home.conditionalFormat",
         params_from_pairs(
             &cf_spec,
-            vec![(kind_key, "greaterThan"), (value_key, "0"), (fill_key, "FF0000")],
+            vec![
+                (kind_key, "greaterThan"),
+                (value_key, "0"),
+                (fill_key, "FF0000"),
+            ],
         ),
     );
 
@@ -462,7 +497,11 @@ fn scenario_apply_a_built_in_style_without_overwriting_custom_number_format() {
 
     let styled = style_at(&s, "B2");
     assert_ne!(styled.fill, Fill::default(), "\"Good\" must apply a fill");
-    assert_ne!(styled.font.color, Color::Auto, "\"Good\" must apply a font color");
+    assert_ne!(
+        styled.font.color,
+        Color::Auto,
+        "\"Good\" must apply a font color"
+    );
     assert_eq!(
         styled.num_fmt.as_str(),
         "0.00%",
@@ -499,7 +538,11 @@ fn scenario_create_and_reuse_a_custom_cell_style() {
     if let Some(src_key) = find_param(&new_spec, &["source", "cell"]) {
         new_pairs.push((src_key, "A1"));
     }
-    run_ok(&mut s, "home.newCellStyle", params_from_pairs(&new_spec, new_pairs));
+    run_ok(
+        &mut s,
+        "home.newCellStyle",
+        params_from_pairs(&new_spec, new_pairs),
+    );
 
     select(&mut s, "C1:D1");
     let apply_spec = command_spec(&s, "home.cellStyle").clone();
@@ -598,7 +641,11 @@ fn scenario_format_a_range_as_a_banded_table_then_restyle_it() {
     );
 
     let sheet = first_sheet(&s);
-    assert_eq!(sheet.tables.len(), 1, "must restyle existing table, not create a second");
+    assert_eq!(
+        sheet.tables.len(),
+        1,
+        "must restyle existing table, not create a second"
+    );
     let table = match sheet.tables.first() {
         Some(t) => t,
         None => unreachable!("table must exist"),

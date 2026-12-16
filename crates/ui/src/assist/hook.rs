@@ -256,10 +256,8 @@ mod tests {
         let credential_path = scratch("connect-unknown-provider-credential");
         let _ = std::fs::remove_file(&config_path);
         let _ = std::fs::remove_file(&credential_path);
-        let hook = AppAssistConnectHook::new(
-            Some(config_path.clone()),
-            Some(credential_path.clone()),
-        );
+        let hook =
+            AppAssistConnectHook::new(Some(config_path.clone()), Some(credential_path.clone()));
         let request = ConnectRequest {
             provider: "mistral".to_owned(),
             api_key: "sk-example".to_owned(),

@@ -348,8 +348,18 @@ pub fn register(registry: &mut Registry) -> Result<(), RegistryError> {
         ("home.fontColor", t!("Font colour"), COLOUR, font_colour),
         ("home.fontName", t!("Font name"), FONT, font_name),
         ("home.fontSize", t!("Font size"), SIZE, font_size),
-        ("home.increaseFontSize", t!("Increase font size"), &[], increase_font_size),
-        ("home.decreaseFontSize", t!("Decrease font size"), &[], decrease_font_size),
+        (
+            "home.increaseFontSize",
+            t!("Increase font size"),
+            &[],
+            increase_font_size,
+        ),
+        (
+            "home.decreaseFontSize",
+            t!("Decrease font size"),
+            &[],
+            decrease_font_size,
+        ),
         ("home.currency", t!("Currency"), &[], currency),
         ("home.percent", t!("Percent"), &[], percent),
         (

@@ -9,8 +9,8 @@
 //! contains an already-hidden-by-hand line leaves that line hidden after the group is later
 //! expanded again.
 
-use std::collections::BTreeMap;
 use crate::lines::Hidden;
+use std::collections::BTreeMap;
 
 /// Maximum outline nesting depth, matching Excel's limit.
 pub const MAX_DEPTH: u8 = 8;
@@ -40,7 +40,11 @@ pub enum OutlineError {
 impl std::fmt::Display for OutlineError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::TooDeep => write!(f, "Outline groups cannot exceed {} levels of nesting", MAX_DEPTH),
+            Self::TooDeep => write!(
+                f,
+                "Outline groups cannot exceed {} levels of nesting",
+                MAX_DEPTH
+            ),
             Self::InvalidRange => f.write_str("Group start must be before or equal to group end"),
             Self::NoSuchGroup { start } => write!(f, "No outline group starts at line {start}"),
         }
@@ -114,7 +118,12 @@ impl OutlineAxis {
         probe.insert((start, end), new_group.clone());
         let depth = probe
             .keys()
-            .map(|(s, _)| probe.values().filter(|g| g.start <= *s && g.end >= *s).count())
+            .map(|(s, _)| {
+                probe
+                    .values()
+                    .filter(|g| g.start <= *s && g.end >= *s)
+                    .count()
+            })
             .max()
             .unwrap_or(0);
         if depth > usize::from(MAX_DEPTH) {
@@ -151,7 +160,11 @@ impl OutlineAxis {
     }
 
     /// Collapse the first group starting at `start`, hiding its lines via the axis.
-    pub fn collapse(&mut self, start: u32, axis: &mut crate::lines::Axis) -> Result<(), OutlineError> {
+    pub fn collapse(
+        &mut self,
+        start: u32,
+        axis: &mut crate::lines::Axis,
+    ) -> Result<(), OutlineError> {
         let key = self
             .groups
             .keys()
@@ -184,7 +197,11 @@ impl OutlineAxis {
 
     /// Expand the first group starting at `start`, revealing its lines (unless hand-hidden or
     /// still inside a collapsed inner group).
-    pub fn expand(&mut self, start: u32, axis: &mut crate::lines::Axis) -> Result<(), OutlineError> {
+    pub fn expand(
+        &mut self,
+        start: u32,
+        axis: &mut crate::lines::Axis,
+    ) -> Result<(), OutlineError> {
         let key = self
             .groups
             .keys()
@@ -211,8 +228,7 @@ impl OutlineAxis {
             (group.start, group.end)
         };
         for line in s..=e {
-            if axis.get(line).hidden == Hidden::ByFilter
-                && !self.is_hidden_by_collapsed_group(line)
+            if axis.get(line).hidden == Hidden::ByFilter && !self.is_hidden_by_collapsed_group(line)
             {
                 axis.show(line);
             }

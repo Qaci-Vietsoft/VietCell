@@ -78,7 +78,11 @@ fn first_sheet(s: &Session) -> &Sheet {
 }
 
 fn value_at(s: &Session, address: &str) -> Value {
-    first_sheet(s).cells.get(cell(address)).cached_value().clone()
+    first_sheet(s)
+        .cells
+        .get(cell(address))
+        .cached_value()
+        .clone()
 }
 
 fn undo_len(s: &Session) -> usize {
@@ -145,14 +149,35 @@ fn scenario_precedents_of_a_formula() {
     let undo_before = undo_len(&s);
 
     select_cell(&mut s, "C1");
-    let res = exec_with_candidates(&mut s, "formulas.tracePrecedents", &[(&["cell", "at"], "C1")]);
-    assert!(res.outcome.is_complete(), "tracePrecedents must succeed: {res:?}");
-    assert_eq!(book(&s), &before, "tracePrecedents must not alter workbook data");
-    assert_eq!(undo_len(&s), undo_before, "tracePrecedents must not add an undo step");
+    let res = exec_with_candidates(
+        &mut s,
+        "formulas.tracePrecedents",
+        &[(&["cell", "at"], "C1")],
+    );
+    assert!(
+        res.outcome.is_complete(),
+        "tracePrecedents must succeed: {res:?}"
+    );
+    assert_eq!(
+        book(&s),
+        &before,
+        "tracePrecedents must not alter workbook data"
+    );
+    assert_eq!(
+        undo_len(&s),
+        undo_before,
+        "tracePrecedents must not add an undo step"
+    );
 
     let text = formatted_text(&res);
-    assert!(text.contains("A1"), "precedents must include A1, got `{text}`");
-    assert!(text.contains("B1"), "precedents must include B1, got `{text}`");
+    assert!(
+        text.contains("A1"),
+        "precedents must include A1, got `{text}`"
+    );
+    assert!(
+        text.contains("B1"),
+        "precedents must include B1, got `{text}`"
+    );
 }
 
 /// Scenario: Dependents of a value
@@ -165,12 +190,25 @@ fn scenario_dependents_of_a_value() {
     put(&mut s, "D1", "=A1*2");
 
     select_cell(&mut s, "A1");
-    let res = exec_with_candidates(&mut s, "formulas.traceDependents", &[(&["cell", "at"], "A1")]);
-    assert!(res.outcome.is_complete(), "traceDependents must succeed: {res:?}");
+    let res = exec_with_candidates(
+        &mut s,
+        "formulas.traceDependents",
+        &[(&["cell", "at"], "A1")],
+    );
+    assert!(
+        res.outcome.is_complete(),
+        "traceDependents must succeed: {res:?}"
+    );
 
     let text = formatted_text(&res);
-    assert!(text.contains("C1"), "dependents must include C1, got `{text}`");
-    assert!(text.contains("D1"), "dependents must include D1, got `{text}`");
+    assert!(
+        text.contains("C1"),
+        "dependents must include C1, got `{text}`"
+    );
+    assert!(
+        text.contains("D1"),
+        "dependents must include D1, got `{text}`"
+    );
 }
 
 /// Scenario: Cell without links
@@ -180,7 +218,11 @@ fn scenario_cell_without_links() {
     put(&mut s, "F9", "42");
     select_cell(&mut s, "F9");
 
-    let res = exec_with_candidates(&mut s, "formulas.traceDependents", &[(&["cell", "at"], "F9")]);
+    let res = exec_with_candidates(
+        &mut s,
+        "formulas.traceDependents",
+        &[(&["cell", "at"], "F9")],
+    );
     let text = formatted_text(&res);
     assert!(
         text.contains("Ô không có ô phụ thuộc."),
@@ -207,8 +249,15 @@ fn scenario_cross_sheet_precedents() {
     assert_eq!(value_at(&s, "C1"), Value::Number(11.0));
 
     select_cell(&mut s, "C1");
-    let res = exec_with_candidates(&mut s, "formulas.tracePrecedents", &[(&["cell", "at"], "C1")]);
-    assert!(res.outcome.is_complete(), "cross-sheet tracePrecedents must succeed: {res:?}");
+    let res = exec_with_candidates(
+        &mut s,
+        "formulas.tracePrecedents",
+        &[(&["cell", "at"], "C1")],
+    );
+    assert!(
+        res.outcome.is_complete(),
+        "cross-sheet tracePrecedents must succeed: {res:?}"
+    );
 
     let text = formatted_text(&res);
     assert!(
@@ -237,16 +286,30 @@ fn scenario_show_formulas_toggle_under_vi_vn() {
         "formulas.showFormulas",
         &[(&["enabled", "show"], "true")],
     );
-    assert!(on.outcome.is_complete(), "showFormulas ON must succeed: {on:?}");
-    assert_eq!(value_at(&s, "C1"), Value::Number(3.0), "calculated value must remain 3");
-    assert_eq!(undo_len(&s), undo_before, "showFormulas must not add undo step");
+    assert!(
+        on.outcome.is_complete(),
+        "showFormulas ON must succeed: {on:?}"
+    );
+    assert_eq!(
+        value_at(&s, "C1"),
+        Value::Number(3.0),
+        "calculated value must remain 3"
+    );
+    assert_eq!(
+        undo_len(&s),
+        undo_before,
+        "showFormulas must not add undo step"
+    );
 
     let off = exec_with_candidates(
         &mut s,
         "formulas.showFormulas",
         &[(&["enabled", "show"], "false")],
     );
-    assert!(off.outcome.is_complete(), "showFormulas OFF must succeed: {off:?}");
+    assert!(
+        off.outcome.is_complete(),
+        "showFormulas OFF must succeed: {off:?}"
+    );
     assert_eq!(value_at(&s, "C1"), Value::Number(3.0));
 }
 
@@ -257,11 +320,20 @@ fn scenario_error_checking_divide_by_zero_explanation() {
     put(&mut s, "A1", "=1/0");
 
     let res = exec_with_candidates(&mut s, "formulas.errorChecking", &[]);
-    assert!(res.outcome.is_complete(), "errorChecking must succeed: {res:?}");
+    assert!(
+        res.outcome.is_complete(),
+        "errorChecking must succeed: {res:?}"
+    );
 
     let text = formatted_text(&res);
-    assert!(text.contains("A1"), "error checking must report A1, got `{text}`");
-    assert!(text.contains("#DIV/0!"), "error checking must report `#DIV/0!`, got `{text}`");
+    assert!(
+        text.contains("A1"),
+        "error checking must report A1, got `{text}`"
+    );
+    assert!(
+        text.contains("#DIV/0!"),
+        "error checking must report `#DIV/0!`, got `{text}`"
+    );
     assert!(
         text.contains("Công thức chia cho 0 hoặc ô trống."),
         "expected Vietnamese `#DIV/0!` explanation, got `{text}`"
@@ -276,7 +348,10 @@ fn scenario_error_checking_sheet_without_errors() {
     put(&mut s, "B1", "=A1*2");
 
     let res = exec_with_candidates(&mut s, "formulas.errorChecking", &[]);
-    assert!(res.outcome.is_complete(), "errorChecking must succeed: {res:?}");
+    assert!(
+        res.outcome.is_complete(),
+        "errorChecking must succeed: {res:?}"
+    );
 
     let text = formatted_text(&res);
     assert!(
@@ -295,9 +370,20 @@ fn scenario_evaluate_formula_two_step_evaluation() {
     let before = book(&s).clone();
 
     select_cell(&mut s, "C1");
-    let res = exec_with_candidates(&mut s, "formulas.evaluateFormula", &[(&["cell", "at"], "C1")]);
-    assert!(res.outcome.is_complete(), "evaluateFormula must succeed: {res:?}");
-    assert_eq!(book(&s), &before, "evaluateFormula must have no side effects");
+    let res = exec_with_candidates(
+        &mut s,
+        "formulas.evaluateFormula",
+        &[(&["cell", "at"], "C1")],
+    );
+    assert!(
+        res.outcome.is_complete(),
+        "evaluateFormula must succeed: {res:?}"
+    );
+    assert_eq!(
+        book(&s),
+        &before,
+        "evaluateFormula must have no side effects"
+    );
 
     let text = formatted_text(&res);
     assert!(
@@ -313,8 +399,15 @@ fn scenario_evaluate_formula_cell_without_formula() {
     put(&mut s, "A1", "5");
 
     select_cell(&mut s, "A1");
-    let res = exec_with_candidates(&mut s, "formulas.evaluateFormula", &[(&["cell", "at"], "A1")]);
-    assert!(!res.outcome.is_complete(), "evaluateFormula on value cell must fail");
+    let res = exec_with_candidates(
+        &mut s,
+        "formulas.evaluateFormula",
+        &[(&["cell", "at"], "A1")],
+    );
+    assert!(
+        !res.outcome.is_complete(),
+        "evaluateFormula on value cell must fail"
+    );
 
     let text = formatted_text(&res);
     assert!(
@@ -345,8 +438,15 @@ fn scenario_watch_window_watched_value_updates() {
             (&["cell", "at"], "B2"),
         ],
     );
-    assert!(add.outcome.is_complete(), "watchWindow add must succeed: {add:?}");
-    assert_eq!(undo_len(&s), undo_before, "watchWindow must not create an undo step");
+    assert!(
+        add.outcome.is_complete(),
+        "watchWindow add must succeed: {add:?}"
+    );
+    assert_eq!(
+        undo_len(&s),
+        undo_before,
+        "watchWindow must not create an undo step"
+    );
 
     put(&mut s, "B2", "8");
     let list = exec_with_candidates(
@@ -354,7 +454,10 @@ fn scenario_watch_window_watched_value_updates() {
         "formulas.watchWindow",
         &[(&["action", "op", "mode"], "list")],
     );
-    assert!(list.outcome.is_complete(), "watchWindow list must succeed: {list:?}");
+    assert!(
+        list.outcome.is_complete(),
+        "watchWindow list must succeed: {list:?}"
+    );
     let text = formatted_text(&list);
     assert!(
         text.contains("B2") && text.contains('8'),
@@ -381,9 +484,15 @@ fn scenario_watch_window_remove_watch() {
     let rem = exec_with_candidates(
         &mut s,
         "formulas.watchWindow",
-        &[(&["action", "op", "mode"], "remove"), (&["cell", "at"], "B2")],
+        &[
+            (&["action", "op", "mode"], "remove"),
+            (&["cell", "at"], "B2"),
+        ],
     );
-    assert!(rem.outcome.is_complete(), "watchWindow remove must succeed: {rem:?}");
+    assert!(
+        rem.outcome.is_complete(),
+        "watchWindow remove must succeed: {rem:?}"
+    );
 
     let list = exec_with_candidates(
         &mut s,
@@ -391,7 +500,10 @@ fn scenario_watch_window_remove_watch() {
         &[(&["action", "op", "mode"], "list")],
     );
     let text = formatted_text(&list);
-    assert!(!text.contains("B2"), "B2 must be gone after remove, got `{text}`");
+    assert!(
+        !text.contains("B2"),
+        "B2 must be gone after remove, got `{text}`"
+    );
 }
 
 /// Scenario: Duplicate watch
@@ -431,7 +543,11 @@ fn scenario_arrows_not_persisted() {
     put(&mut s, "B1", "3");
     put(&mut s, "C1", "=A1+B1");
     select_cell(&mut s, "C1");
-    let traced = exec_with_candidates(&mut s, "formulas.tracePrecedents", &[(&["cell", "at"], "C1")]);
+    let traced = exec_with_candidates(
+        &mut s,
+        "formulas.tracePrecedents",
+        &[(&["cell", "at"], "C1")],
+    );
     assert!(traced.outcome.is_complete(), "{traced:?}");
 
     let bytes = match vietcell_io::spreadsheet::write(&cmd::file::export_book(
@@ -458,7 +574,10 @@ fn scenario_arrows_not_persisted() {
     assert_eq!(value_at(&reopened, "C1"), Value::Number(5.0));
 
     let clear = exec_with_candidates(&mut reopened, "formulas.removeArrows", &[]);
-    assert!(clear.outcome.is_complete(), "removeArrows on reopened workbook must succeed: {clear:?}");
+    assert!(
+        clear.outcome.is_complete(),
+        "removeArrows on reopened workbook must succeed: {clear:?}"
+    );
 }
 
 /// Verify all auditing commands are registered

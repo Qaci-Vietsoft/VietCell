@@ -196,10 +196,7 @@ fn reference_hits_cell(
     target_cell: CellAddr,
 ) -> bool {
     let sheets = resolve_sheet_names(book, formula_sheet, &reference.sheet);
-    if !sheets
-        .iter()
-        .any(|s| sheet_name::equal(s, target_sheet))
-    {
+    if !sheets.iter().any(|s| sheet_name::equal(s, target_sheet)) {
         return false;
     }
     let row0 = target_cell.row().saturating_sub(1);
@@ -259,8 +256,8 @@ fn collect_precedents(
                         if seen_labels.insert(label.clone()) {
                             labels.push(label);
                         }
-                        let total =
-                            (range.row_count() as usize).saturating_mul(range.column_count() as usize);
+                        let total = (range.row_count() as usize)
+                            .saturating_mul(range.column_count() as usize);
                         if total <= MAX_TRACE_RANGE_CELLS {
                             for r in range.top_row()..=range.bottom_row() {
                                 for c in range.left_column()..=range.right_column() {
@@ -798,12 +795,7 @@ fn substitute_scalar_refs(
     (out, changed)
 }
 
-fn reduce_one_step(
-    expr: Expr,
-    shadow: &GBook,
-    sheet_idx: usize,
-    at: CellRef,
-) -> (Expr, bool) {
+fn reduce_one_step(expr: Expr, shadow: &GBook, sheet_idx: usize, at: CellRef) -> (Expr, bool) {
     match expr {
         Expr::Paren(inner) => {
             if is_literal_expr(&inner) {
@@ -824,7 +816,10 @@ fn reduce_one_step(
                 (gvalue_to_expr(&val), true)
             } else {
                 let (next, changed) = reduce_one_step(*inner, shadow, sheet_idx, at);
-                (Expr::Unary(op, Box::new(unwrap_literal_paren(next))), changed)
+                (
+                    Expr::Unary(op, Box::new(unwrap_literal_paren(next))),
+                    changed,
+                )
             }
         }
         Expr::Binary(op, left, right) => {
@@ -856,7 +851,10 @@ fn reduce_one_step(
             let mut new_args = Vec::with_capacity(args.len());
             let mut reduced_child = false;
             for arg in args {
-                if !reduced_child && !is_literal_expr(&arg) && !matches!(arg, Expr::Ref(_) | Expr::Missing) {
+                if !reduced_child
+                    && !is_literal_expr(&arg)
+                    && !matches!(arg, Expr::Ref(_) | Expr::Missing)
+                {
                     let (next, changed) = reduce_one_step(arg, shadow, sheet_idx, at);
                     reduced_child = changed;
                     new_args.push(unwrap_literal_paren(next));
@@ -876,7 +874,10 @@ fn reduce_one_step(
             let mut new_args = Vec::with_capacity(args.len());
             let mut reduced_child = false;
             for arg in args {
-                if !reduced_child && !is_literal_expr(&arg) && !matches!(arg, Expr::Ref(_) | Expr::Missing) {
+                if !reduced_child
+                    && !is_literal_expr(&arg)
+                    && !matches!(arg, Expr::Ref(_) | Expr::Missing)
+                {
                     let (next, changed) = reduce_one_step(arg, shadow, sheet_idx, at);
                     reduced_child = changed;
                     new_args.push(unwrap_literal_paren(next));
@@ -1051,12 +1052,10 @@ fn watch_window(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         }
         _ => {
             let entries: Vec<WatchEntry> = with_doc_state(w, |state| {
-                state
-                    .watches
-                    .retain(|e| {
-                        book.sheet(e.sheet_id)
-                            .is_some_and(|s| sheet_name::equal(s.name(), &e.sheet_name))
-                    });
+                state.watches.retain(|e| {
+                    book.sheet(e.sheet_id)
+                        .is_some_and(|s| sheet_name::equal(s.name(), &e.sheet_name))
+                });
                 state.watches.clone()
             });
             if entries.is_empty() {
@@ -1086,10 +1085,7 @@ fn watch_window(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
 }
 
 fn calculation_options(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
-    let mode = p
-        .choice("mode")
-        .map(|c| c.value())
-        .unwrap_or("automatic");
+    let mode = p.choice("mode").map(|c| c.value()).unwrap_or("automatic");
     let iterative = parse_optional_bool(p, "iterative");
     let max_iter = p
         .number("maxIterations")
@@ -1299,7 +1295,9 @@ fn eval_let(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         selection.active_cell.row() - 1,
         selection.active_cell.column() - 1,
     );
-    let val = from_grid_value(&gridcraft_calc::evaluate_expr(&shadow, sheet_idx, at, &expr));
+    let val = from_grid_value(&gridcraft_calc::evaluate_expr(
+        &shadow, sheet_idx, at, &expr,
+    ));
     Outcome::done_with_text(format_display_value(&val), Vec::new())
 }
 
@@ -1313,16 +1311,24 @@ fn strip_vietnamese_diacritics(input: &str) -> String {
             | 'Ẩ' | 'Ẫ' | 'Ậ' => 'A',
             'đ' => 'd',
             'Đ' => 'D',
-            'é' | 'è' | 'ẻ' | 'ẽ' | 'ẹ' | 'ê' | 'ế' | 'ề' | 'ể' | 'ễ' | 'ệ' => 'e',
-            'É' | 'È' | 'Ẻ' | 'Ẽ' | 'Ẹ' | 'Ê' | 'Ế' | 'Ề' | 'Ể' | 'Ễ' | 'Ệ' => 'E',
+            'é' | 'è' | 'ẻ' | 'ẽ' | 'ẹ' | 'ê' | 'ế' | 'ề' | 'ể' | 'ễ' | 'ệ' => {
+                'e'
+            }
+            'É' | 'È' | 'Ẻ' | 'Ẽ' | 'Ẹ' | 'Ê' | 'Ế' | 'Ề' | 'Ể' | 'Ễ' | 'Ệ' => {
+                'E'
+            }
             'í' | 'ì' | 'ỉ' | 'ĩ' | 'ị' => 'i',
             'Í' | 'Ì' | 'Ỉ' | 'Ĩ' | 'Ị' => 'I',
             'ó' | 'ò' | 'ỏ' | 'õ' | 'ọ' | 'ô' | 'ố' | 'ồ' | 'ổ' | 'ỗ' | 'ộ' | 'ơ' | 'ớ' | 'ờ'
             | 'ở' | 'ỡ' | 'ợ' => 'o',
             'Ó' | 'Ò' | 'Ỏ' | 'Õ' | 'Ọ' | 'Ô' | 'Ố' | 'Ồ' | 'Ổ' | 'Ỗ' | 'Ộ' | 'Ơ' | 'Ớ' | 'Ờ'
             | 'Ở' | 'Ỡ' | 'Ợ' => 'O',
-            'ú' | 'ù' | 'ủ' | 'ũ' | 'ụ' | 'ư' | 'ứ' | 'ừ' | 'ử' | 'ữ' | 'ự' => 'u',
-            'Ú' | 'Ù' | 'Ủ' | 'Ũ' | 'Ụ' | 'Ư' | 'Ứ' | 'Ừ' | 'Ử' | 'Ữ' | 'Ự' => 'U',
+            'ú' | 'ù' | 'ủ' | 'ũ' | 'ụ' | 'ư' | 'ứ' | 'ừ' | 'ử' | 'ữ' | 'ự' => {
+                'u'
+            }
+            'Ú' | 'Ù' | 'Ủ' | 'Ũ' | 'Ụ' | 'Ư' | 'Ứ' | 'Ừ' | 'Ử' | 'Ữ' | 'Ự' => {
+                'U'
+            }
             'ý' | 'ỳ' | 'ỷ' | 'ỹ' | 'ỵ' => 'y',
             'Ý' | 'Ỳ' | 'Ỷ' | 'Ỹ' | 'Ỵ' => 'Y',
             other => other,
@@ -1418,10 +1424,7 @@ fn calc_vn_pit(taxable_income: f64) -> f64 {
 }
 
 fn vn_function(_w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
-    let func = p
-        .choice("function")
-        .map(|c| c.value())
-        .unwrap_or("list");
+    let func = p.choice("function").map(|c| c.value()).unwrap_or("list");
     let arg = p.text("input").map(|v| v.value().trim()).unwrap_or("");
     match func {
         "docso" => {
@@ -1498,7 +1501,12 @@ pub fn register(registry: &mut Registry) -> Result<(), RegistryError> {
         ParamSpec::optional("params", ParamKind::Text, "LAMBDA parameters", ""),
         ParamSpec::required("body", ParamKind::Text, "LAMBDA body"),
         ParamSpec::optional("comment", ParamKind::Text, "Comment", ""),
-        ParamSpec::optional("replace", ParamKind::Logical, t!("Replace definition"), "false"),
+        ParamSpec::optional(
+            "replace",
+            ParamKind::Logical,
+            t!("Replace definition"),
+            "false",
+        ),
     ];
     const EVAL_LET: &[ParamSpec] = &[ParamSpec::required(
         "formula",

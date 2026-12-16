@@ -56,7 +56,10 @@ fn command_spec<'a>(s: &'a Session, id: &str) -> &'a CommandSpec {
 fn run_ok(s: &mut Session, id: &str, params: ParamValues) -> CommandOutcome {
     let _ = command_spec(s, id);
     let outcome = s.execute(id, params);
-    assert!(outcome.outcome.is_complete(), "{id} must succeed: {outcome:?}");
+    assert!(
+        outcome.outcome.is_complete(),
+        "{id} must succeed: {outcome:?}"
+    );
     outcome
 }
 
@@ -98,7 +101,11 @@ fn first_sheet(s: &Session) -> &Sheet {
 }
 
 fn value_at(s: &Session, address: &str) -> Value {
-    first_sheet(s).cells.get(cell(address)).cached_value().clone()
+    first_sheet(s)
+        .cells
+        .get(cell(address))
+        .cached_value()
+        .clone()
 }
 
 fn find_param(spec: &CommandSpec, candidates: &[&str]) -> Option<&'static str> {
@@ -154,8 +161,10 @@ fn scenario_filter_vietnamese_values_and_preserve_hand_hidden_rows() {
     assert!(first_sheet(&s).autofilter.is_some());
 
     let fb_spec = command_spec(&s, "data.filterBy").clone();
-    let col_key = find_param(&fb_spec, &["column", "col", "columnOffset", "offset"]).unwrap_or("column");
-    let val_key = find_param(&fb_spec, &["values", "value", "criteria", "criterion"]).unwrap_or("values");
+    let col_key =
+        find_param(&fb_spec, &["column", "col", "columnOffset", "offset"]).unwrap_or("column");
+    let val_key =
+        find_param(&fb_spec, &["values", "value", "criteria", "criterion"]).unwrap_or("values");
     run_ok(
         &mut s,
         "data.filterBy",
@@ -165,9 +174,17 @@ fn scenario_filter_vietnamese_values_and_preserve_hand_hidden_rows() {
     let rows = &first_sheet(&s).lines.rows;
     assert!(!rows.is_hidden(1), "header row 1 must stay visible");
     assert!(!rows.is_hidden(2), "row 2 (Hà Nội) must be visible");
-    assert_eq!(rows.get(3).hidden, Hidden::ByHand, "hand-hidden row 3 must remain ByHand");
+    assert_eq!(
+        rows.get(3).hidden,
+        Hidden::ByHand,
+        "hand-hidden row 3 must remain ByHand"
+    );
     assert!(!rows.is_hidden(4), "row 4 (Hà Nam) must be visible");
-    assert_eq!(rows.get(5).hidden, Hidden::ByFilter, "row 5 (Đà Nẵng) must be hidden by filter");
+    assert_eq!(
+        rows.get(5).hidden,
+        Hidden::ByFilter,
+        "row 5 (Đà Nẵng) must be hidden by filter"
+    );
 
     run_ok(&mut s, "data.clearFilter", ParamValues::new());
     let rows = &first_sheet(&s).lines.rows;
@@ -194,8 +211,10 @@ fn scenario_diacritic_sensitive_vietnamese_filtering_distinguishes_tones() {
     run_ok(&mut s, "data.filter", ParamValues::new());
 
     let fb_spec = command_spec(&s, "data.filterBy").clone();
-    let col_key = find_param(&fb_spec, &["column", "col", "columnOffset", "offset"]).unwrap_or("column");
-    let val_key = find_param(&fb_spec, &["values", "value", "criteria", "criterion"]).unwrap_or("values");
+    let col_key =
+        find_param(&fb_spec, &["column", "col", "columnOffset", "offset"]).unwrap_or("column");
+    let val_key =
+        find_param(&fb_spec, &["values", "value", "criteria", "criterion"]).unwrap_or("values");
     run_ok(
         &mut s,
         "data.filterBy",
@@ -203,7 +222,10 @@ fn scenario_diacritic_sensitive_vietnamese_filtering_distinguishes_tones() {
     );
 
     let rows = &first_sheet(&s).lines.rows;
-    assert!(rows.is_hidden(2), "\"ma\" must be hidden when filtering for \"má\"");
+    assert!(
+        rows.is_hidden(2),
+        "\"ma\" must be hidden when filtering for \"má\""
+    );
     assert!(!rows.is_hidden(3), "\"má\" must remain visible");
 }
 
@@ -275,7 +297,11 @@ fn scenario_advanced_filter_copies_unique_matching_rows_to_destination() {
     }
 
     select(&mut s, "A1:B5");
-    run_ok(&mut s, "data.advancedFilter", params_from_pairs(&spec, pairs));
+    run_ok(
+        &mut s,
+        "data.advancedFilter",
+        params_from_pairs(&spec, pairs),
+    );
 
     assert_eq!(value_at(&s, "F1"), Value::Text("Tên".to_owned()));
     assert_eq!(value_at(&s, "G1"), Value::Text("Điểm".to_owned()));
@@ -283,7 +309,11 @@ fn scenario_advanced_filter_copies_unique_matching_rows_to_destination() {
     assert_eq!(value_at(&s, "G2"), Value::Number(150.0));
     assert_eq!(value_at(&s, "F3"), Value::Text("Chi".to_owned()));
     assert_eq!(value_at(&s, "G3"), Value::Number(200.0));
-    assert_eq!(value_at(&s, "F4"), Value::Blank, "duplicate matching row must not repeat");
+    assert_eq!(
+        value_at(&s, "F4"),
+        Value::Blank,
+        "duplicate matching row must not repeat"
+    );
 
     run_ok(&mut s, "history.undo", ParamValues::new());
     assert_eq!(value_at(&s, "F1"), Value::Blank);
@@ -379,7 +409,11 @@ fn scenario_subtotal_creates_vietnamese_aggregate_rows_and_outline_levels() {
     let mut found_grand = false;
     let mut found_subtotal_formula = false;
     for row in 1..=12 {
-        if let Value::Text(txt) = sheet.cells.get(CellAddr::new(row, 1).unwrap_or(cell("A1"))).cached_value() {
+        if let Value::Text(txt) = sheet
+            .cells
+            .get(CellAddr::new(row, 1).unwrap_or(cell("A1")))
+            .cached_value()
+        {
             if txt == "Bắc Tổng" {
                 found_bac = true;
             }
@@ -390,8 +424,10 @@ fn scenario_subtotal_creates_vietnamese_aggregate_rows_and_outline_levels() {
                 found_grand = true;
             }
         }
-        if let CellContent::Formula { source, .. } =
-            &sheet.cells.get(CellAddr::new(row, 2).unwrap_or(cell("B1"))).content
+        if let CellContent::Formula { source, .. } = &sheet
+            .cells
+            .get(CellAddr::new(row, 2).unwrap_or(cell("B1")))
+            .content
             && source.contains("SUBTOTAL(9,")
         {
             found_subtotal_formula = true;
@@ -542,8 +578,14 @@ fn scenario_show_outline_levels_displays_only_up_to_chosen_depth() {
     );
 
     let rows = &first_sheet(&s).lines.rows;
-    assert!(!rows.is_hidden(10), "summary row outside group must stay visible");
-    assert!(rows.is_hidden(4), "deeper level rows must be hidden at level 1");
+    assert!(
+        !rows.is_hidden(10),
+        "summary row outside group must stay visible"
+    );
+    assert!(
+        rows.is_hidden(4),
+        "deeper level rows must be hidden at level 1"
+    );
 
     // Also verify data.outlineSettings is registered and undoable.
     let os_spec = command_spec(&s, "data.outlineSettings").clone();
@@ -554,7 +596,11 @@ fn scenario_show_outline_levels_displays_only_up_to_chosen_depth() {
     if let Some(k) = find_param(&os_spec, &["summaryRight"]) {
         os_pairs.push((k, "false"));
     }
-    run_ok(&mut s, "data.outlineSettings", params_from_pairs(&os_spec, os_pairs));
+    run_ok(
+        &mut s,
+        "data.outlineSettings",
+        params_from_pairs(&os_spec, os_pairs),
+    );
     run_ok(&mut s, "history.undo", ParamValues::new());
 
     // Sanity check range helper is used cleanly.

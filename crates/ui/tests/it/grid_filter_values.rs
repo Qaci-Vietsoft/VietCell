@@ -22,7 +22,11 @@ fn put(session: &mut Session, address: &str, text: &str) {
             .with("cell", ParamValue::Cell(cell(address)))
             .with("text", ParamValue::Text(text.to_owned())),
     );
-    assert!(outcome.outcome.is_complete(), "{address}: {:?}", outcome.outcome);
+    assert!(
+        outcome.outcome.is_complete(),
+        "{address}: {:?}",
+        outcome.outcome
+    );
 }
 
 fn harness_with_table() -> Harness<'static, Shell> {
@@ -70,18 +74,32 @@ fn row_hidden(h: &Harness<'static, Shell>, row: u32) -> bool {
 #[test]
 fn filter_arrow_menu_lists_each_distinct_value_as_a_checkbox() {
     let mut h = harness_with_table();
-    h.get_by_role_and_label(egui::Role::Button, "Lọc cột A").click();
+    h.get_by_role_and_label(egui::Role::Button, "Lọc cột A")
+        .click();
     h.run();
-    assert!(h.query_by_label("An").is_some(), "distinct value \"An\" must be listed");
-    assert!(h.query_by_label("Bình").is_some(), "distinct value \"Bình\" must be listed");
-    assert!(h.query_by_label("Trần").is_some(), "distinct value \"Trần\" must be listed");
-    assert!(h.query_by_label("(Chọn tất cả)").is_some(), "a select-all toggle must be offered");
+    assert!(
+        h.query_by_label("An").is_some(),
+        "distinct value \"An\" must be listed"
+    );
+    assert!(
+        h.query_by_label("Bình").is_some(),
+        "distinct value \"Bình\" must be listed"
+    );
+    assert!(
+        h.query_by_label("Trần").is_some(),
+        "distinct value \"Trần\" must be listed"
+    );
+    assert!(
+        h.query_by_label("(Chọn tất cả)").is_some(),
+        "a select-all toggle must be offered"
+    );
 }
 
 #[test]
 fn unchecking_a_value_then_confirming_hides_only_its_rows() {
     let mut h = harness_with_table();
-    h.get_by_role_and_label(egui::Role::Button, "Lọc cột A").click();
+    h.get_by_role_and_label(egui::Role::Button, "Lọc cột A")
+        .click();
     h.run();
     h.get_by_label("Trần").click();
     h.run();
@@ -93,7 +111,10 @@ fn unchecking_a_value_then_confirming_hides_only_its_rows() {
         "{:?}",
         h.state().last_outcome(),
     );
-    assert!(row_hidden(&h, 2), "Trần's row (A2) must be hidden once unchecked");
+    assert!(
+        row_hidden(&h, 2),
+        "Trần's row (A2) must be hidden once unchecked"
+    );
     assert!(!row_hidden(&h, 3), "An's row (A3) must stay visible");
     assert!(!row_hidden(&h, 4), "Bình's row (A4) must stay visible");
 }
@@ -101,12 +122,16 @@ fn unchecking_a_value_then_confirming_hides_only_its_rows() {
 #[test]
 fn cancel_leaves_the_filter_unchanged() {
     let mut h = harness_with_table();
-    h.get_by_role_and_label(egui::Role::Button, "Lọc cột A").click();
+    h.get_by_role_and_label(egui::Role::Button, "Lọc cột A")
+        .click();
     h.run();
     h.get_by_label("Trần").click();
     h.run();
     h.get_by_label("Huỷ").click();
     h.run();
 
-    assert!(!row_hidden(&h, 2), "cancel must not apply the in-progress uncheck");
+    assert!(
+        !row_hidden(&h, 2),
+        "cancel must not apply the in-progress uncheck"
+    );
 }

@@ -26,7 +26,10 @@ fn session() -> Session {
         Err(e) => unreachable!("session must open: {e}"),
     };
     let open = s.execute("file.new", ParamValues::new());
-    assert!(open.outcome.is_complete(), "file.new must succeed: {open:?}");
+    assert!(
+        open.outcome.is_complete(),
+        "file.new must succeed: {open:?}"
+    );
     s
 }
 
@@ -44,7 +47,10 @@ fn put(s: &mut Session, address: &str, text: &str) {
             .with("cell", ParamValue::Cell(cell(address)))
             .with("text", ParamValue::Text(text.into())),
     );
-    assert!(o.outcome.is_complete(), "cell.set {address} must succeed: {o:?}");
+    assert!(
+        o.outcome.is_complete(),
+        "cell.set {address} must succeed: {o:?}"
+    );
 }
 
 fn analyze(s: &mut Session, source: &str) -> CommandOutcome {
@@ -90,7 +96,10 @@ fn scenario_two_numeric_columns_suggest_a_line_chart() {
     let mut s = session();
     put(&mut s, "A1", "Doanh thu");
     put(&mut s, "B1", "Chi phí");
-    for (i, (rev, cost)) in [("100", "60"), ("200", "90"), ("300", "150")].iter().enumerate() {
+    for (i, (rev, cost)) in [("100", "60"), ("200", "90"), ("300", "150")]
+        .iter()
+        .enumerate()
+    {
         let r = i + 2;
         put(&mut s, &format!("A{r}"), rev);
         put(&mut s, &format!("B{r}"), cost);
@@ -99,7 +108,10 @@ fn scenario_two_numeric_columns_suggest_a_line_chart() {
     assert!(out.outcome.is_complete(), "{:?}", out.outcome);
     let text = out.format(&vi_catalogue()).text;
     assert!(text.contains("Biểu đồ đường"), "unexpected text: {text}");
-    assert!(text.contains("Doanh thu, Chi phí"), "unexpected text: {text}");
+    assert!(
+        text.contains("Doanh thu, Chi phí"),
+        "unexpected text: {text}"
+    );
 }
 
 /// Scenario: a range with no numeric column at all is reported as a warning, not a crash
@@ -112,7 +124,10 @@ fn scenario_no_numeric_column_is_reported_as_a_warning() {
     let out = analyze(&mut s, "A1:A3");
     let formatted = out.format(&vi_catalogue());
     assert!(
-        formatted.warnings.iter().any(|w| w.contains("Không có cột số")),
+        formatted
+            .warnings
+            .iter()
+            .any(|w| w.contains("Không có cột số")),
         "unexpected warnings: {:?}",
         formatted.warnings
     );

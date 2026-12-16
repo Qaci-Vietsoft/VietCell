@@ -52,21 +52,23 @@ jobs:
     env:
       CARGO_TERM_COLOR: always
       CARGO_INCREMENTAL: "0"
-      CARGO_PROFILE_DEV_DEBUG: "0"
-      CARGO_PROFILE_TEST_DEBUG: "0"
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: ${{ needs.resolve.outputs.revision }}
           persist-credentials: false
       - uses: ./.github/actions/rust-env
-      # The same workspace/all-target feature graph reuses the tested dependencies.
-      # Building just the two packages changes egui's feature union and rebuilds it.
-      - name: Build Windows binaries with the CI feature graph
-        run: cargo build --locked --workspace --all-targets
+        with:
+          cache-profile: release
+      - name: Build optimized Windows app and CLI once
+        run: cargo build --locked --release -p vietcell -p vietcell-cli
       - name: Package notices, checksums and run the CLI demo
         shell: pwsh
-        run: ./tools/package-windows-preview.ps1 -OutputDirectory "${{ runner.temp }}/vietcell-preview"
+        env:
+          PREVIEW_REVISION: ${{ needs.resolve.outputs.revision }}
+        run: |
+          $version = "v0.0.0-main." + $env:PREVIEW_REVISION.Substring(0, 7)
+          ./tools/package-windows-preview.ps1 -BuildProfile release -Version $version -OutputDirectory "${{ runner.temp }}/vietcell-preview"
       - name: Upload verified Windows preview
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -76,3 +78,31 @@ jobs:
             ${{ runner.temp }}/vietcell-preview/*.sha256
           if-no-files-found: error
           retention-days: 14
+
+  publish:
+    needs: [resolve, package]
+    if: needs.resolve.outputs.eligible == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      # Publishes must apply in order; a slower older build must not win a race against,
+      # or get skipped ahead of, a newer one (resolved for real inside publish_preview.py).
+      group: windows-preview-publish
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Download the verified preview package
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: VietCell-Windows-Preview-${{ needs.resolve.outputs.revision }}
+          path: ${{ runner.temp }}/vietcell-preview
+      - name: Publish as the rolling "latest" GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIEW_DIRECTORY: ${{ runner.temp }}/vietcell-preview
+          PREVIEW_REVISION: ${{ needs.resolve.outputs.revision }}
+        run: python tools/ci/publish_preview.py

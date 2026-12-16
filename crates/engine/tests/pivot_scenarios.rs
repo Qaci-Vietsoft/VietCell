@@ -817,3 +817,125 @@ fn scenario_refresh_reapplies_filter_and_date_grouping() {
         "the stale percentage must be gone after refresh"
     );
 }
+
+fn seed_sales_with_cost(s: &mut Session) {
+    put(s, "A1", "Khu vực");
+    put(s, "B1", "Doanh thu");
+    put(s, "C1", "Chi phí");
+
+    let rows = [("Bắc", "300", "100"), ("Nam", "500", "200")];
+    for (idx, (region, revenue, cost)) in rows.iter().enumerate() {
+        let r = idx + 2;
+        put(s, &format!("A{r}"), region);
+        put(s, &format!("B{r}"), revenue);
+        put(s, &format!("C{r}"), cost);
+    }
+}
+
+/// Scenario: A calculated field computes per aggregated cell, not per record
+#[test]
+fn scenario_calculated_field_computes_per_cell() {
+    let mut s = session();
+    seed_sales_with_cost(&mut s);
+
+    run_ok(
+        &mut s,
+        "pivot.create",
+        ParamValues::new()
+            .with("source", ParamValue::Text("A1:C3".into()))
+            .with("destination", ParamValue::Cell(cell("F1")))
+            .with("rows", ParamValue::Text("Khu vực".into()))
+            .with(
+                "values",
+                ParamValue::Text("Doanh thu:sum,Chi phí:sum,Lợi nhuận=Doanh thu-Chi phí".into()),
+            ),
+    );
+
+    // Bắc: 300 - 100 = 200; Nam: 500 - 200 = 300; grand total: 800 - 300 = 500.
+    assert!(pivot_has_number(&s, 200.0), "Bắc's calculated profit must be 200");
+    assert!(pivot_has_number(&s, 300.0), "Nam's calculated profit must be 300");
+    assert!(
+        pivot_has_number(&s, 500.0),
+        "the grand total's calculated profit must be the difference of the totals (500), \
+         not the sum of the per-row profits"
+    );
+}
+
+/// Scenario: A calculated field naming an unknown field is rejected
+#[test]
+fn scenario_calculated_field_with_unknown_reference_is_rejected() {
+    let mut s = session();
+    seed_sales_with_cost(&mut s);
+
+    let out = s.execute(
+        "pivot.create",
+        ParamValues::new()
+            .with("source", ParamValue::Text("A1:C3".into()))
+            .with("destination", ParamValue::Cell(cell("F1")))
+            .with("rows", ParamValue::Text("Khu vực".into()))
+            .with(
+                "values",
+                ParamValue::Text("Doanh thu:sum,Lợi nhuận=Doanh thu-Lợi tức".into()),
+            ),
+    );
+    assert!(!out.outcome.is_complete(), "unknown reference must fail");
+    let combined = out.format(&vi_catalogue()).text;
+    assert!(
+        combined.contains("không tồn tại"),
+        "error must name the unresolved reference, got: {combined}"
+    );
+}
+
+/// Scenario: A calculated field's division by zero reports the error, not zero
+#[test]
+fn scenario_calculated_field_division_by_zero_reports_error() {
+    let mut s = session();
+    put(&mut s, "A1", "Khu vực");
+    put(&mut s, "B1", "Doanh thu");
+    put(&mut s, "C1", "Số lượng");
+    put(&mut s, "A2", "Bắc");
+    put(&mut s, "B2", "300");
+    put(&mut s, "C2", "0");
+
+    run_ok(
+        &mut s,
+        "pivot.create",
+        ParamValues::new()
+            .with("source", ParamValue::Text("A1:C2".into()))
+            .with("destination", ParamValue::Cell(cell("F1")))
+            .with("rows", ParamValue::Text("Khu vực".into()))
+            .with(
+                "values",
+                ParamValue::Text("Doanh thu:sum,Số lượng:sum,Đơn giá=Doanh thu/Số lượng".into()),
+            ),
+    );
+
+    let sh = first_sheet(&s);
+    let found_div0 = (1..=15u32).any(|row| {
+        (6..=10u32).any(|col| {
+            matches!(
+                CellAddr::new(row, col).map(|a| sh.cells.get(a).cached_value().clone()),
+                Ok(Value::Error(_))
+            )
+        })
+    });
+    assert!(found_div0, "division by zero in a calculated field must report an error, not 0");
+}
+
+/// Scenario: `pivot.recommend` explains why it chose each field
+#[test]
+fn scenario_recommend_includes_an_explanation() {
+    let mut s = session();
+    seed_sales_records(&mut s);
+
+    let out = run_ok(
+        &mut s,
+        "pivot.recommend",
+        ParamValues::new().with("source", ParamValue::Text("A1:C6".into())),
+    );
+    let text = out.format(&vi_catalogue()).text;
+    assert!(
+        text.contains("Giải thích"),
+        "recommendation must include a rationale, got: {text}"
+    );
+}

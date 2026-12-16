@@ -1,13 +1,14 @@
 //! Presenting a drafted formula, and the consent disclosure that gates asking for one.
 //!
-//! Two small overlays, both reached only from the Tab trigger in `shell.rs`:
+//! Two small overlays, both reached only from an explicit request in `shell.rs` (Tab after a
+//! `=` description, or Enter in the formula bar's description mode):
 //!
 //! - [`show_disclosure`]: the "what will be sent, before it is sent" gate task 2.2's
 //!   `Consent` state machine exists for. Shown once per session for the `Structure` category
 //!   (headers, function names, defined names -- never a cell's own value), then not again
 //!   unless something declines it.
 //! - [`show_draft`]: the drafted formula itself, labelled as an unverified suggestion, with
-//!   Accept and Reject.
+//!   Accept, Edit (adjust it in the formula bar before entering it) and Reject.
 //!
 //! Range-outlining on the sheet (the spec's "a valid draft shows its references" scenario) is
 //! **not** implemented here -- it would need the grid's rendering state to accept an
@@ -22,6 +23,8 @@ use vietcell_i18n::{Catalogue, t};
 #[derive(Clone, Debug)]
 pub struct DraftPopup {
     pub cell: CellAddr,
+    /// What the user asked for, shown back so the draft can be judged against it.
+    pub description: String,
     pub formula: String,
 }
 
@@ -29,38 +32,85 @@ pub struct DraftPopup {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DraftAction {
     Accept,
+    /// Put the draft in the formula bar, uncommitted, to adjust before entering it.
+    Edit,
     Reject,
 }
 
-/// Draw the draft popup. Returns `Some` the frame the user accepts or rejects it; the caller is
-/// responsible for running `cell.set` on accept and for simply dropping the popup on reject --
-/// this function changes nothing itself.
+/// A filled button for the one action a dialog expects, so it reads as the default.
+fn primary_button(ui: &mut egui::Ui, text: &str) -> egui::Response {
+    ui.add(
+        egui::Button::new(RichText::new(text).color(crate::theme::CARD).strong())
+            .fill(crate::theme::PRIMARY)
+            .min_size(egui::vec2(0.0, 30.0)),
+    )
+}
+
+/// Draw the draft popup. Returns `Some` the frame the user accepts, edits or rejects it; the
+/// caller runs `cell.set` on accept, hands the formula to the editor on edit, and drops the
+/// popup on reject -- this function changes nothing itself.
 ///
 /// A real modal, not a plain window: it dims and blocks the grid behind it, the same way every
 /// other dialog in the shell does (`shell.rs`'s `assist-connect`, `spreadsheet-settings`, etc.),
-/// so a click meant for the draft can never land on a cell underneath by accident. Escape or a
-/// click on the backdrop rejects the draft -- the side that changes nothing, matching how
-/// dismissing any other dialog here leaves state unchanged.
+/// so a click meant for the draft can never land on a cell underneath by accident. Enter
+/// accepts, as the filled button says; Escape or a click on the backdrop rejects the draft --
+/// the side that changes nothing, matching how dismissing any other dialog here leaves state
+/// unchanged.
 pub fn show_draft(ctx: &egui::Context, popup: &DraftPopup, cat: &Catalogue) -> Option<DraftAction> {
     let mut action = None;
     let modal = egui::Modal::new(egui::Id::unique("assist-draft-popup")).show(ctx, |ui| {
+        ui.set_width(440.0);
         ui.heading(t!(cat, "Drafted formula"));
         ui.label(
+            RichText::new(t!(cat, "For cell {cell}", cell = popup.cell.to_string()).text)
+                .color(crate::theme::MUTED_TEXT),
+        );
+        if !popup.description.trim().is_empty() {
+            ui.label(
+                RichText::new(format!("“{}”", popup.description.trim()))
+                    .italics()
+                    .color(crate::theme::MUTED_TEXT),
+            );
+        }
+        ui.add_space(6.0);
+        egui::Frame::new()
+            .fill(crate::theme::MUTED)
+            .stroke(egui::Stroke::new(1.0, crate::theme::BORDER))
+            .corner_radius(6.0)
+            .inner_margin(egui::Margin::symmetric(10, 8))
+            .show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                ui.add(
+                    egui::Label::new(
+                        RichText::new(&popup.formula)
+                            .monospace()
+                            .size(15.0)
+                            .color(crate::theme::TEXT),
+                    )
+                    .wrap_mode(egui::TextWrapMode::Wrap),
+                );
+            });
+        ui.add_space(4.0);
+        ui.label(
             RichText::new(t!(cat, "Unverified model output; review before accepting"))
+                .small()
                 .color(crate::theme::WARNING),
         );
-        ui.add(
-            egui::Label::new(RichText::new(&popup.formula).monospace().strong())
-                .wrap_mode(egui::TextWrapMode::Extend),
-        );
+        ui.add_space(8.0);
         ui.horizontal(|ui| {
-            if ui.button(t!(cat, "Accept draft")).clicked() {
+            if primary_button(ui, t!(cat, "Accept draft")).clicked() {
                 action = Some(DraftAction::Accept);
+            }
+            if ui.button(t!(cat, "Edit before inserting")).clicked() {
+                action = Some(DraftAction::Edit);
             }
             if ui.button(t!(cat, "Reject draft")).clicked() {
                 action = Some(DraftAction::Reject);
             }
         });
+        if action.is_none() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+            action = Some(DraftAction::Accept);
+        }
     });
     if action.is_none() && modal.should_close() {
         action = Some(DraftAction::Reject);
@@ -143,6 +193,7 @@ mod tests {
         let cat = cat();
         let popup = DraftPopup {
             cell: "A1".parse().unwrap(),
+            description: "tổng A1 đến A10".to_owned(),
             formula: "=SUM(A1:A10)".to_owned(),
         };
         let action = std::rc::Rc::new(std::cell::Cell::new(None));

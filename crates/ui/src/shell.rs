@@ -54,6 +54,31 @@ pub struct Shell {
     assist_draft: Option<crate::assist::draft::DraftPopup>,
     /// The connect panel, shown while the user is connecting the AI assistant.
     assist_connect: Option<crate::assist::connect::ConnectPanel>,
+    /// Whether the assistant is connected, so the formula bar's AI button opens the description
+    /// prompt rather than the connect panel. A cached answer, refreshed on a successful connect,
+    /// so nothing reads the configuration file once per frame.
+    assist_ready: bool,
+    /// The provider the disclosure names. Read with `assist_ready`, for the same reason.
+    assist_provider: vietcell_assist::ProviderKind,
+    /// The formula bar is taking a plain-language description instead of a cell's content.
+    assist_mode: bool,
+    /// The description being typed in that mode. Kept apart from the editor's draft, so
+    /// switching into the mode and back never touches what the active cell was showing.
+    assist_prompt: String,
+    /// Give the description field focus on the next frame.
+    assist_focus_prompt: bool,
+    /// A draft request waiting one frame, so the "working" state is drawn before the request
+    /// (which waits on the network) holds the interface.
+    assist_queued: Option<AssistQueued>,
+    /// Why the last draft request failed, shown beside the description field.
+    assist_error: Option<String>,
+}
+
+/// A draft request queued for the next frame; see `Shell::assist_queued`.
+struct AssistQueued {
+    description: String,
+    /// Set once the working state has been drawn, so the request runs on the frame after.
+    shown: bool,
 }
 impl Shell {
     pub fn new(ctx: &egui::Context) -> Result<Self, Box<dyn std::error::Error + Send + Sync>> {
@@ -64,6 +89,7 @@ impl Shell {
         let (session, consent) = crate::assist::wire_real_hook(session);
         let mut shell = Self::from_session(session, Catalogue::vietnamese()?);
         shell.assist_consent = consent;
+        shell.refresh_assist_ready();
         Ok(shell)
     }
     /// Like [`Shell::from_session`], but also wires the real assistant hooks onto `session`
@@ -76,7 +102,16 @@ impl Shell {
         let (session, consent) = crate::assist::wire_real_hook(session);
         let mut shell = Self::from_session(session, catalogue);
         shell.assist_consent = consent;
+        shell.refresh_assist_ready();
         shell
+    }
+    /// Read whether the real assistant is connected, from the configuration on disk.
+    fn refresh_assist_ready(&mut self) {
+        let configured = crate::assist::configured();
+        self.assist_ready = configured.is_some();
+        if let Some(provider) = configured {
+            self.assist_provider = provider;
+        }
     }
     pub fn from_session(session: Session, catalogue: Catalogue) -> Self {
         let mut shell = Self {
@@ -108,7 +143,17 @@ impl Shell {
             assist_pending_description: None,
             assist_draft: None,
             assist_connect: None,
+            // A session built with a drafting hook (a test fixture) can draft straight away; the
+            // real app overrides this from its configuration in `from_session_with_assistant`.
+            assist_ready: false,
+            assist_provider: vietcell_assist::ProviderKind::default(),
+            assist_mode: false,
+            assist_prompt: String::new(),
+            assist_focus_prompt: false,
+            assist_queued: None,
+            assist_error: None,
         };
+        shell.assist_ready = shell.session.has_assist_hook();
         shell.sync_editor();
         shell.offer_recovery();
         if shell
@@ -419,9 +464,7 @@ impl Shell {
         }
     }
     /// Tab was pressed on a draft starting with `=`: ask the assistant for a formula from the
-    /// rest of the text. Shows the first-request disclosure instead of asking, if the
-    /// `Structure` category has not yet been confirmed this session; the actual request is then
-    /// made only once the user confirms (see the `assist-consent-disclosure` window in `show`).
+    /// rest of the text.
     fn request_draft(&mut self) {
         let Some(description) = self
             .editor
@@ -432,9 +475,18 @@ impl Shell {
         else {
             return;
         };
-        if description.is_empty() {
+        self.request_draft_for(description);
+    }
+    /// Ask the assistant for a formula from a plain-language description -- typed after `=`
+    /// and sent with Tab, or typed in the formula bar's description mode and sent with Enter.
+    /// Shows the first-request disclosure instead of asking, if the `Structure` category has not
+    /// yet been confirmed this session; the request is then made only once the user confirms
+    /// (see the `assist-consent-disclosure` modal in `show`).
+    fn request_draft_for(&mut self, description: String) {
+        if description.trim().is_empty() {
             return;
         }
+        self.assist_error = None;
         let needs_disclosure = self
             .assist_consent
             .lock()
@@ -443,23 +495,263 @@ impl Shell {
         if needs_disclosure {
             self.assist_pending_description = Some(description);
         } else {
-            self.run_draft_request(&description);
+            self.queue_draft(description);
         }
+    }
+    /// Run the request on the frame after this one, once "working" has been drawn.
+    fn queue_draft(&mut self, description: String) {
+        self.assist_queued = Some(AssistQueued {
+            description,
+            shown: false,
+        });
     }
     fn run_draft_request(&mut self, description: &str) {
         let Some((_, cell)) = self.active() else {
             return;
         };
-        if self.execute(
+        let succeeded = self.execute(
             "assist.formula.draft",
             ParamValues::new().with("description", ParamValue::Text(description.to_owned())),
-        ) && let Some(cmd::Outcome::DoneWithText { text, .. }) =
-            self.last.as_ref().map(|outcome| outcome.outcome.clone())
-        {
-            self.assist_draft = Some(crate::assist::draft::DraftPopup {
-                cell,
-                formula: text,
+        );
+        match self.last.as_ref().map(|outcome| outcome.outcome.clone()) {
+            Some(cmd::Outcome::DoneWithText { text, .. }) if succeeded => {
+                self.assist_draft = Some(crate::assist::draft::DraftPopup {
+                    cell,
+                    description: description.to_owned(),
+                    formula: text,
+                });
+            }
+            _ => {
+                self.assist_error = Some(
+                    self.last
+                        .as_ref()
+                        .map(|outcome| outcome.format(&self.catalogue).text)
+                        .filter(|text| !text.trim().is_empty())
+                        .unwrap_or_else(|| {
+                            t!(&self.catalogue, "The assistant returned no formula").to_owned()
+                        }),
+                );
+            }
+        }
+    }
+    /// Switch the formula bar into its description mode, or back out of it.
+    fn set_assist_mode(&mut self, on: bool) {
+        self.assist_mode = on;
+        self.assist_error = None;
+        self.assist_focus_prompt = on;
+    }
+    /// The formula bar's AI button: open the description field when the assistant is
+    /// connected, close it when it is open, and offer to connect when it is not.
+    fn assist_button(&mut self) {
+        if self.assist_mode {
+            self.set_assist_mode(false);
+            return;
+        }
+        if !self.assist_ready {
+            self.invoke_control("assist.connect");
+            return;
+        }
+        // Carry over a description already typed into the bar, `=` or not, so switching modes
+        // never throws away what was written; the cell's own content is restored.
+        if self.editor.dirty {
+            let typed = self.editor.draft.trim();
+            let typed = typed.strip_prefix('=').unwrap_or(typed).trim();
+            if !typed.is_empty() && self.assist_prompt.trim().is_empty() {
+                self.assist_prompt = typed.to_owned();
+            }
+            self.sync_editor();
+        }
+        self.set_assist_mode(true);
+    }
+    /// The formula bar in description mode: a plain-language request, sent with Enter or the
+    /// Create button -- never by typing alone.
+    fn assist_prompt_field(&mut self, ui: &mut egui::Ui) {
+        let busy = self.assist_queued.is_some();
+        let name = t!(&self.catalogue, "Describe the formula you need").to_owned();
+        let hint = t!(
+            &self.catalogue,
+            "For example: total of column B where column A is Hà Nội. Enter to create, Esc to close"
+        )
+        .to_owned();
+        let mut submit = false;
+        let mut close = false;
+        egui::Frame::new()
+            .fill(theme::CARD)
+            .stroke(egui::Stroke::new(1.5, theme::PRIMARY))
+            .corner_radius(6.0)
+            .inner_margin(egui::Margin::symmetric(8, 0))
+            .show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new("AI").color(theme::PRIMARY).strong());
+                    let reserve = if busy { 190.0 } else { 120.0 };
+                    let width = (ui.available_width() - reserve).max(120.0);
+                    let response = ui.add_enabled(
+                        !busy,
+                        egui::TextEdit::singleline(&mut self.assist_prompt)
+                            .hint_text(hint)
+                            .frame(egui::Frame::NONE)
+                            .desired_width(width)
+                            .min_size(egui::vec2(width, 26.0))
+                            .id(Id::unique(ASSIST_PROMPT_ID)),
+                    );
+                    response.widget_info(|| egui::WidgetInfo {
+                        label: Some(name.clone()),
+                        ..egui::WidgetInfo::text_edit(!busy, "", &self.assist_prompt, &name)
+                    });
+                    if std::mem::take(&mut self.assist_focus_prompt) {
+                        response.request_focus();
+                    }
+                    if response.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {
+                        submit = true;
+                    }
+                    if response.lost_focus() && ui.input(|i| i.key_pressed(Key::Escape)) {
+                        close = true;
+                    }
+                    if busy {
+                        // Static rather than a spinner: the request holds the interface on the
+                        // next frame, so an animation would never get to move.
+                        ui.label(
+                            RichText::new(t!(&self.catalogue, "Creating formula…"))
+                                .color(theme::MUTED_TEXT),
+                        );
+                    } else {
+                        let create = ui.add_enabled(
+                            !self.assist_prompt.trim().is_empty(),
+                            egui::Button::new(
+                                RichText::new(t!(&self.catalogue, "Create"))
+                                    .color(theme::CARD)
+                                    .strong(),
+                            )
+                            .fill(theme::PRIMARY),
+                        );
+                        if create.clicked() {
+                            submit = true;
+                        }
+                        if crate::gridcraft::widgets::icon_button(
+                            ui,
+                            crate::gridcraft::icons::Icon::Close,
+                            t!(&self.catalogue, "Close the AI description field"),
+                            false,
+                        )
+                        .clicked()
+                        {
+                            close = true;
+                        }
+                    }
+                });
             });
+        if close {
+            self.set_assist_mode(false);
+        } else if submit && !busy {
+            self.request_draft_for(self.assist_prompt.trim().to_owned());
+        }
+    }
+    /// The formula bar in its ordinary mode: a cell's content, with function-name completion
+    /// while a formula is typed and the argument hint for the function the cursor is inside.
+    fn formula_field(&mut self, ui: &mut egui::Ui) {
+        // Keep Tab for the assistant while a description is being written.
+        // egui's focus system claims Tab before any widget sees it unless the
+        // focused widget's event filter asks for it, so without this the
+        // "Tab after a `=` description" trigger would only ever move focus to the
+        // next control -- the key never reaches the handler below. Only claimed while
+        // the draft is a formula, so Tab still navigates away from a plain value, as
+        // it does everywhere else. (While the completion popup is open, it takes Tab
+        // first: accepting a suggested function name wins over asking the assistant.)
+        let wants_tab = self.editor.draft.trim_start().starts_with('=');
+        let width = ui.available_width();
+        let completion = egui::CompletionPopup::new(Id::unique(editor::BAR_ID))
+            .word_boundary(|c| !crate::formula_complete::is_name_char(c))
+            .align(egui::RectAlign::BOTTOM_START)
+            .max_height(260.0)
+            .show(
+                ui,
+                egui::TextEdit::singleline(&mut self.editor.draft)
+                    .hint_text(t!(
+                        &self.catalogue,
+                        "Enter a value or formula, or use the AI button to describe it in words"
+                    ))
+                    .desired_width(width)
+                    .min_size(egui::vec2(width, 28.0))
+                    .event_filter(egui::EventFilter {
+                        tab: wants_tab,
+                        horizontal_arrows: true,
+                        vertical_arrows: true,
+                        escape: false,
+                    }),
+                crate::formula_complete::suggestions,
+            );
+        let response = completion.text_edit.response.response.clone();
+        response.widget_info(|| {
+            // `text_edit`'s fourth argument is the *hint*, which assistive
+            // technology reads as a placeholder, not as the field's name. Set
+            // `label` as well, or the formula bar exposes no accessible name at
+            // all -- which the shell's own accessibility rule forbids.
+            let name = self.catalogue.translate(bindings::label("cell.set"));
+            egui::WidgetInfo {
+                label: Some(name.to_owned()),
+                ..egui::WidgetInfo::text_edit(true, "", &self.editor.draft, name)
+            }
+        });
+        if self.editor.request_focus && self.editor.surface == Some(Surface::Bar) {
+            response.request_focus();
+            if let Some(byte_idx) = self.editor.caret
+                && let Some(mut state) = egui::TextEdit::load_state(ui.ctx(), response.id)
+            {
+                let char_idx = self
+                    .editor
+                    .draft
+                    .get(..byte_idx)
+                    .map_or(0, |s| s.chars().count());
+                state
+                    .cursor
+                    .set_char_range(Some(egui::text::CCursorRange::one(
+                        egui::text::CCursor::new(char_idx),
+                    )));
+                state.store(ui.ctx(), response.id);
+            }
+            self.editor.request_focus = false;
+        }
+        if response.changed() || completion.accepted.is_some() {
+            self.editor.surface = Some(Surface::Bar);
+            self.editor.dirty = true;
+            self.editor.point_ref_span = None;
+        }
+        if response.has_focus()
+            && let Some(state) = egui::TextEdit::load_state(ui.ctx(), response.id)
+            && let Some(range) = state.cursor.char_range()
+        {
+            let cidx = usize::from(range.primary.index);
+            let bidx = self
+                .editor
+                .draft
+                .char_indices()
+                .nth(cidx)
+                .map_or(self.editor.draft.len(), |(i, _)| i);
+            self.editor.caret = Some(bidx);
+        }
+        if response.has_focus() && !completion.is_open {
+            let before = self
+                .editor
+                .caret
+                .and_then(|i| self.editor.draft.get(..i))
+                .unwrap_or(&self.editor.draft);
+            if let Some(function) = crate::formula_complete::enclosing_function(before) {
+                argument_hint(ui.ctx(), response.rect, function);
+            }
+        }
+        if response.has_focus() && ui.input(|i| i.key_pressed(Key::Enter)) && self.commit() {
+            response.surrender_focus();
+        }
+        if response.has_focus() && ui.input(|i| i.key_pressed(Key::Escape)) {
+            self.sync_editor();
+            response.surrender_focus();
+        }
+        if response.has_focus()
+            && completion.accepted.is_none()
+            && self.editor.draft.trim_start().starts_with('=')
+            && ui.input(|i| i.key_pressed(Key::Tab) && i.modifiers.is_none())
+        {
+            self.request_draft();
         }
     }
     fn select(&mut self, cell: CellAddr) {
@@ -700,11 +992,16 @@ impl Shell {
             || self.template.is_some()
             || self.settings_locale.is_some()
             || self.assist_connect.is_some()
+            || self.assist_pending_description.is_some()
+            || self.assist_draft.is_some()
+            || self.assist_queued.is_some()
         {
             return;
         }
         let text_focus = ui.memory(|m| {
-            m.has_focus(Id::unique(editor::BAR_ID)) || m.has_focus(Id::unique(editor::CELL_ID))
+            m.has_focus(Id::unique(editor::BAR_ID))
+                || m.has_focus(Id::unique(editor::CELL_ID))
+                || m.has_focus(Id::unique(ASSIST_PROMPT_ID))
         });
         let events = ui.input(|i| i.events.clone());
         let mut toggled_checkbox = false;
@@ -1073,108 +1370,48 @@ impl Shell {
                         {
                             self.invoke_control("formula.insertFunction");
                         }
+                        let assist_tip = if self.assist_ready {
+                            t!(
+                                &self.catalogue,
+                                "Create a formula with AI from a plain-language description"
+                            )
+                        } else {
+                            t!(
+                                &self.catalogue,
+                                "Create a formula with AI: click to connect the assistant first"
+                            )
+                        };
                         if crate::gridcraft::widgets::icon_button(
                             ui,
                             crate::gridcraft::icons::Icon::Assist,
-                            t!(
-                                &self.catalogue,
-                                "AI formula assistant: type = followed by what you want, then press Tab. Click here to connect it."
-                            ),
-                            false,
+                            assist_tip,
+                            self.assist_mode,
                         )
                         .clicked()
                         {
-                            self.invoke_control("assist.connect");
+                            self.assist_button();
                         }
-                        // Keep Tab for the assistant while a description is being written.
-                        // egui's focus system claims Tab before any widget sees it unless the
-                        // focused widget's event filter asks for it, so without this the
-                        // "press Tab for an AI suggestion" the hint promises would only ever
-                        // move focus to the next control -- the key never reaches the handler
-                        // below. Only claimed while the draft is a formula, so Tab still
-                        // navigates away from a plain value, as it does everywhere else.
-                        let wants_tab = self.editor.draft.trim_start().starts_with('=');
-                        let response = ui.add_sized(
-                            [ui.available_width(), 28.0],
-                            egui::TextEdit::singleline(&mut self.editor.draft)
-                                .hint_text(t!(
-                                    &self.catalogue,
-                                    "Enter a value or formula; type = and a description, then Tab for an AI suggestion"
-                                ))
-                                .event_filter(egui::EventFilter {
-                                    tab: wants_tab,
-                                    horizontal_arrows: true,
-                                    vertical_arrows: true,
-                                    escape: false,
-                                })
-                                .id(Id::unique(editor::BAR_ID)),
-                        );
-                        response.widget_info(|| {
-                            // `text_edit`'s fourth argument is the *hint*, which assistive
-                            // technology reads as a placeholder, not as the field's name. Set
-                            // `label` as well, or the formula bar exposes no accessible name at
-                            // all -- which the shell's own accessibility rule forbids.
-                            let name = self.catalogue.translate(bindings::label("cell.set"));
-                            egui::WidgetInfo {
-                                label: Some(name.to_owned()),
-                                ..egui::WidgetInfo::text_edit(true, "", &self.editor.draft, name)
-                            }
-                        });
-                        if self.editor.request_focus && self.editor.surface == Some(Surface::Bar) {
-                            response.request_focus();
-                            if let Some(byte_idx) = self.editor.caret
-                                && let Some(mut state) =
-                                    egui::TextEdit::load_state(ui.ctx(), response.id)
-                            {
-                                let char_idx = self
-                                    .editor
-                                    .draft
-                                    .get(..byte_idx)
-                                    .map_or(0, |s| s.chars().count());
-                                state
-                                    .cursor
-                                    .set_char_range(Some(egui::text::CCursorRange::one(
-                                        egui::text::CCursor::new(char_idx),
-                                    )));
-                                state.store(ui.ctx(), response.id);
-                            }
-                            self.editor.request_focus = false;
-                        }
-                        if response.changed() {
-                            self.editor.surface = Some(Surface::Bar);
-                            self.editor.dirty = true;
-                            self.editor.point_ref_span = None;
-                        }
-                        if response.has_focus()
-                            && let Some(state) = egui::TextEdit::load_state(ui.ctx(), response.id)
-                            && let Some(range) = state.cursor.char_range()
-                        {
-                            let cidx = usize::from(range.primary.index);
-                            let bidx = self
-                                .editor
-                                .draft
-                                .char_indices()
-                                .nth(cidx)
-                                .map_or(self.editor.draft.len(), |(i, _)| i);
-                            self.editor.caret = Some(bidx);
-                        }
-                        if response.has_focus()
-                            && ui.input(|i| i.key_pressed(Key::Enter))
-                            && self.commit()
-                        {
-                            response.surrender_focus();
-                        }
-                        if response.has_focus() && ui.input(|i| i.key_pressed(Key::Escape)) {
-                            self.sync_editor();
-                            response.surrender_focus();
-                        }
-                        if response.has_focus()
-                            && self.editor.draft.trim_start().starts_with('=')
-                            && ui.input(|i| i.key_pressed(Key::Tab) && i.modifiers.is_none())
-                        {
-                            self.request_draft();
+                        if self.assist_mode {
+                            self.assist_prompt_field(ui);
+                        } else {
+                            self.formula_field(ui);
                         }
                     });
+                    if self.assist_mode
+                        && let Some(error) = self.assist_error.clone()
+                    {
+                        ui.horizontal(|ui| {
+                            ui.add_space(78.0);
+                            ui.label(RichText::new(error).color(theme::ERROR));
+                            if !self.assist_ready
+                                && ui
+                                    .button(t!(&self.catalogue, "Connect the AI assistant"))
+                                    .clicked()
+                            {
+                                self.invoke_control("assist.connect");
+                            }
+                        });
+                    }
                 }
                 ui.add_space(2.0);
             });
@@ -1523,11 +1760,19 @@ impl Shell {
                 });
             });
         }
+        if let Some(queued) = self.assist_queued.as_mut() {
+            if queued.shown {
+                if let Some(queued) = self.assist_queued.take() {
+                    self.run_draft_request(&queued.description);
+                }
+            } else {
+                // Drawn this frame as "working" (see the formula bar); requested on the next.
+                queued.shown = true;
+                ui.ctx().request_repaint();
+            }
+        }
         if let Some(description) = self.assist_pending_description.clone() {
-            // The disclosure names the configured provider; the assistant's own settings are
-            // not yet surfaced in `Shell` (task 2.11's follow-up), so the documented default
-            // provider is named here rather than a provider this slice has no way to read.
-            let label = vietcell_assist::config::Provider::OpenAiCompatible.label();
+            let label = self.assist_provider.label();
             match crate::assist::draft::show_disclosure(ui.ctx(), label, &self.catalogue) {
                 Some(crate::assist::draft::ConsentAction::Confirm) => {
                     self.assist_consent
@@ -1535,7 +1780,7 @@ impl Shell {
                         .unwrap_or_else(|e| e.into_inner())
                         .confirm(vietcell_assist::consent::DataCategory::Structure);
                     self.assist_pending_description = None;
-                    self.run_draft_request(&description);
+                    self.queue_draft(description);
                 }
                 Some(crate::assist::draft::ConsentAction::Decline) => {
                     self.assist_consent
@@ -1557,16 +1802,35 @@ impl Shell {
             match crate::assist::draft::show_draft(ui.ctx(), &popup, &self.catalogue) {
                 Some(crate::assist::draft::DraftAction::Accept) => {
                     self.assist_draft = None;
-                    self.execute(
+                    if self.execute(
                         "cell.set",
                         ParamValues::new()
                             .with("cell", ParamValue::Cell(popup.cell))
                             .with("text", ParamValue::Text(popup.formula)),
-                    );
+                    ) {
+                        self.assist_prompt.clear();
+                        self.set_assist_mode(false);
+                    }
                     self.sync_editor();
                 }
-                Some(crate::assist::draft::DraftAction::Reject) => {
+                Some(crate::assist::draft::DraftAction::Edit) => {
+                    // Hand the draft to the ordinary editor, uncommitted: the user adjusts it
+                    // and commits with Enter like any formula they typed themselves.
                     self.assist_draft = None;
+                    self.assist_prompt.clear();
+                    self.set_assist_mode(false);
+                    self.editor.draft = popup.formula;
+                    self.editor.caret = Some(self.editor.draft.len());
+                    self.editor.surface = Some(Surface::Bar);
+                    self.editor.dirty = true;
+                    self.editor.request_focus = true;
+                }
+                Some(crate::assist::draft::DraftAction::Reject) => {
+                    // Keep the description, so it can be reworded and asked again.
+                    self.assist_draft = None;
+                    if self.assist_mode {
+                        self.assist_focus_prompt = true;
+                    }
                 }
                 None => {}
             }
@@ -1654,6 +1918,7 @@ impl Shell {
         }
         if let Some(mut panel) = self.assist_connect.take() {
             let mut close = false;
+            let mut start = false;
             let modal = egui::Modal::new(Id::unique("assist-connect")).show(ui.ctx(), |ui| {
                 ui.set_width(360.0);
                 if let Some((provider, api_key)) = panel.show(ui, &self.catalogue) {
@@ -1664,6 +1929,8 @@ impl Shell {
                             .with("apiKey", ParamValue::Text(api_key)),
                     );
                     let result = if ok {
+                        self.assist_ready = true;
+                        self.assist_provider = panel.provider();
                         Ok(())
                     } else {
                         Err(self
@@ -1674,11 +1941,33 @@ impl Shell {
                     };
                     panel.set_result(result);
                 }
-                if ui.button(t!(&self.catalogue, "Close")).clicked() {
-                    close = true;
-                }
+                ui.add_space(6.0);
+                ui.horizontal(|ui| {
+                    if panel.connected()
+                        && ui
+                            .add(
+                                egui::Button::new(
+                                    RichText::new(t!(
+                                        &self.catalogue,
+                                        "Start creating formulas with AI"
+                                    ))
+                                    .color(theme::CARD)
+                                    .strong(),
+                                )
+                                .fill(theme::PRIMARY),
+                            )
+                            .clicked()
+                    {
+                        start = true;
+                    }
+                    if ui.button(t!(&self.catalogue, "Close")).clicked() {
+                        close = true;
+                    }
+                });
             });
-            if !close && !modal.should_close() {
+            if start {
+                self.set_assist_mode(true);
+            } else if !close && !modal.should_close() {
                 self.assist_connect = Some(panel);
             }
         }
@@ -1797,6 +2086,30 @@ impl eframe::App for Shell {
     }
 }
 
+/// The formula bar's description field, in AI mode.
+const ASSIST_PROMPT_ID: &str = "assist-prompt";
+/// The signature of the function the cursor is inside, shown just under the field being typed
+/// in, the way a spreadsheet shows which argument comes next.
+fn argument_hint(
+    ctx: &egui::Context,
+    field: egui::Rect,
+    function: &vietcell_engine::calculation::FunctionInfo,
+) {
+    let text = if function.signature.is_empty() {
+        format!("{}(…)", function.name)
+    } else {
+        function.signature.to_owned()
+    };
+    egui::Area::new(Id::unique("formula-argument-hint"))
+        .order(egui::Order::Tooltip)
+        .fixed_pos(field.left_bottom() + egui::vec2(0.0, 2.0))
+        .interactable(false)
+        .show(ctx, |ui| {
+            egui::Frame::popup(ui.style()).show(ui, |ui| {
+                ui.label(RichText::new(text).monospace().color(theme::TEXT));
+            });
+        });
+}
 fn active(session: &Session) -> Option<(&Sheet, CellAddr)> {
     let doc = session.active_document()?;
     let book = doc.content().as_any().downcast_ref::<Workbook>()?;

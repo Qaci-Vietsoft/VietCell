@@ -97,6 +97,11 @@ command.
   bar, the surface its own hint text points people at. egui's focus system claims Tab before any
   widget sees it, so the formula bar must ask for the key through its event filter or the hint
   promises something that never happens.
+- `reaches_assist_formula_draft_in_description_mode_without_an_equals_sign` — the AI button opens
+  a description field: plain Vietnamese with no `=`, typing sends nothing, Enter asks once, and
+  accepting writes the formula into the active cell.
+- `escape_closes_the_description_field_without_sending` — Escape leaves description mode and
+  nothing is sent.
 - `tab_still_leaves_the_formula_bar_when_the_draft_is_not_a_formula` — the other side of that
   claim: with a plain value in the bar there is no description to draft from, so Tab navigates
   away as it does everywhere else rather than being swallowed.

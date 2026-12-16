@@ -401,8 +401,14 @@ fn reaches_assist_connect() {
         .type_text("sk-example-not-a-real-key");
     h.run();
     h.get_by_label("Kết nối").click();
-    h.run();
+    // Connecting takes two frames on purpose: the first draws "checking the key", the second
+    // sends the validating request -- more than `run`'s default step budget allows for.
+    h.run_steps(8);
 
+    assert!(
+        h.query_by_label("Đang kiểm tra API key…").is_none(),
+        "the checking state must clear once the request has run",
+    );
     assert!(
         h.query_by_label("Đã kết nối. Trợ lý AI hiện đã được bật.")
             .is_some(),
@@ -466,4 +472,114 @@ fn tab_still_leaves_the_formula_bar_when_the_draft_is_not_a_formula() {
         h.query_by_label("Gửi").is_none(),
         "a plain value has no description to draft from, so Tab must not reach the assistant",
     );
+}
+
+/// A drafting hook that records what it was asked for and answers with a fixed formula.
+#[derive(Debug, Default)]
+struct Recording {
+    asked: std::sync::Mutex<Vec<String>>,
+}
+impl vietcell_engine::assist_hook::FormulaDraftHook for Recording {
+    fn draft(
+        &self,
+        request: &vietcell_engine::assist_hook::DraftRequest,
+    ) -> Result<String, vietcell_engine::assist_hook::DraftError> {
+        self.asked
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .push(request.description.clone());
+        Ok("=SUM(B1:B2)".to_owned())
+    }
+}
+
+/// The AI button opens a description field where plain Vietnamese is typed with no `=` at all;
+/// typing sends nothing, Enter asks once, and accepting writes the formula into the active cell.
+#[test]
+fn reaches_assist_formula_draft_in_description_mode_without_an_equals_sign() {
+    let hook = std::sync::Arc::new(Recording::default());
+    let shell = shell_with_assist_hook(hook.clone());
+    let mut h = crate::support::harness_over(shell);
+
+    h.get_by_label("Tạo công thức bằng AI từ mô tả bằng lời")
+        .click();
+    h.run();
+    h.get_by_role_and_label(egui::Role::TextInput, "Mô tả công thức bạn cần")
+        .type_text("tổng B1 và B2");
+    h.run();
+    assert!(
+        hook.asked.lock().unwrap().is_empty(),
+        "typing a description alone must send nothing",
+    );
+    assert_eq!(
+        value_at(h.state(), "A1"),
+        Value::Blank,
+        "typing in the description field must not start editing the cell behind it",
+    );
+
+    h.key_press(egui::Key::Enter);
+    h.run();
+    h.get_by_label("Gửi").click();
+    h.run_steps(8);
+
+    assert_eq!(
+        hook.asked.lock().unwrap().as_slice(),
+        ["tổng B1 và B2".to_owned()],
+        "Enter asks exactly once, with the description as typed -- no `=` needed",
+    );
+    assert!(
+        h.query_by_label("Cho ô A1").is_some(),
+        "the draft names the cell it will go into"
+    );
+    h.get_by_label("Chấp nhận").click();
+    h.run();
+
+    let book = h
+        .state()
+        .session()
+        .active_document()
+        .unwrap()
+        .content()
+        .as_any()
+        .downcast_ref::<vietcell_model::Workbook>()
+        .unwrap()
+        .clone();
+    match &book.sheets()[0]
+        .cells
+        .get(vietcell_core::addr::CellAddr::new(1, 1).unwrap())
+        .content
+    {
+        vietcell_model::cells::CellContent::Formula { source, .. } => {
+            assert_eq!(source, "SUM(B1:B2)")
+        }
+        other => panic!("A1 should hold the accepted formula, found {other:?}"),
+    }
+    assert!(
+        h.query_by_role_and_label(egui::Role::TextInput, "Mô tả công thức bạn cần")
+            .is_none(),
+        "accepting closes the description field",
+    );
+}
+
+/// Escape closes the description field without asking for anything.
+#[test]
+fn escape_closes_the_description_field_without_sending() {
+    let hook = std::sync::Arc::new(Recording::default());
+    let shell = shell_with_assist_hook(hook.clone());
+    let mut h = crate::support::harness_over(shell);
+
+    h.get_by_label("Tạo công thức bằng AI từ mô tả bằng lời")
+        .click();
+    h.run();
+    h.get_by_role_and_label(egui::Role::TextInput, "Mô tả công thức bạn cần")
+        .type_text("trung bình cột B");
+    h.run();
+    h.key_press(egui::Key::Escape);
+    h.run();
+
+    assert!(
+        h.query_by_role_and_label(egui::Role::TextInput, "Mô tả công thức bạn cần")
+            .is_none(),
+        "Escape closes the description field",
+    );
+    assert!(hook.asked.lock().unwrap().is_empty(), "nothing was sent");
 }

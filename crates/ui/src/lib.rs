@@ -4,6 +4,7 @@ pub mod commands;
 pub mod editor;
 pub mod files;
 pub mod fonts;
+pub mod formula_complete;
 pub mod glyphs;
 pub mod grid;
 pub mod gridcraft;

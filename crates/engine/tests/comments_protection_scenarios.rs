@@ -78,7 +78,11 @@ fn first_sheet(s: &Session) -> &Sheet {
 }
 
 fn value_at(s: &Session, address: &str) -> Value {
-    first_sheet(s).cells.get(cell(address)).cached_value().clone()
+    first_sheet(s)
+        .cells
+        .get(cell(address))
+        .cached_value()
+        .clone()
 }
 
 fn undo_len(s: &Session) -> usize {
@@ -158,10 +162,16 @@ fn reply_comment(s: &mut Session, addr: &str, text: &str) -> CommandOutcome {
 fn scenario_add_comment_and_reply() {
     let mut s = session();
     let res1 = new_comment(&mut s, "B2", "Kiểm tra lại số liệu", None);
-    assert!(res1.outcome.is_complete(), "review.newComment must succeed: {res1:?}");
+    assert!(
+        res1.outcome.is_complete(),
+        "review.newComment must succeed: {res1:?}"
+    );
 
     let res2 = reply_comment(&mut s, "B2", "Đã kiểm tra");
-    assert!(res2.outcome.is_complete(), "review.replyComment must succeed: {res2:?}");
+    assert!(
+        res2.outcome.is_complete(),
+        "review.replyComment must succeed: {res2:?}"
+    );
 
     let thread = match first_sheet(&s).threads.get(&cell("B2")) {
         Some(t) => t,
@@ -178,8 +188,14 @@ fn scenario_add_comment_and_reply() {
     };
     assert_eq!(first.text, "Kiểm tra lại số liệu");
     assert_eq!(second.text, "Đã kiểm tra");
-    assert!(!first.timestamp.trim().is_empty(), "entry must carry a timestamp");
-    assert!(!second.timestamp.trim().is_empty(), "reply must carry a timestamp");
+    assert!(
+        !first.timestamp.trim().is_empty(),
+        "entry must carry a timestamp"
+    );
+    assert!(
+        !second.timestamp.trim().is_empty(),
+        "reply must carry a timestamp"
+    );
 }
 
 /// Scenario: Empty comment is rejected
@@ -188,7 +204,10 @@ fn scenario_empty_comment_is_rejected() {
     let mut s = session();
     let before = book(&s).clone();
     let res = new_comment(&mut s, "B2", "   \t  ", None);
-    assert!(!res.outcome.is_complete(), "whitespace-only comment must be rejected");
+    assert!(
+        !res.outcome.is_complete(),
+        "whitespace-only comment must be rejected"
+    );
     assert_eq!(book(&s), &before);
 
     let vi = vi_catalogue();
@@ -203,7 +222,11 @@ fn scenario_empty_comment_is_rejected() {
 #[test]
 fn scenario_resolve_and_reopen() {
     let mut s = session();
-    assert!(new_comment(&mut s, "B2", "Cần đối chiếu", None).outcome.is_complete());
+    assert!(
+        new_comment(&mut s, "B2", "Cần đối chiếu", None)
+            .outcome
+            .is_complete()
+    );
     select_cell(&mut s, "B2");
 
     let resolved = exec_with_candidates(
@@ -211,7 +234,10 @@ fn scenario_resolve_and_reopen() {
         "review.resolveComment",
         &[(&["cell", "at"], "B2"), (&["resolved"], "true")],
     );
-    assert!(resolved.outcome.is_complete(), "resolveComment must succeed: {resolved:?}");
+    assert!(
+        resolved.outcome.is_complete(),
+        "resolveComment must succeed: {resolved:?}"
+    );
 
     let thread = match first_sheet(&s).threads.get(&cell("B2")) {
         Some(t) => t,
@@ -225,19 +251,33 @@ fn scenario_resolve_and_reopen() {
         Some(t) => t,
         None => unreachable!("thread must exist after undo"),
     };
-    assert!(!thread_after_undo.is_resolved(), "undo must restore unresolved state");
+    assert!(
+        !thread_after_undo.is_resolved(),
+        "undo must restore unresolved state"
+    );
 }
 
 /// Scenario: Delete comment on cell
 #[test]
 fn scenario_delete_comment_on_cell() {
     let mut s = session();
-    assert!(new_comment(&mut s, "B2", "Ghi chú luồng", None).outcome.is_complete());
-    assert!(reply_comment(&mut s, "B2", "Phản hồi").outcome.is_complete());
+    assert!(
+        new_comment(&mut s, "B2", "Ghi chú luồng", None)
+            .outcome
+            .is_complete()
+    );
+    assert!(
+        reply_comment(&mut s, "B2", "Phản hồi")
+            .outcome
+            .is_complete()
+    );
 
     select_cell(&mut s, "B2");
     let del = exec_with_candidates(&mut s, "review.deleteComment", &[(&["cell", "at"], "B2")]);
-    assert!(del.outcome.is_complete(), "deleteComment must succeed: {del:?}");
+    assert!(
+        del.outcome.is_complete(),
+        "deleteComment must succeed: {del:?}"
+    );
     assert!(!first_sheet(&s).threads.contains_key(&cell("B2")));
 
     run_ok(&mut s, "history.undo", ParamValues::new());
@@ -257,7 +297,10 @@ fn scenario_delete_on_cell_without_comment() {
 
     select_cell(&mut s, "C3");
     let del = exec_with_candidates(&mut s, "review.deleteComment", &[(&["cell", "at"], "C3")]);
-    assert!(!del.outcome.is_complete(), "deleting missing comment must fail");
+    assert!(
+        !del.outcome.is_complete(),
+        "deleting missing comment must fail"
+    );
     assert_eq!(book(&s), &before);
 
     let vi = vi_catalogue();
@@ -280,7 +323,11 @@ fn scenario_cell_has_both_note_and_threaded_comment() {
             .with("text", ParamValue::Text("Ghi chú cổ điển có dấu".into()))
             .with("author", ParamValue::Text("QA".into())),
     );
-    assert!(new_comment(&mut s, "B2", "Bình luận theo luồng", None).outcome.is_complete());
+    assert!(
+        new_comment(&mut s, "B2", "Bình luận theo luồng", None)
+            .outcome
+            .is_complete()
+    );
 
     assert!(first_sheet(&s).notes.contains_key(&cell("B2")));
     assert!(first_sheet(&s).threads.contains_key(&cell("B2")));
@@ -303,9 +350,14 @@ fn scenario_round_trip_preserves_vietnamese_comment_text() {
     let mut s = session();
     put(&mut s, "B2", "=100+20");
     assert!(
-        new_comment(&mut s, "B2", "Cần xác nhận số liệu quý I", Some("Nguyễn Văn A"))
-            .outcome
-            .is_complete()
+        new_comment(
+            &mut s,
+            "B2",
+            "Cần xác nhận số liệu quý I",
+            Some("Nguyễn Văn A")
+        )
+        .outcome
+        .is_complete()
     );
     select_cell(&mut s, "B2");
     assert!(
@@ -342,7 +394,10 @@ fn scenario_round_trip_preserves_vietnamese_comment_text() {
         ParamValues::new().with("path", ParamValue::Text(path.display().to_string())),
     );
     let _ = std::fs::remove_file(&path);
-    assert!(opened.outcome.is_complete(), "reopen must succeed: {opened:?}");
+    assert!(
+        opened.outcome.is_complete(),
+        "reopen must succeed: {opened:?}"
+    );
 
     assert_eq!(value_at(&reopened, "B2"), Value::Number(120.0));
     let back = match first_sheet(&reopened).threads.get(&cell("B2")) {
@@ -366,7 +421,10 @@ fn scenario_edit_locked_cell_on_protected_sheet() {
     put(&mut s, "A1", "99");
 
     let prot = exec_with_candidates(&mut s, "review.protectSheet", &[]);
-    assert!(prot.outcome.is_complete(), "review.protectSheet must succeed: {prot:?}");
+    assert!(
+        prot.outcome.is_complete(),
+        "review.protectSheet must succeed: {prot:?}"
+    );
 
     let edit = s.execute(
         "cell.set",
@@ -374,7 +432,10 @@ fn scenario_edit_locked_cell_on_protected_sheet() {
             .with("cell", ParamValue::Cell(cell("A1")))
             .with("text", ParamValue::Text("5".into())),
     );
-    assert!(!edit.outcome.is_complete(), "editing locked cell on protected sheet must fail");
+    assert!(
+        !edit.outcome.is_complete(),
+        "editing locked cell on protected sheet must fail"
+    );
     assert_eq!(value_at(&s, "A1"), Value::Number(99.0));
 
     let vi = vi_catalogue();
@@ -415,7 +476,10 @@ fn scenario_edit_unlocked_cell_on_protected_sheet() {
         unlock_id,
         &[(&["locked", "lock", "enabled"], "false")],
     );
-    assert!(unlock_res.outcome.is_complete(), "unlocking B1 must succeed: {unlock_res:?}");
+    assert!(
+        unlock_res.outcome.is_complete(),
+        "unlocking B1 must succeed: {unlock_res:?}"
+    );
 
     let prot = exec_with_candidates(&mut s, "review.protectSheet", &[]);
     assert!(prot.outcome.is_complete(), "{prot:?}");
@@ -454,7 +518,10 @@ fn scenario_insert_rows_not_allowed_on_protected_sheet() {
             .with("at", ParamValue::Text("1".into()))
             .with("count", ParamValue::Text("1".into())),
     );
-    assert!(!ins.outcome.is_complete(), "row.insert must be rejected when disallowed");
+    assert!(
+        !ins.outcome.is_complete(),
+        "row.insert must be rejected when disallowed"
+    );
     let vi = vi_catalogue();
     let msg = ins.format(&vi).text;
     assert!(
@@ -476,7 +543,10 @@ fn scenario_edit_inside_allowed_range_with_password() {
             (&["password"], "1234"),
         ],
     );
-    assert!(allow.outcome.is_complete(), "allowEditRanges must succeed: {allow:?}");
+    assert!(
+        allow.outcome.is_complete(),
+        "allowEditRanges must succeed: {allow:?}"
+    );
 
     let prot = exec_with_candidates(&mut s, "review.protectSheet", &[]);
     assert!(prot.outcome.is_complete(), "{prot:?}");
@@ -510,13 +580,19 @@ fn scenario_delete_sheet_on_protected_workbook() {
     );
 
     let prot = exec_with_candidates(&mut s, "review.protectWorkbook", &[]);
-    assert!(prot.outcome.is_complete(), "protectWorkbook must succeed: {prot:?}");
+    assert!(
+        prot.outcome.is_complete(),
+        "protectWorkbook must succeed: {prot:?}"
+    );
 
     let del = s.execute(
         "sheet.delete",
         ParamValues::new().with("sheet", ParamValue::Text("Sheet2".into())),
     );
-    assert!(!del.outcome.is_complete(), "deleting sheet on protected workbook must fail");
+    assert!(
+        !del.outcome.is_complete(),
+        "deleting sheet on protected workbook must fail"
+    );
     let vi = vi_catalogue();
     let msg = del.format(&vi).text;
     assert!(
@@ -530,20 +606,15 @@ fn scenario_delete_sheet_on_protected_workbook() {
 #[test]
 fn scenario_wrong_password_on_unprotect() {
     let mut s = session();
-    let prot = exec_with_candidates(
-        &mut s,
-        "review.protectSheet",
-        &[(&["password"], "abc")],
-    );
+    let prot = exec_with_candidates(&mut s, "review.protectSheet", &[(&["password"], "abc")]);
     assert!(prot.outcome.is_complete(), "{prot:?}");
     assert!(first_sheet(&s).protect_sheet);
 
-    let unprot = exec_with_candidates(
-        &mut s,
-        "review.unprotectSheet",
-        &[(&["password"], "sai")],
+    let unprot = exec_with_candidates(&mut s, "review.unprotectSheet", &[(&["password"], "sai")]);
+    assert!(
+        !unprot.outcome.is_complete(),
+        "wrong password must be rejected"
     );
-    assert!(!unprot.outcome.is_complete(), "wrong password must be rejected");
     assert!(first_sheet(&s).protect_sheet, "sheet must remain protected");
 
     let vi = vi_catalogue();
@@ -569,7 +640,10 @@ fn scenario_unprotect_without_password_is_undoable() {
     assert_eq!(undo_len(&s), undo_before + 1);
 
     run_ok(&mut s, "history.undo", ParamValues::new());
-    assert!(first_sheet(&s).protect_sheet, "undo must restore protection");
+    assert!(
+        first_sheet(&s).protect_sheet,
+        "undo must restore protection"
+    );
 }
 
 /// Scenario: Protection XLSX round trip keeps flags and edit ranges
@@ -580,7 +654,10 @@ fn scenario_protection_round_trip_keeps_flags_and_edit_ranges() {
         exec_with_candidates(
             &mut s,
             "review.allowEditRanges",
-            &[(&["title", "name"], "NhapLieu"), (&["range", "ref"], "A1:A5")],
+            &[
+                (&["title", "name"], "NhapLieu"),
+                (&["range", "ref"], "A1:A5")
+            ],
         )
         .outcome
         .is_complete()
@@ -627,7 +704,10 @@ fn scenario_protection_round_trip_keeps_flags_and_edit_ranges() {
             .with("at", ParamValue::Text("1".into()))
             .with("count", ParamValue::Text("1".into())),
     );
-    assert!(!ins.outcome.is_complete(), "insertRows=false flag must survive round trip");
+    assert!(
+        !ins.outcome.is_complete(),
+        "insertRows=false flag must survive round trip"
+    );
 }
 
 /// Verify navigation, visibility, and conversion commands are registered

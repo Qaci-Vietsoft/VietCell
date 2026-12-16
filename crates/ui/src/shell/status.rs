@@ -34,8 +34,17 @@ pub fn draw(ui: &mut egui::Ui, outcome: Option<&CommandOutcome>, bound: bool, ca
                         // A plain "!" rather than a Unicode symbol glyph: the bundled interface
                         // font (Be Vietnam Pro) covers Latin and Vietnamese diacritics only, and
                         // an uncovered glyph is a missing-glyph panic, not a blank space.
-                        ui.label(egui::RichText::new("!").color(theme::ERROR).strong().size(15.0));
-                        ui.label(egui::RichText::new(formatted.text).color(theme::ERROR).strong());
+                        ui.label(
+                            egui::RichText::new("!")
+                                .color(theme::ERROR)
+                                .strong()
+                                .size(15.0),
+                        );
+                        ui.label(
+                            egui::RichText::new(formatted.text)
+                                .color(theme::ERROR)
+                                .strong(),
+                        );
                         for warning in formatted.warnings.iter().take(3) {
                             ui.label(egui::RichText::new(warning).color(theme::ERROR));
                         }

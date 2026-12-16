@@ -26,7 +26,12 @@ const MAX_TABLE_CELLS: u64 = 50_000_000;
 
 const INSERT_TABLE_PARAMS: &[ParamSpec] = &[
     ParamSpec::optional("range", ParamKind::Text, t!("Table range"), ""),
-    ParamSpec::optional("header", ParamKind::Logical, t!("Table has header row"), "true"),
+    ParamSpec::optional(
+        "header",
+        ParamKind::Logical,
+        t!("Table has header row"),
+        "true",
+    ),
     ParamSpec::optional(
         "style",
         ParamKind::Text,
@@ -55,7 +60,12 @@ const TABLE_TARGET_PARAMS: &[ParamSpec] = &[ParamSpec::optional(
 
 const TABLE_FLAG_PARAMS: &[ParamSpec] = &[
     ParamSpec::optional("table", ParamKind::Text, t!("Table name"), ""),
-    ParamSpec::optional("enabled", ParamKind::Text, t!("Enable or toggle option"), ""),
+    ParamSpec::optional(
+        "enabled",
+        ParamKind::Text,
+        t!("Enable or toggle option"),
+        "",
+    ),
 ];
 
 const TABLE_STYLE_PARAMS: &[ParamSpec] = &[
@@ -163,15 +173,13 @@ fn valid_table_name(name: &str) -> bool {
 }
 
 fn table_name_taken(book: &Workbook, name: &str, exclude: Option<(SheetId, usize)>) -> bool {
-    let in_tables = book.sheets().iter().any(|sheet| {
-        sheet.tables.iter().enumerate().any(|(idx, t)| {
-            exclude != Some((sheet.id(), idx)) && t.name.eq_ignore_ascii_case(name)
-        })
-    });
-    let in_names = book
-        .names
-        .iter()
-        .any(|n| n.name.eq_ignore_ascii_case(name));
+    let in_tables =
+        book.sheets().iter().any(|sheet| {
+            sheet.tables.iter().enumerate().any(|(idx, t)| {
+                exclude != Some((sheet.id(), idx)) && t.name.eq_ignore_ascii_case(name)
+            })
+        });
+    let in_names = book.names.iter().any(|n| n.name.eq_ignore_ascii_case(name));
     in_tables || in_names
 }
 
@@ -290,8 +298,7 @@ fn build_columns(
 
         let prev_col = existing.and_then(|prev| {
             if header_row {
-                prev.iter()
-                    .find(|c| c.name.eq_ignore_ascii_case(&col_name))
+                prev.iter().find(|c| c.name.eq_ignore_ascii_case(&col_name))
             } else {
                 col.checked_sub(old_left_col)
                     .and_then(|off| prev.get(off as usize))
@@ -364,7 +371,11 @@ fn insert_table(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         let Some(sheet) = book.sheet(sheet_id) else {
             return Outcome::failed(t!("No worksheet is available"));
         };
-        if sheet.tables.iter().any(|t| ranges_intersect(t.range, target)) {
+        if sheet
+            .tables
+            .iter()
+            .any(|t| ranges_intersect(t.range, target))
+        {
             return Outcome::failed(t!("Selection intersects another table."));
         }
         if sheet.merges.areas().any(|m| ranges_intersect(m, target)) {
@@ -375,9 +386,7 @@ fn insert_table(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
             .values()
             .any(|sr| !sr.is_single_cell() && ranges_intersect(*sr, target))
         {
-            return Outcome::failed(t!(
-                "Multi-cell array formulas are not allowed in tables."
-            ));
+            return Outcome::failed(t!("Multi-cell array formulas are not allowed in tables."));
         }
     }
 
@@ -467,10 +476,9 @@ fn table_rename(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     // Rewrite structured references and bare table-name references across all sheets.
     let sheet_ids: Vec<SheetId> = book.sheets().iter().map(|s| s.id()).collect();
     for sid in sheet_ids {
-        let shadowed = book
-            .names
-            .iter()
-            .any(|n| n.name.eq_ignore_ascii_case(&old_name) && (n.scope.is_none() || n.scope == Some(sid)));
+        let shadowed = book.names.iter().any(|n| {
+            n.name.eq_ignore_ascii_case(&old_name) && (n.scope.is_none() || n.scope == Some(sid))
+        });
         let Some(sheet) = book.sheet_mut(sid) else {
             continue;
         };
@@ -633,10 +641,9 @@ fn table_convert_to_range(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome
 
     let sheet_ids: Vec<SheetId> = book.sheets().iter().map(|s| s.id()).collect();
     for sid in sheet_ids {
-        let shadowed = book
-            .names
-            .iter()
-            .any(|n| n.name.eq_ignore_ascii_case(&table.name) && (n.scope.is_none() || n.scope == Some(sid)));
+        let shadowed = book.names.iter().any(|n| {
+            n.name.eq_ignore_ascii_case(&table.name) && (n.scope.is_none() || n.scope == Some(sid))
+        });
         let same_sheet = sid == t_sheet_id;
         let Some(sheet) = book.sheet_mut(sid) else {
             continue;
@@ -660,10 +667,9 @@ fn table_convert_to_range(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome
                         row_abs: !relative_row,
                         col_abs: true,
                     };
-                    let tl = CellAddr::new(range.top_row(), range.left_column())
-                        .unwrap_or(addr);
-                    let br = CellAddr::new(range.bottom_row(), range.right_column())
-                        .unwrap_or(addr);
+                    let tl = CellAddr::new(range.top_row(), range.left_column()).unwrap_or(addr);
+                    let br =
+                        CellAddr::new(range.bottom_row(), range.right_column()).unwrap_or(addr);
                     let kind = if range.is_single_cell() {
                         gridcraft_formula::RefKind::Cell(anchor(tl))
                     } else {
@@ -788,9 +794,7 @@ fn table_resize(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
             .values()
             .any(|sr| !sr.is_single_cell() && ranges_intersect(*sr, new_range))
         {
-            return Outcome::failed(t!(
-                "Multi-cell array formulas are not allowed in tables."
-            ));
+            return Outcome::failed(t!("Multi-cell array formulas are not allowed in tables."));
         }
         (t.range, t.header_row, t.columns.clone())
     };
@@ -1027,10 +1031,7 @@ fn table_style(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         Err(e) => return Outcome::failed(e.to_string()),
     };
     if !super::cf_styles::is_known_table_style(&style) {
-        return Outcome::failed_with(
-            t!("Unknown table style \"{style}\"."),
-            [("style", style)],
-        );
+        return Outcome::failed_with(t!("Unknown table style \"{style}\"."), [("style", style)]);
     }
     let selection = w.selection().cloned();
     let Some(book) = w
@@ -1096,12 +1097,10 @@ fn table_total_function(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         .iter_mut()
         .find(|c| c.name.eq_ignore_ascii_case(&column))
     else {
-        return Outcome::failed_with(
-            t!("Table has no column {column}."),
-            [("column", column)],
-        );
+        return Outcome::failed_with(t!("Table has no column {column}."), [("column", column)]);
     };
-    col.totals_formula = subtotal_code.map(|code| format!("SUBTOTAL({code},{t_name}[{}])", col.name));
+    col.totals_formula =
+        subtotal_code.map(|code| format!("SUBTOTAL({code},{t_name}[{}])", col.name));
     let snapshot = t.clone();
     if let Err(o) = write_totals_row(sheet, &snapshot) {
         return o;

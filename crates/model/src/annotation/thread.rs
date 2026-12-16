@@ -11,7 +11,11 @@ pub struct CommentEntry {
 }
 
 impl CommentEntry {
-    pub fn new(author: impl Into<String>, timestamp: impl Into<String>, text: impl Into<String>) -> Self {
+    pub fn new(
+        author: impl Into<String>,
+        timestamp: impl Into<String>,
+        text: impl Into<String>,
+    ) -> Self {
         Self {
             author: author.into(),
             timestamp: timestamp.into(),
@@ -56,8 +60,14 @@ mod tests {
         thread.add(CommentEntry::new("Alice", "2024-01-01", "First"));
         thread.add(CommentEntry::new("Bob", "2024-01-02", "Second"));
         assert_eq!(thread.entries.len(), 2);
-        assert_eq!(thread.entries.first().map(|e| e.author.as_str()), Some("Alice"));
-        assert_eq!(thread.entries.get(1).map(|e| e.author.as_str()), Some("Bob"));
+        assert_eq!(
+            thread.entries.first().map(|e| e.author.as_str()),
+            Some("Alice")
+        );
+        assert_eq!(
+            thread.entries.get(1).map(|e| e.author.as_str()),
+            Some("Bob")
+        );
     }
 
     #[test]

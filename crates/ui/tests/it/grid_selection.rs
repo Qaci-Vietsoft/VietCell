@@ -29,7 +29,11 @@ fn clicking_a_column_header_selects_the_whole_column() {
         .click();
     h.run();
     let areas = selection_areas(&h);
-    assert_eq!(areas.len(), 1, "clicking a column header must select exactly one area: {areas:?}");
+    assert_eq!(
+        areas.len(),
+        1,
+        "clicking a column header must select exactly one area: {areas:?}"
+    );
     let area = areas[0];
     assert_eq!(area.left_column(), 2, "column B is column 2");
     assert_eq!(area.right_column(), 2);
@@ -44,7 +48,11 @@ fn clicking_a_row_header_selects_the_whole_row() {
         .click();
     h.run();
     let areas = selection_areas(&h);
-    assert_eq!(areas.len(), 1, "clicking a row header must select exactly one area: {areas:?}");
+    assert_eq!(
+        areas.len(),
+        1,
+        "clicking a row header must select exactly one area: {areas:?}"
+    );
     let area = areas[0];
     assert_eq!(area.top_row(), 3);
     assert_eq!(area.bottom_row(), 3);

@@ -94,7 +94,10 @@ mod tests {
     fn validation_covers_its_ranges() {
         let v = Validation {
             ranges: vec!["A1:C3".parse().expect("range")],
-            kind: ValidationKind::Integer { min: Some(1.0), max: Some(10.0) },
+            kind: ValidationKind::Integer {
+                min: Some(1.0),
+                max: Some(10.0),
+            },
             error_style: ErrorStyle::Stop,
             message: ValidationMessage::default(),
             show_dropdown: false,

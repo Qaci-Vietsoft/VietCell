@@ -21,7 +21,10 @@ fn session() -> Session {
         Err(e) => unreachable!("session must open: {e}"),
     };
     let open = s.execute("file.new", ParamValues::new());
-    assert!(open.outcome.is_complete(), "file.new must succeed: {open:?}");
+    assert!(
+        open.outcome.is_complete(),
+        "file.new must succeed: {open:?}"
+    );
     s
 }
 
@@ -49,7 +52,10 @@ fn set_validation(s: &mut Session, at: &str, kind: &str, min: &str, max: &str) {
             .with("min", ParamValue::Text(min.into()))
             .with("max", ParamValue::Text(max.into())),
     );
-    assert!(o.outcome.is_complete(), "data.validation must succeed: {o:?}");
+    assert!(
+        o.outcome.is_complete(),
+        "data.validation must succeed: {o:?}"
+    );
 }
 
 fn set_cell(s: &mut Session, address: &str, text: &str) -> bool {
@@ -71,7 +77,11 @@ fn value_at(s: &Session, address: &str) -> Value {
         Some(book) => book,
         None => unreachable!("active document must be Workbook"),
     };
-    book.sheets()[0].cells.get(cell(address)).cached_value().clone()
+    book.sheets()[0]
+        .cells
+        .get(cell(address))
+        .cached_value()
+        .clone()
 }
 
 #[test]
@@ -98,7 +108,11 @@ fn scenario_decimal_rule_accepts_a_fraction_within_bounds() {
     assert_eq!(value_at(&s, "A1"), Value::number(0.5));
 
     assert!(!set_cell(&mut s, "A1", "1,5"));
-    assert_eq!(value_at(&s, "A1"), Value::number(0.5), "a rejected write must keep the prior value");
+    assert_eq!(
+        value_at(&s, "A1"),
+        Value::number(0.5),
+        "a rejected write must keep the prior value"
+    );
 }
 
 #[test]
@@ -136,5 +150,8 @@ fn scenario_bound_text_that_is_not_a_number_is_rejected_when_the_rule_is_set() {
             .with("kind", ParamValue::Choice("integer".into()))
             .with("min", ParamValue::Text("not a number".into())),
     );
-    assert!(!o.outcome.is_complete(), "a non-numeric bound must be refused: {o:?}");
+    assert!(
+        !o.outcome.is_complete(),
+        "a non-numeric bound must be refused: {o:?}"
+    );
 }

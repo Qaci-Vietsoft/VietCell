@@ -7,7 +7,9 @@ use super::{
     icons::{self, Icon},
     theme::{self, Tokens},
 };
-use egui::{Align2, Color32, Pos2, Rect, Response, Sense, Shape, Stroke, StrokeKind, Ui, pos2, vec2};
+use egui::{
+    Align2, Color32, Pos2, Rect, Response, Sense, Shape, Stroke, StrokeKind, Ui, pos2, vec2,
+};
 fn tr<'a>(_: &Ui, text: &'a str) -> &'a str {
     text
 }
@@ -23,12 +25,8 @@ pub fn icon_button(ui: &mut Ui, icon: Icon, name: &str, selected: bool) -> Respo
         ui.painter().rect_filled(rect, 4.0, t.pressed);
     } else if selected {
         ui.painter().rect_filled(rect, 4.0, t.accent_soft);
-        ui.painter().rect_stroke(
-            rect,
-            4.0,
-            Stroke::new(1.0, t.accent),
-            StrokeKind::Inside,
-        );
+        ui.painter()
+            .rect_stroke(rect, 4.0, Stroke::new(1.0, t.accent), StrokeKind::Inside);
     } else if response.hovered() {
         ui.painter().rect_filled(rect, 4.0, t.hover);
     }
@@ -222,7 +220,11 @@ pub fn split_button(
     let main_rect = Rect::from_min_size(rect.min, vec2(25.0, 24.0));
     let arrow_rect = Rect::from_min_max(pos2(main_rect.right(), rect.top()), rect.max);
     let main_resp = ui.interact(main_rect, ui.scope_id().with((tip, "main")), Sense::click());
-    let arrow_resp = ui.interact(arrow_rect, ui.scope_id().with((tip, "arrow")), Sense::click());
+    let arrow_resp = ui.interact(
+        arrow_rect,
+        ui.scope_id().with((tip, "arrow")),
+        Sense::click(),
+    );
 
     if main_resp.hovered() || arrow_resp.hovered() {
         ui.painter().rect_filled(rect, 4.0, t.hover);
@@ -361,12 +363,8 @@ fn paint_swatch(ui: &mut Ui, rgb: [u8; 3], t: &Tokens) -> bool {
     let color = Color32::from_rgb(r, g, b);
     let (rect, resp) = ui.allocate_exact_size(vec2(16.0, 14.0), Sense::click());
     ui.painter().rect_filled(rect, 1.0, color);
-    ui.painter().rect_stroke(
-        rect,
-        1.0,
-        Stroke::new(1.0, t.separator),
-        StrokeKind::Inside,
-    );
+    ui.painter()
+        .rect_stroke(rect, 1.0, Stroke::new(1.0, t.separator), StrokeKind::Inside);
     if resp.hovered() {
         ui.painter().rect_stroke(
             rect.expand(1.0),

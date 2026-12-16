@@ -115,10 +115,22 @@ pub enum Action {
     Commit,
     Cancel,
     ToggleCheckbox(CellAddr),
-    SetCellValue { cell: CellAddr, text: String },
-    ResizeColumns { range: String, size: f32 },
-    ResizeRows { range: String, size: f32 },
-    Fill { range: RangeAddr, direction: &'static str },
+    SetCellValue {
+        cell: CellAddr,
+        text: String,
+    },
+    ResizeColumns {
+        range: String,
+        size: f32,
+    },
+    ResizeRows {
+        range: String,
+        size: f32,
+    },
+    Fill {
+        range: RangeAddr,
+        direction: &'static str,
+    },
     PointFormula(RangeAddr),
     /// Tab was pressed in the cell editor while its draft starts with `=`: ask the assistant
     /// for a formula draft from the rest of the text. Never fired by any keystroke before Tab;
@@ -178,14 +190,8 @@ pub fn draw(
     if let Some(key) = geometry.warning {
         ui.colored_label(theme::WARNING, cat.translate(key));
     }
-    let frozen_rows = sheet
-        .freeze
-        .map_or(0, |f| f.frozen_rows)
-        .min(MAX_ROW);
-    let frozen_cols = sheet
-        .freeze
-        .map_or(0, |f| f.frozen_cols)
-        .min(MAX_COLUMN);
+    let frozen_rows = sheet.freeze.map_or(0, |f| f.frozen_rows).min(MAX_ROW);
+    let frozen_cols = sheet.freeze.map_or(0, |f| f.frozen_cols).min(MAX_COLUMN);
     let frozen_h = (geometry.rows.start(frozen_rows) as f32) * zoom;
     let frozen_w = (geometry.columns.start(frozen_cols) as f32) * zoom;
     egui::ScrollArea::both()
@@ -218,12 +224,18 @@ pub fn draw(
                 (geometry.rows.visible(first_row - 1, last_row - 1).count() as u32).max(1);
             let cell_rect = |row: u32, col: u32| {
                 let x = if col <= frozen_cols {
-                    origin.x + viewport.left() + header_w + geometry.columns.start(col - 1) as f32 * zoom
+                    origin.x
+                        + viewport.left()
+                        + header_w
+                        + geometry.columns.start(col - 1) as f32 * zoom
                 } else {
                     origin.x + header_w + geometry.columns.start(col - 1) as f32 * zoom
                 };
                 let y = if row <= frozen_rows {
-                    origin.y + viewport.top() + header_h + geometry.rows.start(row - 1) as f32 * zoom
+                    origin.y
+                        + viewport.top()
+                        + header_h
+                        + geometry.rows.start(row - 1) as f32 * zoom
                 } else {
                     origin.y + header_h + geometry.rows.start(row - 1) as f32 * zoom
                 };
@@ -345,11 +357,7 @@ pub fn draw(
                         } else if table.style.show_row_stripes
                             && (row - table.range.top_row()) % 2 == 1
                         {
-                            painter.rect_filled(
-                                rect,
-                                0.0,
-                                egui::Color32::from_rgb(242, 247, 245),
-                            );
+                            painter.rect_filled(rect, 0.0, egui::Color32::from_rgb(242, 247, 245));
                         }
                     }
                     let selected = view.selection.areas.iter().any(|r| r.contains(address));
@@ -550,14 +558,22 @@ pub fn draw(
                             pos2(rect.right(), rect.top()),
                             pos2(rect.right(), rect.top() + 7.0),
                         ];
-                        painter.add(egui::Shape::convex_polygon(pts, theme::PRIMARY, Stroke::NONE));
+                        painter.add(egui::Shape::convex_polygon(
+                            pts,
+                            theme::PRIMARY,
+                            Stroke::NONE,
+                        ));
                     } else if sheet.notes.contains_key(&address) {
                         let pts = vec![
                             pos2(rect.right() - 6.0, rect.top()),
                             pos2(rect.right(), rect.top()),
                             pos2(rect.right(), rect.top() + 6.0),
                         ];
-                        painter.add(egui::Shape::convex_polygon(pts, theme::WARNING, Stroke::NONE));
+                        painter.add(egui::Shape::convex_polygon(
+                            pts,
+                            theme::WARNING,
+                            Stroke::NONE,
+                        ));
                     }
                     if address == active && editor.surface == Some(Surface::Cell) {
                         let response = ui.put(
@@ -589,12 +605,18 @@ pub fn draw(
                         if editor.request_focus {
                             response.request_focus();
                             if let Some(byte_idx) = editor.caret
-                                && let Some(mut state) = egui::TextEdit::load_state(ui.ctx(), response.id)
+                                && let Some(mut state) =
+                                    egui::TextEdit::load_state(ui.ctx(), response.id)
                             {
-                                let char_idx = editor.draft.get(..byte_idx).map_or(0, |s| s.chars().count());
-                                state.cursor.set_char_range(Some(egui::text::CCursorRange::one(
-                                    egui::text::CCursor::new(char_idx),
-                                )));
+                                let char_idx = editor
+                                    .draft
+                                    .get(..byte_idx)
+                                    .map_or(0, |s| s.chars().count());
+                                state
+                                    .cursor
+                                    .set_char_range(Some(egui::text::CCursorRange::one(
+                                        egui::text::CCursor::new(char_idx),
+                                    )));
                                 state.store(ui.ctx(), response.id);
                             }
                             editor.request_focus = false;
@@ -786,9 +808,9 @@ pub fn draw(
                                                         val,
                                                         vietcell_core::value::Value::Blank
                                                     ) {
-                                                        items.push(
-                                                            vietcell_model::display::plain(val),
-                                                        );
+                                                        items.push(vietcell_model::display::plain(
+                                                            val,
+                                                        ));
                                                     }
                                                 }
                                             }
@@ -814,8 +836,9 @@ pub fn draw(
                                     theme::MUTED,
                                 );
                                 let c = btn_rect.center();
-                                ui.painter().with_clip_rect(clip).add(
-                                    egui::Shape::convex_polygon(
+                                ui.painter()
+                                    .with_clip_rect(clip)
+                                    .add(egui::Shape::convex_polygon(
                                         vec![
                                             c + vec2(-4.0, -2.0),
                                             c + vec2(4.0, -2.0),
@@ -823,10 +846,11 @@ pub fn draw(
                                         ],
                                         theme::TEXT,
                                         Stroke::NONE,
-                                    ),
-                                );
+                                    ));
                                 if btn_resp.clicked()
-                                    || ui.input(|i| i.modifiers.alt && i.key_pressed(egui::Key::ArrowDown))
+                                    || ui.input(|i| {
+                                        i.modifiers.alt && i.key_pressed(egui::Key::ArrowDown)
+                                    })
                                 {
                                     state.dropdown_open = if state.dropdown_open == Some(address) {
                                         None
@@ -952,7 +976,10 @@ pub fn draw(
                         continue;
                     }
                     let triangle_rect = Rect::from_min_size(
-                        pos2(rect.right() - triangle - 4.0, rect.center().y - triangle / 2.0),
+                        pos2(
+                            rect.right() - triangle - 4.0,
+                            rect.center().y - triangle / 2.0,
+                        ),
                         vec2(triangle, triangle),
                     );
                     let filter_resp = ui.interact(
@@ -989,145 +1016,166 @@ pub fn draw(
                     egui::Popup::menu(&filter_resp)
                         .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
                         .show(|ui| {
-                        if ui.button("Sắp xếp A -> Z").clicked() {
-                            action = Some(Action::SortColumn {
-                                range: table.range,
-                                column: col,
-                                ascending: true,
-                            });
-                            ui.close();
-                        }
-                        if ui.button("Sắp xếp Z -> A").clicked() {
-                            action = Some(Action::SortColumn {
-                                range: table.range,
-                                column: col,
-                                ascending: false,
-                            });
-                            ui.close();
-                        }
-                        ui.separator();
-                        if ui.button("Xoá bộ lọc cột này").clicked() {
-                            action = Some(Action::ClearColumnFilter(col));
-                            ui.close();
-                        }
-                        ui.separator();
+                            if ui.button("Sắp xếp A -> Z").clicked() {
+                                action = Some(Action::SortColumn {
+                                    range: table.range,
+                                    column: col,
+                                    ascending: true,
+                                });
+                                ui.close();
+                            }
+                            if ui.button("Sắp xếp Z -> A").clicked() {
+                                action = Some(Action::SortColumn {
+                                    range: table.range,
+                                    column: col,
+                                    ascending: false,
+                                });
+                                ui.close();
+                            }
+                            ui.separator();
+                            if ui.button("Xoá bộ lọc cột này").clicked() {
+                                action = Some(Action::ClearColumnFilter(col));
+                                ui.close();
+                            }
+                            ui.separator();
 
-                        // Excel's checkbox value list: distinct values in this column's body,
-                        // each individually includable/excludable, plus a "select all" toggle
-                        // and a blank-rows entry. A value containing a comma can't round-trip
-                        // through `data.filterBy`'s comma-joined `values` param, so it is left
-                        // out of the list rather than silently corrupting the filter.
-                        let Some(body) = table.body_range() else {
-                            return;
-                        };
-                        let mut distinct: Vec<String> = Vec::new();
-                        let mut has_blank = false;
-                        let mut seen = std::collections::HashSet::new();
-                        for r in body.top_row()..=body.bottom_row() {
-                            let Ok(a) = CellAddr::new(r, col) else { continue };
-                            let text = vietcell_model::display::plain(view.sheet.cells.get(a).cached_value());
-                            let trimmed = text.trim();
-                            if trimmed.is_empty() {
-                                has_blank = true;
-                            } else if !trimmed.contains(',') && seen.insert(trimmed.to_owned()) {
-                                distinct.push(trimmed.to_owned());
-                                if distinct.len() >= 300 {
-                                    break;
+                            // Excel's checkbox value list: distinct values in this column's body,
+                            // each individually includable/excludable, plus a "select all" toggle
+                            // and a blank-rows entry. A value containing a comma can't round-trip
+                            // through `data.filterBy`'s comma-joined `values` param, so it is left
+                            // out of the list rather than silently corrupting the filter.
+                            let Some(body) = table.body_range() else {
+                                return;
+                            };
+                            let mut distinct: Vec<String> = Vec::new();
+                            let mut has_blank = false;
+                            let mut seen = std::collections::HashSet::new();
+                            for r in body.top_row()..=body.bottom_row() {
+                                let Ok(a) = CellAddr::new(r, col) else {
+                                    continue;
+                                };
+                                let text = vietcell_model::display::plain(
+                                    view.sheet.cells.get(a).cached_value(),
+                                );
+                                let trimmed = text.trim();
+                                if trimmed.is_empty() {
+                                    has_blank = true;
+                                } else if !trimmed.contains(',') && seen.insert(trimmed.to_owned())
+                                {
+                                    distinct.push(trimmed.to_owned());
+                                    if distinct.len() >= 300 {
+                                        break;
+                                    }
                                 }
                             }
-                        }
-                        distinct.sort();
+                            distinct.sort();
 
-                        let existing_values: Option<(&[String], bool)> = view
-                            .sheet
-                            .autofilter
-                            .as_ref()
-                            .filter(|af| col >= af.range.left_column() && col <= af.range.right_column())
-                            .and_then(|af| {
-                                let offset = col - af.range.left_column();
-                                af.filters.iter().find(|f| f.column_offset == offset)
-                            })
-                            .and_then(|cf| match &cf.criteria {
-                                vietcell_model::filter::FilterCriterion::Values { values, blanks } => {
-                                    Some((values.as_slice(), *blanks))
-                                }
-                                _ => None,
-                            });
+                            let existing_values: Option<(&[String], bool)> = view
+                                .sheet
+                                .autofilter
+                                .as_ref()
+                                .filter(|af| {
+                                    col >= af.range.left_column() && col <= af.range.right_column()
+                                })
+                                .and_then(|af| {
+                                    let offset = col - af.range.left_column();
+                                    af.filters.iter().find(|f| f.column_offset == offset)
+                                })
+                                .and_then(|cf| match &cf.criteria {
+                                    vietcell_model::filter::FilterCriterion::Values {
+                                        values,
+                                        blanks,
+                                    } => Some((values.as_slice(), *blanks)),
+                                    _ => None,
+                                });
 
-                        let mem_id = Id::unique(("grid-filter-checked", address));
-                        let mut checked: std::collections::HashSet<String> = ui
-                            .ctx()
-                            .data_mut(|d| d.get_temp::<std::collections::HashSet<String>>(mem_id))
-                            .unwrap_or_else(|| match existing_values {
-                                Some((values, blanks)) => {
-                                    let mut set: std::collections::HashSet<String> =
-                                        values.iter().cloned().collect();
-                                    if blanks {
-                                        set.insert(String::new());
+                            let mem_id = Id::unique(("grid-filter-checked", address));
+                            let mut checked: std::collections::HashSet<String> = ui
+                                .ctx()
+                                .data_mut(|d| {
+                                    d.get_temp::<std::collections::HashSet<String>>(mem_id)
+                                })
+                                .unwrap_or_else(|| match existing_values {
+                                    Some((values, blanks)) => {
+                                        let mut set: std::collections::HashSet<String> =
+                                            values.iter().cloned().collect();
+                                        if blanks {
+                                            set.insert(String::new());
+                                        }
+                                        set
                                     }
-                                    set
-                                }
-                                None => {
-                                    let mut set: std::collections::HashSet<String> =
-                                        distinct.iter().cloned().collect();
+                                    None => {
+                                        let mut set: std::collections::HashSet<String> =
+                                            distinct.iter().cloned().collect();
+                                        if has_blank {
+                                            set.insert(String::new());
+                                        }
+                                        set
+                                    }
+                                });
+
+                            let total_entries = distinct.len() + usize::from(has_blank);
+                            let mut all_checked = checked.len() >= total_entries;
+                            if ui.checkbox(&mut all_checked, "(Chọn tất cả)").changed() {
+                                checked.clear();
+                                if all_checked {
+                                    checked.extend(distinct.iter().cloned());
                                     if has_blank {
-                                        set.insert(String::new());
+                                        checked.insert(String::new());
                                     }
-                                    set
+                                }
+                            }
+                            egui::ScrollArea::vertical()
+                                .max_height(160.0 * zoom)
+                                .show(ui, |ui| {
+                                    if has_blank {
+                                        let mut on = checked.contains("");
+                                        if ui.checkbox(&mut on, "(Trống)").changed() {
+                                            if on {
+                                                checked.insert(String::new());
+                                            } else {
+                                                checked.remove("");
+                                            }
+                                        }
+                                    }
+                                    for v in &distinct {
+                                        let mut on = checked.contains(v);
+                                        if ui.checkbox(&mut on, v.as_str()).changed() {
+                                            if on {
+                                                checked.insert(v.clone());
+                                            } else {
+                                                checked.remove(v);
+                                            }
+                                        }
+                                    }
+                                });
+                            ui.ctx()
+                                .data_mut(|d| d.insert_temp(mem_id, checked.clone()));
+
+                            ui.separator();
+                            ui.horizontal(|ui| {
+                                if ui.button("Đồng ý").clicked() {
+                                    let blanks = checked.contains("");
+                                    let values: Vec<String> =
+                                        checked.into_iter().filter(|v| !v.is_empty()).collect();
+                                    action = Some(Action::FilterByValues {
+                                        column: col,
+                                        values,
+                                        blanks,
+                                    });
+                                    ui.ctx().data_mut(|d| {
+                                        d.remove::<std::collections::HashSet<String>>(mem_id)
+                                    });
+                                    ui.close();
+                                }
+                                if ui.button("Huỷ").clicked() {
+                                    ui.ctx().data_mut(|d| {
+                                        d.remove::<std::collections::HashSet<String>>(mem_id)
+                                    });
+                                    ui.close();
                                 }
                             });
-
-                        let total_entries = distinct.len() + usize::from(has_blank);
-                        let mut all_checked = checked.len() >= total_entries;
-                        if ui.checkbox(&mut all_checked, "(Chọn tất cả)").changed() {
-                            checked.clear();
-                            if all_checked {
-                                checked.extend(distinct.iter().cloned());
-                                if has_blank {
-                                    checked.insert(String::new());
-                                }
-                            }
-                        }
-                        egui::ScrollArea::vertical().max_height(160.0 * zoom).show(ui, |ui| {
-                            if has_blank {
-                                let mut on = checked.contains("");
-                                if ui.checkbox(&mut on, "(Trống)").changed() {
-                                    if on {
-                                        checked.insert(String::new());
-                                    } else {
-                                        checked.remove("");
-                                    }
-                                }
-                            }
-                            for v in &distinct {
-                                let mut on = checked.contains(v);
-                                if ui.checkbox(&mut on, v.as_str()).changed() {
-                                    if on {
-                                        checked.insert(v.clone());
-                                    } else {
-                                        checked.remove(v);
-                                    }
-                                }
-                            }
                         });
-                        ui.ctx().data_mut(|d| d.insert_temp(mem_id, checked.clone()));
-
-                        ui.separator();
-                        ui.horizontal(|ui| {
-                            if ui.button("Đồng ý").clicked() {
-                                let blanks = checked.contains("");
-                                let values: Vec<String> =
-                                    checked.into_iter().filter(|v| !v.is_empty()).collect();
-                                action = Some(Action::FilterByValues { column: col, values, blanks });
-                                ui.ctx().data_mut(|d| d.remove::<std::collections::HashSet<String>>(mem_id));
-                                ui.close();
-                            }
-                            if ui.button("Huỷ").clicked() {
-                                ui.ctx().data_mut(|d| d.remove::<std::collections::HashSet<String>>(mem_id));
-                                ui.close();
-                            }
-                        });
-                    });
                 }
             }
             if sheet.show_headings {
@@ -1429,20 +1477,18 @@ pub fn draw(
                             ui.ctx().set_cursor_icon(CursorIcon::Crosshair);
                             if let Some(pos) = pointer_pos {
                                 let clamped = clip.clamp(pos);
-                                let sheet_x = if frozen_cols > 0
-                                    && clamped.x < left + header_w + frozen_w
-                                {
-                                    (clamped.x - (left + header_w)) / zoom
-                                } else {
-                                    (clamped.x - (origin.x + header_w)) / zoom
-                                };
-                                let sheet_y = if frozen_rows > 0
-                                    && clamped.y < top + header_h + frozen_h
-                                {
-                                    (clamped.y - (top + header_h)) / zoom
-                                } else {
-                                    (clamped.y - (origin.y + header_h)) / zoom
-                                };
+                                let sheet_x =
+                                    if frozen_cols > 0 && clamped.x < left + header_w + frozen_w {
+                                        (clamped.x - (left + header_w)) / zoom
+                                    } else {
+                                        (clamped.x - (origin.x + header_w)) / zoom
+                                    };
+                                let sheet_y =
+                                    if frozen_rows > 0 && clamped.y < top + header_h + frozen_h {
+                                        (clamped.y - (top + header_h)) / zoom
+                                    } else {
+                                        (clamped.y - (origin.y + header_h)) / zoom
+                                    };
                                 if let Ok(pc) = CellAddr::new(
                                     geometry.row_at_y(sheet_y),
                                     geometry.col_at_x(sheet_x),
@@ -1460,8 +1506,9 @@ pub fn draw(
                                     cell_rect(target.top_row(), target.left_column()).min,
                                     cell_rect(target.bottom_row(), target.right_column()).max,
                                 );
-                                ui.painter().with_clip_rect(clip).extend(
-                                    egui::Shape::dashed_line(
+                                ui.painter()
+                                    .with_clip_rect(clip)
+                                    .extend(egui::Shape::dashed_line(
                                         &[
                                             preview_rect.left_top(),
                                             preview_rect.right_top(),
@@ -1472,8 +1519,7 @@ pub fn draw(
                                         Stroke::new(1.5, theme::APP_TINT),
                                         4.0,
                                         3.0,
-                                    ),
-                                );
+                                    ));
                             }
                         }
                         DragState::Select {
@@ -1483,20 +1529,18 @@ pub fn draw(
                         } => {
                             if let Some(pos) = pointer_pos {
                                 let clamped = clip.clamp(pos);
-                                let sheet_x = if frozen_cols > 0
-                                    && clamped.x < left + header_w + frozen_w
-                                {
-                                    (clamped.x - (left + header_w)) / zoom
-                                } else {
-                                    (clamped.x - (origin.x + header_w)) / zoom
-                                };
-                                let sheet_y = if frozen_rows > 0
-                                    && clamped.y < top + header_h + frozen_h
-                                {
-                                    (clamped.y - (top + header_h)) / zoom
-                                } else {
-                                    (clamped.y - (origin.y + header_h)) / zoom
-                                };
+                                let sheet_x =
+                                    if frozen_cols > 0 && clamped.x < left + header_w + frozen_w {
+                                        (clamped.x - (left + header_w)) / zoom
+                                    } else {
+                                        (clamped.x - (origin.x + header_w)) / zoom
+                                    };
+                                let sheet_y =
+                                    if frozen_rows > 0 && clamped.y < top + header_h + frozen_h {
+                                        (clamped.y - (top + header_h)) / zoom
+                                    } else {
+                                        (clamped.y - (origin.y + header_h)) / zoom
+                                    };
                                 if let Ok(hover_cell) = CellAddr::new(
                                     geometry.row_at_y(sheet_y),
                                     geometry.col_at_x(sheet_x),
@@ -1513,11 +1557,17 @@ pub fn draw(
                             if formula_point {
                                 let preview_range = RangeAddr::new(start, current);
                                 let preview_rect = Rect::from_min_max(
-                                    cell_rect(preview_range.top_row(), preview_range.left_column()).min,
-                                    cell_rect(preview_range.bottom_row(), preview_range.right_column()).max,
+                                    cell_rect(preview_range.top_row(), preview_range.left_column())
+                                        .min,
+                                    cell_rect(
+                                        preview_range.bottom_row(),
+                                        preview_range.right_column(),
+                                    )
+                                    .max,
                                 );
-                                ui.painter().with_clip_rect(clip).extend(
-                                    egui::Shape::dashed_line(
+                                ui.painter()
+                                    .with_clip_rect(clip)
+                                    .extend(egui::Shape::dashed_line(
                                         &[
                                             preview_rect.left_top(),
                                             preview_rect.right_top(),
@@ -1528,8 +1578,7 @@ pub fn draw(
                                         Stroke::new(1.5, theme::PRIMARY),
                                         4.0,
                                         3.0,
-                                    ),
-                                );
+                                    ));
                             }
                             state.drag = Some(DragState::Select {
                                 start,
@@ -1730,7 +1779,11 @@ fn draw_sparklines(
                         pos2(r.left() + idx as f32 * bw + 0.5, r.bottom() - bh),
                         pos2(r.left() + (idx as f32 + 1.0) * bw - 0.5, r.bottom()),
                     );
-                    let col = if *v < 0.0 { theme::ERROR } else { theme::APP_TINT };
+                    let col = if *v < 0.0 {
+                        theme::ERROR
+                    } else {
+                        theme::APP_TINT
+                    };
                     painter.rect_filled(bar, 1.0, col);
                 }
             } else {
@@ -1743,7 +1796,10 @@ fn draw_sparklines(
                     pts.push(pos2(x, y));
                 }
                 if pts.len() >= 2 {
-                    painter.add(egui::Shape::line(pts, Stroke::new(1.5 * zoom, theme::APP_TINT)));
+                    painter.add(egui::Shape::line(
+                        pts,
+                        Stroke::new(1.5 * zoom, theme::APP_TINT),
+                    ));
                 } else if let Some(p) = pts.first() {
                     painter.circle_filled(*p, 2.0 * zoom, theme::APP_TINT);
                 }
@@ -1769,7 +1825,10 @@ fn draw_error_whisker(
         stroke,
     );
     painter.line_segment(
-        [pos2(center.x - cap, bottom_y), pos2(center.x + cap, bottom_y)],
+        [
+            pos2(center.x - cap, bottom_y),
+            pos2(center.x + cap, bottom_y),
+        ],
         stroke,
     );
 }
@@ -1855,7 +1914,10 @@ fn draw_charts(
             .unwrap_or(auto_max)
             .max(min_v + 1e-9);
         let span = (max_v - min_v).max(1e-9);
-        let error_bar = chart.error_bar.as_deref().and_then(|s| s.parse::<f64>().ok());
+        let error_bar = chart
+            .error_bar
+            .as_deref()
+            .and_then(|s| s.parse::<f64>().ok());
         let y_of = |v: f64| -> f32 {
             plot.bottom() - (((v - min_v) / span).clamp(0.0, 1.0) as f32) * plot.height()
         };
@@ -1897,17 +1959,33 @@ fn draw_charts(
                 let mut poly = vec![center];
                 for s in 0..=steps {
                     let a = angle + sweep * (s as f32 / steps as f32);
-                    poly.push(pos2(center.x + a.cos() * radius, center.y + a.sin() * radius));
+                    poly.push(pos2(
+                        center.x + a.cos() * radius,
+                        center.y + a.sin() * radius,
+                    ));
                 }
-                let col = palette.get(idx % palette.len()).copied().unwrap_or(theme::APP_TINT);
-                painter.add(egui::Shape::convex_polygon(poly, col, Stroke::new(1.0, egui::Color32::WHITE)));
+                let col = palette
+                    .get(idx % palette.len())
+                    .copied()
+                    .unwrap_or(theme::APP_TINT);
+                painter.add(egui::Shape::convex_polygon(
+                    poly,
+                    col,
+                    Stroke::new(1.0, egui::Color32::WHITE),
+                ));
                 angle += sweep;
             }
             if chart.chart_type == "doughnut" {
                 painter.circle_filled(center, radius * 0.48, egui::Color32::WHITE);
             }
-        } else if chart.chart_type == "line" || chart.chart_type == "area" || chart.chart_type == "scatter" {
-            painter.line_segment([plot.left_bottom(), plot.right_bottom()], Stroke::new(1.0, theme::BORDER));
+        } else if chart.chart_type == "line"
+            || chart.chart_type == "area"
+            || chart.chart_type == "scatter"
+        {
+            painter.line_segment(
+                [plot.left_bottom(), plot.right_bottom()],
+                Stroke::new(1.0, theme::BORDER),
+            );
             let denom = vals.len().saturating_sub(1).max(1) as f32;
             let mut pts = Vec::with_capacity(vals.len());
             for (idx, v) in vals.iter().enumerate() {
@@ -1915,7 +1993,10 @@ fn draw_charts(
                 pts.push(pos2(x, y_of(*v)));
             }
             if chart.chart_type != "scatter" && pts.len() >= 2 {
-                painter.add(egui::Shape::line(pts.clone(), Stroke::new(2.0 * zoom, theme::APP_TINT)));
+                painter.add(egui::Shape::line(
+                    pts.clone(),
+                    Stroke::new(2.0 * zoom, theme::APP_TINT),
+                ));
             }
             if let Some(err) = error_bar {
                 for (p, v) in pts.iter().zip(vals.iter()) {
@@ -1926,17 +2007,29 @@ fn draw_charts(
                 painter.circle_filled(p, 3.0 * zoom, theme::PRIMARY);
             }
         } else {
-            painter.line_segment([plot.left_bottom(), plot.right_bottom()], Stroke::new(1.0, theme::BORDER));
+            painter.line_segment(
+                [plot.left_bottom(), plot.right_bottom()],
+                Stroke::new(1.0, theme::BORDER),
+            );
             let count = vals.len().max(1) as f32;
             let slot = plot.width() / count;
             let baseline_y = y_of(0.0_f64.clamp(min_v, max_v));
             for (idx, v) in vals.iter().enumerate() {
                 let value_y = y_of(*v);
                 let bar = Rect::from_min_max(
-                    pos2(plot.left() + idx as f32 * slot + 3.0 * zoom, value_y.min(baseline_y)),
-                    pos2(plot.left() + (idx as f32 + 1.0) * slot - 3.0 * zoom, value_y.max(baseline_y)),
+                    pos2(
+                        plot.left() + idx as f32 * slot + 3.0 * zoom,
+                        value_y.min(baseline_y),
+                    ),
+                    pos2(
+                        plot.left() + (idx as f32 + 1.0) * slot - 3.0 * zoom,
+                        value_y.max(baseline_y),
+                    ),
                 );
-                let col = palette.get(idx % palette.len()).copied().unwrap_or(theme::APP_TINT);
+                let col = palette
+                    .get(idx % palette.len())
+                    .copied()
+                    .unwrap_or(theme::APP_TINT);
                 painter.rect_filled(bar, 2.0, col);
                 if let Some(err) = error_bar {
                     draw_error_whisker(
@@ -1974,8 +2067,17 @@ fn draw_visual_objects(
         match obj.kind.as_str() {
             "textBox" | "textbox" => {
                 painter.rect_filled(rect, 4.0, egui::Color32::WHITE);
-                painter.rect_stroke(rect, 4.0, Stroke::new(1.2, theme::APP_TINT), StrokeKind::Inside);
-                let label = if obj.text.is_empty() { "Hộp văn bản" } else { obj.text.as_str() };
+                painter.rect_stroke(
+                    rect,
+                    4.0,
+                    Stroke::new(1.2, theme::APP_TINT),
+                    StrokeKind::Inside,
+                );
+                let label = if obj.text.is_empty() {
+                    "Hộp văn bản"
+                } else {
+                    obj.text.as_str()
+                };
                 painter.text(
                     rect.center(),
                     Align2::CENTER_CENTER,
@@ -1985,8 +2087,15 @@ fn draw_visual_objects(
                 );
             }
             "wordArt" => {
-                let label = if obj.text.is_empty() { "WordArt" } else { obj.text.as_str() };
-                let font = FontId::new((18.0 * zoom).clamp(11.0, 32.0), egui::FontFamily::Name("Semibold".into()));
+                let label = if obj.text.is_empty() {
+                    "WordArt"
+                } else {
+                    obj.text.as_str()
+                };
+                let font = FontId::new(
+                    (18.0 * zoom).clamp(11.0, 32.0),
+                    egui::FontFamily::Name("Semibold".into()),
+                );
                 painter.text(
                     rect.center() + vec2(1.5, 1.5),
                     Align2::CENTER_CENTER,
@@ -1994,26 +2103,62 @@ fn draw_visual_objects(
                     font.clone(),
                     theme::BORDER,
                 );
-                painter.text(rect.center(), Align2::CENTER_CENTER, label, font, theme::PRIMARY);
+                painter.text(
+                    rect.center(),
+                    Align2::CENTER_CENTER,
+                    label,
+                    font,
+                    theme::PRIMARY,
+                );
             }
             "smartChip" => {
-                let chip_rect = Rect::from_min_size(tl + vec2(2.0, 2.0), vec2(w.min(168.0 * zoom), 22.0 * zoom));
+                let chip_rect = Rect::from_min_size(
+                    tl + vec2(2.0, 2.0),
+                    vec2(w.min(168.0 * zoom), 22.0 * zoom),
+                );
                 let (bg, fg, ic) = match obj.subtype.as_str() {
-                    "person" => (egui::Color32::from_rgb(238, 242, 255), theme::PRIMARY, crate::gridcraft::icons::Icon::Home),
-                    "file" => (egui::Color32::from_rgb(236, 253, 245), theme::APP_TINT, crate::gridcraft::icons::Icon::Sheet),
-                    "date" => (egui::Color32::from_rgb(255, 247, 237), theme::WARNING, crate::gridcraft::icons::Icon::Table),
-                    "stock" | "currency" => (egui::Color32::from_rgb(240, 253, 250), theme::SUCCESS, crate::gridcraft::icons::Icon::ChartBar),
-                    _ => (theme::SELECTION_FILL, theme::APP_TINT, crate::gridcraft::icons::Icon::QuickAnalysis),
+                    "person" => (
+                        egui::Color32::from_rgb(238, 242, 255),
+                        theme::PRIMARY,
+                        crate::gridcraft::icons::Icon::Home,
+                    ),
+                    "file" => (
+                        egui::Color32::from_rgb(236, 253, 245),
+                        theme::APP_TINT,
+                        crate::gridcraft::icons::Icon::Sheet,
+                    ),
+                    "date" => (
+                        egui::Color32::from_rgb(255, 247, 237),
+                        theme::WARNING,
+                        crate::gridcraft::icons::Icon::Table,
+                    ),
+                    "stock" | "currency" => (
+                        egui::Color32::from_rgb(240, 253, 250),
+                        theme::SUCCESS,
+                        crate::gridcraft::icons::Icon::ChartBar,
+                    ),
+                    _ => (
+                        theme::SELECTION_FILL,
+                        theme::APP_TINT,
+                        crate::gridcraft::icons::Icon::QuickAnalysis,
+                    ),
                 };
                 painter.rect_filled(chip_rect, 10.0, bg);
                 painter.rect_stroke(chip_rect, 10.0, Stroke::new(1.0, fg), StrokeKind::Inside);
                 crate::gridcraft::icons::paint(
                     &painter,
-                    Rect::from_center_size(pos2(chip_rect.left() + 12.0 * zoom, chip_rect.center().y), vec2(12.0 * zoom, 12.0 * zoom)),
+                    Rect::from_center_size(
+                        pos2(chip_rect.left() + 12.0 * zoom, chip_rect.center().y),
+                        vec2(12.0 * zoom, 12.0 * zoom),
+                    ),
                     ic,
                     fg,
                 );
-                let label = if obj.text.is_empty() { obj.subtype.as_str() } else { obj.text.as_str() };
+                let label = if obj.text.is_empty() {
+                    obj.subtype.as_str()
+                } else {
+                    obj.text.as_str()
+                };
                 painter.text(
                     pos2(chip_rect.left() + 22.0 * zoom, chip_rect.center().y),
                     Align2::LEFT_CENTER,
@@ -2027,7 +2172,12 @@ fn draw_visual_objects(
                     .iter()
                     .find(|(name, _)| name.eq_ignore_ascii_case(&obj.subtype))
                     .map_or(crate::gridcraft::icons::Icon::Theme, |(_, ic)| *ic);
-                crate::gridcraft::icons::paint(&painter, rect.shrink(4.0 * zoom), icon, theme::APP_TINT);
+                crate::gridcraft::icons::paint(
+                    &painter,
+                    rect.shrink(4.0 * zoom),
+                    icon,
+                    theme::APP_TINT,
+                );
             }
             "image" => {
                 let loaded_tex = if !obj.text.is_empty() {
@@ -2071,14 +2221,26 @@ fn draw_visual_objects(
                     );
                 } else {
                     painter.rect_filled(rect, 4.0, theme::BACKGROUND);
-                    painter.rect_stroke(rect, 4.0, Stroke::new(1.0, theme::BORDER), StrokeKind::Inside);
+                    painter.rect_stroke(
+                        rect,
+                        4.0,
+                        Stroke::new(1.0, theme::BORDER),
+                        StrokeKind::Inside,
+                    );
                     crate::gridcraft::icons::paint(
                         &painter,
-                        Rect::from_center_size(rect.center() - vec2(0.0, 8.0 * zoom), vec2(26.0 * zoom, 26.0 * zoom)),
+                        Rect::from_center_size(
+                            rect.center() - vec2(0.0, 8.0 * zoom),
+                            vec2(26.0 * zoom, 26.0 * zoom),
+                        ),
                         crate::gridcraft::icons::Icon::Picture,
                         theme::APP_TINT,
                     );
-                    let label = if obj.alt_text.is_empty() { "Ảnh" } else { obj.alt_text.as_str() };
+                    let label = if obj.alt_text.is_empty() {
+                        "Ảnh"
+                    } else {
+                        obj.alt_text.as_str()
+                    };
                     painter.text(
                         pos2(rect.center().x, rect.bottom() - 12.0 * zoom),
                         Align2::CENTER_CENTER,
@@ -2093,8 +2255,16 @@ fn draw_visual_objects(
                 let stroke = Stroke::new(1.5, theme::APP_TINT);
                 match obj.subtype.as_str() {
                     "ellipse" => {
-                        painter.add(egui::Shape::ellipse_filled(rect.center(), rect.size() * 0.5, fill));
-                        painter.add(egui::Shape::ellipse_stroke(rect.center(), rect.size() * 0.5, stroke));
+                        painter.add(egui::Shape::ellipse_filled(
+                            rect.center(),
+                            rect.size() * 0.5,
+                            fill,
+                        ));
+                        painter.add(egui::Shape::ellipse_stroke(
+                            rect.center(),
+                            rect.size() * 0.5,
+                            stroke,
+                        ));
                     }
                     "triangle" => {
                         let pts = vec![

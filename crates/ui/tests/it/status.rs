@@ -125,12 +125,7 @@ fn a_failure_draws_a_warning_mark_that_no_other_outcome_draws() {
                 warnings: Vec::new(),
             },
         ),
-        (
-            "Unsupported",
-            Outcome::Unsupported {
-                what: "test",
-            },
-        ),
+        ("Unsupported", Outcome::Unsupported { what: "test" }),
     ] {
         let text = status_text(outcome);
         assert!(

@@ -84,7 +84,10 @@ fn parse_bound(p: &ValidatedParams, name: &str) -> Result<Option<f64>, Outcome> 
     if text.is_empty() {
         return Ok(None);
     }
-    match vietcell_core::typed_input::resolve(text, vietcell_core::typed_input::EntryConventions::VIETNAMESE) {
+    match vietcell_core::typed_input::resolve(
+        text,
+        vietcell_core::typed_input::EntryConventions::VIETNAMESE,
+    ) {
         vietcell_core::typed_input::TypedEntry::Value {
             value: Value::Number(n),
             ..
@@ -135,10 +138,7 @@ fn target_areas(w: &dyn Workspace, p: &ValidatedParams) -> Result<Vec<RangeAddr>
             continue;
         }
         let area = trimmed.parse::<RangeAddr>().map_err(|e| {
-            Outcome::failed_with(
-                t!("Invalid range: {detail}"),
-                [("detail", e.to_string())],
-            )
+            Outcome::failed_with(t!("Invalid range: {detail}"), [("detail", e.to_string())])
         })?;
         areas.push(area);
     }
@@ -494,7 +494,12 @@ fn set_validation(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
 }
 
 pub fn register(registry: &mut Registry) -> Result<(), RegistryError> {
-    type Entry = (&'static str, &'static str, &'static [ParamSpec], spec::RunFn);
+    type Entry = (
+        &'static str,
+        &'static str,
+        &'static [ParamSpec],
+        spec::RunFn,
+    );
     let entries: [Entry; 3] = [
         (
             "insert.checkbox",

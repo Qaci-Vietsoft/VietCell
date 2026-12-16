@@ -93,7 +93,10 @@ impl fmt::Display for ConnectError {
             Self::Invalid(reason) => write!(f, "the provider rejected the key: {reason}"),
             Self::Storage(reason) => write!(f, "could not be saved: {reason}"),
             Self::NoStorageLocation => {
-                write!(f, "no place to store configuration was found on this machine")
+                write!(
+                    f,
+                    "no place to store configuration was found on this machine"
+                )
             }
         }
     }

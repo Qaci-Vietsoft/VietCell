@@ -2,8 +2,8 @@
 //! `pivot.recommend`, `pivot.insertChart`).
 
 use super::*;
-use crate::cmd::outcome::Warning;
 use crate::cmd::charts::{CHARTS_NAME, ChartDef, load_json_name, store_json_name};
+use crate::cmd::outcome::Warning;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashSet};
 use vietcell_core::{
@@ -281,9 +281,10 @@ fn read_headers(sheet: &Sheet, range: RangeAddr) -> Result<Vec<String>, Outcome>
     let mut seen = HashSet::new();
     let header_row = range.top_row();
     for col in range.left_column()..=range.right_column() {
-        let addr = CellAddr::new(header_row, col)
-            .map_err(|e| Outcome::failed(e.to_string()))?;
-        let text = value_to_key(sheet.cells.get(addr).cached_value()).trim().to_owned();
+        let addr = CellAddr::new(header_row, col).map_err(|e| Outcome::failed(e.to_string()))?;
+        let text = value_to_key(sheet.cells.get(addr).cached_value())
+            .trim()
+            .to_owned();
         if text.is_empty() || !seen.insert(text.to_lowercase()) {
             return Err(Outcome::failed("Hàng tiêu đề có ô trống hoặc trùng tên"));
         }
@@ -337,7 +338,11 @@ fn parse_value_specs(raw: &str) -> Result<Vec<ValueFieldSpec>, Outcome> {
         let show_as = match parts.next() {
             Some(show_str) => match ShowAs::parse(show_str) {
                 Some(show_as) => show_as,
-                None => return Err(Outcome::failed("Kiểu hiển thị giá trị PivotTable không hợp lệ")),
+                None => {
+                    return Err(Outcome::failed(
+                        "Kiểu hiển thị giá trị PivotTable không hợp lệ",
+                    ));
+                }
             },
             None => ShowAs::None,
         };
@@ -349,7 +354,9 @@ fn parse_value_specs(raw: &str) -> Result<Vec<ValueFieldSpec>, Outcome> {
         });
     }
     if out.is_empty() {
-        return Err(Outcome::failed("Cần ít nhất một trường giá trị cho PivotTable"));
+        return Err(Outcome::failed(
+            "Cần ít nhất một trường giá trị cho PivotTable",
+        ));
     }
     if out.iter().all(|v| v.formula.is_some()) {
         return Err(Outcome::failed(
@@ -440,7 +447,9 @@ fn tokenize_calc_formula(formula: &str, field_names: &[String]) -> Result<Vec<Ca
             }
             let text: String = chars[start..i].iter().collect();
             let Ok(n) = text.parse::<f64>() else {
-                return Err(Outcome::failed(format!("Số không hợp lệ trong công thức: {text}")));
+                return Err(Outcome::failed(format!(
+                    "Số không hợp lệ trong công thức: {text}"
+                )));
             };
             toks.push(CalcTok::Num(n));
             continue;
@@ -534,7 +543,9 @@ impl<'a> CalcParser<'a> {
                 self.pos += 1;
                 let inner = self.expr()?;
                 if !matches!(self.peek(), Some(CalcTok::RParen)) {
-                    return Err(Outcome::failed("Công thức trường tính toán thiếu dấu đóng ngoặc"));
+                    return Err(Outcome::failed(
+                        "Công thức trường tính toán thiếu dấu đóng ngoặc",
+                    ));
                 }
                 self.pos += 1;
                 Ok(inner)
@@ -547,9 +558,14 @@ impl<'a> CalcParser<'a> {
 fn parse_calc_formula(formula: &str, field_names: &[String]) -> Result<CalcExpr, Outcome> {
     let toks = tokenize_calc_formula(formula, field_names)?;
     if toks.is_empty() {
-        return Err(Outcome::failed("Công thức trường tính toán không được để trống"));
+        return Err(Outcome::failed(
+            "Công thức trường tính toán không được để trống",
+        ));
     }
-    let mut parser = CalcParser { toks: &toks, pos: 0 };
+    let mut parser = CalcParser {
+        toks: &toks,
+        pos: 0,
+    };
     let expr = parser.expr()?;
     if parser.pos != parser.toks.len() {
         return Err(Outcome::failed("Công thức trường tính toán không hợp lệ"));
@@ -677,7 +693,9 @@ fn compute_pivot_grid(
     for r in rows {
         let (field, group) = parse_group_field(r);
         let Some(idx) = find_header_index(&headers, &field) else {
-            return Err(Outcome::failed("Không tìm thấy trường hàng trong dữ liệu nguồn"));
+            return Err(Outcome::failed(
+                "Không tìm thấy trường hàng trong dữ liệu nguồn",
+            ));
         };
         row_fields.push((idx, field, group));
     }
@@ -685,16 +703,21 @@ fn compute_pivot_grid(
     for c in columns {
         let (field, group) = parse_group_field(c);
         let Some(idx) = find_header_index(&headers, &field) else {
-            return Err(Outcome::failed("Không tìm thấy trường cột trong dữ liệu nguồn"));
+            return Err(Outcome::failed(
+                "Không tìm thấy trường cột trong dữ liệu nguồn",
+            ));
         };
         col_fields.push((idx, field, group));
     }
-    let source_specs: Vec<&ValueFieldSpec> = values.iter().filter(|v| v.formula.is_none()).collect();
+    let source_specs: Vec<&ValueFieldSpec> =
+        values.iter().filter(|v| v.formula.is_none()).collect();
     let calc_specs: Vec<&ValueFieldSpec> = values.iter().filter(|v| v.formula.is_some()).collect();
     let mut val_indices = Vec::with_capacity(source_specs.len());
     for v in &source_specs {
         let Some(idx) = find_header_index(&headers, &v.field) else {
-            return Err(Outcome::failed("Không tìm thấy trường giá trị trong dữ liệu nguồn"));
+            return Err(Outcome::failed(
+                "Không tìm thấy trường giá trị trong dữ liệu nguồn",
+            ));
         };
         val_indices.push((idx, v.agg, v.field.clone(), v.show_as));
     }
@@ -718,7 +741,9 @@ fn compute_pivot_grid(
     let mut filter_specs = Vec::with_capacity(filters.len());
     for fs in parse_filter_specs(filters) {
         let Some(idx) = find_header_index(&headers, &fs.field) else {
-            return Err(Outcome::failed("Không tìm thấy trường bộ lọc trong dữ liệu nguồn"));
+            return Err(Outcome::failed(
+                "Không tìm thấy trường bộ lọc trong dữ liệu nguồn",
+            ));
         };
         let group = grouped_by_idx.get(&idx).copied();
         filter_specs.push((idx, fs.allowed, group));
@@ -833,9 +858,13 @@ fn compute_pivot_grid(
         let mut order: Vec<usize> = (0..vals.len()).collect();
         order.sort_by(|&a, &b| {
             if desc {
-                vals[b].partial_cmp(&vals[a]).unwrap_or(std::cmp::Ordering::Equal)
+                vals[b]
+                    .partial_cmp(&vals[a])
+                    .unwrap_or(std::cmp::Ordering::Equal)
             } else {
-                vals[a].partial_cmp(&vals[b]).unwrap_or(std::cmp::Ordering::Equal)
+                vals[a]
+                    .partial_cmp(&vals[b])
+                    .unwrap_or(std::cmp::Ordering::Equal)
             }
         });
         let mut out = vec![0.0; vals.len()];
@@ -877,11 +906,16 @@ fn compute_pivot_grid(
             continue;
         }
         for (col_i, c_key) in col_key_order.iter().enumerate() {
-            let column: Vec<f64> = (0..row_key_order.len()).map(|r_i| body[r_i][col_i][v_pos]).collect();
+            let column: Vec<f64> = (0..row_key_order.len())
+                .map(|r_i| body[r_i][col_i][v_pos])
+                .collect();
             let transformed: Vec<f64> = match show_as {
                 ShowAs::None => unreachable!(),
                 ShowAs::PctOfGrandTotal => {
-                    let gt = grand_totals.get(v_pos).map(|a| as_f64(a.finish(agg))).unwrap_or(0.0);
+                    let gt = grand_totals
+                        .get(v_pos)
+                        .map(|a| as_f64(a.finish(agg)))
+                        .unwrap_or(0.0);
                     column.iter().map(|v| pct(*v, gt)).collect()
                 }
                 ShowAs::PctOfRowTotal => row_key_order
@@ -897,7 +931,10 @@ fn compute_pivot_grid(
                     .collect(),
                 ShowAs::PctOfColumnTotal => {
                     let ct = if col_indices.is_empty() {
-                        grand_totals.get(v_pos).map(|a| as_f64(a.finish(agg))).unwrap_or(0.0)
+                        grand_totals
+                            .get(v_pos)
+                            .map(|a| as_f64(a.finish(agg)))
+                            .unwrap_or(0.0)
                     } else {
                         col_totals
                             .get(&(c_key.clone(), v_pos))
@@ -939,7 +976,12 @@ fn compute_pivot_grid(
         .iter()
         .map(|row| {
             row.iter()
-                .map(|cell_vals| calc_exprs.iter().map(|(_, e)| eval_calc(e, cell_vals)).collect())
+                .map(|cell_vals| {
+                    calc_exprs
+                        .iter()
+                        .map(|(_, e)| eval_calc(e, cell_vals))
+                        .collect()
+                })
                 .collect()
         })
         .collect();
@@ -992,7 +1034,10 @@ fn compute_pivot_grid(
                     .unwrap_or(0.0)
             })
             .collect();
-        calc_exprs.iter().map(|(_, e)| eval_calc(e, &vals)).collect()
+        calc_exprs
+            .iter()
+            .map(|(_, e)| eval_calc(e, &vals))
+            .collect()
     };
 
     let mut grid: Vec<Vec<Value>> = Vec::new();
@@ -1030,10 +1075,7 @@ fn compute_pivot_grid(
     }
     if !col_indices.is_empty() {
         for (_, agg, field_name, _) in &val_indices {
-            header_row.push(Value::text(format!(
-                "Tổng {} ({field_name})",
-                agg.label()
-            )));
+            header_row.push(Value::text(format!("Tổng {} ({field_name})", agg.label())));
         }
         for (calc_name, _) in &calc_exprs {
             header_row.push(Value::text(format!("Tổng {calc_name}")));
@@ -1137,9 +1179,7 @@ fn check_dest_empty(sheet: &Sheet, dest: CellAddr, rows: u32, cols: u32) -> Resu
             )
             .map_err(|e| Outcome::failed(e.to_string()))?;
             if !matches!(sheet.cells.get(addr).cached_value(), Value::Blank) {
-                return Err(Outcome::failed(
-                    "Vùng đích đã có dữ liệu, không thể ghi đè",
-                ));
+                return Err(Outcome::failed("Vùng đích đã có dữ liệu, không thể ghi đè"));
             }
         }
     }
@@ -1379,7 +1419,9 @@ fn pivot_refresh(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let mut charts_changed = false;
     if let Ok(end_cell) = CellAddr::new(
         dest_cell.row().saturating_add(out_rows.saturating_sub(1)),
-        dest_cell.column().saturating_add(out_cols.saturating_sub(1)),
+        dest_cell
+            .column()
+            .saturating_add(out_cols.saturating_sub(1)),
     ) {
         let new_range = RangeAddr::new(dest_cell, end_cell).to_a1();
         for ch in &mut charts {
@@ -1625,8 +1667,14 @@ fn pivot_insert_chart(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         .text("type")
         .map(|v| v.value().trim().to_owned())
         .unwrap_or_else(|_| "column".to_owned());
-    let title = p.text("title").map(|v| v.value().to_owned()).unwrap_or_default();
-    let anchor = p.text("anchor").map(|v| v.value().to_owned()).unwrap_or_default();
+    let title = p
+        .text("title")
+        .map(|v| v.value().to_owned())
+        .unwrap_or_default();
+    let anchor = p
+        .text("anchor")
+        .map(|v| v.value().to_owned())
+        .unwrap_or_default();
 
     let Some(book) = w
         .command_content_mut()

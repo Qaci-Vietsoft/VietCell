@@ -41,7 +41,10 @@ fn session() -> Session {
         Err(e) => unreachable!("session must open: {e}"),
     };
     let open = s.execute("file.new", ParamValues::new());
-    assert!(open.outcome.is_complete(), "file.new must succeed: {open:?}");
+    assert!(
+        open.outcome.is_complete(),
+        "file.new must succeed: {open:?}"
+    );
     s
 }
 
@@ -375,11 +378,11 @@ fn scenario_footer_with_page_number_field() {
         Some(l) => &l.locale,
         None => unreachable!("locale must exist"),
     };
-    let pagination = match vietcell_engine::printing::paginate(book, sheet, locale, DateSystem::Y1900)
-    {
-        Ok(p) => p,
-        Err(e) => unreachable!("paginate must succeed: {e}"),
-    };
+    let pagination =
+        match vietcell_engine::printing::paginate(book, sheet, locale, DateSystem::Y1900) {
+            Ok(p) => p,
+            Err(e) => unreachable!("paginate must succeed: {e}"),
+        };
     assert!(
         pagination.pages.len() >= 2,
         "fixture must span multiple pages"
@@ -452,10 +455,7 @@ fn scenario_insert_a_linear_equation() {
     run_ok(
         &mut s,
         "insert.equation",
-        ParamValues::new().with(
-            "text",
-            ParamValue::Text("x = (-b ± √(b²-4ac)) / 2a".into()),
-        ),
+        ParamValues::new().with("text", ParamValue::Text("x = (-b ± √(b²-4ac)) / 2a".into())),
     );
     let current = match s.active_document() {
         Some(doc) => doc.content(),

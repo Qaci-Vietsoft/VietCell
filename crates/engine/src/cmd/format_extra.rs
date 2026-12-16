@@ -123,8 +123,7 @@ fn parse_orientation(raw: &str) -> Result<i16, Outcome> {
     {
         return Ok(45);
     }
-    if trimmed.eq_ignore_ascii_case("clockwise") || trimmed.eq_ignore_ascii_case("angleclockwise")
-    {
+    if trimmed.eq_ignore_ascii_case("clockwise") || trimmed.eq_ignore_ascii_case("angleclockwise") {
         return Ok(-45);
     }
     if trimmed.eq_ignore_ascii_case("up") || trimmed.eq_ignore_ascii_case("rotateup") {
@@ -300,10 +299,17 @@ fn clear_non_top_left_cells(
     };
     let mut updates = Vec::new();
     for (addr, cell) in sheet.cells.visible(bounds) {
-        if addr == top_left || matches!(cell.content, CellContent::Value(vietcell_core::value::Value::Blank)) {
+        if addr == top_left
+            || matches!(
+                cell.content,
+                CellContent::Value(vietcell_core::value::Value::Blank)
+            )
+        {
             continue;
         }
-        let mut cleared = cell.try_clone().map_err(|e| Outcome::failed(e.to_string()))?;
+        let mut cleared = cell
+            .try_clone()
+            .map_err(|e| Outcome::failed(e.to_string()))?;
         cleared.content = CellContent::default();
         updates.push((addr, cleared));
     }
@@ -342,7 +348,9 @@ fn record_merge(
             Err(Outcome::failed(t!("Select at least two cells to merge")))
         }
         Err(MergeError::PartlyOverlaps { existing }) => Err(Outcome::failed_with(
-            t!("Cannot merge cells because the range partly overlaps existing merged cells: {ranges}"),
+            t!(
+                "Cannot merge cells because the range partly overlaps existing merged cells: {ranges}"
+            ),
             [("ranges", format_range_list(&existing))],
         )),
     }
@@ -721,9 +729,7 @@ fn borders(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         return Outcome::failed(t!("No workbook is open"));
     };
     if selection.selected_cells() > MAX_FORMAT_CELLS {
-        return Outcome::failed(t!(
-            "Select at most 100000 cells for this operation"
-        ));
+        return Outcome::failed(t!("Select at most 100000 cells for this operation"));
     }
     let (sheet_name, _, ranges) = match target_ranges(w) {
         Ok(found) => found,
@@ -770,9 +776,12 @@ fn borders(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
                     staged.insert(addr, cell);
                 }
                 if matches!(preset, BorderPreset::None) {
-                    for (boundary, dr, dc) in
-                        [(edges.0, -1, 0), (edges.1, 1, 0), (edges.2, 0, -1), (edges.3, 0, 1)]
-                    {
+                    for (boundary, dr, dc) in [
+                        (edges.0, -1, 0),
+                        (edges.1, 1, 0),
+                        (edges.2, 0, -1),
+                        (edges.3, 0, 1),
+                    ] {
                         if !boundary {
                             continue;
                         }
@@ -834,20 +843,104 @@ pub fn register(registry: &mut Registry) -> Result<(), RegistryError> {
     );
 
     let entries: [Entry; 14] = [
-        ("home.mergeCells", t!("Merge cells"), HOME_ALIGNMENT, &[], merge_cells),
-        ("home.mergeAcross", t!("Merge across"), HOME_ALIGNMENT, &[], merge_across),
-        ("home.mergeCenter", t!("Merge and centre"), HOME_ALIGNMENT, &[], merge_center),
-        ("home.unmergeCells", t!("Unmerge cells"), HOME_ALIGNMENT, &[], unmerge_cells),
-        ("home.alignTop", t!("Top align"), HOME_ALIGNMENT, &[], align_top),
-        ("home.alignMiddle", t!("Middle align"), HOME_ALIGNMENT, &[], align_middle),
-        ("home.alignBottom", t!("Bottom align"), HOME_ALIGNMENT, &[], align_bottom),
-        ("home.increaseIndent", t!("Increase indent"), HOME_ALIGNMENT, &[], increase_indent),
-        ("home.decreaseIndent", t!("Decrease indent"), HOME_ALIGNMENT, &[], decrease_indent),
-        ("home.shrinkToFit", t!("Shrink to fit"), HOME_ALIGNMENT, &[], shrink_to_fit),
-        ("home.orientation", t!("Text orientation"), HOME_ALIGNMENT, ORIENTATION_PARAMS, orientation),
-        ("home.doubleUnderline", t!("Double underline"), HOME_FONT, &[], double_underline),
-        ("home.strikethrough", t!("Strikethrough"), HOME_FONT, &[], strikethrough),
-        ("home.borders", t!("Borders"), HOME_FONT, BORDERS_PARAMS, borders),
+        (
+            "home.mergeCells",
+            t!("Merge cells"),
+            HOME_ALIGNMENT,
+            &[],
+            merge_cells,
+        ),
+        (
+            "home.mergeAcross",
+            t!("Merge across"),
+            HOME_ALIGNMENT,
+            &[],
+            merge_across,
+        ),
+        (
+            "home.mergeCenter",
+            t!("Merge and centre"),
+            HOME_ALIGNMENT,
+            &[],
+            merge_center,
+        ),
+        (
+            "home.unmergeCells",
+            t!("Unmerge cells"),
+            HOME_ALIGNMENT,
+            &[],
+            unmerge_cells,
+        ),
+        (
+            "home.alignTop",
+            t!("Top align"),
+            HOME_ALIGNMENT,
+            &[],
+            align_top,
+        ),
+        (
+            "home.alignMiddle",
+            t!("Middle align"),
+            HOME_ALIGNMENT,
+            &[],
+            align_middle,
+        ),
+        (
+            "home.alignBottom",
+            t!("Bottom align"),
+            HOME_ALIGNMENT,
+            &[],
+            align_bottom,
+        ),
+        (
+            "home.increaseIndent",
+            t!("Increase indent"),
+            HOME_ALIGNMENT,
+            &[],
+            increase_indent,
+        ),
+        (
+            "home.decreaseIndent",
+            t!("Decrease indent"),
+            HOME_ALIGNMENT,
+            &[],
+            decrease_indent,
+        ),
+        (
+            "home.shrinkToFit",
+            t!("Shrink to fit"),
+            HOME_ALIGNMENT,
+            &[],
+            shrink_to_fit,
+        ),
+        (
+            "home.orientation",
+            t!("Text orientation"),
+            HOME_ALIGNMENT,
+            ORIENTATION_PARAMS,
+            orientation,
+        ),
+        (
+            "home.doubleUnderline",
+            t!("Double underline"),
+            HOME_FONT,
+            &[],
+            double_underline,
+        ),
+        (
+            "home.strikethrough",
+            t!("Strikethrough"),
+            HOME_FONT,
+            &[],
+            strikethrough,
+        ),
+        (
+            "home.borders",
+            t!("Borders"),
+            HOME_FONT,
+            BORDERS_PARAMS,
+            borders,
+        ),
     ];
 
     for (id, label, menu, params, run) in entries {

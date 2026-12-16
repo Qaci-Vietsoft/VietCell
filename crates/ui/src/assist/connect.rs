@@ -57,12 +57,15 @@ impl ConnectPanel {
                 .password(true)
                 .id(egui::Id::unique("assist-connect-key")),
         );
-        key_response
-            .widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, &key_field_name));
+        key_response.widget_info(|| {
+            egui::WidgetInfo::labeled(egui::Role::TextInput, true, &key_field_name)
+        });
         if ui.button(t!(cat, "Connect")).clicked() {
             let key = self.key_input.trim().to_owned();
             if key.is_empty() {
-                self.status = Some(Err(t!(cat, "Paste an API key before connecting.").to_owned()));
+                self.status = Some(Err(
+                    t!(cat, "Paste an API key before connecting.").to_owned()
+                ));
             } else {
                 requested = Some((Self::provider_param(self.provider), key));
             }

@@ -237,11 +237,8 @@ impl Axis {
     /// Shift axis metadata upward by `count` for insert: entries >= `start` move up by `count`.
     pub fn shift_insert(&mut self, start: u32, count: u32) {
         // Collect all entries that need to be moved, highest key first to avoid key collisions.
-        let to_move: Vec<(u32, LineInfo)> = self
-            .info
-            .range(start..)
-            .map(|(k, v)| (*k, *v))
-            .collect();
+        let to_move: Vec<(u32, LineInfo)> =
+            self.info.range(start..).map(|(k, v)| (*k, *v)).collect();
         for (key, _) in &to_move {
             self.info.remove(key);
         }
@@ -258,11 +255,7 @@ impl Axis {
     pub fn shift_delete(&mut self, start: u32, count: u32) {
         let end = start.saturating_add(count).saturating_sub(1); // last deleted index
         // Drop entries in the deleted range.
-        let deleted: Vec<u32> = self
-            .info
-            .range(start..=end)
-            .map(|(k, _)| *k)
-            .collect();
+        let deleted: Vec<u32> = self.info.range(start..=end).map(|(k, _)| *k).collect();
         for key in deleted {
             self.info.remove(&key);
         }

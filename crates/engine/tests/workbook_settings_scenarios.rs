@@ -25,7 +25,10 @@ fn session() -> Session {
         Err(e) => unreachable!("session must open: {e}"),
     };
     let open = s.execute("file.new", ParamValues::new());
-    assert!(open.outcome.is_complete(), "file.new must succeed: {open:?}");
+    assert!(
+        open.outcome.is_complete(),
+        "file.new must succeed: {open:?}"
+    );
     s
 }
 
@@ -71,7 +74,10 @@ fn scenario_setting_time_zone_leaves_locale_and_recalculation_alone() {
     );
     let text = settings_text(&out);
     assert!(text.contains("Asia/Bangkok"), "unexpected text: {text}");
-    assert!(text.contains("manual"), "recalculation must still read manual: {text}");
+    assert!(
+        text.contains("manual"),
+        "recalculation must still read manual: {text}"
+    );
 }
 
 /// Scenario: changing locale or recalculation mode leaves the time zone alone
@@ -89,7 +95,10 @@ fn scenario_changing_recalculation_leaves_time_zone_alone() {
         ParamValues::new().with("recalculation", ParamValue::Text("manual".into())),
     );
     let text = settings_text(&out);
-    assert!(text.contains("Asia/Bangkok"), "time zone must survive: {text}");
+    assert!(
+        text.contains("Asia/Bangkok"),
+        "time zone must survive: {text}"
+    );
     assert!(text.contains("manual"), "unexpected text: {text}");
 }
 

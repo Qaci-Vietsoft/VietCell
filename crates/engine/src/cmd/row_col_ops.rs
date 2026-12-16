@@ -18,7 +18,11 @@ fn rewrite_formulas(
     target_sheet: &str,
     edit: &FormulaEdit,
 ) -> Result<(), String> {
-    let sheet_ids: Vec<_> = book.sheets().iter().map(|s| (s.id(), s.name().to_owned())).collect();
+    let sheet_ids: Vec<_> = book
+        .sheets()
+        .iter()
+        .map(|s| (s.id(), s.name().to_owned()))
+        .collect();
     for (sid, host_name) in sheet_ids {
         let Some(sheet) = book.sheet_mut(sid) else {
             continue;
@@ -105,9 +109,7 @@ fn parse_col(p: &ValidatedParams) -> Result<u32, Outcome> {
         if n >= 1 && n <= MAX_COLUMN {
             return Ok(n);
         }
-        return Err(Outcome::failed(t!(
-            "Column letter must be A to XFD"
-        )));
+        return Err(Outcome::failed(t!("Column letter must be A to XFD")));
     }
     // Try as a column letter by parsing "<letters>1".
     let probe = format!("{text}1");
@@ -243,8 +245,14 @@ fn row_delete(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     };
 
     // Check for array formula intersection.
-    let end_row = start_row.saturating_add(count).saturating_sub(1).min(MAX_ROW);
-    if let (Ok(tl), Ok(br)) = (CellAddr::new(start_row, 1), CellAddr::new(end_row, MAX_COLUMN)) {
+    let end_row = start_row
+        .saturating_add(count)
+        .saturating_sub(1)
+        .min(MAX_ROW);
+    if let (Ok(tl), Ok(br)) = (
+        CellAddr::new(start_row, 1),
+        CellAddr::new(end_row, MAX_COLUMN),
+    ) {
         let block = vietcell_core::addr::RangeAddr::new(tl, br);
         if super::row_tools::intersects_array(sheet, block) {
             return Outcome::Unsupported {

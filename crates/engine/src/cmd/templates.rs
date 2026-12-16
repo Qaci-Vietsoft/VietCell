@@ -98,15 +98,33 @@ fn create(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
             let sample_idx = (row - 2) as usize;
             let value = match (gradebook, col) {
                 (_, 1) => Value::Number(f64::from(row - 1)),
-                (true, 2) => GRADEBOOK_SAMPLE.get(sample_idx).map_or(Value::Blank, |s| Value::text(s.0)),
-                (true, 3) => GRADEBOOK_SAMPLE.get(sample_idx).map_or(Value::Blank, |s| Value::text(s.1)),
-                (true, 4) => GRADEBOOK_SAMPLE.get(sample_idx).map_or(Value::Blank, |s| Value::Number(s.2)),
-                (true, 5) => GRADEBOOK_SAMPLE.get(sample_idx).map_or(Value::Blank, |s| Value::Number(s.3)),
-                (false, 2) => CLASS_LIST_SAMPLE.get(sample_idx).map_or(Value::Blank, |s| Value::text(s.0)),
-                (false, 3) => CLASS_LIST_SAMPLE.get(sample_idx).map_or(Value::Blank, |s| Value::text(s.1)),
-                (false, 4) => CLASS_LIST_SAMPLE.get(sample_idx).map_or(Value::Blank, |s| Value::text(s.2)),
-                (false, 5) => CLASS_LIST_SAMPLE.get(sample_idx).map_or(Value::Blank, |s| Value::text(s.3)),
-                (false, 6) => CLASS_LIST_SAMPLE.get(sample_idx).map_or(Value::Blank, |s| Value::text(s.4)),
+                (true, 2) => GRADEBOOK_SAMPLE
+                    .get(sample_idx)
+                    .map_or(Value::Blank, |s| Value::text(s.0)),
+                (true, 3) => GRADEBOOK_SAMPLE
+                    .get(sample_idx)
+                    .map_or(Value::Blank, |s| Value::text(s.1)),
+                (true, 4) => GRADEBOOK_SAMPLE
+                    .get(sample_idx)
+                    .map_or(Value::Blank, |s| Value::Number(s.2)),
+                (true, 5) => GRADEBOOK_SAMPLE
+                    .get(sample_idx)
+                    .map_or(Value::Blank, |s| Value::Number(s.3)),
+                (false, 2) => CLASS_LIST_SAMPLE
+                    .get(sample_idx)
+                    .map_or(Value::Blank, |s| Value::text(s.0)),
+                (false, 3) => CLASS_LIST_SAMPLE
+                    .get(sample_idx)
+                    .map_or(Value::Blank, |s| Value::text(s.1)),
+                (false, 4) => CLASS_LIST_SAMPLE
+                    .get(sample_idx)
+                    .map_or(Value::Blank, |s| Value::text(s.2)),
+                (false, 5) => CLASS_LIST_SAMPLE
+                    .get(sample_idx)
+                    .map_or(Value::Blank, |s| Value::text(s.3)),
+                (false, 6) => CLASS_LIST_SAMPLE
+                    .get(sample_idx)
+                    .map_or(Value::Blank, |s| Value::text(s.4)),
                 _ => Value::Blank,
             };
             let mut cell = Cell::value(value);

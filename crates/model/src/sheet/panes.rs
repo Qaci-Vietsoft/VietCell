@@ -31,11 +31,23 @@ mod tests {
 
     #[test]
     fn nonzero_rows_is_frozen() {
-        assert!(FreezePoint { frozen_rows: 1, frozen_cols: 0 }.is_frozen());
+        assert!(
+            FreezePoint {
+                frozen_rows: 1,
+                frozen_cols: 0
+            }
+            .is_frozen()
+        );
     }
 
     #[test]
     fn nonzero_cols_is_frozen() {
-        assert!(FreezePoint { frozen_rows: 0, frozen_cols: 2 }.is_frozen());
+        assert!(
+            FreezePoint {
+                frozen_rows: 0,
+                frozen_cols: 2
+            }
+            .is_frozen()
+        );
     }
 }

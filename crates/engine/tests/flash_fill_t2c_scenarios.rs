@@ -84,7 +84,11 @@ fn first_sheet(s: &Session) -> &Sheet {
 }
 
 fn value_at(s: &Session, address: &str) -> Value {
-    first_sheet(s).cells.get(cell(address)).cached_value().clone()
+    first_sheet(s)
+        .cells
+        .get(cell(address))
+        .cached_value()
+        .clone()
 }
 
 fn undo_len(s: &Session) -> usize {
@@ -155,8 +159,15 @@ fn scenario_split_full_name_by_comma() {
             (&["overwrite"], "true"),
         ],
     );
-    assert!(res.outcome.is_complete(), "textToColumns must succeed: {res:?}");
-    assert_eq!(undo_len(&s), undo_before + 1, "undo must increase by 1 step");
+    assert!(
+        res.outcome.is_complete(),
+        "textToColumns must succeed: {res:?}"
+    );
+    assert_eq!(
+        undo_len(&s),
+        undo_before + 1,
+        "undo must increase by 1 step"
+    );
 
     assert_eq!(value_at(&s, "B1"), Value::text("Nguyễn"));
     assert_eq!(value_at(&s, "C1"), Value::text(" Văn An"));
@@ -188,7 +199,10 @@ fn scenario_quoted_delimiter_is_kept() {
             (&["overwrite"], "true"),
         ],
     );
-    assert!(res.outcome.is_complete(), "textToColumns must succeed: {res:?}");
+    assert!(
+        res.outcome.is_complete(),
+        "textToColumns must succeed: {res:?}"
+    );
     assert_eq!(value_at(&s, "B1"), Value::text("Hà Nội"));
     assert_eq!(value_at(&s, "C1"), Value::text("Việt Nam, VN"));
 }
@@ -213,7 +227,10 @@ fn scenario_destination_overwrite_is_rejected() {
             (&["overwrite"], "false"),
         ],
     );
-    assert!(!res.outcome.is_complete(), "destination overwrite without flag must fail");
+    assert!(
+        !res.outcome.is_complete(),
+        "destination overwrite without flag must fail"
+    );
     assert_eq!(book(&s), &before, "data must stay unchanged");
 
     let vi = vi_catalogue();
@@ -237,12 +254,18 @@ fn scenario_fixed_width_split_on_vietnamese_text() {
         &[
             (&["range", "source"], "A1"),
             (&["mode", "kind"], "fixedWidth"),
-            (&["breaks", "positions", "fixedWidths", "cutPositions"], "2,6"),
+            (
+                &["breaks", "positions", "fixedWidths", "cutPositions"],
+                "2,6",
+            ),
             (&["destination", "dest", "target"], "B1"),
             (&["overwrite"], "true"),
         ],
     );
-    assert!(res.outcome.is_complete(), "fixed-width textToColumns must succeed: {res:?}");
+    assert!(
+        res.outcome.is_complete(),
+        "fixed-width textToColumns must succeed: {res:?}"
+    );
     assert_eq!(value_at(&s, "B1"), Value::text("HN"));
     assert!(
         value_at(&s, "C1") == Value::text("2024") || value_at(&s, "C1") == Value::Number(2024.0),
@@ -265,12 +288,18 @@ fn scenario_invalid_break_positions() {
         &[
             (&["range", "source"], "A1"),
             (&["mode", "kind"], "fixedWidth"),
-            (&["breaks", "positions", "fixedWidths", "cutPositions"], "6,2"),
+            (
+                &["breaks", "positions", "fixedWidths", "cutPositions"],
+                "6,2",
+            ),
             (&["destination", "dest", "target"], "B1"),
             (&["overwrite"], "true"),
         ],
     );
-    assert!(!res.outcome.is_complete(), "non-increasing break positions must be rejected");
+    assert!(
+        !res.outcome.is_complete(),
+        "non-increasing break positions must be rejected"
+    );
     let vi = vi_catalogue();
     let msg = res.format(&vi).text;
     assert!(
@@ -302,7 +331,10 @@ fn scenario_numbers_detected_under_vi_vn() {
             (&["overwrite"], "true"),
         ],
     );
-    assert!(res.outcome.is_complete(), "textToColumns must succeed: {res:?}");
+    assert!(
+        res.outcome.is_complete(),
+        "textToColumns must succeed: {res:?}"
+    );
     assert_eq!(value_at(&s, "B1"), Value::Number(10.0));
     assert_eq!(value_at(&s, "C1"), Value::Number(2.5));
 }
@@ -327,7 +359,10 @@ fn scenario_keep_as_text() {
             (&["overwrite"], "true"),
         ],
     );
-    assert!(res.outcome.is_complete(), "textToColumns keep-as-text must succeed: {res:?}");
+    assert!(
+        res.outcome.is_complete(),
+        "textToColumns keep-as-text must succeed: {res:?}"
+    );
     assert_eq!(value_at(&s, "B1"), Value::text("007"));
 }
 
@@ -342,13 +377,16 @@ fn scenario_flash_fill_extract_given_name() {
     select_range(&mut s, "B2:B4");
     let undo_before = undo_len(&s);
 
-    let res = exec_with_candidates(
-        &mut s,
-        "data.flashFill",
-        &[(&["range", "target"], "B2:B4")],
+    let res = exec_with_candidates(&mut s, "data.flashFill", &[(&["range", "target"], "B2:B4")]);
+    assert!(
+        res.outcome.is_complete(),
+        "data.flashFill must succeed: {res:?}"
     );
-    assert!(res.outcome.is_complete(), "data.flashFill must succeed: {res:?}");
-    assert_eq!(undo_len(&s), undo_before + 1, "undo must increase by 1 step");
+    assert_eq!(
+        undo_len(&s),
+        undo_before + 1,
+        "undo must increase by 1 step"
+    );
     assert_eq!(value_at(&s, "B3"), Value::text("Bình"));
     assert_eq!(value_at(&s, "B4"), Value::text("Cường"));
 
@@ -370,12 +408,11 @@ fn scenario_flash_fill_inconsistent_examples_refuse_to_fill() {
     select_range(&mut s, "B2:B4");
     let before = book(&s).clone();
 
-    let res = exec_with_candidates(
-        &mut s,
-        "data.flashFill",
-        &[(&["range", "target"], "B2:B4")],
+    let res = exec_with_candidates(&mut s, "data.flashFill", &[(&["range", "target"], "B2:B4")]);
+    assert!(
+        !res.outcome.is_complete(),
+        "inconsistent examples must fail"
     );
-    assert!(!res.outcome.is_complete(), "inconsistent examples must fail");
     assert_eq!(book(&s), &before, "no cell may be written on refusal");
 
     let vi = vi_catalogue();
@@ -394,11 +431,7 @@ fn scenario_flash_fill_no_examples() {
     put(&mut s, "A3", "Trần Thị Bình");
     select_range(&mut s, "B2:B3");
 
-    let res = exec_with_candidates(
-        &mut s,
-        "data.flashFill",
-        &[(&["range", "target"], "B2:B3")],
-    );
+    let res = exec_with_candidates(&mut s, "data.flashFill", &[(&["range", "target"], "B2:B3")]);
     assert!(!res.outcome.is_complete(), "no examples must be rejected");
     let vi = vi_catalogue();
     let msg = res.format(&vi).text;
@@ -417,12 +450,11 @@ fn scenario_flash_fill_case_transform_keeps_diacritics() {
     put(&mut s, "A3", "trần thị bình");
     select_range(&mut s, "B2:B3");
 
-    let res = exec_with_candidates(
-        &mut s,
-        "data.flashFill",
-        &[(&["range", "target"], "B2:B3")],
+    let res = exec_with_candidates(&mut s, "data.flashFill", &[(&["range", "target"], "B2:B3")]);
+    assert!(
+        res.outcome.is_complete(),
+        "case transform flashFill must succeed: {res:?}"
     );
-    assert!(res.outcome.is_complete(), "case transform flashFill must succeed: {res:?}");
     assert_eq!(value_at(&s, "B3"), Value::text("TRẦN THỊ BÌNH"));
 }
 

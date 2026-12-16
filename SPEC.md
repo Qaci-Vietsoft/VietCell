@@ -32,7 +32,7 @@ trigger and an outcome.
 |---|---|---|---|
 | [`localization/locale-data`](#localizationlocale-data) | 6 | 15 | `locale-and-number-formats` |
 | [`localization/number-format-codes`](#localizationnumber-format-codes) | 11 | 29 | `locale-and-number-formats` |
-| [`localization/text-services`](#localizationtext-services) | 6 | 15 | `locale-and-number-formats` |
+| [`localization/text-services`](#localizationtext-services) | 6 | 15 | `add-spelling-and-accessibility-checks` |
 | [`localization/translation-system`](#localizationtranslation-system) | 7 | 16 | `foundation-core-and-command-model` |
 
 **`engine/`** — Session, documents, command registry, history, clipboard
@@ -40,27 +40,27 @@ trigger and an outcome.
 | Capability | Req | Scen | Introduced by |
 |---|---|---|---|
 | [`engine/command-registry`](#enginecommand-registry) | 8 | 18 | `foundation-core-and-command-model` |
-| [`engine/editing-operations`](#engineediting-operations) | 10 | 30 | `workbook-model-and-editing` |
+| [`engine/editing-operations`](#engineediting-operations) | 10 | 30 | `add-row-column-insert-delete` |
 | [`engine/session-and-history`](#enginesession-and-history) | 8 | 19 | `foundation-core-and-command-model` |
 
 **`model/`** — Workbook, sheets, cell storage, styles, tables, visual-object data
 
 | Capability | Req | Scen | Introduced by |
 |---|---|---|---|
-| [`model/annotations`](#modelannotations) | 6 | 15 | `workbook-model-and-editing` |
+| [`model/annotations`](#modelannotations) | 6 | 15 | `add-threaded-comments-and-sheet-protection` |
 | [`model/cell-storage`](#modelcell-storage) | 7 | 17 | `workbook-model-and-editing` |
-| [`model/chart-definition`](#modelchart-definition) | 9 | 29 | `charts-and-visual-objects` |
-| [`model/conditional-formatting-and-validation`](#modelconditional-formatting-and-validation) | 8 | 21 | `workbook-model-and-editing` |
-| [`model/defined-names-and-tables`](#modeldefined-names-and-tables) | 7 | 19 | `workbook-model-and-editing` |
-| [`model/styles-and-formatting`](#modelstyles-and-formatting) | 7 | 17 | `workbook-model-and-editing` |
-| [`model/visual-objects`](#modelvisual-objects) | 9 | 25 | `charts-and-visual-objects` |
-| [`model/workbook-structure`](#modelworkbook-structure) | 7 | 21 | `workbook-model-and-editing` |
+| [`model/chart-definition`](#modelchart-definition) | 9 | 29 | `add-charts-and-sparklines` |
+| [`model/conditional-formatting-and-validation`](#modelconditional-formatting-and-validation) | 8 | 21 | `add-checkbox-and-dropdown` |
+| [`model/defined-names-and-tables`](#modeldefined-names-and-tables) | 7 | 19 | `add-grid-header-selection-shortcuts-and-filter-arrow` |
+| [`model/styles-and-formatting`](#modelstyles-and-formatting) | 7 | 17 | `add-conditional-formatting-and-styles` |
+| [`model/visual-objects`](#modelvisual-objects) | 9 | 25 | `add-pictures-shapes-and-textboxes` |
+| [`model/workbook-structure`](#modelworkbook-structure) | 7 | 21 | `add-auto-filter-and-outline` |
 
 **`calc/`** — Tokenizing, parsing, evaluation, dependency graph, the function library
 
 | Capability | Req | Scen | Introduced by |
 |---|---|---|---|
-| [`calc/dependency-recalculation`](#calcdependency-recalculation) | 9 | 25 | `formula-engine` |
+| [`calc/dependency-recalculation`](#calcdependency-recalculation) | 9 | 25 | `add-formula-auditing-tools` |
 | [`calc/dynamic-arrays`](#calcdynamic-arrays) | 8 | 23 | `formula-engine` |
 | [`calc/evaluation`](#calcevaluation) | 8 | 25 | `formula-engine` |
 | [`calc/formula-printing`](#calcformula-printing) | 6 | 14 | `formula-engine` |
@@ -76,7 +76,7 @@ trigger and an outcome.
 |---|---|---|---|
 | [`render/chart-layout`](#renderchart-layout) | 8 | 21 | `charts-and-visual-objects` |
 | [`render/drawing-primitives`](#renderdrawing-primitives) | 7 | 18 | `charts-and-visual-objects` |
-| [`render/sparklines`](#rendersparklines) | 8 | 22 | `charts-and-visual-objects` |
+| [`render/sparklines`](#rendersparklines) | 8 | 22 | `add-charts-and-sparklines` |
 
 **`io/`** — File formats, import and export, print layout, PDF
 
@@ -93,21 +93,21 @@ trigger and an outcome.
 
 | Capability | Req | Scen | Introduced by |
 |---|---|---|---|
-| [`analysis/data-tools`](#analysisdata-tools) | 7 | 26 | `pivot-tables-and-analysis` |
+| [`analysis/data-tools`](#analysisdata-tools) | 7 | 26 | `add-auto-filter-and-outline` |
 | [`analysis/pivot-filter-surfaces`](#analysispivot-filter-surfaces) | 7 | 22 | `pivot-tables-and-analysis` |
-| [`analysis/pivot-tables`](#analysispivot-tables) | 12 | 40 | `pivot-tables-and-analysis` |
-| [`analysis/what-if`](#analysiswhat-if) | 8 | 27 | `pivot-tables-and-analysis` |
+| [`analysis/pivot-tables`](#analysispivot-tables) | 12 | 40 | `add-pivot-tables` |
+| [`analysis/what-if`](#analysiswhat-if) | 8 | 27 | `add-forecast-seasonality` |
 
 **`ui/`** — Application shell, ribbon, grid, dialogs, accessibility
 
 | Capability | Req | Scen | Introduced by |
 |---|---|---|---|
-| [`ui/accessibility`](#uiaccessibility) | 9 | 27 | `ui-shell-and-accessibility` |
-| [`ui/application-shell`](#uiapplication-shell) | 9 | 27 | `ui-shell-and-accessibility` |
+| [`ui/accessibility`](#uiaccessibility) | 9 | 27 | `add-spelling-and-accessibility-checks` |
+| [`ui/application-shell`](#uiapplication-shell) | 9 | 27 | `add-grid-header-selection-shortcuts-and-filter-arrow` |
 | [`ui/browser-build`](#uibrowser-build) | 8 | 21 | `ui-shell-and-accessibility` |
-| [`ui/dialogs-and-panes`](#uidialogs-and-panes) | 7 | 22 | `ui-shell-and-accessibility` |
+| [`ui/dialogs-and-panes`](#uidialogs-and-panes) | 7 | 22 | `add-flash-fill-and-text-to-columns` |
 | [`ui/formula-entry`](#uiformula-entry) | 8 | 25 | `ui-shell-and-accessibility` |
-| [`ui/grid-view`](#uigrid-view) | 9 | 25 | `ui-shell-and-accessibility` |
+| [`ui/grid-view`](#uigrid-view) | 9 | 25 | `add-auto-filter-and-outline` |
 | [`ui/theming`](#uitheming) | 7 | 19 | `ui-shell-and-accessibility` |
 
 **`automation/`** — CLI, the agent interface, control channel, filesystem sandbox
@@ -996,7 +996,7 @@ date formats, and a 24-hour time format, available whenever the data locale is v
 
 ## `localization/text-services`
 
-*6 requirements · 15 scenarios · introduced by `locale-and-number-formats`*
+*6 requirements · 15 scenarios · introduced by `add-spelling-and-accessibility-checks`*
 
 > Makes text behave correctly for Vietnamese: the same word compares equal however its tone marks
 > were typed, sorts in Vietnamese alphabetical order, and can be found with or without diacritics
@@ -1422,7 +1422,7 @@ SHALL NOT be recordable, so replaying a recording cannot stop its own run.
 
 ## `engine/editing-operations`
 
-*10 requirements · 30 scenarios · introduced by `workbook-model-and-editing`*
+*10 requirements · 30 scenarios · introduced by `add-row-column-insert-delete`*
 
 > The operations a user spends the day in — copy and paste, filling a series, inserting and
 > deleting rows, sorting, filtering, finding and replacing — specified once, as commands, so they
@@ -1813,7 +1813,7 @@ Workbook, sheets, cell storage, styles, tables, visual-object data. 8 capabiliti
 
 ## `model/annotations`
 
-*6 requirements · 15 scenarios · introduced by `workbook-model-and-editing`*
+*6 requirements · 15 scenarios · introduced by `add-threaded-comments-and-sheet-protection`*
 
 > Lets people attach explanations and conversations to cells — a short note pinned to a cell, or a
 > threaded discussion with replies — so a workbook carries its own reasoning.
@@ -2068,7 +2068,7 @@ default, so saving a file twice produces identical output and a test can assert 
 
 ## `model/chart-definition`
 
-*9 requirements · 29 scenarios · introduced by `charts-and-visual-objects`*
+*9 requirements · 29 scenarios · introduced by `add-charts-and-sparklines`*
 
 > Describes what a chart is — its type, its series, its axes and its labels — as data bound to
 > ranges, so a chart updates when the cells do and means the same thing whether it is drawn on
@@ -2283,7 +2283,7 @@ registered command with a headless path.
 
 ## `model/conditional-formatting-and-validation`
 
-*8 requirements · 21 scenarios · introduced by `workbook-model-and-editing`*
+*8 requirements · 21 scenarios · introduced by `add-checkbox-and-dropdown`*
 
 > Lets a sheet react to its own data — colouring cells that meet a condition, drawing bars and
 > icons inside cells — and lets it refuse data that does not belong, with messages the user can
@@ -2448,7 +2448,7 @@ including values that predate the rule, through a command available headless.
 
 ## `model/defined-names-and-tables`
 
-*7 requirements · 19 scenarios · introduced by `workbook-model-and-editing`*
+*7 requirements · 19 scenarios · introduced by `add-grid-header-selection-shortcuts-and-filter-arrow`*
 
 > Lets a user name a range or a value and work with a block of data as a table that grows by
 > itself, so formulas can read `DoanhThu` and `BangHang[Số lượng]` instead of `Sheet1!$B$2:$B$97`.
@@ -2599,7 +2599,7 @@ whether it is broken.
 
 ## `model/styles-and-formatting`
 
-*7 requirements · 17 scenarios · introduced by `workbook-model-and-editing`*
+*7 requirements · 17 scenarios · introduced by `add-conditional-formatting-and-styles`*
 
 > Describes how a cell looks — font, fill, borders, alignment, number format and protection flags
 > — in a way that costs almost nothing when a million cells share one appearance, and defines which
@@ -2743,7 +2743,7 @@ rather than an interface-only gesture.
 
 ## `model/visual-objects`
 
-*9 requirements · 25 scenarios · introduced by `charts-and-visual-objects`*
+*9 requirements · 25 scenarios · introduced by `add-pictures-shapes-and-textboxes`*
 
 > Holds the things that sit on top of a sheet rather than in its cells — charts, images, shapes and
 > text boxes — with rules for where they are anchored and what happens to them when the grid under
@@ -2931,7 +2931,7 @@ SHALL report it per object rather than failing the whole file.
 
 ## `model/workbook-structure`
 
-*7 requirements · 21 scenarios · introduced by `workbook-model-and-editing`*
+*7 requirements · 21 scenarios · introduced by `add-auto-filter-and-outline`*
 
 > Holds the sheets of a workbook, their order, names and visibility, and the row and column
 > attributes of each grid, so a user can organize a file into tabs and control what is shown and
@@ -3098,7 +3098,7 @@ Tokenizing, parsing, evaluation, dependency graph, the function library. 9 capab
 
 ## `calc/dependency-recalculation`
 
-*9 requirements · 25 scenarios · introduced by `formula-engine`*
+*9 requirements · 25 scenarios · introduced by `add-formula-auditing-tools`*
 
 > Recalculates only what a change affects, in an order where every formula sees its inputs already
 > computed, so editing one cell in a large model updates the dependent cells quickly and
@@ -4961,7 +4961,7 @@ degenerate geometry and extreme coordinates.
 
 ## `render/sparklines`
 
-*8 requirements · 22 scenarios · introduced by `charts-and-visual-objects`*
+*8 requirements · 22 scenarios · introduced by `add-charts-and-sparklines`*
 
 > Draws a tiny chart inside a single cell, so a column of them reads as a trend beside the numbers,
 > with a shared scale across the group making the comparison honest.
@@ -6099,7 +6099,7 @@ PivotTables, what-if, solver, data tools. 4 capabilities, 34 requirements.
 
 ## `analysis/data-tools`
 
-*7 requirements · 26 scenarios · introduced by `pivot-tables-and-analysis`*
+*7 requirements · 26 scenarios · introduced by `add-auto-filter-and-outline`*
 
 > The small operations that turn messy data into usable data — splitting a column, dropping
 > duplicates, consolidating ranges, subtotalling an outline — specified so each one says exactly
@@ -6450,7 +6450,7 @@ readable and settable without the interface.
 
 ## `analysis/pivot-tables`
 
-*12 requirements · 40 scenarios · introduced by `pivot-tables-and-analysis`*
+*12 requirements · 40 scenarios · introduced by `add-pivot-tables`*
 
 > Summarizes a list of records into a cross-tabulated report that can be rearranged by moving
 > fields, so a user answers questions about their data by dragging rather than by writing formulas.
@@ -6737,7 +6737,7 @@ documented limits on records and distinct items, reporting an error naming the l
 
 ## `analysis/what-if`
 
-*8 requirements · 27 scenarios · introduced by `pivot-tables-and-analysis`*
+*8 requirements · 27 scenarios · introduced by `add-forecast-seasonality`*
 
 > Answers the question "what input would give me this answer" — by solving for a single cell, by
 > tabulating a formula across one or two varying inputs, by saving named sets of inputs, and by
@@ -6948,7 +6948,7 @@ Application shell, ribbon, grid, dialogs, accessibility. 7 capabilities, 57 requ
 
 ## `ui/accessibility`
 
-*9 requirements · 27 scenarios · introduced by `ui-shell-and-accessibility`*
+*9 requirements · 27 scenarios · introduced by `add-spelling-and-accessibility-checks`*
 
 > Makes VietCell usable without a mouse and without sight: every control reachable by keyboard,
 > every surface describing itself, and the grid — the hardest part — navigable and readable by a
@@ -7149,7 +7149,7 @@ documented and reported to the user rather than left to be discovered.
 
 ## `ui/application-shell`
 
-*9 requirements · 27 scenarios · introduced by `ui-shell-and-accessibility`*
+*9 requirements · 27 scenarios · introduced by `add-grid-header-selection-shortcuts-and-filter-arrow`*
 
 > The frame around the sheet — window, ribbon, status bar, sheet tabs — organized so a user finds
 > the command they want where they expect it, and so every one of those controls is just a command
@@ -7518,7 +7518,7 @@ SHALL be documented and reported as a limitation.
 
 ## `ui/dialogs-and-panes`
 
-*7 requirements · 22 scenarios · introduced by `ui-shell-and-accessibility`*
+*7 requirements · 22 scenarios · introduced by `add-flash-fill-and-text-to-columns`*
 
 > How a command asks the user for something it needs, and how the panes that stay open beside the
 > sheet behave — without the engine ever waiting on a person.
@@ -7863,7 +7863,7 @@ state. Opening a suggestion list and a parse error SHALL be announced.
 
 ## `ui/grid-view`
 
-*9 requirements · 25 scenarios · introduced by `ui-shell-and-accessibility`*
+*9 requirements · 25 scenarios · introduced by `add-auto-filter-and-outline`*
 
 > Draws and navigates the sheet itself: a million rows scrolled smoothly, a selection that behaves
 > the way a user's hands expect, and columns you can resize — all without rendering a cell nobody

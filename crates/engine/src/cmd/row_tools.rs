@@ -37,7 +37,11 @@ pub(super) fn shift_range_for_row_insert(range: RangeAddr, at: u32, count: u32) 
 /// are being removed. `None` means the whole range was inside the deleted block and no longer
 /// has anything left to cover; the caller decides what that means for its object (dropping it,
 /// or leaving it as a reported conflict).
-pub(super) fn shift_range_for_row_delete(range: RangeAddr, at: u32, count: u32) -> Option<RangeAddr> {
+pub(super) fn shift_range_for_row_delete(
+    range: RangeAddr,
+    at: u32,
+    count: u32,
+) -> Option<RangeAddr> {
     let del_end = at.saturating_add(count).saturating_sub(1);
     let (top, bottom) = (range.top_row(), range.bottom_row());
     let new_top = if top < at {
@@ -88,7 +92,11 @@ pub(super) fn shift_range_for_col_insert(range: RangeAddr, at: u32, count: u32) 
 
 /// The column counterpart of [`shift_range_for_row_delete`]. Columns `at..at+count` (1-indexed)
 /// are being removed.
-pub(super) fn shift_range_for_col_delete(range: RangeAddr, at: u32, count: u32) -> Option<RangeAddr> {
+pub(super) fn shift_range_for_col_delete(
+    range: RangeAddr,
+    at: u32,
+    count: u32,
+) -> Option<RangeAddr> {
     let del_end = at.saturating_add(count).saturating_sub(1);
     let (left, right) = (range.left_column(), range.right_column());
     let new_left = if left < at {

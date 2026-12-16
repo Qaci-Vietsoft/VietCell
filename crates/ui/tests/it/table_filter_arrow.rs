@@ -24,7 +24,11 @@ fn put(session: &mut Session, address: &str, text: &str) {
             .with("cell", ParamValue::Cell(cell(address)))
             .with("text", ParamValue::Text(text.to_owned())),
     );
-    assert!(outcome.outcome.is_complete(), "{address}: {:?}", outcome.outcome);
+    assert!(
+        outcome.outcome.is_complete(),
+        "{address}: {:?}",
+        outcome.outcome
+    );
 }
 
 /// A shell with a small table (header + three rows of names) already created.
@@ -67,14 +71,19 @@ fn harness_with_table() -> Harness<'static, Shell> {
 fn value_at(h: &Harness<'static, Shell>, address: &str) -> Value {
     let d = h.state().session().active_document().unwrap();
     let b: &Workbook = d.content().as_any().downcast_ref().unwrap();
-    b.sheets()[0].cells.get(cell(address)).cached_value().clone()
+    b.sheets()[0]
+        .cells
+        .get(cell(address))
+        .cached_value()
+        .clone()
 }
 
 #[test]
 fn the_header_row_draws_a_filter_arrow_per_column() {
     let h = harness_with_table();
     assert!(
-        h.query_by_role_and_label(egui::Role::Button, "Lọc cột A").is_some(),
+        h.query_by_role_and_label(egui::Role::Button, "Lọc cột A")
+            .is_some(),
         "the table's one column must have a filter arrow",
     );
 }
@@ -82,9 +91,14 @@ fn the_header_row_draws_a_filter_arrow_per_column() {
 #[test]
 fn clicking_the_filter_arrow_and_sort_a_to_z_sorts_the_table_body() {
     let mut h = harness_with_table();
-    assert_eq!(value_at(&h, "A2"), Value::text("Trần"), "unsorted order, as typed");
+    assert_eq!(
+        value_at(&h, "A2"),
+        Value::text("Trần"),
+        "unsorted order, as typed"
+    );
 
-    h.get_by_role_and_label(egui::Role::Button, "Lọc cột A").click();
+    h.get_by_role_and_label(egui::Role::Button, "Lọc cột A")
+        .click();
     h.run();
     h.get_by_label("Sắp xếp A -> Z").click();
     h.run();
@@ -94,7 +108,11 @@ fn clicking_the_filter_arrow_and_sort_a_to_z_sorts_the_table_body() {
         "{:?}",
         h.state().last_outcome(),
     );
-    assert_eq!(value_at(&h, "A2"), Value::text("An"), "sorted: An, Bình, Trần");
+    assert_eq!(
+        value_at(&h, "A2"),
+        Value::text("An"),
+        "sorted: An, Bình, Trần"
+    );
     assert_eq!(value_at(&h, "A3"), Value::text("Bình"));
     assert_eq!(value_at(&h, "A4"), Value::text("Trần"));
 }

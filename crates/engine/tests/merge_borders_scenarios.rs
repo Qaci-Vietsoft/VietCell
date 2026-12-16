@@ -57,7 +57,10 @@ fn command_spec<'a>(s: &'a Session, id: &str) -> &'a CommandSpec {
 fn run_ok(s: &mut Session, id: &str, params: ParamValues) -> CommandOutcome {
     let _ = command_spec(s, id);
     let outcome = s.execute(id, params);
-    assert!(outcome.outcome.is_complete(), "{id} must succeed: {outcome:?}");
+    assert!(
+        outcome.outcome.is_complete(),
+        "{id} must succeed: {outcome:?}"
+    );
     outcome
 }
 
@@ -110,7 +113,11 @@ fn book(s: &Session) -> &Workbook {
 }
 
 fn value_at(s: &Session, address: &str) -> Value {
-    first_sheet(s).cells.get(cell(address)).cached_value().clone()
+    first_sheet(s)
+        .cells
+        .get(cell(address))
+        .cached_value()
+        .clone()
 }
 
 fn style_at(s: &Session, address: &str) -> Style {
@@ -486,7 +493,11 @@ fn scenario_outside_preset_formats_only_outer_edges() {
     );
     let preset_key = param_key(&spec, &["preset", "mode", "kind", "borders"]);
     let mut pairs = vec![(preset_key, "outside")];
-    if let Some(style_param) = spec.params.iter().find(|p| p.name == "style" || p.name == "lineStyle") {
+    if let Some(style_param) = spec
+        .params
+        .iter()
+        .find(|p| p.name == "style" || p.name == "lineStyle")
+    {
         pairs.push((style_param.name, "medium"));
     }
 

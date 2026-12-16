@@ -28,7 +28,10 @@ fn session() -> Session {
         Err(e) => unreachable!("session must open: {e}"),
     };
     let open = s.execute("file.new", ParamValues::new());
-    assert!(open.outcome.is_complete(), "file.new must succeed: {open:?}");
+    assert!(
+        open.outcome.is_complete(),
+        "file.new must succeed: {open:?}"
+    );
     s
 }
 
@@ -75,7 +78,11 @@ fn first_sheet(s: &Session) -> &Sheet {
 }
 
 fn value_at(s: &Session, address: &str) -> Value {
-    first_sheet(s).cells.get(cell(address)).cached_value().clone()
+    first_sheet(s)
+        .cells
+        .get(cell(address))
+        .cached_value()
+        .clone()
 }
 
 fn snapshot(s: &Session) -> std::sync::Arc<dyn vietcell_engine::session::content::Content> {
@@ -350,7 +357,10 @@ fn scenario_text_and_numeric_columns_produce_deterministic_recommendation() {
     );
     let t1 = first.format(&vi_catalogue()).text;
     let t2 = second.format(&vi_catalogue()).text;
-    assert_eq!(t1, t2, "consecutive pivot.recommend calls must be deterministic");
+    assert_eq!(
+        t1, t2,
+        "consecutive pivot.recommend calls must be deterministic"
+    );
     assert!(
         t1.contains("Khu vực") && t1.contains("Doanh thu"),
         "recommendation must mention Khu vực and Doanh thu, got: {t1}"
@@ -520,7 +530,10 @@ fn scenario_filter_field_restricts_which_rows_are_aggregated() {
 
     assert!(pivot_has_number(&s, 300.0), "Bắc sum must still be 300");
     assert!(pivot_has_number(&s, 420.0), "Nam sum must still be 420");
-    assert!(!pivot_has_number(&s, 150.0), "Trung must be filtered out entirely");
+    assert!(
+        !pivot_has_number(&s, 150.0),
+        "Trung must be filtered out entirely"
+    );
     assert!(
         !pivot_has_number(&s, 870.0),
         "grand total must drop Trung's 150, landing on 720"
@@ -590,7 +603,10 @@ fn scenario_date_grouping_buckets_rows_by_month() {
         pivot_has_number(&s, 150.0),
         "January's two orders (100 + 50) must land in one bucket"
     );
-    assert!(pivot_has_number(&s, 80.0), "February's single order stays 80");
+    assert!(
+        pivot_has_number(&s, 80.0),
+        "February's single order stays 80"
+    );
     assert!(pivot_has_number(&s, 60.0), "May's single order stays 60");
     assert!(pivot_has_number(&s, 290.0), "grand total must still be 290");
 
@@ -658,8 +674,14 @@ fn scenario_filter_on_a_date_grouped_field_matches_the_group_bucket() {
         pivot_has_number(&s, 150.0),
         "both January orders (100 + 50) must pass the month-bucket filter"
     );
-    assert!(!pivot_has_number(&s, 80.0), "February's order must be filtered out");
-    assert!(!pivot_has_number(&s, 60.0), "May's order must be filtered out");
+    assert!(
+        !pivot_has_number(&s, 80.0),
+        "February's order must be filtered out"
+    );
+    assert!(
+        !pivot_has_number(&s, 60.0),
+        "May's order must be filtered out"
+    );
 }
 
 /// Scenario: "show values as % of grand total" replaces each body cell with its share of the
@@ -676,7 +698,10 @@ fn scenario_show_values_as_percent_of_grand_total() {
             .with("source", ParamValue::Text("A1:C6".into()))
             .with("destination", ParamValue::Cell(cell("F1")))
             .with("rows", ParamValue::Text("Khu vực".into()))
-            .with("values", ParamValue::Text("Doanh thu:sum:pctoftotal".into())),
+            .with(
+                "values",
+                ParamValue::Text("Doanh thu:sum:pctoftotal".into()),
+            ),
     );
 
     // Bắc = 300/870, Trung = 150/870, Nam = 420/870, each times 100.
@@ -699,7 +724,10 @@ fn scenario_show_values_as_running_total() {
             .with("source", ParamValue::Text("A1:C6".into()))
             .with("destination", ParamValue::Cell(cell("F1")))
             .with("rows", ParamValue::Text("Khu vực".into()))
-            .with("values", ParamValue::Text("Doanh thu:sum:runningtotal".into())),
+            .with(
+                "values",
+                ParamValue::Text("Doanh thu:sum:runningtotal".into()),
+            ),
     );
 
     // Source order is Bắc, Trung, Nam -- running totals 300, 450, 870.
@@ -750,7 +778,10 @@ fn scenario_invalid_show_as_keyword_is_rejected() {
             .with("source", ParamValue::Text("A1:C6".into()))
             .with("destination", ParamValue::Cell(cell("F1")))
             .with("rows", ParamValue::Text("Khu vực".into()))
-            .with("values", ParamValue::Text("Doanh thu:sum:notarealthing".into())),
+            .with(
+                "values",
+                ParamValue::Text("Doanh thu:sum:notarealthing".into()),
+            ),
     );
     assert!(!out.outcome.is_complete());
     let current = match s.active_document() {
@@ -797,7 +828,10 @@ fn scenario_refresh_reapplies_filter_and_date_grouping() {
         pivot_has_number(&s, 100.0 / 180.0 * 100.0),
         "percent-of-total must be computed over the filtered 180, not the unfiltered 290"
     );
-    assert!(!pivot_has_number(&s, 50.0), "Nam's row must stay filtered out");
+    assert!(
+        !pivot_has_number(&s, 50.0),
+        "Nam's row must stay filtered out"
+    );
 
     // Round-trips the pivot definition (filters, date grouping and show_as) through storage
     // and back via pivot.refresh, not just the values pivot.create held onto directly.
@@ -852,8 +886,14 @@ fn scenario_calculated_field_computes_per_cell() {
     );
 
     // Bắc: 300 - 100 = 200; Nam: 500 - 200 = 300; grand total: 800 - 300 = 500.
-    assert!(pivot_has_number(&s, 200.0), "Bắc's calculated profit must be 200");
-    assert!(pivot_has_number(&s, 300.0), "Nam's calculated profit must be 300");
+    assert!(
+        pivot_has_number(&s, 200.0),
+        "Bắc's calculated profit must be 200"
+    );
+    assert!(
+        pivot_has_number(&s, 300.0),
+        "Nam's calculated profit must be 300"
+    );
     assert!(
         pivot_has_number(&s, 500.0),
         "the grand total's calculated profit must be the difference of the totals (500), \
@@ -919,7 +959,10 @@ fn scenario_calculated_field_division_by_zero_reports_error() {
             )
         })
     });
-    assert!(found_div0, "division by zero in a calculated field must report an error, not 0");
+    assert!(
+        found_div0,
+        "division by zero in a calculated field must report an error, not 0"
+    );
 }
 
 /// Scenario: `pivot.recommend` explains why it chose each field

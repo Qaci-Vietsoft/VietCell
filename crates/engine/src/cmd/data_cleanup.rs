@@ -20,7 +20,12 @@ use vietcell_model::{Workbook, cells::CellContent};
 const MAX_CLEANUP_CELLS: u64 = 200_000;
 
 const T2C_PARAMS: &[ParamSpec] = &[
-    ParamSpec::optional("range", ParamKind::Text, t!("Source range; empty uses selection"), ""),
+    ParamSpec::optional(
+        "range",
+        ParamKind::Text,
+        t!("Source range; empty uses selection"),
+        "",
+    ),
     ParamSpec::choice(
         "mode",
         t!("Split mode"),
@@ -41,7 +46,12 @@ const T2C_PARAMS: &[ParamSpec] = &[
         t!("Comma-separated fixed-width break positions"),
         "",
     ),
-    ParamSpec::optional("destination", ParamKind::Text, t!("Destination top-left cell"), ""),
+    ParamSpec::optional(
+        "destination",
+        ParamKind::Text,
+        t!("Destination top-left cell"),
+        "",
+    ),
     ParamSpec::optional(
         "overwrite",
         ParamKind::Logical,
@@ -188,7 +198,12 @@ fn parse_breaks(spec: &str) -> Result<Vec<usize>, Outcome> {
     Ok(breaks)
 }
 
-fn split_delimited(text: &str, delims: &[char], consecutive: bool, quote: Option<char>) -> Vec<String> {
+fn split_delimited(
+    text: &str,
+    delims: &[char],
+    consecutive: bool,
+    quote: Option<char>,
+) -> Vec<String> {
     let mut out = Vec::new();
     let mut cur = String::new();
     let mut in_q = false;
@@ -365,7 +380,9 @@ fn text_to_columns(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
                     let is_same_source = dest.row() == source.top_row()
                         && dest.column() == source.left_column()
                         && col_off == 0;
-                    if !is_same_source && !matches!(sheet.cells.get(dest_addr).cached_value(), Value::Blank) {
+                    if !is_same_source
+                        && !matches!(sheet.cells.get(dest_addr).cached_value(), Value::Blank)
+                    {
                         return Outcome::failed(t!("Destination range already contains data."));
                     }
                 }
@@ -544,9 +561,11 @@ fn synthesize(src: &str, dst: &str) -> Vec<Program> {
 
 fn learn(examples: &[(String, String)]) -> Option<Program> {
     let (src, dst) = examples.first()?;
-    synthesize(src, dst)
-        .into_iter()
-        .find(|p| examples.iter().all(|(s, d)| p.apply(s).as_deref() == Some(d.as_str())))
+    synthesize(src, dst).into_iter().find(|p| {
+        examples
+            .iter()
+            .all(|(s, d)| p.apply(s).as_deref() == Some(d.as_str()))
+    })
 }
 
 fn flash_fill(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
@@ -606,10 +625,9 @@ fn flash_fill(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         let mut examples = Vec::new();
         let mut todo = Vec::new();
         for row in top..=bottom {
-            let (Ok(src_addr), Ok(dst_addr)) = (
-                CellAddr::new(row, src_col),
-                CellAddr::new(row, target_col),
-            ) else {
+            let (Ok(src_addr), Ok(dst_addr)) =
+                (CellAddr::new(row, src_col), CellAddr::new(row, target_col))
+            else {
                 return Outcome::failed(t!("The block leaves the grid"));
             };
             let src_val = sheet.cells.get(src_addr).cached_value();

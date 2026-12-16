@@ -98,6 +98,19 @@ pub enum Action {
     },
     /// A table header's filter arrow cleared the filter on one column.
     ClearColumnFilter(u32),
+    /// A table header's filter arrow applied a value-list filter (Excel's checkbox list) to one
+    /// column: keep rows whose text is in `values`, plus blank rows if `blanks` is set.
+    FilterByValues {
+        column: u32,
+        values: Vec<String>,
+        blanks: bool,
+    },
+    /// A cell's right-click context menu chose a command that takes no parameters.
+    RunSimple(&'static str),
+    InsertRowAt(u32),
+    DeleteRowAt(u32),
+    InsertColumnAt(u32),
+    DeleteColumnAt(u32),
     Edit(CellAddr),
     Commit,
     Cancel,
@@ -697,6 +710,48 @@ pub fn draw(
                                     Action::Select(address)
                                 });
                             }
+                            // Right-click context menu, Excel's cell menu: it right-clicks the
+                            // cell under the pointer regardless of the current selection, so a
+                            // right-click first selects that cell, same as Excel.
+                            if response.secondary_clicked() {
+                                action = Some(Action::Select(address));
+                            }
+                            egui::Popup::context_menu(&response).show(|ui| {
+                                if ui.button("Cắt").clicked() {
+                                    action = Some(Action::RunSimple("edit.cut"));
+                                    ui.close();
+                                }
+                                if ui.button("Sao chép").clicked() {
+                                    action = Some(Action::RunSimple("edit.copy"));
+                                    ui.close();
+                                }
+                                if ui.button("Dán").clicked() {
+                                    action = Some(Action::RunSimple("edit.paste"));
+                                    ui.close();
+                                }
+                                ui.separator();
+                                if ui.button("Xoá nội dung").clicked() {
+                                    action = Some(Action::RunSimple("home.clear"));
+                                    ui.close();
+                                }
+                                ui.separator();
+                                if ui.button("Chèn hàng").clicked() {
+                                    action = Some(Action::InsertRowAt(row));
+                                    ui.close();
+                                }
+                                if ui.button("Xoá hàng").clicked() {
+                                    action = Some(Action::DeleteRowAt(row));
+                                    ui.close();
+                                }
+                                if ui.button("Chèn cột").clicked() {
+                                    action = Some(Action::InsertColumnAt(col));
+                                    ui.close();
+                                }
+                                if ui.button("Xoá cột").clicked() {
+                                    action = Some(Action::DeleteColumnAt(col));
+                                    ui.close();
+                                }
+                            });
                         }
                         if address == active && editor.surface != Some(Surface::Cell) {
                             let list_items: Vec<String> = sheet
@@ -916,7 +971,12 @@ pub fn draw(
                             Stroke::NONE,
                         ),
                     );
-                    egui::Popup::menu(&filter_resp).show(|ui| {
+                    // Only an explicit action (button, `ui.close()`) or a click outside the menu
+                    // closes it -- the default (close on any click) would dismiss the checkbox
+                    // list the moment a checkbox is ticked, before the user can confirm.
+                    egui::Popup::menu(&filter_resp)
+                        .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
+                        .show(|ui| {
                         if ui.button("Sắp xếp A -> Z").clicked() {
                             action = Some(Action::SortColumn {
                                 range: table.range,
@@ -938,6 +998,123 @@ pub fn draw(
                             action = Some(Action::ClearColumnFilter(col));
                             ui.close();
                         }
+                        ui.separator();
+
+                        // Excel's checkbox value list: distinct values in this column's body,
+                        // each individually includable/excludable, plus a "select all" toggle
+                        // and a blank-rows entry. A value containing a comma can't round-trip
+                        // through `data.filterBy`'s comma-joined `values` param, so it is left
+                        // out of the list rather than silently corrupting the filter.
+                        let Some(body) = table.body_range() else {
+                            return;
+                        };
+                        let mut distinct: Vec<String> = Vec::new();
+                        let mut has_blank = false;
+                        let mut seen = std::collections::HashSet::new();
+                        for r in body.top_row()..=body.bottom_row() {
+                            let Ok(a) = CellAddr::new(r, col) else { continue };
+                            let text = vietcell_model::display::plain(view.sheet.cells.get(a).cached_value());
+                            let trimmed = text.trim();
+                            if trimmed.is_empty() {
+                                has_blank = true;
+                            } else if !trimmed.contains(',') && seen.insert(trimmed.to_owned()) {
+                                distinct.push(trimmed.to_owned());
+                                if distinct.len() >= 300 {
+                                    break;
+                                }
+                            }
+                        }
+                        distinct.sort();
+
+                        let existing_values: Option<(&[String], bool)> = view
+                            .sheet
+                            .autofilter
+                            .as_ref()
+                            .filter(|af| col >= af.range.left_column() && col <= af.range.right_column())
+                            .and_then(|af| {
+                                let offset = col - af.range.left_column();
+                                af.filters.iter().find(|f| f.column_offset == offset)
+                            })
+                            .and_then(|cf| match &cf.criteria {
+                                vietcell_model::filter::FilterCriterion::Values { values, blanks } => {
+                                    Some((values.as_slice(), *blanks))
+                                }
+                                _ => None,
+                            });
+
+                        let mem_id = Id::unique(("grid-filter-checked", address));
+                        let mut checked: std::collections::HashSet<String> = ui
+                            .ctx()
+                            .data_mut(|d| d.get_temp::<std::collections::HashSet<String>>(mem_id))
+                            .unwrap_or_else(|| match existing_values {
+                                Some((values, blanks)) => {
+                                    let mut set: std::collections::HashSet<String> =
+                                        values.iter().cloned().collect();
+                                    if blanks {
+                                        set.insert(String::new());
+                                    }
+                                    set
+                                }
+                                None => {
+                                    let mut set: std::collections::HashSet<String> =
+                                        distinct.iter().cloned().collect();
+                                    if has_blank {
+                                        set.insert(String::new());
+                                    }
+                                    set
+                                }
+                            });
+
+                        let total_entries = distinct.len() + usize::from(has_blank);
+                        let mut all_checked = checked.len() >= total_entries;
+                        if ui.checkbox(&mut all_checked, "(Chọn tất cả)").changed() {
+                            checked.clear();
+                            if all_checked {
+                                checked.extend(distinct.iter().cloned());
+                                if has_blank {
+                                    checked.insert(String::new());
+                                }
+                            }
+                        }
+                        egui::ScrollArea::vertical().max_height(160.0 * zoom).show(ui, |ui| {
+                            if has_blank {
+                                let mut on = checked.contains("");
+                                if ui.checkbox(&mut on, "(Trống)").changed() {
+                                    if on {
+                                        checked.insert(String::new());
+                                    } else {
+                                        checked.remove("");
+                                    }
+                                }
+                            }
+                            for v in &distinct {
+                                let mut on = checked.contains(v);
+                                if ui.checkbox(&mut on, v.as_str()).changed() {
+                                    if on {
+                                        checked.insert(v.clone());
+                                    } else {
+                                        checked.remove(v);
+                                    }
+                                }
+                            }
+                        });
+                        ui.ctx().data_mut(|d| d.insert_temp(mem_id, checked.clone()));
+
+                        ui.separator();
+                        ui.horizontal(|ui| {
+                            if ui.button("Đồng ý").clicked() {
+                                let blanks = checked.contains("");
+                                let values: Vec<String> =
+                                    checked.into_iter().filter(|v| !v.is_empty()).collect();
+                                action = Some(Action::FilterByValues { column: col, values, blanks });
+                                ui.ctx().data_mut(|d| d.remove::<std::collections::HashSet<String>>(mem_id));
+                                ui.close();
+                            }
+                            if ui.button("Huỷ").clicked() {
+                                ui.ctx().data_mut(|d| d.remove::<std::collections::HashSet<String>>(mem_id));
+                                ui.close();
+                            }
+                        });
                     });
                 }
             }

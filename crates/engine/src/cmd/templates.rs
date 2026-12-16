@@ -72,17 +72,44 @@ fn create(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         cell.style = header;
         cells.push((address, cell));
     }
+    // A handful of filled example rows -- real Vietnamese student names and plausible values --
+    // so the template opens showing what it is for, not an empty grid of headers the user has
+    // to guess how to fill. The remaining rows of the ten stay blank for the user's own data.
+    const GRADEBOOK_SAMPLE: [(&str, &str, f64, f64); 5] = [
+        ("HS001", "Nguyễn Văn An", 8.5, 7.0),
+        ("HS002", "Trần Thị Bình", 9.0, 8.5),
+        ("HS003", "Lê Hoàng Cường", 6.5, 7.5),
+        ("HS004", "Phạm Thị Dung", 7.5, 9.0),
+        ("HS005", "Hoàng Văn Em", 8.0, 6.5),
+    ];
+    const CLASS_LIST_SAMPLE: [(&str, &str, &str, &str, &str); 5] = [
+        ("HS001", "Nguyễn Văn An", "15/03/2014", "6A1", "0901234501"),
+        ("HS002", "Trần Thị Bình", "22/07/2014", "6A1", "0901234502"),
+        ("HS003", "Lê Hoàng Cường", "08/11/2013", "6A1", "0901234503"),
+        ("HS004", "Phạm Thị Dung", "30/01/2014", "6A1", "0901234504"),
+        ("HS005", "Hoàng Văn Em", "19/05/2014", "6A1", "0901234505"),
+    ];
     for row in 2..=11 {
         for col in 1..=6 {
             let address = match CellAddr::new(row, col) {
                 Ok(a) => a,
                 Err(e) => return Outcome::failed(e.to_string()),
             };
-            let mut cell = Cell::value(if col == 1 {
-                Value::Number(f64::from(row - 1))
-            } else {
-                Value::Blank
-            });
+            let sample_idx = (row - 2) as usize;
+            let value = match (gradebook, col) {
+                (_, 1) => Value::Number(f64::from(row - 1)),
+                (true, 2) => GRADEBOOK_SAMPLE.get(sample_idx).map_or(Value::Blank, |s| Value::text(s.0)),
+                (true, 3) => GRADEBOOK_SAMPLE.get(sample_idx).map_or(Value::Blank, |s| Value::text(s.1)),
+                (true, 4) => GRADEBOOK_SAMPLE.get(sample_idx).map_or(Value::Blank, |s| Value::Number(s.2)),
+                (true, 5) => GRADEBOOK_SAMPLE.get(sample_idx).map_or(Value::Blank, |s| Value::Number(s.3)),
+                (false, 2) => CLASS_LIST_SAMPLE.get(sample_idx).map_or(Value::Blank, |s| Value::text(s.0)),
+                (false, 3) => CLASS_LIST_SAMPLE.get(sample_idx).map_or(Value::Blank, |s| Value::text(s.1)),
+                (false, 4) => CLASS_LIST_SAMPLE.get(sample_idx).map_or(Value::Blank, |s| Value::text(s.2)),
+                (false, 5) => CLASS_LIST_SAMPLE.get(sample_idx).map_or(Value::Blank, |s| Value::text(s.3)),
+                (false, 6) => CLASS_LIST_SAMPLE.get(sample_idx).map_or(Value::Blank, |s| Value::text(s.4)),
+                _ => Value::Blank,
+            };
+            let mut cell = Cell::value(value);
             if col == 2 || (!gradebook && col == 6) {
                 cell.style = text;
             } else if !gradebook && col == 4 {

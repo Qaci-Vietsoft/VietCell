@@ -1223,3 +1223,39 @@ fn classroom_templates_have_real_styles_and_survive_exchange() {
         );
     }
 }
+
+/// A template opens with filled example rows, not just empty headers, so it shows what it is
+/// for at a glance rather than leaving the user to guess the intended content.
+#[test]
+fn classroom_templates_open_with_filled_sample_rows() {
+    for kind in ["gradebook", "classList"] {
+        let mut s = session();
+        assert!(
+            s.execute(
+                "file.fromTemplate",
+                ParamValues::new().with("template", ParamValue::Choice(kind.to_owned()))
+            )
+            .outcome
+            .is_complete()
+        );
+        let doc = s.active_document().unwrap();
+        let b = doc.content().as_any().downcast_ref::<Workbook>().unwrap();
+        let sheet = b.sheets().first().unwrap();
+        assert_eq!(
+            sheet.cells.get("B2".parse().unwrap()).cached_value(),
+            &Value::text("HS001"),
+            "{kind}: first sample row's ID must be filled in, not left blank"
+        );
+        assert_eq!(
+            sheet.cells.get("C2".parse().unwrap()).cached_value(),
+            &Value::text("Nguyễn Văn An"),
+            "{kind}: first sample row's name must be filled in"
+        );
+        // Beyond the sample rows, the template still leaves room for the user's own data.
+        assert_eq!(
+            sheet.cells.get("B10".parse().unwrap()).cached_value(),
+            &Value::Blank,
+            "{kind}: rows past the sample must stay blank for the user to fill in"
+        );
+    }
+}

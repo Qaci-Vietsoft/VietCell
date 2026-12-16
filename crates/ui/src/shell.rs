@@ -10,6 +10,7 @@ use crate::{
 };
 use egui::{Id, Key, RichText};
 use vietcell_core::addr::CellAddr;
+use vietcell_core::value::Value;
 use vietcell_engine::{
     Session,
     cmd::{self, CommandOutcome, ParamValue, ParamValues, State},
@@ -752,6 +753,22 @@ impl Shell {
                         });
                         continue;
                     }
+                    if modifiers.command && !modifiers.shift && key == Key::D {
+                        self.invoke_control("home.fillDown");
+                        continue;
+                    }
+                    if modifiers.command && !modifiers.shift && key == Key::R {
+                        self.invoke_control("home.fillRight");
+                        continue;
+                    }
+                    if modifiers.command && key == Key::Backtick {
+                        self.invoke_control("formulas.showFormulas");
+                        continue;
+                    }
+                    if modifiers.command && modifiers.shift && key == Key::L {
+                        self.invoke_control("data.filter");
+                        continue;
+                    }
                     if key == Key::Space && !modifiers.any() {
                         let active_cb = self.session.active_document().and_then(|doc| {
                             doc.content()
@@ -799,6 +816,7 @@ impl Shell {
                             modifiers.command,
                             self.grid.visible_rows,
                             sheet.cells.used_range(),
+                            &|addr| !matches!(sheet.cells.get(addr).cached_value(), Value::Blank),
                         )
                     {
                         let next = grid::selection::visible_destination(sheet, cell, next);

@@ -123,10 +123,8 @@ fn formula_bar_function_button_inserts_a_calculated_formula() {
 fn formula_bar_has_a_visible_ai_assistant_button_that_opens_the_connect_dialog() {
     let mut h = harness();
     let cat = vietcell_i18n::Catalogue::vietnamese().unwrap();
-    h.get_by_label(cat.translate(
-        "AI formula assistant: type = followed by what you want, then press Tab. Click here to connect it.",
-    ))
-    .click();
+    h.get_by_label(cat.translate("Create a formula with AI: click to connect the assistant first"))
+        .click();
     h.run();
     assert!(
         h.query_by_label(cat.translate("Connect the AI assistant"))

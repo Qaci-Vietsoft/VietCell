@@ -576,11 +576,26 @@ pub fn draw(
                         ));
                     }
                     if address == active && editor.surface == Some(Surface::Cell) {
-                        let response = ui.put(
-                            rect.shrink(2.0),
-                            egui::TextEdit::singleline(&mut editor.draft)
-                                .id(Id::unique(editor::CELL_ID)),
-                        );
+                        // The same function-name completion as the formula bar, so typing
+                        // straight into a cell offers it too.
+                        let field = rect.shrink(2.0);
+                        let completion = ui
+                            .scope_builder(egui::UiBuilder::new().max_rect(field), |ui| {
+                                egui::CompletionPopup::new(Id::unique(editor::CELL_ID))
+                                    .word_boundary(|c| !crate::formula_complete::is_name_char(c))
+                                    .align(egui::RectAlign::BOTTOM_START)
+                                    .max_height(260.0)
+                                    .show(
+                                        ui,
+                                        egui::TextEdit::singleline(&mut editor.draft)
+                                            .desired_width(field.width())
+                                            .min_size(field.size()),
+                                        crate::formula_complete::suggestions,
+                                    )
+                            })
+                            .inner;
+                        let accepted_suggestion = completion.accepted.is_some();
+                        let response = completion.text_edit.response.response.clone();
                         response.widget_info(|| {
                             egui::WidgetInfo::text_edit(
                                 true,
@@ -621,7 +636,7 @@ pub fn draw(
                             }
                             editor.request_focus = false;
                         }
-                        if response.changed() {
+                        if response.changed() || accepted_suggestion {
                             editor.dirty = true;
                             editor.point_ref_span = None;
                         }

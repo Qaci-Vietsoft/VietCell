@@ -24,6 +24,9 @@ pub struct ConnectPanel {
     /// Set the moment "open key page" is clicked, so the key field claims focus on the very next
     /// frame -- the user's next keystroke back in VietCell can be Ctrl+V with no extra click.
     focus_key_field: bool,
+    /// A connect request held for one frame, so "checking" is drawn before the validating
+    /// request (which waits on the network) holds the interface. `true` once it has been drawn.
+    checking: Option<(&'static str, String, bool)>,
 }
 
 impl ConnectPanel {
@@ -44,11 +47,33 @@ impl ConnectPanel {
         }
     }
 
-    /// Draw the panel. Returns the `(provider, api_key)` to connect with the moment the user
-    /// clicks Connect with a non-empty key -- the caller is expected to run `assist.connect`
-    /// with those values and report the outcome back through [`ConnectPanel::set_result`].
+    /// Whether the last attempt connected successfully.
+    pub fn connected(&self) -> bool {
+        matches!(self.status, Some(Ok(())))
+    }
+
+    /// The provider picked in the panel.
+    pub fn provider(&self) -> ProviderKind {
+        self.provider
+    }
+
+    /// Draw the panel. Returns the `(provider, api_key)` to connect with one frame after the
+    /// user clicks Connect with a non-empty key (the frame in between shows "checking") -- the
+    /// caller is expected to run `assist.connect` with those values and report the outcome back
+    /// through [`ConnectPanel::set_result`].
     pub fn show(&mut self, ui: &mut egui::Ui, cat: &Catalogue) -> Option<(&'static str, String)> {
         let mut requested = None;
+        if let Some((_, _, shown)) = self.checking.as_mut() {
+            if *shown {
+                requested = self
+                    .checking
+                    .take()
+                    .map(|(provider, key, _)| (provider, key));
+            } else {
+                *shown = true;
+                ui.ctx().request_repaint();
+            }
+        }
         ui.heading(t!(cat, "Connect the AI assistant"));
         ui.label(t!(cat, "Choose a provider and paste an API key for it. Nothing is sent until the key is validated."));
         ui.horizontal(|ui| {
@@ -84,8 +109,23 @@ impl ConnectPanel {
         }
         // Pressing Enter in the field submits too -- the same expectation every password/login
         // field sets, and one keystroke faster than reaching for the mouse right after pasting.
-        let submitted = ui.button(t!(cat, "Connect")).clicked()
-            || (key_response.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)));
+        let checking = self.checking.is_some();
+        let mut submitted = false;
+        ui.horizontal(|ui| {
+            submitted = ui
+                .add_enabled(!checking, egui::Button::new(t!(cat, "Connect")))
+                .clicked();
+            if checking {
+                // A static label, not a spinner: the validating request holds the interface on
+                // the next frame, so an animation would never get to move.
+                ui.label(
+                    egui::RichText::new(t!(cat, "Checking the API key…"))
+                        .color(crate::theme::MUTED_TEXT),
+                );
+            }
+        });
+        submitted |=
+            !checking && key_response.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
         if submitted {
             let key = self.key_input.trim().to_owned();
             if key.is_empty() {
@@ -93,7 +133,9 @@ impl ConnectPanel {
                     t!(cat, "Paste an API key before connecting.").to_owned()
                 ));
             } else {
-                requested = Some((Self::provider_param(self.provider), key));
+                self.status = None;
+                self.checking = Some((Self::provider_param(self.provider), key, false));
+                ui.ctx().request_repaint();
             }
         }
         match &self.status {

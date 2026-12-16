@@ -15,13 +15,24 @@ use std::sync::{Arc, Mutex};
 use vietcell_assist::Consent;
 use vietcell_engine::Session;
 
+/// The connected provider, if the assistant is enabled and a credential is stored -- the same
+/// two conditions `vietcell_assist::may_request` gates every request on, read from the same
+/// files the real hooks use.
+pub fn configured() -> Option<vietcell_assist::ProviderKind> {
+    let config = vietcell_assist::Config::fallback_path()
+        .map(|path| vietcell_assist::Config::load_from(&path))?;
+    let credential = vietcell_assist::credential::fallback_path()
+        .and_then(|path| vietcell_assist::credential::read(&path).ok().flatten());
+    vietcell_assist::may_request(&config, credential.as_deref()).then(|| config.provider())
+}
+
 /// Build the real assistant hooks from whatever is on disk (off, if nothing has been configured
 /// yet), install both on `session`, and hand back the consent state `Shell` needs too, to show
 /// the disclosure before a draft request ever reaches its hook.
 ///
-/// Called once, from `Shell::new`, before the shell is ever shown -- `Shell::from_session` (the
-/// path every test uses) is left alone so a test can install its own fixture hook instead, or
-/// none at all.
+/// Called by `Shell::new` and `Shell::from_session_with_assistant`, before the shell is ever
+/// shown -- `Shell::from_session` (the path every test uses) is left alone so a test can install
+/// its own fixture hook instead, or none at all.
 pub fn wire_real_hook(session: Session) -> (Session, Arc<Mutex<Consent>>) {
     let config_path = vietcell_assist::Config::fallback_path();
     let credential_path = vietcell_assist::credential::fallback_path();

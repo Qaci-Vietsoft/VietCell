@@ -14,7 +14,7 @@
 //! out-of-band highlight, which this slice does not add. Left as a follow-up; stated here and
 //! in `tasks.md` rather than silently dropped.
 
-use egui::{Color32, RichText};
+use egui::RichText;
 use vietcell_core::addr::CellAddr;
 use vietcell_i18n::{Catalogue, t};
 
@@ -47,7 +47,7 @@ pub fn show_draft(ctx: &egui::Context, popup: &DraftPopup, cat: &Catalogue) -> O
         ui.heading(t!(cat, "Drafted formula"));
         ui.label(
             RichText::new(t!(cat, "Unverified model output; review before accepting"))
-                .color(Color32::from_rgb(138, 75, 8)),
+                .color(crate::theme::WARNING),
         );
         ui.add(
             egui::Label::new(RichText::new(&popup.formula).monospace().strong())

@@ -116,3 +116,21 @@ fn formula_bar_function_button_inserts_a_calculated_formula() {
     h.run();
     assert_eq!(value_at(h.state(), "A1"), Value::Number(4.0));
 }
+
+/// The AI formula assistant has its own visible affordance on the formula bar (not just the
+/// File-tab command), so it is discoverable without already knowing the Tab-trigger exists.
+#[test]
+fn formula_bar_has_a_visible_ai_assistant_button_that_opens_the_connect_dialog() {
+    let mut h = harness();
+    let cat = vietcell_i18n::Catalogue::vietnamese().unwrap();
+    h.get_by_label(cat.translate(
+        "AI formula assistant: type = followed by what you want, then press Tab. Click here to connect it.",
+    ))
+    .click();
+    h.run();
+    assert!(
+        h.query_by_label(cat.translate("Connect the AI assistant"))
+            .is_some(),
+        "clicking the formula bar's AI button must open the connect dialog"
+    );
+}

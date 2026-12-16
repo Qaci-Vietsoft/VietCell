@@ -4,6 +4,101 @@ use vietcell_core::addr::{CellAddr, RangeAddr};
 use vietcell_i18n::t;
 use vietcell_model::sheet::Sheet;
 
+/// How a row insert/delete changes one range-holding object's span -- the same rule Excel
+/// applies to a table, a conditional formatting rule, a chart's source range, and so on: an
+/// edit strictly above the range shifts it; an edit that lands inside the range grows or shrinks
+/// it; an edit strictly below leaves it alone.
+///
+/// `at`/`count` describe the inserted block: rows `at..at+count` (1-indexed, `count` rows) are
+/// new. Returns the adjusted range, or the same range unchanged if the insert does not touch it.
+pub(super) fn shift_range_for_row_insert(range: RangeAddr, at: u32, count: u32) -> RangeAddr {
+    let (top, bottom) = (range.top_row(), range.bottom_row());
+    let (new_top, new_bottom) = if at <= top {
+        (top.saturating_add(count), bottom.saturating_add(count))
+    } else if at <= bottom {
+        // The insert point is inside the range (including its own last row, since inserting
+        // "above row N" through a block that ends at N is still inside it): the range grows to
+        // cover the new rows, same as a table or a CF rule growing when a row is inserted
+        // through its middle in Excel.
+        (top, bottom.saturating_add(count))
+    } else {
+        (top, bottom)
+    };
+    let (Ok(first), Ok(second)) = (
+        CellAddr::new(new_top, range.left_column()),
+        CellAddr::new(new_bottom, range.right_column()),
+    ) else {
+        return range;
+    };
+    RangeAddr::new(first, second)
+}
+
+/// The row-delete counterpart of [`shift_range_for_row_insert`]. Rows `at..at+count` (1-indexed)
+/// are being removed. `None` means the whole range was inside the deleted block and no longer
+/// has anything left to cover; the caller decides what that means for its object (dropping it,
+/// or leaving it as a reported conflict).
+pub(super) fn shift_range_for_row_delete(range: RangeAddr, at: u32, count: u32) -> Option<RangeAddr> {
+    let del_end = at.saturating_add(count).saturating_sub(1);
+    let (top, bottom) = (range.top_row(), range.bottom_row());
+    let new_top = if top < at {
+        top
+    } else if top > del_end {
+        top.saturating_sub(count)
+    } else {
+        at
+    };
+    let new_bottom = if bottom < at {
+        bottom
+    } else if bottom > del_end {
+        bottom.saturating_sub(count)
+    } else {
+        at.saturating_sub(1)
+    };
+    if new_top > new_bottom || new_bottom == 0 {
+        return None;
+    }
+    let (Ok(first), Ok(second)) = (
+        CellAddr::new(new_top, range.left_column()),
+        CellAddr::new(new_bottom, range.right_column()),
+    ) else {
+        return None;
+    };
+    Some(RangeAddr::new(first, second))
+}
+
+/// Grow or shift every table's range and every conditional-formatting rule's ranges for a row
+/// insert, the structural-edit coverage a table and a CF rule need exactly like a formula
+/// reference does.
+pub(super) fn adjust_structural_ranges_for_row_insert(sheet: &mut Sheet, at: u32, count: u32) {
+    for table in &mut sheet.tables {
+        table.range = shift_range_for_row_insert(table.range, at, count);
+    }
+    for rule in sheet.cf_rules.iter_mut() {
+        for r in &mut rule.ranges {
+            *r = shift_range_for_row_insert(*r, at, count);
+        }
+    }
+}
+
+/// The row-delete counterpart of [`adjust_structural_ranges_for_row_insert`]. A table or CF rule
+/// entirely inside the deleted rows is left with its range unchanged -- the caller (`row_delete`)
+/// still has to decide whether that is itself worth reporting; this function only computes the
+/// geometry, not the policy.
+pub(super) fn adjust_structural_ranges_for_row_delete(sheet: &mut Sheet, at: u32, count: u32) {
+    for table in &mut sheet.tables {
+        if let Some(shifted) = shift_range_for_row_delete(table.range, at, count) {
+            table.range = shifted;
+        }
+    }
+    for rule in sheet.cf_rules.iter_mut() {
+        for r in &mut rule.ranges {
+            if let Some(shifted) = shift_range_for_row_delete(*r, at, count) {
+                *r = shifted;
+            }
+        }
+    }
+}
+
 pub(super) fn intersects_array(sheet: &Sheet, block: RangeAddr) -> bool {
     sheet.spill_ranges.values().any(|array| {
         array.left_column() <= block.right_column()

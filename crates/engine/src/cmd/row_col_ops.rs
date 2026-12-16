@@ -164,6 +164,10 @@ fn row_insert(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     // Shift axis metadata.
     sheet.lines.rows.shift_insert(start_row, count);
 
+    // Grow or shift every table's range and every CF rule's ranges, the same structural-edit
+    // coverage a formula reference already gets below.
+    super::row_tools::adjust_structural_ranges_for_row_insert(sheet, start_row, count);
+
     // Build row permutation for annotations: every row >= start_row moves up by count.
     let affected: Vec<u32> = sheet
         .notes
@@ -256,6 +260,9 @@ fn row_delete(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
 
     // Shift axis metadata.
     sheet.lines.rows.shift_delete(start_row, count);
+
+    // Shift or shrink every table's range and every CF rule's ranges for the same deleted block.
+    super::row_tools::adjust_structural_ranges_for_row_delete(sheet, start_row, count);
 
     // Build annotation permutation: entries in deleted range are dropped,
     // entries > end_row shift down by count.

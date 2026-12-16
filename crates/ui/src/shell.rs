@@ -1132,6 +1132,79 @@ impl Shell {
                             self.sync_editor();
                         }
                     }
+                    Some(grid::Action::FilterByValues { column, values, blanks }) => {
+                        let Ok(key_addr) = CellAddr::new(1, column) else {
+                            return;
+                        };
+                        let letter: String = key_addr
+                            .to_string()
+                            .chars()
+                            .take_while(|c| c.is_ascii_alphabetic())
+                            .collect();
+                        if self.commit() {
+                            self.execute(
+                                "data.filterBy",
+                                ParamValues::new()
+                                    .with("column", ParamValue::Text(letter))
+                                    .with("values", ParamValue::Text(values.join(",")))
+                                    .with("blanks", ParamValue::Logical(blanks)),
+                            );
+                            self.sync_editor();
+                        }
+                    }
+                    Some(grid::Action::RunSimple(command)) => self.invoke_control(command),
+                    Some(grid::Action::InsertRowAt(row)) => {
+                        if self.commit() {
+                            self.execute(
+                                "row.insert",
+                                ParamValues::new().with("at", ParamValue::Text(row.to_string())),
+                            );
+                            self.sync_editor();
+                        }
+                    }
+                    Some(grid::Action::DeleteRowAt(row)) => {
+                        if self.commit() {
+                            self.execute(
+                                "row.delete",
+                                ParamValues::new().with("at", ParamValue::Text(row.to_string())),
+                            );
+                            self.sync_editor();
+                        }
+                    }
+                    Some(grid::Action::InsertColumnAt(column)) => {
+                        let Ok(key_addr) = CellAddr::new(1, column) else {
+                            return;
+                        };
+                        let letter: String = key_addr
+                            .to_string()
+                            .chars()
+                            .take_while(|c| c.is_ascii_alphabetic())
+                            .collect();
+                        if self.commit() {
+                            self.execute(
+                                "column.insert",
+                                ParamValues::new().with("at", ParamValue::Text(letter)),
+                            );
+                            self.sync_editor();
+                        }
+                    }
+                    Some(grid::Action::DeleteColumnAt(column)) => {
+                        let Ok(key_addr) = CellAddr::new(1, column) else {
+                            return;
+                        };
+                        let letter: String = key_addr
+                            .to_string()
+                            .chars()
+                            .take_while(|c| c.is_ascii_alphabetic())
+                            .collect();
+                        if self.commit() {
+                            self.execute(
+                                "column.delete",
+                                ParamValues::new().with("at", ParamValue::Text(letter)),
+                            );
+                            self.sync_editor();
+                        }
+                    }
                     Some(grid::Action::Edit(cell)) => {
                         self.select(cell);
                         self.editor.surface = Some(Surface::Cell);

@@ -613,3 +613,134 @@ fn scenario_sparkline_clear_on_empty_cell_is_noop() {
         "no-op clear must not warn or error"
     );
 }
+
+/// Scenario: a chart's value axis can be fixed manually instead of always auto-scaling
+#[test]
+fn scenario_manual_axis_bounds_are_stored_and_clearable() {
+    let mut s = session();
+    seed_sales_table(&mut s);
+    run_ok(
+        &mut s,
+        "chart.insert",
+        ParamValues::new()
+            .with("range", ParamValue::Text("B2:B4".into()))
+            .with("type", ParamValue::Text("column".into())),
+    );
+
+    run_ok(
+        &mut s,
+        "chart.update",
+        ParamValues::new()
+            .with("id", ParamValue::Text("chart1".into()))
+            .with("axisMin", ParamValue::Text("0".into()))
+            .with("axisMax", ParamValue::Text("500".into())),
+    );
+    let book: &Workbook = match s.active_document().unwrap().content().as_any().downcast_ref() {
+        Some(b) => b,
+        None => unreachable!("active document must be Workbook"),
+    };
+    let charts = vietcell_engine::cmd::charts::charts_for_sheet(book, &first_sheet(&s).name().to_owned());
+    let chart = charts.iter().find(|c| c.id == "chart1").expect("chart1 must exist");
+    assert_eq!(chart.axis_min.as_deref(), Some("0"));
+    assert_eq!(chart.axis_max.as_deref(), Some("500"));
+
+    run_ok(
+        &mut s,
+        "chart.update",
+        ParamValues::new()
+            .with("id", ParamValue::Text("chart1".into()))
+            .with("axisMin", ParamValue::Text("".into())),
+    );
+    let book: &Workbook = match s.active_document().unwrap().content().as_any().downcast_ref() {
+        Some(b) => b,
+        None => unreachable!("active document must be Workbook"),
+    };
+    let charts = vietcell_engine::cmd::charts::charts_for_sheet(book, &first_sheet(&s).name().to_owned());
+    let chart = charts.iter().find(|c| c.id == "chart1").expect("chart1 must exist");
+    assert_eq!(chart.axis_min, None, "an empty axisMin clears the manual minimum");
+    assert_eq!(chart.axis_max.as_deref(), Some("500"), "axisMax is untouched");
+}
+
+/// Scenario: a non-numeric axis or error-bar value is refused in Vietnamese
+#[test]
+fn scenario_non_numeric_axis_value_is_rejected() {
+    let mut s = session();
+    seed_sales_table(&mut s);
+    run_ok(
+        &mut s,
+        "chart.insert",
+        ParamValues::new()
+            .with("range", ParamValue::Text("B2:B4".into()))
+            .with("type", ParamValue::Text("column".into())),
+    );
+    let before = snapshot(&s);
+
+    let out = s.execute(
+        "chart.update",
+        ParamValues::new()
+            .with("id", ParamValue::Text("chart1".into()))
+            .with("axisMax", ParamValue::Text("abc".into())),
+    );
+    assert!(!out.outcome.is_complete());
+    let formatted = out.format(&vi_catalogue());
+    assert!(
+        formatted.text.contains("phải là một số"),
+        "unexpected error text: {}",
+        formatted.text
+    );
+    let current = match s.active_document() {
+        Some(doc) => doc.content(),
+        None => unreachable!("active document must exist"),
+    };
+    assert!(before.same_content(current));
+}
+
+/// Scenario: a minimum at or above the maximum is rejected
+#[test]
+fn scenario_axis_min_not_below_max_is_rejected() {
+    let mut s = session();
+    seed_sales_table(&mut s);
+    run_ok(
+        &mut s,
+        "chart.insert",
+        ParamValues::new()
+            .with("range", ParamValue::Text("B2:B4".into()))
+            .with("type", ParamValue::Text("column".into())),
+    );
+    let out = s.execute(
+        "chart.update",
+        ParamValues::new()
+            .with("id", ParamValue::Text("chart1".into()))
+            .with("axisMin", ParamValue::Text("100".into()))
+            .with("axisMax", ParamValue::Text("50".into())),
+    );
+    assert!(!out.outcome.is_complete());
+}
+
+/// Scenario: a fixed error-bar value is stored and can be cleared
+#[test]
+fn scenario_error_bar_is_stored_and_clearable() {
+    let mut s = session();
+    seed_sales_table(&mut s);
+    run_ok(
+        &mut s,
+        "chart.insert",
+        ParamValues::new()
+            .with("range", ParamValue::Text("B2:B4".into()))
+            .with("type", ParamValue::Text("column".into())),
+    );
+    run_ok(
+        &mut s,
+        "chart.update",
+        ParamValues::new()
+            .with("id", ParamValue::Text("chart1".into()))
+            .with("errorBar", ParamValue::Text("12.5".into())),
+    );
+    let book: &Workbook = match s.active_document().unwrap().content().as_any().downcast_ref() {
+        Some(b) => b,
+        None => unreachable!("active document must be Workbook"),
+    };
+    let charts = vietcell_engine::cmd::charts::charts_for_sheet(book, &first_sheet(&s).name().to_owned());
+    let chart = charts.iter().find(|c| c.id == "chart1").expect("chart1 must exist");
+    assert_eq!(chart.error_bar.as_deref(), Some("12.5"));
+}

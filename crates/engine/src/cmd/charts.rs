@@ -29,6 +29,17 @@ pub struct ChartDef {
     pub series_count: usize,
     #[serde(default)]
     pub revision: u64,
+    /// The value axis's manual minimum, as text (`Value` has no `Eq`, and this type derives
+    /// one). `None` keeps the automatic 0-to-data-max scale.
+    #[serde(default)]
+    pub axis_min: Option<String>,
+    /// The value axis's manual maximum, same representation as `axis_min`.
+    #[serde(default)]
+    pub axis_max: Option<String>,
+    /// A fixed error-bar magnitude applied to every point, in the chart's own units. `None`
+    /// draws no error bars.
+    #[serde(default)]
+    pub error_bar: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -258,6 +269,9 @@ fn chart_insert(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         pivot_id,
         series_count: effective_series,
         revision: 1,
+        axis_min: None,
+        axis_max: None,
+        error_bar: None,
     });
     if let Err(outcome) = store_json_name(book, CHARTS_NAME, &charts) {
         return outcome;
@@ -281,6 +295,28 @@ fn chart_update(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let title = p.text("title").map(|v| v.value().to_owned()).unwrap_or_default();
     let anchor = p.text("anchor").map(|v| v.value().trim().to_owned()).unwrap_or_default();
     let title_supplied = !p.defaults().iter().any(|d| d.name == "title");
+    let supplied = |name: &str| !p.defaults().iter().any(|d| d.name == name);
+    let axis_min_raw = p.text("axisMin").map(|v| v.value().trim().to_owned()).unwrap_or_default();
+    let axis_max_raw = p.text("axisMax").map(|v| v.value().trim().to_owned()).unwrap_or_default();
+    let error_bar_raw = p.text("errorBar").map(|v| v.value().trim().to_owned()).unwrap_or_default();
+    for (name, raw) in [
+        ("axisMin", &axis_min_raw),
+        ("axisMax", &axis_max_raw),
+        ("errorBar", &error_bar_raw),
+    ] {
+        if !raw.is_empty() && raw.parse::<f64>().is_err() {
+            return Outcome::failed_with(
+                t!("{param} must be a number, or blank"),
+                [("param", name.to_owned())],
+            );
+        }
+    }
+    if !axis_min_raw.is_empty()
+        && !axis_max_raw.is_empty()
+        && axis_min_raw.parse::<f64>().unwrap_or(0.0) >= axis_max_raw.parse::<f64>().unwrap_or(0.0)
+    {
+        return Outcome::failed("Giá trị trục nhỏ nhất phải nhỏ hơn giá trị trục lớn nhất");
+    }
 
     let Some(selection) = w.selection().cloned() else {
         return Outcome::failed(t!("No workbook is open"));
@@ -335,6 +371,15 @@ fn chart_update(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     }
     if !anchor.is_empty() {
         updated.anchor = anchor;
+    }
+    if supplied("axisMin") {
+        updated.axis_min = (!axis_min_raw.is_empty()).then_some(axis_min_raw);
+    }
+    if supplied("axisMax") {
+        updated.axis_max = (!axis_max_raw.is_empty()).then_some(axis_max_raw);
+    }
+    if supplied("errorBar") {
+        updated.error_bar = (!error_bar_raw.is_empty()).then_some(error_bar_raw);
     }
     let _ = selection;
     updated.revision = updated.revision.saturating_add(1);
@@ -491,6 +536,24 @@ const CHART_UPDATE_PARAMS: &[ParamSpec] = &[
     ParamSpec::optional("type", ParamKind::Text, t!("Chart type"), ""),
     ParamSpec::optional("title", ParamKind::Text, t!("Chart title"), ""),
     ParamSpec::optional("anchor", ParamKind::Text, t!("Anchor cell"), ""),
+    ParamSpec::optional(
+        "axisMin",
+        ParamKind::Text,
+        t!("Manual axis minimum (blank for automatic)"),
+        "",
+    ),
+    ParamSpec::optional(
+        "axisMax",
+        ParamKind::Text,
+        t!("Manual axis maximum (blank for automatic)"),
+        "",
+    ),
+    ParamSpec::optional(
+        "errorBar",
+        ParamKind::Text,
+        t!("Fixed error bar value (blank for none)"),
+        "",
+    ),
 ];
 
 const CHART_ID_PARAMS: &[ParamSpec] = &[ParamSpec::required("id", ParamKind::Text, t!("Chart ID"))];

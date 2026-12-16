@@ -98,6 +98,19 @@ pub enum Action {
     },
     /// A table header's filter arrow cleared the filter on one column.
     ClearColumnFilter(u32),
+    /// A table header's filter arrow applied a value-list filter (Excel's checkbox list) to one
+    /// column: keep rows whose text is in `values`, plus blank rows if `blanks` is set.
+    FilterByValues {
+        column: u32,
+        values: Vec<String>,
+        blanks: bool,
+    },
+    /// A cell's right-click context menu chose a command that takes no parameters.
+    RunSimple(&'static str),
+    InsertRowAt(u32),
+    DeleteRowAt(u32),
+    InsertColumnAt(u32),
+    DeleteColumnAt(u32),
     Edit(CellAddr),
     Commit,
     Cancel,
@@ -697,6 +710,48 @@ pub fn draw(
                                     Action::Select(address)
                                 });
                             }
+                            // Right-click context menu, Excel's cell menu: it right-clicks the
+                            // cell under the pointer regardless of the current selection, so a
+                            // right-click first selects that cell, same as Excel.
+                            if response.secondary_clicked() {
+                                action = Some(Action::Select(address));
+                            }
+                            egui::Popup::context_menu(&response).show(|ui| {
+                                if ui.button("Cắt").clicked() {
+                                    action = Some(Action::RunSimple("edit.cut"));
+                                    ui.close();
+                                }
+                                if ui.button("Sao chép").clicked() {
+                                    action = Some(Action::RunSimple("edit.copy"));
+                                    ui.close();
+                                }
+                                if ui.button("Dán").clicked() {
+                                    action = Some(Action::RunSimple("edit.paste"));
+                                    ui.close();
+                                }
+                                ui.separator();
+                                if ui.button("Xoá nội dung").clicked() {
+                                    action = Some(Action::RunSimple("home.clear"));
+                                    ui.close();
+                                }
+                                ui.separator();
+                                if ui.button("Chèn hàng").clicked() {
+                                    action = Some(Action::InsertRowAt(row));
+                                    ui.close();
+                                }
+                                if ui.button("Xoá hàng").clicked() {
+                                    action = Some(Action::DeleteRowAt(row));
+                                    ui.close();
+                                }
+                                if ui.button("Chèn cột").clicked() {
+                                    action = Some(Action::InsertColumnAt(col));
+                                    ui.close();
+                                }
+                                if ui.button("Xoá cột").clicked() {
+                                    action = Some(Action::DeleteColumnAt(col));
+                                    ui.close();
+                                }
+                            });
                         }
                         if address == active && editor.surface != Some(Surface::Cell) {
                             let list_items: Vec<String> = sheet
@@ -916,7 +971,12 @@ pub fn draw(
                             Stroke::NONE,
                         ),
                     );
-                    egui::Popup::menu(&filter_resp).show(|ui| {
+                    // Only an explicit action (button, `ui.close()`) or a click outside the menu
+                    // closes it -- the default (close on any click) would dismiss the checkbox
+                    // list the moment a checkbox is ticked, before the user can confirm.
+                    egui::Popup::menu(&filter_resp)
+                        .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
+                        .show(|ui| {
                         if ui.button("Sắp xếp A -> Z").clicked() {
                             action = Some(Action::SortColumn {
                                 range: table.range,
@@ -938,6 +998,123 @@ pub fn draw(
                             action = Some(Action::ClearColumnFilter(col));
                             ui.close();
                         }
+                        ui.separator();
+
+                        // Excel's checkbox value list: distinct values in this column's body,
+                        // each individually includable/excludable, plus a "select all" toggle
+                        // and a blank-rows entry. A value containing a comma can't round-trip
+                        // through `data.filterBy`'s comma-joined `values` param, so it is left
+                        // out of the list rather than silently corrupting the filter.
+                        let Some(body) = table.body_range() else {
+                            return;
+                        };
+                        let mut distinct: Vec<String> = Vec::new();
+                        let mut has_blank = false;
+                        let mut seen = std::collections::HashSet::new();
+                        for r in body.top_row()..=body.bottom_row() {
+                            let Ok(a) = CellAddr::new(r, col) else { continue };
+                            let text = vietcell_model::display::plain(view.sheet.cells.get(a).cached_value());
+                            let trimmed = text.trim();
+                            if trimmed.is_empty() {
+                                has_blank = true;
+                            } else if !trimmed.contains(',') && seen.insert(trimmed.to_owned()) {
+                                distinct.push(trimmed.to_owned());
+                                if distinct.len() >= 300 {
+                                    break;
+                                }
+                            }
+                        }
+                        distinct.sort();
+
+                        let existing_values: Option<(&[String], bool)> = view
+                            .sheet
+                            .autofilter
+                            .as_ref()
+                            .filter(|af| col >= af.range.left_column() && col <= af.range.right_column())
+                            .and_then(|af| {
+                                let offset = col - af.range.left_column();
+                                af.filters.iter().find(|f| f.column_offset == offset)
+                            })
+                            .and_then(|cf| match &cf.criteria {
+                                vietcell_model::filter::FilterCriterion::Values { values, blanks } => {
+                                    Some((values.as_slice(), *blanks))
+                                }
+                                _ => None,
+                            });
+
+                        let mem_id = Id::unique(("grid-filter-checked", address));
+                        let mut checked: std::collections::HashSet<String> = ui
+                            .ctx()
+                            .data_mut(|d| d.get_temp::<std::collections::HashSet<String>>(mem_id))
+                            .unwrap_or_else(|| match existing_values {
+                                Some((values, blanks)) => {
+                                    let mut set: std::collections::HashSet<String> =
+                                        values.iter().cloned().collect();
+                                    if blanks {
+                                        set.insert(String::new());
+                                    }
+                                    set
+                                }
+                                None => {
+                                    let mut set: std::collections::HashSet<String> =
+                                        distinct.iter().cloned().collect();
+                                    if has_blank {
+                                        set.insert(String::new());
+                                    }
+                                    set
+                                }
+                            });
+
+                        let total_entries = distinct.len() + usize::from(has_blank);
+                        let mut all_checked = checked.len() >= total_entries;
+                        if ui.checkbox(&mut all_checked, "(Chọn tất cả)").changed() {
+                            checked.clear();
+                            if all_checked {
+                                checked.extend(distinct.iter().cloned());
+                                if has_blank {
+                                    checked.insert(String::new());
+                                }
+                            }
+                        }
+                        egui::ScrollArea::vertical().max_height(160.0 * zoom).show(ui, |ui| {
+                            if has_blank {
+                                let mut on = checked.contains("");
+                                if ui.checkbox(&mut on, "(Trống)").changed() {
+                                    if on {
+                                        checked.insert(String::new());
+                                    } else {
+                                        checked.remove("");
+                                    }
+                                }
+                            }
+                            for v in &distinct {
+                                let mut on = checked.contains(v);
+                                if ui.checkbox(&mut on, v.as_str()).changed() {
+                                    if on {
+                                        checked.insert(v.clone());
+                                    } else {
+                                        checked.remove(v);
+                                    }
+                                }
+                            }
+                        });
+                        ui.ctx().data_mut(|d| d.insert_temp(mem_id, checked.clone()));
+
+                        ui.separator();
+                        ui.horizontal(|ui| {
+                            if ui.button("Đồng ý").clicked() {
+                                let blanks = checked.contains("");
+                                let values: Vec<String> =
+                                    checked.into_iter().filter(|v| !v.is_empty()).collect();
+                                action = Some(Action::FilterByValues { column: col, values, blanks });
+                                ui.ctx().data_mut(|d| d.remove::<std::collections::HashSet<String>>(mem_id));
+                                ui.close();
+                            }
+                            if ui.button("Huỷ").clicked() {
+                                ui.ctx().data_mut(|d| d.remove::<std::collections::HashSet<String>>(mem_id));
+                                ui.close();
+                            }
+                        });
                     });
                 }
             }
@@ -1563,6 +1740,28 @@ fn draw_sparklines(
     }
 }
 
+/// One error bar: a vertical line from `top_y` to `bottom_y` through `center`, capped at each
+/// end, the same shape Excel draws for a fixed-value error bar.
+fn draw_error_whisker(
+    painter: &egui::Painter,
+    center: egui::Pos2,
+    top_y: f32,
+    bottom_y: f32,
+    zoom: f32,
+) {
+    let stroke = Stroke::new(1.0, theme::TEXT);
+    painter.line_segment([pos2(center.x, top_y), pos2(center.x, bottom_y)], stroke);
+    let cap = 3.0 * zoom;
+    painter.line_segment(
+        [pos2(center.x - cap, top_y), pos2(center.x + cap, top_y)],
+        stroke,
+    );
+    painter.line_segment(
+        [pos2(center.x - cap, bottom_y), pos2(center.x + cap, bottom_y)],
+        stroke,
+    );
+}
+
 fn draw_charts(
     ui: &egui::Ui,
     view: &View<'_>,
@@ -1610,7 +1809,6 @@ fn draw_charts(
             FontId::proportional((12.0 * zoom).clamp(9.0, 20.0)),
             theme::TEXT,
         );
-        let plot = rect.shrink2(vec2(18.0 * zoom, 26.0 * zoom)).translate(vec2(0.0, 6.0 * zoom));
         let mut vals = Vec::new();
         for r in range.top_row()..=range.bottom_row() {
             for c in range.left_column()..=range.right_column() {
@@ -1624,7 +1822,58 @@ fn draw_charts(
         if vals.is_empty() {
             continue;
         }
-        let max_v = vals.iter().copied().fold(0.0_f64, f64::max).max(1e-9);
+        let has_value_axis = !matches!(chart.chart_type.as_str(), "pie" | "doughnut");
+        // The horizontal inset makes room for axis value labels; pie and doughnut charts draw no
+        // such labels, so giving them the same inset would just leave an empty left gutter.
+        let x_inset = if has_value_axis { 10.0 * zoom } else { 0.0 };
+        let plot = rect
+            .shrink2(vec2(18.0 * zoom, 26.0 * zoom))
+            .translate(vec2(x_inset, 6.0 * zoom));
+        let auto_min = vals.iter().copied().fold(0.0_f64, f64::min);
+        let auto_max = vals.iter().copied().fold(0.0_f64, f64::max);
+        let min_v = chart
+            .axis_min
+            .as_deref()
+            .and_then(|s| s.parse::<f64>().ok())
+            .unwrap_or(auto_min);
+        let max_v = chart
+            .axis_max
+            .as_deref()
+            .and_then(|s| s.parse::<f64>().ok())
+            .unwrap_or(auto_max)
+            .max(min_v + 1e-9);
+        let span = (max_v - min_v).max(1e-9);
+        let error_bar = chart.error_bar.as_deref().and_then(|s| s.parse::<f64>().ok());
+        let y_of = |v: f64| -> f32 {
+            plot.bottom() - (((v - min_v) / span).clamp(0.0, 1.0) as f32) * plot.height()
+        };
+        if has_value_axis {
+            // Three reference lines (min, mid, max) are enough to read the scale at this size
+            // without crowding a chart that is, at most, 300x185 points.
+            for frac in [0.0, 0.5, 1.0] {
+                let y = plot.bottom() - frac as f32 * plot.height();
+                painter.hline(
+                    plot.left()..=plot.right(),
+                    y,
+                    Stroke::new(0.5, theme::GRID_LINE),
+                );
+                let label_v = min_v + frac * span;
+                let label = if label_v.abs() >= 1000.0 {
+                    format!("{:.0}k", label_v / 1000.0)
+                } else if label_v.fract().abs() < 1e-6 {
+                    format!("{label_v:.0}")
+                } else {
+                    format!("{label_v:.1}")
+                };
+                painter.text(
+                    pos2(plot.left() - 3.0 * zoom, y),
+                    Align2::RIGHT_CENTER,
+                    label,
+                    FontId::proportional((8.0 * zoom).clamp(6.5, 11.0)),
+                    theme::MUTED_TEXT,
+                );
+            }
+        }
         if chart.chart_type == "pie" || chart.chart_type == "doughnut" {
             let total: f64 = vals.iter().map(|v| v.abs()).sum::<f64>().max(1e-9);
             let center = plot.center();
@@ -1651,11 +1900,15 @@ fn draw_charts(
             let mut pts = Vec::with_capacity(vals.len());
             for (idx, v) in vals.iter().enumerate() {
                 let x = plot.left() + (idx as f32 / denom) * plot.width();
-                let y = plot.bottom() - ((*v / max_v).clamp(0.0, 1.0) as f32) * plot.height();
-                pts.push(pos2(x, y));
+                pts.push(pos2(x, y_of(*v)));
             }
             if chart.chart_type != "scatter" && pts.len() >= 2 {
                 painter.add(egui::Shape::line(pts.clone(), Stroke::new(2.0 * zoom, theme::APP_TINT)));
+            }
+            if let Some(err) = error_bar {
+                for (p, v) in pts.iter().zip(vals.iter()) {
+                    draw_error_whisker(&painter, *p, y_of(*v + err), y_of(*v - err), zoom);
+                }
             }
             for p in pts {
                 painter.circle_filled(p, 3.0 * zoom, theme::PRIMARY);
@@ -1664,14 +1917,24 @@ fn draw_charts(
             painter.line_segment([plot.left_bottom(), plot.right_bottom()], Stroke::new(1.0, theme::BORDER));
             let count = vals.len().max(1) as f32;
             let slot = plot.width() / count;
+            let baseline_y = y_of(0.0_f64.clamp(min_v, max_v));
             for (idx, v) in vals.iter().enumerate() {
-                let h = ((*v / max_v).clamp(0.02, 1.0) as f32) * plot.height();
+                let value_y = y_of(*v);
                 let bar = Rect::from_min_max(
-                    pos2(plot.left() + idx as f32 * slot + 3.0 * zoom, plot.bottom() - h),
-                    pos2(plot.left() + (idx as f32 + 1.0) * slot - 3.0 * zoom, plot.bottom()),
+                    pos2(plot.left() + idx as f32 * slot + 3.0 * zoom, value_y.min(baseline_y)),
+                    pos2(plot.left() + (idx as f32 + 1.0) * slot - 3.0 * zoom, value_y.max(baseline_y)),
                 );
                 let col = palette.get(idx % palette.len()).copied().unwrap_or(theme::APP_TINT);
                 painter.rect_filled(bar, 2.0, col);
+                if let Some(err) = error_bar {
+                    draw_error_whisker(
+                        &painter,
+                        pos2(bar.center().x, y_of(*v)),
+                        y_of(*v + err),
+                        y_of(*v - err),
+                        zoom,
+                    );
+                }
             }
         }
     }

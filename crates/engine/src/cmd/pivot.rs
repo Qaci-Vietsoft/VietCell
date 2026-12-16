@@ -185,6 +185,12 @@ struct ValueFieldSpec {
     agg: AggKind,
     #[serde(default)]
     show_as: ShowAs,
+    /// When set, this entry is a calculated field: `field` is its own display name rather than a
+    /// source column, and this formula is evaluated over the *other* value fields' aggregated
+    /// results instead of over source records. `agg`/`show_as` are unused and kept at their
+    /// defaults for a calculated field, so old saved pivots without this column still deserialize.
+    #[serde(default)]
+    formula: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -297,6 +303,25 @@ fn parse_field_list(raw: &str) -> Vec<String> {
 fn parse_value_specs(raw: &str) -> Result<Vec<ValueFieldSpec>, Outcome> {
     let mut out = Vec::new();
     for piece in raw.split(',').map(str::trim).filter(|s| !s.is_empty()) {
+        // "Tên = biểu thức" is a calculated field: a formula over the other value fields'
+        // aggregated results, Excel's "calculated field" distinct from the plain `field:agg:showas`
+        // syntax below by the presence of `=`.
+        if let Some((name, formula)) = piece.split_once('=') {
+            let name = name.trim();
+            let formula = formula.trim();
+            if name.is_empty() || formula.is_empty() {
+                return Err(Outcome::failed(
+                    "Trường tính toán cần có tên và biểu thức, ví dụ \"Lợi nhuận=Doanh thu-Chi phí\"",
+                ));
+            }
+            out.push(ValueFieldSpec {
+                field: name.to_owned(),
+                agg: AggKind::Sum,
+                show_as: ShowAs::None,
+                formula: Some(formula.to_owned()),
+            });
+            continue;
+        }
         let mut parts = piece.splitn(3, ':');
         let field_name = parts.next().unwrap_or("").trim();
         if field_name.is_empty() {
@@ -320,12 +345,237 @@ fn parse_value_specs(raw: &str) -> Result<Vec<ValueFieldSpec>, Outcome> {
             field: field_name.to_owned(),
             agg,
             show_as,
+            formula: None,
         });
     }
     if out.is_empty() {
         return Err(Outcome::failed("Cần ít nhất một trường giá trị cho PivotTable"));
     }
+    if out.iter().all(|v| v.formula.is_some()) {
+        return Err(Outcome::failed(
+            "Cần ít nhất một trường giá trị không phải trường tính toán",
+        ));
+    }
     Ok(out)
+}
+
+/// A calculated field's formula, parsed once: numbers, the other value fields (by their position
+/// among the *non-calculated* value fields, resolved at parse time) and `+ - * / ( )`, left-to-right
+/// with the usual precedence and unary minus.
+#[derive(Clone, Debug)]
+enum CalcExpr {
+    Num(f64),
+    Field(usize),
+    Neg(Box<CalcExpr>),
+    Add(Box<CalcExpr>, Box<CalcExpr>),
+    Sub(Box<CalcExpr>, Box<CalcExpr>),
+    Mul(Box<CalcExpr>, Box<CalcExpr>),
+    Div(Box<CalcExpr>, Box<CalcExpr>),
+}
+
+#[derive(Clone, Debug, PartialEq)]
+enum CalcTok {
+    Num(f64),
+    Field(usize),
+    Plus,
+    Minus,
+    Star,
+    Slash,
+    LParen,
+    RParen,
+}
+
+/// Tokenize a calculated-field formula against the known non-calculated value field names,
+/// matching the longest field name at each position so one field's name being a prefix of
+/// another's never misreads it.
+fn tokenize_calc_formula(formula: &str, field_names: &[String]) -> Result<Vec<CalcTok>, Outcome> {
+    let mut order: Vec<usize> = (0..field_names.len()).collect();
+    order.sort_by_key(|&i| std::cmp::Reverse(field_names[i].len()));
+    let chars: Vec<char> = formula.chars().collect();
+    let mut i = 0;
+    let mut toks = Vec::new();
+    while i < chars.len() {
+        let c = chars[i];
+        if c.is_whitespace() {
+            i += 1;
+            continue;
+        }
+        match c {
+            '+' => {
+                toks.push(CalcTok::Plus);
+                i += 1;
+                continue;
+            }
+            '-' => {
+                toks.push(CalcTok::Minus);
+                i += 1;
+                continue;
+            }
+            '*' => {
+                toks.push(CalcTok::Star);
+                i += 1;
+                continue;
+            }
+            '/' => {
+                toks.push(CalcTok::Slash);
+                i += 1;
+                continue;
+            }
+            '(' => {
+                toks.push(CalcTok::LParen);
+                i += 1;
+                continue;
+            }
+            ')' => {
+                toks.push(CalcTok::RParen);
+                i += 1;
+                continue;
+            }
+            _ => {}
+        }
+        if c.is_ascii_digit() || c == '.' {
+            let start = i;
+            while i < chars.len() && (chars[i].is_ascii_digit() || chars[i] == '.') {
+                i += 1;
+            }
+            let text: String = chars[start..i].iter().collect();
+            let Ok(n) = text.parse::<f64>() else {
+                return Err(Outcome::failed(format!("Số không hợp lệ trong công thức: {text}")));
+            };
+            toks.push(CalcTok::Num(n));
+            continue;
+        }
+        let rest: String = chars[i..].iter().collect();
+        let rest_lower = rest.to_lowercase();
+        let matched = order.iter().find(|&&idx| {
+            let name_lower = field_names[idx].to_lowercase();
+            rest_lower.starts_with(&name_lower)
+        });
+        match matched {
+            Some(&idx) => {
+                i += field_names[idx].chars().count();
+                toks.push(CalcTok::Field(idx));
+            }
+            None => {
+                return Err(Outcome::failed(format!(
+                    "Công thức trường tính toán tham chiếu tên không tồn tại gần: \"{rest}\""
+                )));
+            }
+        }
+    }
+    Ok(toks)
+}
+
+struct CalcParser<'a> {
+    toks: &'a [CalcTok],
+    pos: usize,
+}
+
+impl<'a> CalcParser<'a> {
+    fn peek(&self) -> Option<&CalcTok> {
+        self.toks.get(self.pos)
+    }
+
+    fn expr(&mut self) -> Result<CalcExpr, Outcome> {
+        let mut lhs = self.term()?;
+        loop {
+            match self.peek() {
+                Some(CalcTok::Plus) => {
+                    self.pos += 1;
+                    lhs = CalcExpr::Add(Box::new(lhs), Box::new(self.term()?));
+                }
+                Some(CalcTok::Minus) => {
+                    self.pos += 1;
+                    lhs = CalcExpr::Sub(Box::new(lhs), Box::new(self.term()?));
+                }
+                _ => break,
+            }
+        }
+        Ok(lhs)
+    }
+
+    fn term(&mut self) -> Result<CalcExpr, Outcome> {
+        let mut lhs = self.unary()?;
+        loop {
+            match self.peek() {
+                Some(CalcTok::Star) => {
+                    self.pos += 1;
+                    lhs = CalcExpr::Mul(Box::new(lhs), Box::new(self.unary()?));
+                }
+                Some(CalcTok::Slash) => {
+                    self.pos += 1;
+                    lhs = CalcExpr::Div(Box::new(lhs), Box::new(self.unary()?));
+                }
+                _ => break,
+            }
+        }
+        Ok(lhs)
+    }
+
+    fn unary(&mut self) -> Result<CalcExpr, Outcome> {
+        if matches!(self.peek(), Some(CalcTok::Minus)) {
+            self.pos += 1;
+            return Ok(CalcExpr::Neg(Box::new(self.unary()?)));
+        }
+        self.primary()
+    }
+
+    fn primary(&mut self) -> Result<CalcExpr, Outcome> {
+        match self.toks.get(self.pos).cloned() {
+            Some(CalcTok::Num(n)) => {
+                self.pos += 1;
+                Ok(CalcExpr::Num(n))
+            }
+            Some(CalcTok::Field(idx)) => {
+                self.pos += 1;
+                Ok(CalcExpr::Field(idx))
+            }
+            Some(CalcTok::LParen) => {
+                self.pos += 1;
+                let inner = self.expr()?;
+                if !matches!(self.peek(), Some(CalcTok::RParen)) {
+                    return Err(Outcome::failed("Công thức trường tính toán thiếu dấu đóng ngoặc"));
+                }
+                self.pos += 1;
+                Ok(inner)
+            }
+            _ => Err(Outcome::failed("Công thức trường tính toán không hợp lệ")),
+        }
+    }
+}
+
+fn parse_calc_formula(formula: &str, field_names: &[String]) -> Result<CalcExpr, Outcome> {
+    let toks = tokenize_calc_formula(formula, field_names)?;
+    if toks.is_empty() {
+        return Err(Outcome::failed("Công thức trường tính toán không được để trống"));
+    }
+    let mut parser = CalcParser { toks: &toks, pos: 0 };
+    let expr = parser.expr()?;
+    if parser.pos != parser.toks.len() {
+        return Err(Outcome::failed("Công thức trường tính toán không hợp lệ"));
+    }
+    Ok(expr)
+}
+
+/// `None` means a division by zero was reached, reported by the caller as `#DIV/0!` rather than
+/// silently producing zero or infinity.
+fn eval_calc(expr: &CalcExpr, vals: &[f64]) -> Option<f64> {
+    match expr {
+        CalcExpr::Num(n) => Some(*n),
+        CalcExpr::Field(i) => vals.get(*i).copied(),
+        CalcExpr::Neg(e) => eval_calc(e, vals).map(|v| -v),
+        CalcExpr::Add(a, b) => Some(eval_calc(a, vals)? + eval_calc(b, vals)?),
+        CalcExpr::Sub(a, b) => Some(eval_calc(a, vals)? - eval_calc(b, vals)?),
+        CalcExpr::Mul(a, b) => Some(eval_calc(a, vals)? * eval_calc(b, vals)?),
+        CalcExpr::Div(a, b) => {
+            let bv = eval_calc(b, vals)?;
+            if bv == 0.0 {
+                None
+            } else {
+                Some(eval_calc(a, vals)? / bv)
+            }
+        }
+    }
 }
 
 /// One filter field's allowed values, parsed from `"Field:Value1|Value2"`. A filter entry with
@@ -439,12 +689,23 @@ fn compute_pivot_grid(
         };
         col_fields.push((idx, field, group));
     }
-    let mut val_indices = Vec::with_capacity(values.len());
-    for v in values {
+    let source_specs: Vec<&ValueFieldSpec> = values.iter().filter(|v| v.formula.is_none()).collect();
+    let calc_specs: Vec<&ValueFieldSpec> = values.iter().filter(|v| v.formula.is_some()).collect();
+    let mut val_indices = Vec::with_capacity(source_specs.len());
+    for v in &source_specs {
         let Some(idx) = find_header_index(&headers, &v.field) else {
             return Err(Outcome::failed("Không tìm thấy trường giá trị trong dữ liệu nguồn"));
         };
         val_indices.push((idx, v.agg, v.field.clone(), v.show_as));
+    }
+    // Calculated fields reference the *other*, non-calculated value fields by name, resolved to
+    // their position in `val_indices`/`body` now so evaluation is a plain array lookup per cell.
+    let source_field_names: Vec<String> = source_specs.iter().map(|v| v.field.clone()).collect();
+    let mut calc_exprs: Vec<(String, CalcExpr)> = Vec::with_capacity(calc_specs.len());
+    for v in &calc_specs {
+        let formula = v.formula.as_deref().unwrap_or_default();
+        let expr = parse_calc_formula(formula, &source_field_names)?;
+        calc_exprs.push((v.field.clone(), expr));
     }
     // A filter on a field that is also grouped as a row or column keeps the row/column's
     // grouping: filtering "Ngày" to "2026-01" only makes sense against the same month buckets
@@ -664,6 +925,76 @@ fn compute_pivot_grid(
         }
     }
 
+    fn calc_value(v: Option<f64>) -> Value {
+        match v {
+            Some(n) => Value::Number(n),
+            None => Value::Error(vietcell_core::value::CellError::DivisionByZero),
+        }
+    }
+
+    // Calculated fields are evaluated per body cell, over the other value fields' already
+    // aggregated (and, if applicable, "show values as" transformed) results -- not over the
+    // underlying records -- per the documented evaluation basis.
+    let calc_body: Vec<Vec<Vec<Option<f64>>>> = body
+        .iter()
+        .map(|row| {
+            row.iter()
+                .map(|cell_vals| calc_exprs.iter().map(|(_, e)| eval_calc(e, cell_vals)).collect())
+                .collect()
+        })
+        .collect();
+    let row_calc_totals: BTreeMap<(Vec<String>, usize), Option<f64>> = row_key_order
+        .iter()
+        .flat_map(|r_key| {
+            let vals: Vec<f64> = (0..val_indices.len())
+                .map(|v_pos| {
+                    row_totals
+                        .get(&(r_key.clone(), v_pos))
+                        .map(|acc| as_f64(acc.finish(val_indices[v_pos].1)))
+                        .unwrap_or(0.0)
+                })
+                .collect();
+            calc_exprs
+                .iter()
+                .enumerate()
+                .map(move |(c_pos, (_, e))| ((r_key.clone(), c_pos), eval_calc(e, &vals)))
+                .collect::<Vec<_>>()
+        })
+        .collect();
+    let col_calc_totals: BTreeMap<(Vec<String>, usize), Option<f64>> = if col_indices.is_empty() {
+        BTreeMap::new()
+    } else {
+        col_key_order
+            .iter()
+            .flat_map(|c_key| {
+                let vals: Vec<f64> = (0..val_indices.len())
+                    .map(|v_pos| {
+                        col_totals
+                            .get(&(c_key.clone(), v_pos))
+                            .map(|acc| as_f64(acc.finish(val_indices[v_pos].1)))
+                            .unwrap_or(0.0)
+                    })
+                    .collect();
+                calc_exprs
+                    .iter()
+                    .enumerate()
+                    .map(move |(c_pos, (_, e))| ((c_key.clone(), c_pos), eval_calc(e, &vals)))
+                    .collect::<Vec<_>>()
+            })
+            .collect()
+    };
+    let grand_calc_totals: Vec<Option<f64>> = {
+        let vals: Vec<f64> = (0..val_indices.len())
+            .map(|v_pos| {
+                grand_totals
+                    .get(v_pos)
+                    .map(|acc| as_f64(acc.finish(val_indices[v_pos].1)))
+                    .unwrap_or(0.0)
+            })
+            .collect();
+        calc_exprs.iter().map(|(_, e)| eval_calc(e, &vals)).collect()
+    };
+
     let mut grid: Vec<Vec<Value>> = Vec::new();
     let row_label_cols = row_indices.len().max(1);
 
@@ -693,6 +1024,9 @@ fn compute_pivot_grid(
             }
             header_row.push(Value::text(label));
         }
+        for (calc_name, _) in &calc_exprs {
+            header_row.push(Value::text(format!("{col_prefix}{calc_name}")));
+        }
     }
     if !col_indices.is_empty() {
         for (_, agg, field_name, _) in &val_indices {
@@ -700,6 +1034,9 @@ fn compute_pivot_grid(
                 "Tổng {} ({field_name})",
                 agg.label()
             )));
+        }
+        for (calc_name, _) in &calc_exprs {
+            header_row.push(Value::text(format!("Tổng {calc_name}")));
         }
     }
     grid.push(header_row);
@@ -718,6 +1055,9 @@ fn compute_pivot_grid(
             for v_pos in 0..val_indices.len() {
                 line.push(Value::Number(body[r_i][col_i][v_pos]));
             }
+            for c_pos in 0..calc_exprs.len() {
+                line.push(calc_value(calc_body[r_i][col_i][c_pos]));
+            }
         }
         if !col_indices.is_empty() {
             for (v_pos, &(_, agg, _, _)) in val_indices.iter().enumerate() {
@@ -726,6 +1066,13 @@ fn compute_pivot_grid(
                     .map(|acc| acc.finish(agg))
                     .unwrap_or(Value::Number(0.0));
                 line.push(val);
+            }
+            for c_pos in 0..calc_exprs.len() {
+                let val = row_calc_totals
+                    .get(&(r_key.clone(), c_pos))
+                    .copied()
+                    .unwrap_or(None);
+                line.push(calc_value(val));
             }
         }
         grid.push(line);
@@ -745,6 +1092,9 @@ fn compute_pivot_grid(
                 .unwrap_or(Value::Number(0.0));
             total_row.push(val);
         }
+        for v in &grand_calc_totals {
+            total_row.push(calc_value(*v));
+        }
     } else {
         for c_key in &col_key_order {
             for (v_pos, &(_, agg, _, _)) in val_indices.iter().enumerate() {
@@ -754,6 +1104,13 @@ fn compute_pivot_grid(
                     .unwrap_or(Value::Number(0.0));
                 total_row.push(val);
             }
+            for c_pos in 0..calc_exprs.len() {
+                let val = col_calc_totals
+                    .get(&(c_key.clone(), c_pos))
+                    .copied()
+                    .unwrap_or(None);
+                total_row.push(calc_value(val));
+            }
         }
         for (v_pos, &(_, agg, _, _)) in val_indices.iter().enumerate() {
             let val = grand_totals
@@ -761,6 +1118,9 @@ fn compute_pivot_grid(
                 .map(|acc| acc.finish(agg))
                 .unwrap_or(Value::Number(0.0));
             total_row.push(val);
+        }
+        for v in &grand_calc_totals {
+            total_row.push(calc_value(*v));
         }
     }
     grid.push(total_row);
@@ -1226,14 +1586,32 @@ fn pivot_recommend(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
             warnings: vec![Warning::plain("Không có cột số để gợi ý tổng hợp")],
         };
     };
-    let row_col = text_cols
-        .first()
-        .or_else(|| headers.first())
-        .map(String::as_str)
-        .unwrap_or("Hàng");
+    let (row_col, row_reason) = match text_cols.first() {
+        Some(col) => (
+            col.as_str(),
+            format!("\"{col}\" là cột dạng văn bản nên phù hợp làm nhãn phân loại theo hàng"),
+        ),
+        None => {
+            let col = headers.first().map(String::as_str).unwrap_or("Hàng");
+            (
+                col,
+                format!("không có cột văn bản nào, nên dùng cột đầu tiên \"{col}\" làm nhãn hàng"),
+            )
+        }
+    };
+    let val_reason = if num_cols.len() > 1 {
+        format!(
+            "\"{val_col}\" là cột số đầu tiên trong {} cột số tìm thấy, nên được tổng hợp bằng SUM",
+            num_cols.len()
+        )
+    } else {
+        format!("\"{val_col}\" là cột số duy nhất tìm thấy, nên được tổng hợp bằng SUM")
+    };
 
     Outcome::DoneWithText {
-        text: format!("Gợi ý PivotTable: Hàng = {row_col}, Giá trị = {val_col}:sum"),
+        text: format!(
+            "Gợi ý PivotTable: Hàng = {row_col}, Giá trị = {val_col}:sum. Giải thích: {row_reason}; {val_reason}."
+        ),
         warnings: Vec::new(),
     }
 }
@@ -1294,6 +1672,9 @@ fn pivot_insert_chart(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         pivot_id: id,
         series_count: pivot.values.len().max(1),
         revision: 1,
+        axis_min: None,
+        axis_max: None,
+        error_bar: None,
     });
     if let Err(outcome) = store_json_name(book, CHARTS_NAME, &charts) {
         return outcome;

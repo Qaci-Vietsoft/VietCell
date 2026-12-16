@@ -75,7 +75,14 @@ fn reaches_page_set_background() {
 }
 #[test]
 fn reaches_page_clear_background() {
-    let mut h = harness();
+    // Clicking "Background" both opens its attached "Clear Background" menu and fires
+    // page.setBackground's file picker immediately; a cancelled (`None`) pick keeps this test
+    // from blocking on a real native dialog.
+    let shell = shell_with("A1", "8,75")
+        .with_file_picker(Picker(VecDeque::from([(Purpose::InsertImage, None)])));
+    let mut h = harness_over(shell);
+    h.set_size(egui::vec2(1920.0, 900.0));
+    h.run();
     open_page_layout_tab(&mut h);
     h.get_by_label(&label("Background")).click();
     h.run();

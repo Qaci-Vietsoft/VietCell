@@ -167,10 +167,10 @@ fn resolve_target_range(
             .map_err(|e| Outcome::failed(e.to_string()));
     }
     if let Some(area) = selection.areas.first().copied() {
-        if area.is_single_cell() {
-            if let Ok(tl) = CellAddr::new(area.top_row(), area.left_column()) {
-                return Ok(current_region(sheet, tl));
-            }
+        if area.is_single_cell()
+            && let Ok(tl) = CellAddr::new(area.top_row(), area.left_column())
+        {
+            return Ok(current_region(sheet, tl));
         }
         return Ok(area);
     }
@@ -977,9 +977,11 @@ fn cmd_advanced_filter(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
                     continue;
                 };
                 let src_cell = sheet.cells.get(src_addr);
-                let mut dst_cell = Cell::default();
-                dst_cell.content = CellContent::Value(src_cell.cached_value().clone());
-                dst_cell.style = src_cell.style;
+                let dst_cell = Cell {
+                    content: CellContent::Value(src_cell.cached_value().clone()),
+                    style: src_cell.style,
+                    ..Cell::default()
+                };
                 writes.push((dst_addr, dst_cell));
             }
         }

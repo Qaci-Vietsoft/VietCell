@@ -74,7 +74,7 @@ fn parse_count(p: &ValidatedParams) -> Result<u32, Outcome> {
         .trim()
         .parse()
         .ok()
-        .filter(|&v: &u32| v >= 1 && v <= 1_048_576)
+        .filter(|&v: &u32| (1..=1_048_576).contains(&v))
         .ok_or_else(|| Outcome::failed(t!("Count must be a whole number from 1 to 1048576")))?;
     Ok(n)
 }
@@ -89,7 +89,7 @@ fn parse_row(p: &ValidatedParams) -> Result<u32, Outcome> {
         .trim()
         .parse()
         .ok()
-        .filter(|&v: &u32| v >= 1 && v <= MAX_ROW)
+        .filter(|&v: &u32| (1..=MAX_ROW).contains(&v))
         .ok_or_else(|| {
             Outcome::failed(t!("Row number must be a whole number from 1 to 1048576"))
         })?;
@@ -106,7 +106,7 @@ fn parse_col(p: &ValidatedParams) -> Result<u32, Outcome> {
         .to_owned();
     // Try as a plain number first.
     if let Ok(n) = text.parse::<u32>() {
-        if n >= 1 && n <= MAX_COLUMN {
+        if (1..=MAX_COLUMN).contains(&n) {
             return Ok(n);
         }
         return Err(Outcome::failed(t!("Column letter must be A to XFD")));
@@ -182,10 +182,10 @@ fn row_insert(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         .collect();
     let mut rows: BTreeMap<u32, u32> = BTreeMap::new();
     for r in affected {
-        if let Some(new_r) = r.checked_add(count) {
-            if new_r <= MAX_ROW {
-                rows.insert(r, new_r);
-            }
+        if let Some(new_r) = r.checked_add(count)
+            && new_r <= MAX_ROW
+        {
+            rows.insert(r, new_r);
         }
     }
     if let (Ok(tl), Ok(br)) = (
@@ -383,10 +383,10 @@ fn column_insert(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         .collect();
     let mut cols: BTreeMap<u32, u32> = BTreeMap::new();
     for c in affected {
-        if let Some(new_c) = c.checked_add(count) {
-            if new_c <= MAX_COLUMN {
-                cols.insert(c, new_c);
-            }
+        if let Some(new_c) = c.checked_add(count)
+            && new_c <= MAX_COLUMN
+        {
+            cols.insert(c, new_c);
         }
     }
     if let Err(e) = super::row_tools::move_annotations_cols(sheet, start_col, &cols) {

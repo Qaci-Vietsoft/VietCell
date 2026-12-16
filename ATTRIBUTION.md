@@ -52,6 +52,7 @@ Direct dependencies:
 | `gridcraft-model` | MIT OR Apache-2.0 | isolated calculation workbook assembled from VietCell cells | shipping |
 | `harfrust` | MIT | Shape embedded Vietnamese PDF glyph runs with exact advances and mark positioning | shipping |
 | `hayro` | Apache-2.0 OR MIT | Independent PDF rasterizer used only in tests to validate embedded Vietnamese glyph output without host fonts | development |
+| `image` | MIT OR Apache-2.0 | decodes PNG bytes for inserted pictures and image-based worksheet objects | shipping |
 | `quick-xml` | MIT | streaming XML checks and escaped package rewriting | shipping |
 | `rfd` | MIT | native open and save path dialogs with an injectable test seam | shipping |
 | `rust_xlsxwriter` | MIT OR Apache-2.0 | deterministic XLSX writer for commercial spreadsheet interchange | shipping |
@@ -62,6 +63,7 @@ Direct dependencies:
 | `toml` | MIT OR Apache-2.0 | reads layers.toml and licences.toml, the two declared policies the checks enforce | shipping |
 | `ttf-parser` | MIT OR Apache-2.0 | reads glyph coverage out of the bundled interface font, so `cargo xtask glyphs` can prove every character the fixtures use actually renders | development |
 | `unicode-normalization` | (MIT OR Apache-2.0) AND Unicode-3.0 | Normalize Windows-1258 Vietnamese combining sequences to NFC | shipping |
+| `ureq` | MIT OR Apache-2.0 | `vietcell-assist`'s one permitted networking dependency, used to call the configured AI provider over HTTPS | shipping |
 | `zip` | MIT | bounded package inspection and deterministic XML part rewriting | shipping |
 
 Transitive dependencies:
@@ -288,7 +290,6 @@ Transitive dependencies:
 | `icu_time` | Unicode-3.0 |  | shipping |
 | `idna` | MIT OR Apache-2.0 |  | shipping |
 | `idna_adapter` | Apache-2.0 OR MIT |  | shipping |
-| `image` | MIT OR Apache-2.0 |  | shipping |
 | `indexmap` | Apache-2.0 OR MIT |  | shipping |
 | `inout` | MIT OR Apache-2.0 |  | shipping |
 | `ipnet` | MIT OR Apache-2.0 |  | shipping |
@@ -563,6 +564,7 @@ Transitive dependencies:
 | `web-sys` | MIT OR Apache-2.0 |  | shipping |
 | `web-time` | MIT OR Apache-2.0 |  | shipping |
 | `webpki-root-certs` | CDLA-Permissive-2.0 |  | shipping |
+| `webpki-roots` | CDLA-Permissive-2.0 |  | shipping |
 | `weezl` | MIT OR Apache-2.0 |  | shipping |
 | `wgpu` | MIT OR Apache-2.0 |  | shipping |
 | `wgpu-core` | MIT OR Apache-2.0 |  | shipping |

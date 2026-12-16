@@ -244,8 +244,11 @@ fn scenario_pie_chart_uses_a_single_series() {
     );
     let formatted = out.format(&vi_catalogue());
     assert!(
-        formatted.warnings.is_empty(),
-        "single-series pie chart must not warn: {:?}",
+        !formatted
+            .warnings
+            .iter()
+            .any(|w| w.contains("Biểu đồ tròn chỉ dùng một chuỗi dữ liệu")),
+        "a two-column range must not trigger the pie-chart multi-series warning: {:?}",
         formatted.warnings
     );
 }

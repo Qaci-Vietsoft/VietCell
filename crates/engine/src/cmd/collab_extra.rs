@@ -125,8 +125,10 @@ fn collect_numbers(sheet: &Sheet, range: RangeAddr) -> Vec<f64> {
 
 fn set_cell_value(sheet: &mut Sheet, row: u32, col: u32, val: Value) -> Result<(), Outcome> {
     let addr = CellAddr::new(row, col).map_err(|e| Outcome::failed(e.to_string()))?;
-    let mut cell = Cell::default();
-    cell.content = CellContent::Value(val);
+    let cell = Cell {
+        content: CellContent::Value(val),
+        ..Cell::default()
+    };
     sheet
         .cells
         .set(addr, cell)
@@ -795,8 +797,10 @@ fn import_csv(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
 
     if let Some(file_sheet) = imported.read.workbook.sheets.first() {
         for file_cell in file_sheet.cells.iter() {
-            let mut cell = Cell::default();
-            cell.content = CellContent::Value(file_cell.value.clone());
+            let cell = Cell {
+                content: CellContent::Value(file_cell.value.clone()),
+                ..Cell::default()
+            };
             if let Err(e) = sheet.cells.set(file_cell.address, cell) {
                 return Outcome::failed(e.to_string());
             }

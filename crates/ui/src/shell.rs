@@ -1031,10 +1031,26 @@ impl Shell {
                         {
                             self.invoke_control("formula.insertFunction");
                         }
+                        if crate::gridcraft::widgets::icon_button(
+                            ui,
+                            crate::gridcraft::icons::Icon::Assist,
+                            t!(
+                                &self.catalogue,
+                                "AI formula assistant: type = followed by what you want, then press Tab. Click here to connect it."
+                            ),
+                            false,
+                        )
+                        .clicked()
+                        {
+                            self.invoke_control("assist.connect");
+                        }
                         let response = ui.add_sized(
                             [ui.available_width(), 28.0],
                             egui::TextEdit::singleline(&mut self.editor.draft)
-                                .hint_text(t!(&self.catalogue, "Enter a value or formula"))
+                                .hint_text(t!(
+                                    &self.catalogue,
+                                    "Enter a value or formula; type = and a description, then Tab for an AI suggestion"
+                                ))
                                 .id(Id::unique(editor::BAR_ID)),
                         );
                         response.widget_info(|| {

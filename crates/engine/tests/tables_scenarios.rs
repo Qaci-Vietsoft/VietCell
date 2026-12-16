@@ -310,11 +310,13 @@ fn scenario_rename_to_duplicate_name() {
     assert!(create_table(&mut s, "D1:E2", true).outcome.is_complete());
 
     select_cell(&mut s, "D1");
+    // Table auto-naming reuses the lowest free "BangN" slot, so once "Bang1" is
+    // renamed away, the second table takes that name back rather than "Bang2".
     let dup = exec_with_candidates(
         &mut s,
         "table.rename",
         &[
-            (&["table", "oldName", "from"], "Bang2"),
+            (&["table", "oldName", "from"], "Bang1"),
             (&["name", "newName", "to"], "DoanhThu"),
         ],
     );

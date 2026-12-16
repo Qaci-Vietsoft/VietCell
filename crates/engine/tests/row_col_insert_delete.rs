@@ -170,20 +170,13 @@ fn delete_column_shifts_data_left() {
 fn notes_move_with_their_row_on_row_insert() {
     let mut s = session();
     put(&mut s, "A2", "data");
-    // Add a note at A2.
-    run_ok(
-        &mut s,
-        "insert.note",
-        ParamValues::new()
-            .with("text", ParamValue::Text("my note".into()))
-            .with("author", ParamValue::Text("test".into())),
-    );
-    // The selection is at A1 by default; move to A2 first.
+    // The selection is at A1 by default; move to A2 before adding the note.
     run_ok(
         &mut s,
         "selection.set",
         ParamValues::new().with("cell", ParamValue::Cell(cell("A2"))),
     );
+    // Add a note at A2.
     run_ok(
         &mut s,
         "insert.note",

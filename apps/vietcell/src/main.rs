@@ -1,3 +1,7 @@
+// Release builds run as a GUI app with no console window; debug builds keep the console so
+// `println!`/panic output during development stays visible.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 mod icon;
 #[path = "../../native_print.rs"]
 mod native_print;

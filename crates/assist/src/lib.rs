@@ -14,21 +14,27 @@
 //! `assist_hook` module is the seam a client above both wires through instead; see its doc
 //! comment for why.
 //!
-//! What this slice does not yet implement, stated rather than hidden: per-category consent
-//! disclosure, the exclusion stored in the workbook, the platform credential store proper (a
-//! file fallback stands in for it), the request log, the prompt-injection corpus, and data
-//! assistance (cleanup suggestions, range translation). Each is a numbered task in
-//! `openspec/changes/ai-assistant/tasks.md`, left unticked there rather than claimed here.
+//! [`consent::Consent`] is the per-category disclosure state machine; [`validate::validate`] is
+//! the one minimal request a pasted credential is proven live by before it is stored.
+//!
+//! What this slice does not yet implement, stated rather than hidden: the exclusion stored in
+//! the workbook, the platform credential store proper (a file fallback stands in for it), the
+//! request log, the prompt-injection corpus, and data assistance (cleanup suggestions, range
+//! translation). Each is a numbered task in `openspec/changes/ai-assistant/tasks.md`, left
+//! unticked there rather than claimed here.
 
 pub mod anthropic;
 pub mod config;
+pub mod consent;
 pub mod credential;
 pub mod draft;
 pub mod http;
 pub mod openai;
 pub mod provider;
+pub mod validate;
 
 pub use config::{Config, Provider as ProviderKind};
+pub use consent::{Consent, DataCategory};
 pub use draft::Context as DraftContext;
 pub use http::HttpProvider;
 pub use provider::{Error, Provider};

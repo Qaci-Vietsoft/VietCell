@@ -835,6 +835,7 @@
 "Cancelled" = "Đã hủy"
 "Connect the AI assistant" = "Kết nối trợ lý AI"
 "Choose a provider and paste an API key for it. Nothing is sent until the key is validated." = "Chọn nhà cung cấp và dán API key. Không có gì được gửi cho đến khi khóa được xác thực."
+"Get an API key" = "Lấy API key"
 "Paste your API key" = "Dán API key của bạn"
 "Connect" = "Kết nối"
 "Connected. The assistant is now enabled." = "Đã kết nối. Trợ lý AI hiện đã được bật."

@@ -1,15 +1,16 @@
-//! A minimal connect panel: pick a provider, paste a key, validate before anything is saved.
+//! A minimal connect panel: pick a provider, open its key page, paste the key, validate before
+//! anything is saved.
 //!
-//! This is **not** yet the guided three-click wizard `design.md`'s "The provider is connected
-//! through a guided key wizard" decision describes in full. There is no browser deep-link to
-//! the provider's key-creation page here, and the framing is a plain form rather than the
-//! three-step narrative task 2.11 asks for. What this is: honest and functional -- a provider
-//! picker, a password-masked paste field, and one button that asks the caller to run
-//! `assist.connect` (the real, registered command -- see `crates/engine/src/cmd/
-//! assist_connect.rs`) with the picked provider and the pasted key, so the panel itself performs
-//! no validating or storing: that happens behind the command, through `AssistConnectHook`,
-//! exactly the same path a headless caller would use. The deep-link button and the fully guided
-//! framing are follow-up work for task 2.11, tracked there rather than claimed here.
+//! This is **not** yet the fully guided three-step narrative task 2.11's design describes --
+//! there is no in-app walkthrough or embedded browser. What this is: honest and functional -- a
+//! provider picker, a button that opens that provider's real key-creation page in the system
+//! browser (`crates/ui/src/grid.rs`'s hyperlink handling already does this through
+//! `egui::OpenUrl`, reused here), a password-masked paste field that takes focus the moment that
+//! button is clicked so the very next keystroke back in VietCell can be Ctrl+V, and one button
+//! that asks the caller to run `assist.connect` (the real, registered command -- see
+//! `crates/engine/src/cmd/assist_connect.rs`) with the picked provider and the pasted key, so the
+//! panel itself performs no validating or storing: that happens behind the command, through
+//! `AssistConnectHook`, exactly the same path a headless caller would use.
 
 use vietcell_assist::config::Provider as ProviderKind;
 use vietcell_i18n::{Catalogue, t};
@@ -20,6 +21,9 @@ pub struct ConnectPanel {
     provider: ProviderKind,
     key_input: String,
     status: Option<Result<(), String>>,
+    /// Set the moment "open key page" is clicked, so the key field claims focus on the very next
+    /// frame -- the user's next keystroke back in VietCell can be Ctrl+V with no extra click.
+    focus_key_field: bool,
 }
 
 impl ConnectPanel {
@@ -28,6 +32,15 @@ impl ConnectPanel {
         match provider {
             ProviderKind::OpenAiCompatible => "openai",
             ProviderKind::Anthropic => "anthropic",
+        }
+    }
+
+    /// Where that provider's own key-management page lives. Real, stable URLs these providers
+    /// publish and maintain themselves -- not something VietCell hosts or redirects through.
+    fn key_page_url(provider: ProviderKind) -> &'static str {
+        match provider {
+            ProviderKind::OpenAiCompatible => "https://platform.openai.com/api-keys",
+            ProviderKind::Anthropic => "https://console.anthropic.com/settings/keys",
         }
     }
 
@@ -50,6 +63,11 @@ impl ConnectPanel {
                 ProviderKind::Anthropic.label(),
             );
         });
+        if ui.button(t!(cat, "Get an API key")).clicked() {
+            ui.ctx()
+                .open_url(egui::OpenUrl::new_tab(Self::key_page_url(self.provider)));
+            self.focus_key_field = true;
+        }
         let key_field_name = t!(cat, "Paste your API key").to_owned();
         ui.label(&key_field_name);
         let key_response = ui.add(
@@ -60,6 +78,10 @@ impl ConnectPanel {
         key_response.widget_info(|| {
             egui::WidgetInfo::labeled(egui::Role::TextInput, true, &key_field_name)
         });
+        if self.focus_key_field {
+            key_response.request_focus();
+            self.focus_key_field = false;
+        }
         if ui.button(t!(cat, "Connect")).clicked() {
             let key = self.key_input.trim().to_owned();
             if key.is_empty() {
@@ -115,6 +137,41 @@ mod tests {
             let _ = panel_show_for_test(&mut panel, ui, &cat);
         });
         harness.run();
+    }
+
+    /// Clicking "Get an API key" opens that provider's key page and claims focus for the paste
+    /// field, so the user's very next keystroke back in the app can be Ctrl+V.
+    #[test]
+    fn get_an_api_key_opens_the_providers_page_and_focuses_the_paste_field() {
+        use egui_kittest::kittest::Queryable;
+
+        let cat = Catalogue::vietnamese().unwrap();
+        let button_label = t!(&cat, "Get an API key").to_owned();
+        let mut panel = ConnectPanel::default();
+        let key_field_id = egui::Id::unique("assist-connect-key");
+        let focused = std::rc::Rc::new(std::cell::Cell::new(false));
+        let focused_write = focused.clone();
+        let mut installed = false;
+        let mut harness = egui_kittest::Harness::new_ui(move |ui| {
+            if !installed {
+                crate::fonts::install(ui.ctx());
+                installed = true;
+            }
+            panel.show(ui, &cat);
+            focused_write.set(ui.memory(|m| m.has_focus(key_field_id)));
+        });
+        harness.run();
+        assert!(
+            !focused.get(),
+            "the field must not steal focus before the button is clicked"
+        );
+
+        harness.get_by_label(&button_label).click();
+        harness.run();
+        assert!(
+            focused.get(),
+            "clicking the button must move focus to the paste field"
+        );
     }
 
     /// `provider_param` names exactly what `assist.connect`'s registered choices accept

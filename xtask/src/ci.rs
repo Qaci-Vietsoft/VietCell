@@ -204,7 +204,10 @@ pub fn run_all(root: &Path) -> Vec<Report> {
             Some("clippy"),
         ),
     );
-    add("test", cargo_check("test", &["test", "--workspace"], None));
+    add(
+        "test",
+        cargo_check("test", &["test", "--workspace", "--no-fail-fast"], None),
+    );
     add(
         "layers",
         inner_check("layers", || crate::layers::run(&root.join("layers.toml"))),

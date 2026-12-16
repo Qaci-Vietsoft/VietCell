@@ -20,9 +20,10 @@ Bảng tính năng theo tab ribbon, mỗi dòng trỏ về capability đặc t�
 | Print, Print Area, Xuất PDF | Có, kèm page break preview | C | MVP | HuyNV99 | `io/print-layout` · `io/pdf-export` · `ui/view-modes` | ✓ |
 | Version history; Spreadsheet settings (Locale, Time zone, Calculation) | Lịch sử như §0. Locale vi-VN: 1.234,5, dd/mm/yyyy, dấu `;` | M; V | MVP | HuyNV99 | `io/version-history` · `localization/locale-data` · `calc/dependency-recalculation` | ◐ |
 
-**◐ còn thiếu**: mẫu/template (bảng điểm, danh sách lớp) chưa có capability nào; `io/foreign-format-import`
-nói "foreign formats" chung chung — **chưa nêu tên xls / xlsb / ods trong requirement**, chỉ có ở
-proposal và tasks; **time zone** chưa đặc tả.
+**◐ còn thiếu**: Version history (lịch sử phiên bản) chưa cài đặt. xls/xlsb/ods đã nêu tên trong
+requirement và time zone đã đặc tả (change `small-fr-table-corrections`, đã merge); mẫu/template
+đã có requirement (change `close-feature-matrix-quick-wins`, chờ review) — cập nhật TT sau khi
+merge.
 
 ## Home
 
@@ -36,8 +37,9 @@ proposal và tasks; **time zone** chưa đặc tả.
 | Editing: AutoSum, Fill, Clear, Sort & Filter, Find & Select | Có; tìm không dấu | C + V | MVP | HuyNV99 | `engine/editing-operations` · `localization/text-services` | ◐ |
 | Analyze Data / Copilot; Gemini, Explore | Plug-in AI: tạo công thức từ câu tiếng Việt, giải thích công thức | M | MVP | HuyNV99 | `assist/formula-assistance` · `assist/provider-and-consent` | ◐ |
 
-**◐ còn thiếu**: AutoSum chưa là requirement riêng (SUM có, affordance chưa); "Analyze Data" theo nghĩa
-đề xuất phân tích/biểu đồ chưa đặc tả — `assist/` hiện chỉ có nháp công thức, giải thích, dọn dữ liệu, dịch.
+**◐ còn thiếu**: AutoSum nay đã là requirement riêng (change `small-fr-table-corrections`, đã
+merge) — cập nhật TT sau. "Analyze Data" theo nghĩa đề xuất phân tích/biểu đồ chưa đặc tả —
+`assist/` hiện chỉ có nháp công thức, giải thích, dọn dữ liệu, dịch.
 
 ## Insert
 
@@ -55,8 +57,9 @@ proposal và tasks; **time zone** chưa đặc tả.
 | Checkbox, Dropdown | Có; dropdown tìm không dấu | C | MVP | HuyNV99 | `model/cell-controls` · `model/conditional-formatting-and-validation` | ✓ |
 | Smart chips, Function | Function: có. Smart chips: GA | C; M | MVP; GA | HuyNV99 | `calc/function-help-and-discovery` | ◐ |
 
-**◐ còn thiếu**: Recommended PivotTables (đề xuất) · PivotChart như một kiểu riêng gắn pivot ·
-Smart chips. **Cập nhật matrix**: Slicer và Timeline đã có đủ 7 requirement — đổi "Chưa có / GA".
+**◐ còn thiếu**: Recommended PivotTables (đề xuất) · Smart chips. PivotChart nay đã có requirement
+riêng gắn pivot (change `close-feature-matrix-quick-wins`, chờ review) — cập nhật TT sau khi
+merge. **Cập nhật matrix**: Slicer và Timeline đã có đủ 7 requirement — đổi "Chưa có / GA".
 
 ## Draw
 
@@ -99,9 +102,10 @@ Smart chips. **Cập nhật matrix**: Slicer và Timeline đã có đủ 7 requi
 | Group / Ungroup / Subtotal (outline) | Có | C | MVP | HuyNV99 | `model/workbook-structure` · `analysis/data-tools` | ✓ |
 | Protect sheets and ranges, Named ranges, Filter views, Named functions | Protect: có. Filter views: cần cộng tác | C; M | MVP; GA | HuyNV99 | `model/workbook-structure` · `model/range-permissions` · `model/defined-names-and-tables` · `ui/view-modes` | ◐ |
 
-**◐ còn thiếu**: Advanced Filter (vùng tiêu chí) · Column stats · mức cảnh báo validation thứ 3
-(hiện có 2: chặn và cảnh báo) · Data Analysis / Analysis ToolPak · Named functions dạng Google
-(LAMBDA + name có, chưa đặc tả như một tính năng). **✗**: Forecast Sheet.
+**◐ còn thiếu**: Data Analysis / Analysis ToolPak (cần quyết định thiết kế trước, xem bảng dưới).
+Advanced Filter, Column stats, mức cảnh báo validation thứ ba và Named functions dạng Google nay
+đều đã có requirement (change `small-fr-table-corrections` đã merge; `close-feature-matrix-quick-wins`
+chờ review) — cập nhật TT sau khi merge. **✗**: Forecast Sheet.
 *Filter views đã có* ở `ui/view-modes` dưới dạng bộ lọc cá nhân lưu cục bộ — không cần cộng tác.
 
 ## Review
@@ -146,10 +150,12 @@ nêu rõ "cùng sửa đồng thời không hỗ trợ" và từ chối gộp ha
 
 ## Còn thiếu, theo mức công việc
 
-**Cộng thêm được ngay** (mỗi mục 1–2 requirement vào change đã có):
-AutoSum · mức cảnh báo validation thứ 3 · Advanced Filter · Column stats · ảnh nền trang tính ·
-PivotChart · time zone · mẫu/template · nêu tên xls/xlsb/ods trong requirement của
-`io/foreign-format-import` · Named functions dạng Google
+**Cộng thêm được ngay — đã đóng**: AutoSum · time zone · nêu tên xls/xlsb/ods trong requirement
+của `io/foreign-format-import` · Named functions dạng Google (change `small-fr-table-corrections`);
+Advanced Filter · Column stats · PivotChart · mẫu/template · mức cảnh báo validation thứ 3 (change
+`close-feature-matrix-quick-wins`, chờ review). Ảnh nền trang tính (`page.setBackground`) đã có
+code và test nhưng chưa có requirement riêng trong `openspec/` — mục nhỏ còn sót, có thể gộp vào
+change kế tiếp.
 
 **Cần quyết định thiết kế trước khi đặc tả**:
 

@@ -87,7 +87,7 @@ trigger and an outcome.
 | [`io/foreign-format-import`](#ioforeign-format-import) | 7 | 16 | `file-formats-print-and-export` |
 | [`io/pdf-export`](#iopdf-export) | 6 | 17 | `file-formats-print-and-export` |
 | [`io/print-layout`](#ioprint-layout) | 8 | 24 | `file-formats-print-and-export` |
-| [`io/spreadsheet-package`](#iospreadsheet-package) | 8 | 24 | `file-formats-print-and-export` |
+| [`io/spreadsheet-package`](#iospreadsheet-package) | 8 | 24 | `close-feature-matrix-quick-wins` |
 
 **`analysis/`** — PivotTables, what-if, solver, data tools
 
@@ -5908,7 +5908,7 @@ cell range, so a caller can check layout without rendering.
 
 ## `io/spreadsheet-package`
 
-*8 requirements · 24 scenarios · introduced by `file-formats-print-and-export`*
+*8 requirements · 24 scenarios · introduced by `close-feature-matrix-quick-wins`*
 
 > Reads and writes the packaged XML spreadsheet format that is the common currency of file
 > exchange, so a workbook VietCell saves opens correctly elsewhere and a workbook written elsewhere

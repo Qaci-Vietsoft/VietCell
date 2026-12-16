@@ -304,7 +304,7 @@ pub fn draw(
                                     tex.id(),
                                     tile_rect,
                                     Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)),
-                                    egui::Color32::WHITE,
+                                    theme::IMAGE_TINT,
                                 );
                                 painted += 1;
                             }
@@ -357,7 +357,7 @@ pub fn draw(
                         } else if table.style.show_row_stripes
                             && (row - table.range.top_row()) % 2 == 1
                         {
-                            painter.rect_filled(rect, 0.0, egui::Color32::from_rgb(242, 247, 245));
+                            painter.rect_filled(rect, 0.0, theme::TABLE_STRIPE);
                         }
                     }
                     let selected = view.selection.areas.iter().any(|r| r.contains(address));
@@ -399,7 +399,7 @@ pub fn draw(
                     let colour = if is_hyperlink {
                         theme::PRIMARY
                     } else if in_table_header && style.fill.pattern == PatternType::None {
-                        egui::Color32::WHITE
+                        theme::ON_TINT
                     } else {
                         style
                             .font
@@ -1021,7 +1021,7 @@ pub fn draw(
                                 triangle_rect.right_top(),
                                 pos2(triangle_rect.center().x, triangle_rect.bottom()),
                             ],
-                            egui::Color32::WHITE,
+                            theme::ON_TINT,
                             Stroke::NONE,
                         ),
                     );
@@ -1861,8 +1861,8 @@ fn draw_charts(
         theme::PRIMARY,
         theme::WARNING,
         theme::ERROR,
-        egui::Color32::from_rgb(14, 116, 144),
-        egui::Color32::from_rgb(124, 58, 237),
+        theme::CHART_TEAL,
+        theme::CHART_VIOLET,
     ];
     for chart in &view.charts {
         let Ok(anchor) = chart.anchor.parse::<CellAddr>() else {
@@ -1876,7 +1876,7 @@ fn draw_charts(
         if !rect.intersects(clip) {
             continue;
         }
-        painter.rect_filled(rect, 6.0, egui::Color32::WHITE);
+        painter.rect_filled(rect, 6.0, theme::CARD);
         painter.rect_stroke(
             rect,
             6.0,
@@ -1986,12 +1986,12 @@ fn draw_charts(
                 painter.add(egui::Shape::convex_polygon(
                     poly,
                     col,
-                    Stroke::new(1.0, egui::Color32::WHITE),
+                    Stroke::new(1.0, theme::CARD),
                 ));
                 angle += sweep;
             }
             if chart.chart_type == "doughnut" {
-                painter.circle_filled(center, radius * 0.48, egui::Color32::WHITE);
+                painter.circle_filled(center, radius * 0.48, theme::CARD);
             }
         } else if chart.chart_type == "line"
             || chart.chart_type == "area"
@@ -2081,7 +2081,7 @@ fn draw_visual_objects(
         }
         match obj.kind.as_str() {
             "textBox" | "textbox" => {
-                painter.rect_filled(rect, 4.0, egui::Color32::WHITE);
+                painter.rect_filled(rect, 4.0, theme::CARD);
                 painter.rect_stroke(
                     rect,
                     4.0,
@@ -2133,22 +2133,22 @@ fn draw_visual_objects(
                 );
                 let (bg, fg, ic) = match obj.subtype.as_str() {
                     "person" => (
-                        egui::Color32::from_rgb(238, 242, 255),
+                        theme::CHIP_INDIGO,
                         theme::PRIMARY,
                         crate::gridcraft::icons::Icon::Home,
                     ),
                     "file" => (
-                        egui::Color32::from_rgb(236, 253, 245),
+                        theme::CHIP_GREEN,
                         theme::APP_TINT,
                         crate::gridcraft::icons::Icon::Sheet,
                     ),
                     "date" => (
-                        egui::Color32::from_rgb(255, 247, 237),
+                        theme::CHIP_ORANGE,
                         theme::WARNING,
                         crate::gridcraft::icons::Icon::Table,
                     ),
                     "stock" | "currency" => (
-                        egui::Color32::from_rgb(240, 253, 250),
+                        theme::CHIP_TEAL,
                         theme::SUCCESS,
                         crate::gridcraft::icons::Icon::ChartBar,
                     ),
@@ -2226,7 +2226,7 @@ fn draw_visual_objects(
                         tex.id(),
                         rect,
                         Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)),
-                        egui::Color32::WHITE,
+                        theme::IMAGE_TINT,
                     );
                     painter.rect_stroke(
                         rect,
@@ -2266,7 +2266,7 @@ fn draw_visual_objects(
                 }
             }
             _ => {
-                let fill = egui::Color32::from_rgba_unmultiplied(8, 119, 77, 36);
+                let fill = theme::SHAPE_FILL;
                 let stroke = Stroke::new(1.5, theme::APP_TINT);
                 match obj.subtype.as_str() {
                     "ellipse" => {

@@ -7,7 +7,7 @@
 use std::{collections::BTreeSet, path::Path};
 
 /// Session methods the interface is allowed to call, and why each is harmless.
-const ALLOWED: [&str; 8] = [
+const ALLOWED: [&str; 9] = [
     // Read-only snapshot of copied cells, for the host clipboard text.
     "clipboard",
     // The one path that changes a document. Everything a control does arrives here.
@@ -26,6 +26,10 @@ const ALLOWED: [&str; 8] = [
     // session chose rather than choosing again. Changing it goes through `data.setLocale`
     // like everything else.
     "locale",
+    // Read-only: whether a drafting assistant is wired in, so the formula bar's AI button opens
+    // the description field rather than the connect panel. Drafting itself goes through
+    // `assist.formula.draft` and connecting through `assist.connect`.
+    "has_assist_hook",
 ];
 
 /// Every `session.<name>(` the interface source calls.

@@ -8,7 +8,7 @@ use super::{
     theme::{self, Tokens},
     widgets,
 };
-use egui::{Color32, Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
+use egui::{Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
 use vietcell_engine::{
     Session,
     cmd::{ParamValue, ParamValues, State},
@@ -464,7 +464,11 @@ pub fn show(
                 egui::Align2::CENTER_CENTER,
                 file_label,
                 file_font,
-                if file_active { Color32::WHITE } else { t.text },
+                if file_active {
+                    crate::theme::ON_TINT
+                } else {
+                    t.text
+                },
             );
             file_resp.widget_info(|| {
                 egui::WidgetInfo::selected(egui::Role::Tab, true, file_active, file_label)
@@ -1639,7 +1643,7 @@ fn draw_page_layout_tab(
                     for [r, g, b] in swatches {
                         let (rect, _) = ui.allocate_exact_size(vec2(12.0, 12.0), Sense::hover());
                         ui.painter()
-                            .rect_filled(rect, 2.0, Color32::from_rgb(r, g, b));
+                            .rect_filled(rect, 2.0, crate::theme::user_colour(r, g, b));
                     }
                     if ui.button(name).clicked() {
                         *ctx.action = Some(Action::RunWith(
@@ -3839,7 +3843,7 @@ fn draw_font_group(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                     widgets::split_button(
                         ui,
                         Icon::Fill,
-                        Some(Color32::from_rgb(fr, fg, fb)),
+                        Some(crate::theme::user_colour(fr, fg, fb)),
                         cat.translate(t!("Fill colour")),
                     )
                 })
@@ -3883,7 +3887,7 @@ fn draw_font_group(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                     widgets::split_button(
                         ui,
                         Icon::FontColor,
-                        Some(Color32::from_rgb(cr, cg, cb)),
+                        Some(crate::theme::user_colour(cr, cg, cb)),
                         cat.translate(t!("Font colour")),
                     )
                 })

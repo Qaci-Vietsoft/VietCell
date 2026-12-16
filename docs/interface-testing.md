@@ -93,6 +93,24 @@ command.
 - `reaches_assist_formula_draft` — typing a description after `=` sends nothing by itself; Tab
   (after confirming the consent disclosure) reaches the drafting command, the draft is shown
   unaccepted, and accepting it writes the formula through the ordinary cell command.
+- `reaches_assist_formula_draft_from_the_formula_bar` — the same Tab trigger from the formula
+  bar, the surface its own hint text points people at. egui's focus system claims Tab before any
+  widget sees it, so the formula bar must ask for the key through its event filter or the hint
+  promises something that never happens.
+- `reaches_assist_formula_draft_in_description_mode_without_an_equals_sign` — the AI button opens
+  a description field: plain Vietnamese with no `=`, typing sends nothing, Enter asks once, and
+  accepting writes the formula into the active cell.
+- `escape_closes_the_description_field_without_sending` — Escape leaves description mode and
+  nothing is sent.
+- `enter_in_the_formula_bar_commits_the_formula` — Enter in the formula bar enters what was
+  typed. A single-line field gives up focus itself on Enter, so the check must be "left the field
+  with Enter", not "focused and Enter pressed", which never fired.
+- `function_names_complete_while_a_formula_is_typed` — `=su` offers SUM first and SUMIF among the
+  matches; Enter takes the suggestion instead of entering the half-typed formula, and the
+  completed formula then enters normally.
+- `tab_still_leaves_the_formula_bar_when_the_draft_is_not_a_formula` — the other side of that
+  claim: with a plain value in the bar there is no description to draft from, so Tab navigates
+  away as it does everywhere else rather than being swallowed.
 - `reaches_selection_set` — clicking a cell in the grid reaches the selection command.
 - `the_toolbar_is_built_from_the_binding_table_and_not_alongside_it` — the toolbar draws exactly
   as many controls as the table declares, so removing an entry removes a control and the table

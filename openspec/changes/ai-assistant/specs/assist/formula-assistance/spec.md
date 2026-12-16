@@ -37,23 +37,36 @@ undoable as that command.
 
 ### Requirement: Drafting is requested by an explicit key, never by ambient typing
 
-Typing `=` followed by a natural-language description in the formula bar SHALL send no request by
-itself. A draft SHALL be requested only when the user presses a dedicated trigger key, distinct
-from the key that commits an ordinary formula entry. No keystroke before that trigger SHALL cause
-an outbound request.
+A description SHALL be typable either after `=` in the formula bar or, without `=`, in a
+dedicated description field opened from the formula bar's assistant control. Typing in either
+place SHALL send no request by itself. A draft SHALL be requested only by an explicit trigger: a
+dedicated key after `=` (distinct from the ordinary commit key), or Enter or the create control
+in the description field, which never enters cell content.
 
 #### Scenario: Typing a description alone sends nothing
 
-- **WHEN** the user types `=` and a Vietnamese description into the formula bar without pressing
-  the trigger key
+- **WHEN** the user types `=` and a Vietnamese description into the formula bar, or a description
+  with no `=` into the description field, without triggering a draft
 - **THEN** no request is made, which the network-observing test from the fresh-install scenario
-  also covers for this surface
+  also covers for these surfaces
 
 #### Scenario: The trigger key requests a draft
 
 - **WHEN** the user presses the trigger key after typing a description
 - **THEN** exactly one request is composed for that description, subject to the same consent and
   payload rules as every other drafting request
+
+#### Scenario: A description needs no leading equals sign in the description field
+
+- **WHEN** the assistant is connected, the user opens the description field, types a Vietnamese
+  description with no `=` and presses Enter
+- **THEN** exactly one request is composed for the description as typed, and the resulting draft
+  names the active cell it would be entered into
+
+#### Scenario: Leaving the description field sends nothing
+
+- **WHEN** the user closes the description field with Escape or its close control
+- **THEN** no request is made and the active cell's content is unchanged
 
 #### Scenario: Committing still works exactly as before
 

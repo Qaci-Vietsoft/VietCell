@@ -401,8 +401,14 @@ fn reaches_assist_connect() {
         .type_text("sk-example-not-a-real-key");
     h.run();
     h.get_by_label("Kết nối").click();
-    h.run();
+    // Connecting takes two frames on purpose: the first draws "checking the key", the second
+    // sends the validating request -- more than `run`'s default step budget allows for.
+    h.run_steps(8);
 
+    assert!(
+        h.query_by_label("Đang kiểm tra API key…").is_none(),
+        "the checking state must clear once the request has run",
+    );
     assert!(
         h.query_by_label("Đã kết nối. Trợ lý AI hiện đã được bật.")
             .is_some(),
@@ -417,4 +423,212 @@ fn reaches_sheet_tab_colour() {
     set_field(&mut h, "Màu thẻ", "08774D");
     apply(&mut h);
     assert_eq!(workbook(&h).sheets()[0].tab_colour, Some([8, 119, 77]));
+}
+
+/// The same Tab trigger, but from the formula bar rather than the in-cell editor -- the surface
+/// the formula bar's own hint text tells people to use ("gõ = kèm mô tả rồi nhấn Tab").
+#[test]
+fn reaches_assist_formula_draft_from_the_formula_bar() {
+    use vietcell_engine::assist_hook::{DraftError, DraftRequest, FormulaDraftHook};
+
+    #[derive(Debug)]
+    struct Fixed;
+    impl FormulaDraftHook for Fixed {
+        fn draft(&self, _request: &DraftRequest) -> Result<String, DraftError> {
+            Ok("=SUM(A1:A2)".to_owned())
+        }
+    }
+
+    let shell = shell_with_assist_hook(std::sync::Arc::new(Fixed));
+    let mut h = crate::support::harness_over(shell);
+
+    h.get_by_role_and_label(egui::Role::TextInput, "Nội dung ô")
+        .click();
+    h.run();
+    h.get_by_role_and_label(egui::Role::TextInput, "Nội dung ô")
+        .type_text("=tổng A1 và A2");
+    h.run();
+    h.key_press(egui::Key::Tab);
+    h.run();
+
+    assert!(
+        h.query_by_label("Gửi").is_some(),
+        "Tab in the formula bar must reach the assistant, the same as Tab in a cell",
+    );
+}
+
+/// Tab still navigates away from the formula bar when the draft is a plain value, not a
+/// formula -- the assistant only claims the key while there is a description to send.
+#[test]
+fn tab_still_leaves_the_formula_bar_when_the_draft_is_not_a_formula() {
+    let mut h = harness();
+    h.get_by_role(egui::Role::TextInput).click();
+    h.run();
+    h.get_by_role(egui::Role::TextInput).type_text("123");
+    h.run();
+    h.key_press(egui::Key::Tab);
+    h.run();
+    assert!(
+        h.query_by_label("Gửi").is_none(),
+        "a plain value has no description to draft from, so Tab must not reach the assistant",
+    );
+}
+
+/// A drafting hook that records what it was asked for and answers with a fixed formula.
+#[derive(Debug, Default)]
+struct Recording {
+    asked: std::sync::Mutex<Vec<String>>,
+}
+impl vietcell_engine::assist_hook::FormulaDraftHook for Recording {
+    fn draft(
+        &self,
+        request: &vietcell_engine::assist_hook::DraftRequest,
+    ) -> Result<String, vietcell_engine::assist_hook::DraftError> {
+        self.asked
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .push(request.description.clone());
+        Ok("=SUM(B1:B2)".to_owned())
+    }
+}
+
+/// The AI button opens a description field where plain Vietnamese is typed with no `=` at all;
+/// typing sends nothing, Enter asks once, and accepting writes the formula into the active cell.
+#[test]
+fn reaches_assist_formula_draft_in_description_mode_without_an_equals_sign() {
+    let hook = std::sync::Arc::new(Recording::default());
+    let shell = shell_with_assist_hook(hook.clone());
+    let mut h = crate::support::harness_over(shell);
+
+    h.get_by_label("Tạo công thức bằng AI từ mô tả bằng lời")
+        .click();
+    h.run();
+    h.get_by_role_and_label(egui::Role::TextInput, "Mô tả công thức bạn cần")
+        .type_text("tổng B1 và B2");
+    h.run();
+    assert!(
+        hook.asked.lock().unwrap().is_empty(),
+        "typing a description alone must send nothing",
+    );
+    assert_eq!(
+        value_at(h.state(), "A1"),
+        Value::Blank,
+        "typing in the description field must not start editing the cell behind it",
+    );
+
+    h.key_press(egui::Key::Enter);
+    h.run();
+    h.get_by_label("Gửi").click();
+    h.run_steps(8);
+
+    assert_eq!(
+        hook.asked.lock().unwrap().as_slice(),
+        ["tổng B1 và B2".to_owned()],
+        "Enter asks exactly once, with the description as typed -- no `=` needed",
+    );
+    assert!(
+        h.query_by_label("Cho ô A1").is_some(),
+        "the draft names the cell it will go into"
+    );
+    h.get_by_label("Chấp nhận").click();
+    h.run();
+
+    let book = h
+        .state()
+        .session()
+        .active_document()
+        .unwrap()
+        .content()
+        .as_any()
+        .downcast_ref::<vietcell_model::Workbook>()
+        .unwrap()
+        .clone();
+    match &book.sheets()[0]
+        .cells
+        .get(vietcell_core::addr::CellAddr::new(1, 1).unwrap())
+        .content
+    {
+        vietcell_model::cells::CellContent::Formula { source, .. } => {
+            assert_eq!(source, "SUM(B1:B2)")
+        }
+        other => panic!("A1 should hold the accepted formula, found {other:?}"),
+    }
+    assert!(
+        h.query_by_role_and_label(egui::Role::TextInput, "Mô tả công thức bạn cần")
+            .is_none(),
+        "accepting closes the description field",
+    );
+}
+
+/// Escape closes the description field without asking for anything.
+#[test]
+fn escape_closes_the_description_field_without_sending() {
+    let hook = std::sync::Arc::new(Recording::default());
+    let shell = shell_with_assist_hook(hook.clone());
+    let mut h = crate::support::harness_over(shell);
+
+    h.get_by_label("Tạo công thức bằng AI từ mô tả bằng lời")
+        .click();
+    h.run();
+    h.get_by_role_and_label(egui::Role::TextInput, "Mô tả công thức bạn cần")
+        .type_text("trung bình cột B");
+    h.run();
+    h.key_press(egui::Key::Escape);
+    h.run();
+
+    assert!(
+        h.query_by_role_and_label(egui::Role::TextInput, "Mô tả công thức bạn cần")
+            .is_none(),
+        "Escape closes the description field",
+    );
+    assert!(hook.asked.lock().unwrap().is_empty(), "nothing was sent");
+}
+
+/// Enter in the formula bar enters what was typed there. A single-line field gives up focus
+/// itself on Enter, so a check for "focused and Enter pressed" never fired and the bar could not
+/// commit anything -- only the in-cell editor could.
+#[test]
+fn enter_in_the_formula_bar_commits_the_formula() {
+    let mut h = harness();
+    h.get_by_role_and_label(egui::Role::TextInput, "Nội dung ô")
+        .click();
+    h.run();
+    h.get_by_role_and_label(egui::Role::TextInput, "Nội dung ô")
+        .type_text("=1+2");
+    h.run();
+    h.key_press(egui::Key::Enter);
+    h.run();
+    assert_eq!(value_at(h.state(), "A1"), Value::Number(3.0));
+}
+
+/// Typing the start of a function name after `=` offers matching functions, and accepting one
+/// inserts the name with its opening parenthesis -- all locally, with nothing sent anywhere.
+#[test]
+fn function_names_complete_while_a_formula_is_typed() {
+    let mut h = harness();
+    h.get_by_role_and_label(egui::Role::TextInput, "Nội dung ô")
+        .click();
+    h.run();
+    h.get_by_role_and_label(egui::Role::TextInput, "Nội dung ô")
+        .type_text("=su");
+    h.run();
+    assert!(
+        h.query_all_by_label_contains("SUMIF").next().is_some(),
+        "matching functions are offered while the name is typed",
+    );
+
+    // The first suggestion is the most common match, SUM; Enter takes it rather than committing.
+    h.key_press(egui::Key::Enter);
+    h.run();
+    assert_eq!(
+        value_at(h.state(), "A1"),
+        Value::Blank,
+        "accepting a suggestion must not enter the half-typed formula",
+    );
+    h.get_by_role_and_label(egui::Role::TextInput, "Nội dung ô")
+        .type_text("1;2)");
+    h.run();
+    h.key_press(egui::Key::Enter);
+    h.run();
+    assert_eq!(value_at(h.state(), "A1"), Value::Number(3.0));
 }

@@ -102,6 +102,12 @@ command.
   accepting writes the formula into the active cell.
 - `escape_closes_the_description_field_without_sending` — Escape leaves description mode and
   nothing is sent.
+- `enter_in_the_formula_bar_commits_the_formula` — Enter in the formula bar enters what was
+  typed. A single-line field gives up focus itself on Enter, so the check must be "left the field
+  with Enter", not "focused and Enter pressed", which never fired.
+- `function_names_complete_while_a_formula_is_typed` — `=su` offers SUM first and SUMIF among the
+  matches; Enter takes the suggestion instead of entering the half-typed formula, and the
+  completed formula then enters normally.
 - `tab_still_leaves_the_formula_bar_when_the_draft_is_not_a_formula` — the other side of that
   claim: with a plain value in the bar there is no description to draft from, so Tab navigates
   away as it does everywhere else rather than being swallowed.

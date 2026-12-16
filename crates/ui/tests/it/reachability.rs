@@ -583,3 +583,52 @@ fn escape_closes_the_description_field_without_sending() {
     );
     assert!(hook.asked.lock().unwrap().is_empty(), "nothing was sent");
 }
+
+/// Enter in the formula bar enters what was typed there. A single-line field gives up focus
+/// itself on Enter, so a check for "focused and Enter pressed" never fired and the bar could not
+/// commit anything -- only the in-cell editor could.
+#[test]
+fn enter_in_the_formula_bar_commits_the_formula() {
+    let mut h = harness();
+    h.get_by_role_and_label(egui::Role::TextInput, "Nội dung ô")
+        .click();
+    h.run();
+    h.get_by_role_and_label(egui::Role::TextInput, "Nội dung ô")
+        .type_text("=1+2");
+    h.run();
+    h.key_press(egui::Key::Enter);
+    h.run();
+    assert_eq!(value_at(h.state(), "A1"), Value::Number(3.0));
+}
+
+/// Typing the start of a function name after `=` offers matching functions, and accepting one
+/// inserts the name with its opening parenthesis -- all locally, with nothing sent anywhere.
+#[test]
+fn function_names_complete_while_a_formula_is_typed() {
+    let mut h = harness();
+    h.get_by_role_and_label(egui::Role::TextInput, "Nội dung ô")
+        .click();
+    h.run();
+    h.get_by_role_and_label(egui::Role::TextInput, "Nội dung ô")
+        .type_text("=su");
+    h.run();
+    assert!(
+        h.query_all_by_label_contains("SUMIF").next().is_some(),
+        "matching functions are offered while the name is typed",
+    );
+
+    // The first suggestion is the most common match, SUM; Enter takes it rather than committing.
+    h.key_press(egui::Key::Enter);
+    h.run();
+    assert_eq!(
+        value_at(h.state(), "A1"),
+        Value::Blank,
+        "accepting a suggestion must not enter the half-typed formula",
+    );
+    h.get_by_role_and_label(egui::Role::TextInput, "Nội dung ô")
+        .type_text("1;2)");
+    h.run();
+    h.key_press(egui::Key::Enter);
+    h.run();
+    assert_eq!(value_at(h.state(), "A1"), Value::Number(3.0));
+}

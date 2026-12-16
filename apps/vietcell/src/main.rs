@@ -31,8 +31,10 @@ fn main() -> eframe::Result {
                 Err(error) => recovery_error = Some(error.to_string()),
             }
             session.execute("file.new", vietcell_engine::cmd::ParamValues::new());
-            let mut shell =
-                vietcell_ui::Shell::from_session(session, vietcell_i18n::Catalogue::vietnamese()?);
+            let mut shell = vietcell_ui::Shell::from_session_with_assistant(
+                session,
+                vietcell_i18n::Catalogue::vietnamese()?,
+            );
             if let Some(error) = recovery_error {
                 shell.recovery_unavailable(error);
             }

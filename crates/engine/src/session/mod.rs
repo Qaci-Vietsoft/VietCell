@@ -198,6 +198,17 @@ impl Session {
         self.state.assist_connect = Some(hook);
         self
     }
+    /// Whether a client has wired in a hook that can draft formulas -- not whether the
+    /// assistant is *enabled*, which is a separate, provider-side configuration state that hook
+    /// checks for itself when called.
+    pub fn has_assist_hook(&self) -> bool {
+        self.state.assist.is_some()
+    }
+    /// Whether a client has wired in a hook that can connect the assistant. `assist.connect`
+    /// reports [`crate::cmd::Outcome::Unsupported`] whenever this is `false`.
+    pub fn has_assist_connect_hook(&self) -> bool {
+        self.state.assist_connect.is_some()
+    }
     /// Install a native or test spooler before the session is handed to a client.
     pub fn with_print_service(mut self, service: Arc<dyn crate::print_hook::PrintService>) -> Self {
         self.state.print_service = Some(service);

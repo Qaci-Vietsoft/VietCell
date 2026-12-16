@@ -6,6 +6,7 @@
 
 use std::sync::atomic::{AtomicU64, Ordering};
 use vietcell_core::{addr::CellAddr, serial::DateSystem};
+use vietcell_engine::cmd::visual_objects::{VisualObject, objects_for_sheet};
 use vietcell_engine::{
     Session,
     cmd::{self, CommandOutcome, ParamValue, ParamValues},
@@ -95,6 +96,25 @@ fn snapshot(s: &Session) -> std::sync::Arc<dyn vietcell_engine::session::content
         Some(doc) => doc.content_snapshot(),
         None => unreachable!("active document must exist"),
     }
+}
+
+fn chips(s: &Session) -> Vec<VisualObject> {
+    let doc = match s.active_document() {
+        Some(doc) => doc,
+        None => unreachable!("active document must exist"),
+    };
+    let book: &Workbook = match doc.content().as_any().downcast_ref() {
+        Some(book) => book,
+        None => unreachable!("active document must be Workbook"),
+    };
+    let sheet_name = match book.sheets().first() {
+        Some(sheet) => sheet.name().to_owned(),
+        None => unreachable!("workbook must have at least one sheet"),
+    };
+    objects_for_sheet(book, &sheet_name)
+        .into_iter()
+        .filter(|o| o.kind == "smartChip")
+        .collect()
 }
 
 fn write_temp_file(name: &str, bytes: &[u8]) -> std::path::PathBuf {
@@ -535,4 +555,68 @@ fn scenario_object_update_anchor_and_alt_text_undoable() {
         None => unreachable!("active document must exist"),
     };
     assert!(at_b2.same_content(after_undo));
+}
+
+/// Scenario: A smart chip of each supported kind can be inserted
+#[test]
+fn scenario_insert_smart_chip_of_each_supported_kind() {
+    for kind in ["person", "file", "date", "place", "stock", "currency"] {
+        let mut s = session();
+        select(&mut s, "B2");
+        let label = format!("Nhãn {kind}");
+        run_ok(
+            &mut s,
+            "object.insertSmartChip",
+            ParamValues::new()
+                .with("kind", ParamValue::Text(kind.into()))
+                .with("label", ParamValue::Text(label.clone())),
+        );
+        let found = chips(&s);
+        assert_eq!(found.len(), 1, "exactly one chip must be stored for {kind}");
+        let chip = &found[0];
+        assert_eq!(chip.subtype, kind, "chip must carry its requested kind");
+        assert_eq!(chip.text, label, "chip must carry its requested label");
+    }
+}
+
+/// Scenario: An unsupported chip kind is rejected
+#[test]
+fn scenario_unsupported_chip_kind_is_rejected() {
+    let mut s = session();
+    select(&mut s, "B2");
+    let out = s.execute(
+        "object.insertSmartChip",
+        ParamValues::new()
+            .with("kind", ParamValue::Text("planet".into()))
+            .with("label", ParamValue::Text("Sao Hỏa".into())),
+    );
+    assert!(!out.outcome.is_complete());
+    let formatted = out.format(&vi_catalogue());
+    assert!(
+        formatted.text.contains("không được hỗ trợ"),
+        "unexpected error text: {}",
+        formatted.text
+    );
+    assert!(chips(&s).is_empty(), "no chip must be added");
+}
+
+/// Scenario: An empty label is rejected
+#[test]
+fn scenario_empty_chip_label_is_rejected() {
+    let mut s = session();
+    select(&mut s, "B2");
+    let out = s.execute(
+        "object.insertSmartChip",
+        ParamValues::new()
+            .with("kind", ParamValue::Text("person".into()))
+            .with("label", ParamValue::Text("   ".into())),
+    );
+    assert!(!out.outcome.is_complete());
+    let formatted = out.format(&vi_catalogue());
+    assert!(
+        formatted.text.contains("không được để trống"),
+        "unexpected error text: {}",
+        formatted.text
+    );
+    assert!(chips(&s).is_empty(), "no chip must be added");
 }

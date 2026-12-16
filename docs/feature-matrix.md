@@ -57,8 +57,9 @@ merge) — cập nhật TT sau. "Analyze Data" theo nghĩa đề xuất phân t�
 | Checkbox, Dropdown | Có; dropdown tìm không dấu | C | MVP | HuyNV99 | `model/cell-controls` · `model/conditional-formatting-and-validation` | ✓ |
 | Smart chips, Function | Function: có. Smart chips: GA | C; M | MVP; GA | HuyNV99 | `calc/function-help-and-discovery` | ◐ |
 
-**◐ còn thiếu**: Recommended PivotTables (đề xuất) · Smart chips. PivotChart nay đã có requirement
-riêng gắn pivot (change `close-feature-matrix-quick-wins`, chờ review) — cập nhật TT sau khi
+**◐ còn thiếu**: PivotChart nay đã có requirement riêng gắn pivot (change
+`close-feature-matrix-quick-wins`, chờ review); Recommended PivotTables và Smart chips nay cũng đã
+có requirement (change `close-feature-matrix-quick-wins-2`, chờ review) — cập nhật TT sau khi
 merge. **Cập nhật matrix**: Slicer và Timeline đã có đủ 7 requirement — đổi "Chưa có / GA".
 
 ## Draw
@@ -73,7 +74,8 @@ merge. **Cập nhật matrix**: Slicer và Timeline đã có đủ 7 requirement
 |---|---|---|---|---|---|---|
 | Themes, Margins, Orientation, Size, Print Area, Breaks, Background, Print Titles, Scale to Fit, Gridlines | Có | C | MVP | HuyNV99 | `io/print-layout` · `model/styles-and-formatting` · `ui/view-modes` | ◐ |
 
-**◐ còn thiếu**: Background (ảnh nền trang tính).
+**◐ còn thiếu**: Background (ảnh nền trang tính) nay đã có requirement riêng (change
+`close-feature-matrix-quick-wins-2`, chờ review) — cập nhật TT sau khi merge.
 
 ## Formulas
 
@@ -105,7 +107,8 @@ merge. **Cập nhật matrix**: Slicer và Timeline đã có đủ 7 requirement
 **◐ còn thiếu**: Data Analysis / Analysis ToolPak (cần quyết định thiết kế trước, xem bảng dưới).
 Advanced Filter, Column stats, mức cảnh báo validation thứ ba và Named functions dạng Google nay
 đều đã có requirement (change `small-fr-table-corrections` đã merge; `close-feature-matrix-quick-wins`
-chờ review) — cập nhật TT sau khi merge. **✗**: Forecast Sheet.
+chờ review) — cập nhật TT sau khi merge. Forecast Sheet nay cũng đã có requirement (change
+`close-feature-matrix-quick-wins-2`, chờ review) — không còn **✗**, cập nhật TT sau khi merge.
 *Filter views đã có* ở `ui/view-modes` dưới dạng bộ lọc cá nhân lưu cục bộ — không cần cộng tác.
 
 ## Review
@@ -153,18 +156,17 @@ nêu rõ "cùng sửa đồng thời không hỗ trợ" và từ chối gộp ha
 **Cộng thêm được ngay — đã đóng**: AutoSum · time zone · nêu tên xls/xlsb/ods trong requirement
 của `io/foreign-format-import` · Named functions dạng Google (change `small-fr-table-corrections`);
 Advanced Filter · Column stats · PivotChart · mẫu/template · mức cảnh báo validation thứ 3 (change
-`close-feature-matrix-quick-wins`, chờ review). Ảnh nền trang tính (`page.setBackground`) đã có
-code và test nhưng chưa có requirement riêng trong `openspec/` — mục nhỏ còn sót, có thể gộp vào
-change kế tiếp.
+`close-feature-matrix-quick-wins`, chờ review); Forecast Sheet · Ảnh nền trang tính
+(`page.setBackground`) · Recommended PivotTables · Smart chips — cả bốn đều đã có code, UI (ribbon)
+và (sau khi bổ sung 2 test còn thiếu cho Forecast Sheet và Smart chips) test, chỉ còn thiếu
+requirement trong `openspec/` (change `close-feature-matrix-quick-wins-2`, chờ review).
 
 **Cần quyết định thiết kế trước khi đặc tả**:
 
 | Mục | Vướng |
 |---|---|
-| Recommended PivotTables, Analyze Data | Heuristic xác định hay AI? Nếu AI thì vào `assist/` và phải hedge |
-| Forecast Sheet | Phải chọn phương pháp dự báo và nêu giới hạn — cùng loại vấn đề với optimizer |
+| Analyze Data (đề xuất phân tích/biểu đồ, không phải Recommended PivotTables — mục đó nay đã đặc tả) | Heuristic xác định hay AI? Nếu AI thì vào `assist/` và phải hedge |
 | Data Analysis (Analysis ToolPak) | ~19 công cụ, mỗi cái cần reference data riêng — cỡ gần một change |
-| Smart chips | Đặc thù Google; cần biết có thật sự muốn |
 
 ---
 

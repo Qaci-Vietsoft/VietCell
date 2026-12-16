@@ -183,6 +183,79 @@ fn scenario_seasonal_component_narrows_the_confidence_band() {
     );
 }
 
+/// Scenario: periods, confidence and season length outside their documented ranges are rejected
+#[test]
+fn scenario_out_of_range_inputs_are_rejected() {
+    let seed = |s: &mut Session| {
+        for (i, v) in [1.0, 2.0, 3.0, 4.0, 5.0].iter().enumerate() {
+            put(s, &format!("A{}", i + 1), &v.to_string());
+        }
+    };
+
+    let mut periods_too_low = session();
+    seed(&mut periods_too_low);
+    let out = periods_too_low.execute(
+        "analysis.forecastSheet",
+        ParamValues::new()
+            .with("values", ParamValue::Text("A1:A5".into()))
+            .with("periods", ParamValue::Number(0.0)),
+    );
+    assert!(!out.outcome.is_complete());
+    let formatted = out.format(&vi_catalogue());
+    assert!(
+        formatted.text.contains("từ 1 đến 1000"),
+        "unexpected error text: {}",
+        formatted.text
+    );
+
+    let mut periods_too_high = session();
+    seed(&mut periods_too_high);
+    let out = periods_too_high.execute(
+        "analysis.forecastSheet",
+        ParamValues::new()
+            .with("values", ParamValue::Text("A1:A5".into()))
+            .with("periods", ParamValue::Number(1001.0)),
+    );
+    assert!(!out.outcome.is_complete());
+    assert!(
+        out.format(&vi_catalogue()).text.contains("từ 1 đến 1000"),
+        "unexpected error text: {}",
+        out.format(&vi_catalogue()).text
+    );
+
+    let mut confidence_out_of_range = session();
+    seed(&mut confidence_out_of_range);
+    let out = confidence_out_of_range.execute(
+        "analysis.forecastSheet",
+        ParamValues::new()
+            .with("values", ParamValue::Text("A1:A5".into()))
+            .with("confidence", ParamValue::Number(1.0)),
+    );
+    assert!(!out.outcome.is_complete());
+    let formatted = out.format(&vi_catalogue());
+    assert!(
+        formatted.text.contains("khoảng (0, 1)"),
+        "unexpected error text: {}",
+        formatted.text
+    );
+
+    let mut season_too_long = session();
+    seed(&mut season_too_long);
+    let out = season_too_long.execute(
+        "analysis.forecastSheet",
+        ParamValues::new()
+            .with("values", ParamValue::Text("A1:A5".into()))
+            .with("seasonLength", ParamValue::Number(367.0)),
+    );
+    assert!(!out.outcome.is_complete());
+    let formatted = out.format(&vi_catalogue());
+    assert!(
+        formatted.text.contains("từ 0 đến 366"),
+        "unexpected error text: {}",
+        formatted.text
+    );
+}
+
 /// Scenario: disabling seasonality (the default) behaves exactly as it did before this field
 /// existed -- a flat trend's forecast does not pick up a seasonal offset it was never asked for
 #[test]

@@ -466,3 +466,59 @@ fn scenario_edit_flash_fill_alias_registered() {
     require_command(&s, "data.flashFill");
     require_command(&s, "edit.flashFill");
 }
+
+/// Scenario: Column stats reports counts and numeric aggregates for a mixed range
+#[test]
+fn scenario_column_stats_reports_counts_and_numeric_aggregates() {
+    let mut s = session();
+    put(&mut s, "A1", "10");
+    put(&mut s, "A2", "20");
+    put(&mut s, "A3", "Ba mươi");
+    put(&mut s, "A4", "");
+    select_range(&mut s, "A1:A4");
+
+    let out = s.execute(
+        "data.columnStats",
+        ParamValues::new().with("range", ParamValue::Text("A1:A4".into())),
+    );
+    assert!(
+        out.outcome.is_complete(),
+        "data.columnStats must succeed: {out:?}"
+    );
+    let cmd::Outcome::DoneWithText { text, .. } = out.outcome else {
+        unreachable!("data.columnStats must report its summary as text: {out:?}");
+    };
+    let summary: serde_json::Value = serde_json::from_str(&text).expect("summary must be JSON");
+    assert_eq!(summary["total"], 4);
+    assert_eq!(summary["nonEmpty"], 3);
+    assert_eq!(summary["numeric"], 2);
+    assert_eq!(summary["unique"], 3);
+    assert_eq!(summary["min"], 10.0);
+    assert_eq!(summary["max"], 20.0);
+    assert_eq!(summary["mean"], 15.0);
+}
+
+/// Scenario: Column stats on an entirely blank range reports zeroed aggregates, not an error
+#[test]
+fn scenario_column_stats_on_a_blank_range_reports_zero_not_an_error() {
+    let mut s = session();
+    select_range(&mut s, "C1:C3");
+
+    let out = s.execute(
+        "data.columnStats",
+        ParamValues::new().with("range", ParamValue::Text("C1:C3".into())),
+    );
+    assert!(
+        out.outcome.is_complete(),
+        "data.columnStats must succeed: {out:?}"
+    );
+    let cmd::Outcome::DoneWithText { text, .. } = out.outcome else {
+        unreachable!("data.columnStats must report its summary as text: {out:?}");
+    };
+    let summary: serde_json::Value = serde_json::from_str(&text).expect("summary must be JSON");
+    assert_eq!(summary["total"], 3);
+    assert_eq!(summary["nonEmpty"], 0);
+    assert_eq!(summary["numeric"], 0);
+    assert_eq!(summary["min"], serde_json::Value::Null);
+    assert_eq!(summary["max"], serde_json::Value::Null);
+}

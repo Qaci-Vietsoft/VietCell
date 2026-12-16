@@ -1294,6 +1294,9 @@ fn pivot_insert_chart(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         pivot_id: id,
         series_count: pivot.values.len().max(1),
         revision: 1,
+        axis_min: None,
+        axis_max: None,
+        error_bar: None,
     });
     if let Err(outcome) = store_json_name(book, CHARTS_NAME, &charts) {
         return outcome;

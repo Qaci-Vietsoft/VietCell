@@ -5,33 +5,32 @@
 //! [`provider::Provider`], which is what lets every module here -- and every test -- be
 //! exercised without a real request.
 //!
-//! **There is no transport yet, and no module here pretends otherwise.** An HTTP client with
-//! TLS pulls `webpki-roots`, whose `CDLA-Permissive-2.0` is on neither list in `licences.toml`,
-//! and that file's own rule is to leave such a dependency out until the licence is decided on
-//! rather than widen the policy in passing. So nothing in this crate implements
-//! [`provider::Provider`]: [`openai`] carries the request and response shapes as pure
-//! functions, and wiring them to a client is the change that follows that decision.
+//! [`http::HttpProvider`] is the one real implementation: it holds a plain API key and speaks
+//! either [`openai`]'s chat-completions shape or [`anthropic`]'s messages shape, chosen by
+//! [`config::Provider`]. Everything else here stays provider-agnostic.
 //!
 //! The engine never depends on this crate, nor the reverse: both sit at the same layer, and a
 //! same-layer edge fails the layer check whichever direction it runs. `crates/engine`'s
 //! `assist_hook` module is the seam a client above both wires through instead; see its doc
 //! comment for why.
 //!
-//! What this slice does not yet implement, stated rather than hidden: the transport above,
-//! per-category consent disclosure, the exclusion stored in the workbook, the platform
-//! credential store proper (a file fallback stands in for it), the request log, the
-//! prompt-injection corpus, and data assistance (cleanup suggestions, range translation). Each
-//! is a numbered task in `openspec/changes/ai-assistant/tasks.md`, left unticked there rather
-//! than claimed here.
+//! What this slice does not yet implement, stated rather than hidden: per-category consent
+//! disclosure, the exclusion stored in the workbook, the platform credential store proper (a
+//! file fallback stands in for it), the request log, the prompt-injection corpus, and data
+//! assistance (cleanup suggestions, range translation). Each is a numbered task in
+//! `openspec/changes/ai-assistant/tasks.md`, left unticked there rather than claimed here.
 
+pub mod anthropic;
 pub mod config;
 pub mod credential;
 pub mod draft;
+pub mod http;
 pub mod openai;
 pub mod provider;
 
 pub use config::{Config, Provider as ProviderKind};
 pub use draft::Context as DraftContext;
+pub use http::HttpProvider;
 pub use provider::{Error, Provider};
 
 /// Whether a request may be sent at all: the config says so, and a credential is present.

@@ -13,6 +13,7 @@ workspace = true
 egui.workspace = true
 eframe.workspace = true
 vietcell-engine = { path = "../engine" }
+vietcell-assist = { path = "../assist" }
 vietcell-core = { path = "../core" }
 vietcell-model = { path = "../model" }
 vietcell-i18n = { path = "../i18n" }

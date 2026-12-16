@@ -6,18 +6,38 @@
 //! makes no request.
 
 /// Which provider's API the assistant speaks.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Provider {
     /// The OpenAI-compatible chat-completions shape, which most hosted providers speak
     /// (OpenAI itself, and others that chose compatibility deliberately).
     #[default]
     OpenAiCompatible,
+    /// Anthropic's Messages API (Claude).
+    Anthropic,
 }
 
 impl Provider {
     pub const fn label(self) -> &'static str {
         match self {
             Self::OpenAiCompatible => "OpenAI-compatible",
+            Self::Anthropic => "Anthropic (Claude)",
+        }
+    }
+
+    /// The documented default endpoint for this provider, used when switching to it for the
+    /// first time -- never applied over an endpoint the person already set.
+    pub const fn default_endpoint(self) -> &'static str {
+        match self {
+            Self::OpenAiCompatible => "https://api.openai.com/v1/chat/completions",
+            Self::Anthropic => "https://api.anthropic.com/v1/messages",
+        }
+    }
+
+    /// The documented default model for this provider.
+    pub const fn default_model(self) -> &'static str {
+        match self {
+            Self::OpenAiCompatible => "gpt-4o-mini",
+            Self::Anthropic => "claude-3-5-haiku-20241022",
         }
     }
 }
@@ -25,7 +45,7 @@ impl Provider {
 /// The assistant's configuration. Holds no credential -- that is [`crate::credential`]'s job,
 /// kept separate so a saved workbook or a diagnostic report built from this struct alone can
 /// never carry one.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Config {
     enabled: bool,
     provider: Provider,
@@ -90,6 +110,37 @@ impl Config {
         self.model = model;
         Ok(())
     }
+
+    /// The documented fallback location for the non-secret config: `<config
+    /// dir>/VietCell/assist-config.json`, beside [`crate::credential::fallback_path`] but never
+    /// the same file, since this one has no reason to stay out of a diagnostic report the way a
+    /// credential does.
+    pub fn fallback_path() -> Option<std::path::PathBuf> {
+        let base = crate::credential::config_dir()?;
+        Some(base.join("VietCell").join("assist-config.json"))
+    }
+
+    /// Read a config from `path`, or the default if nothing has been stored there yet, or the
+    /// default if what is there cannot be read -- a corrupt config file must never stop the
+    /// application from starting.
+    pub fn load_from(path: &std::path::Path) -> Self {
+        std::fs::read_to_string(path)
+            .ok()
+            .and_then(|text| serde_json::from_str(&text).ok())
+            .unwrap_or_default()
+    }
+
+    /// # Errors
+    /// An I/O failure writing the file. The config carries no credential, so there is nothing
+    /// here that needs the credential file's stricter handling.
+    pub fn save_to(&self, path: &std::path::Path) -> std::io::Result<()> {
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        let json = serde_json::to_string_pretty(self)
+            .unwrap_or_else(|_| "{}".to_owned());
+        std::fs::write(path, json)
+    }
 }
 
 #[cfg(test)]
@@ -141,5 +192,67 @@ mod tests {
             .set_model("gpt-4o")
             .expect("a real model is accepted");
         assert_eq!(config.model(), "gpt-4o");
+    }
+
+    fn scratch_path(name: &str) -> std::path::PathBuf {
+        std::env::temp_dir().join(format!(
+            "vietcell-assist-config-test-{name}-{}.json",
+            std::process::id()
+        ))
+    }
+
+    #[test]
+    fn a_config_round_trips_through_save_and_load() {
+        let path = scratch_path("roundtrip");
+        let _ = std::fs::remove_file(&path);
+
+        let mut config = Config::default();
+        config.set_enabled(true);
+        config.set_provider(Provider::Anthropic);
+        config.set_model("claude-3-5-haiku-20241022").unwrap();
+        config.save_to(&path).expect("save succeeds");
+
+        let loaded = Config::load_from(&path);
+        assert_eq!(loaded, config);
+
+        let _ = std::fs::remove_file(&path);
+    }
+
+    /// A fresh profile, and a profile whose file is missing or corrupt, both load as the
+    /// default -- disabled -- rather than failing to start.
+    #[test]
+    fn loading_an_absent_or_corrupt_file_falls_back_to_the_default() {
+        let absent = scratch_path("absent");
+        let _ = std::fs::remove_file(&absent);
+        assert_eq!(Config::load_from(&absent), Config::default());
+
+        let corrupt = scratch_path("corrupt");
+        std::fs::write(&corrupt, "not json").unwrap();
+        assert_eq!(Config::load_from(&corrupt), Config::default());
+        let _ = std::fs::remove_file(&corrupt);
+    }
+
+    #[test]
+    fn the_config_fallback_path_is_named_for_vietcell_and_distinct_from_the_credential_file() {
+        let Some(path) = Config::fallback_path() else {
+            return;
+        };
+        assert!(path.to_string_lossy().contains("VietCell"));
+        assert_ne!(
+            path.file_name(),
+            crate::credential::fallback_path().as_ref().and_then(|p| p.file_name()),
+        );
+    }
+
+    #[test]
+    fn switching_provider_exposes_that_providers_documented_defaults() {
+        assert_eq!(
+            Provider::Anthropic.default_endpoint(),
+            "https://api.anthropic.com/v1/messages"
+        );
+        assert_ne!(
+            Provider::OpenAiCompatible.default_model(),
+            Provider::Anthropic.default_model()
+        );
     }
 }

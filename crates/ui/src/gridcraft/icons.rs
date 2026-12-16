@@ -208,6 +208,8 @@ pub enum Icon {
     RunTo,
     /// Stop: a square.
     StopSquare,
+    /// AI assist: a four-point sparkle.
+    Assist,
 }
 
 struct G<'a> {
@@ -679,6 +681,21 @@ fn paint_with(p: &Painter, rect: Rect, icon: Icon, c: Color32, pal: &Palette) {
             g.poly(&[(5.5, 9.7), (10.5, 9.7), (8.0, 12.8)], c);
         }
         Icon::Fx => g.text(8.0, 8.0, "fx", 10.5, c, (false, true)),
+        Icon::Assist => {
+            g.poly(
+                &[
+                    (8.0, 1.0),
+                    (9.6, 6.4),
+                    (15.0, 8.0),
+                    (9.6, 9.6),
+                    (8.0, 15.0),
+                    (6.4, 9.6),
+                    (1.0, 8.0),
+                    (6.4, 6.4),
+                ],
+                c,
+            );
+        }
         Icon::Plus => {
             g.line(&[(8.0, 3.0), (8.0, 13.0)], c, 1.3);
             g.line(&[(3.0, 8.0), (13.0, 8.0)], c, 1.3);

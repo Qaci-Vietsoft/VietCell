@@ -37,13 +37,14 @@ impl From<std::io::Error> for Error {
 /// The documented fallback location: `<config dir>/VietCell/assist-credential`. Never inside a
 /// workbook's own directory, and never a name a file-format reader would ever open.
 pub fn fallback_path() -> Option<PathBuf> {
-    let base = dirs_config_dir()?;
+    let base = config_dir()?;
     Some(base.join("VietCell").join("assist-credential"))
 }
 
 /// A minimal, dependency-free stand-in for a config-directory lookup, documented rather than
 /// pulled in as a crate: `%APPDATA%` on Windows, `$XDG_CONFIG_HOME` or `~/.config` elsewhere.
-fn dirs_config_dir() -> Option<PathBuf> {
+/// Shared with [`crate::config`]'s own fallback path, since both land under the same directory.
+pub(crate) fn config_dir() -> Option<PathBuf> {
     if let Ok(appdata) = std::env::var("APPDATA") {
         return Some(PathBuf::from(appdata));
     }

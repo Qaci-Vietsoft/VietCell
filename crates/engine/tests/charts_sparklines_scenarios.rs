@@ -654,8 +654,7 @@ fn scenario_manual_axis_bounds_are_stored_and_clearable() {
         Some(b) => b,
         None => unreachable!("active document must be Workbook"),
     };
-    let charts =
-        vietcell_engine::cmd::charts::charts_for_sheet(book, &first_sheet(&s).name().to_owned());
+    let charts = vietcell_engine::cmd::charts::charts_for_sheet(book, first_sheet(&s).name());
     let chart = charts
         .iter()
         .find(|c| c.id == "chart1")
@@ -680,8 +679,7 @@ fn scenario_manual_axis_bounds_are_stored_and_clearable() {
         Some(b) => b,
         None => unreachable!("active document must be Workbook"),
     };
-    let charts =
-        vietcell_engine::cmd::charts::charts_for_sheet(book, &first_sheet(&s).name().to_owned());
+    let charts = vietcell_engine::cmd::charts::charts_for_sheet(book, first_sheet(&s).name());
     let chart = charts
         .iter()
         .find(|c| c.id == "chart1")
@@ -782,8 +780,7 @@ fn scenario_error_bar_is_stored_and_clearable() {
         Some(b) => b,
         None => unreachable!("active document must be Workbook"),
     };
-    let charts =
-        vietcell_engine::cmd::charts::charts_for_sheet(book, &first_sheet(&s).name().to_owned());
+    let charts = vietcell_engine::cmd::charts::charts_for_sheet(book, first_sheet(&s).name());
     let chart = charts
         .iter()
         .find(|c| c.id == "chart1")

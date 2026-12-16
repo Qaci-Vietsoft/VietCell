@@ -42,7 +42,7 @@ fn reaches_view_zoom100() {
     open_view_tab(&mut h);
     h.get_by_label("100%").click();
     h.run();
-    assert_eq!(sheet_flag(&h, |s| s.view_zoom == 100), true);
+    assert!(sheet_flag(&h, |s| s.view_zoom == 100));
 }
 #[test]
 fn reaches_view_zoom() {

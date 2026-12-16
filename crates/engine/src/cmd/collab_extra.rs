@@ -238,11 +238,11 @@ fn analyze_data(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         }
     }
 
-    if numeric_cols.is_empty() {
+    let Some(first_numeric) = numeric_cols.first() else {
         return Outcome::DoneWithWarnings {
             warnings: vec![Warning::plain("Không có cột số để phân tích")],
         };
-    }
+    };
 
     let stats_text = numeric_cols
         .iter()
@@ -256,11 +256,8 @@ fn analyze_data(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         .collect::<Vec<_>>()
         .join(" · ");
 
-    let chart_suggestion = if !text_cols.is_empty() && numeric_cols.len() == 1 {
-        format!(
-            "Biểu đồ cột ({} theo {})",
-            numeric_cols[0].header, text_cols[0]
-        )
+    let chart_suggestion = if let (Some(first_text), 1) = (text_cols.first(), numeric_cols.len()) {
+        format!("Biểu đồ cột ({} theo {})", first_numeric.header, first_text)
     } else if numeric_cols.len() >= 2 {
         format!(
             "Biểu đồ đường so sánh ({})",
@@ -271,16 +268,13 @@ fn analyze_data(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
                 .join(", ")
         )
     } else {
-        format!("Biểu đồ cột ({})", numeric_cols[0].header)
+        format!("Biểu đồ cột ({})", first_numeric.header)
     };
 
     let pivot_suggestion = if let Some(row_col) = text_cols.first() {
-        format!(
-            "Hàng = {}, Giá trị = {}:sum",
-            row_col, numeric_cols[0].header
-        )
+        format!("Hàng = {}, Giá trị = {}:sum", row_col, first_numeric.header)
     } else {
-        format!("Giá trị = {}:sum", numeric_cols[0].header)
+        format!("Giá trị = {}:sum", first_numeric.header)
     };
 
     Outcome::DoneWithText {
@@ -393,17 +387,16 @@ fn forecast_sheet(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     // Additive seasonal indices: average the detrended residual at each phase of the cycle,
     // then centre them around zero so the seasonal component never shifts the trend itself.
     let seasonal: Vec<f64> = if season_length >= 2 {
-        let mut sums = vec![0.0; season_length];
-        let mut counts = vec![0usize; season_length];
+        let mut phases = vec![(0.0f64, 0usize); season_length];
         for (i, (&x, &y)) in xs.iter().zip(ys.iter()).enumerate() {
-            let phase = i % season_length;
-            sums[phase] += y - (intercept + slope * x);
-            counts[phase] += 1;
+            if let Some((sum, count)) = phases.get_mut(i % season_length) {
+                *sum += y - (intercept + slope * x);
+                *count += 1;
+            }
         }
-        let mut idx: Vec<f64> = sums
+        let mut idx: Vec<f64> = phases
             .iter()
-            .zip(counts.iter())
-            .map(|(&s, &c)| if c > 0 { s / (c as f64) } else { 0.0 })
+            .map(|&(s, c)| if c > 0 { s / (c as f64) } else { 0.0 })
             .collect();
         let mean_idx = idx.iter().sum::<f64>() / (season_length as f64);
         for v in &mut idx {
@@ -417,7 +410,10 @@ fn forecast_sheet(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         if seasonal.is_empty() {
             0.0
         } else {
-            seasonal[phase_index % seasonal.len()]
+            seasonal
+                .get(phase_index % seasonal.len())
+                .copied()
+                .unwrap_or(0.0)
         }
     };
 

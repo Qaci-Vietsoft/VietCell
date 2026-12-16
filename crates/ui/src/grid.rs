@@ -254,7 +254,7 @@ pub fn draw(
             );
             ui.painter().rect_filled(ui.clip_rect(), 0.0, theme::CARD);
             if let Some(path) = &sheet.background_image {
-                let cache_id = egui::Id::new(("vc_bg", path.as_str()));
+                let cache_id = egui::Id::unique(("vc_bg", path.as_str()));
                 let cached = ui
                     .ctx()
                     .data_mut(|d| d.get_temp::<Option<egui::TextureHandle>>(cache_id));
@@ -2181,7 +2181,7 @@ fn draw_visual_objects(
             }
             "image" => {
                 let loaded_tex = if !obj.text.is_empty() {
-                    let cache_id = egui::Id::new(("vc_img", &obj.id, obj.revision));
+                    let cache_id = egui::Id::unique(("vc_img", &obj.id, obj.revision));
                     let cached = ui
                         .ctx()
                         .data_mut(|d| d.get_temp::<Option<egui::TextureHandle>>(cache_id));

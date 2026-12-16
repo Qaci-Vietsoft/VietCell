@@ -397,12 +397,11 @@ enum CalcTok {
 /// another's never misreads it.
 fn tokenize_calc_formula(formula: &str, field_names: &[String]) -> Result<Vec<CalcTok>, Outcome> {
     let mut order: Vec<usize> = (0..field_names.len()).collect();
-    order.sort_by_key(|&i| std::cmp::Reverse(field_names[i].len()));
+    order.sort_by_key(|&i| std::cmp::Reverse(field_names.get(i).map_or(0, String::len)));
     let chars: Vec<char> = formula.chars().collect();
     let mut i = 0;
     let mut toks = Vec::new();
-    while i < chars.len() {
-        let c = chars[i];
+    while let Some(&c) = chars.get(i) {
         if c.is_whitespace() {
             i += 1;
             continue;
@@ -442,10 +441,13 @@ fn tokenize_calc_formula(formula: &str, field_names: &[String]) -> Result<Vec<Ca
         }
         if c.is_ascii_digit() || c == '.' {
             let start = i;
-            while i < chars.len() && (chars[i].is_ascii_digit() || chars[i] == '.') {
+            while chars
+                .get(i)
+                .is_some_and(|&c| c.is_ascii_digit() || c == '.')
+            {
                 i += 1;
             }
-            let text: String = chars[start..i].iter().collect();
+            let text: String = chars.get(start..i).unwrap_or_default().iter().collect();
             let Ok(n) = text.parse::<f64>() else {
                 return Err(Outcome::failed(format!(
                     "Số không hợp lệ trong công thức: {text}"
@@ -454,15 +456,21 @@ fn tokenize_calc_formula(formula: &str, field_names: &[String]) -> Result<Vec<Ca
             toks.push(CalcTok::Num(n));
             continue;
         }
-        let rest: String = chars[i..].iter().collect();
+        let rest: String = chars.get(i..).unwrap_or_default().iter().collect();
         let rest_lower = rest.to_lowercase();
         let matched = order.iter().find(|&&idx| {
-            let name_lower = field_names[idx].to_lowercase();
-            rest_lower.starts_with(&name_lower)
+            field_names
+                .get(idx)
+                .is_some_and(|name| rest_lower.starts_with(&name.to_lowercase()))
         });
         match matched {
             Some(&idx) => {
-                i += field_names[idx].chars().count();
+                let Some(name) = field_names.get(idx) else {
+                    return Err(Outcome::failed(format!(
+                        "Công thức trường tính toán tham chiếu tên không tồn tại gần: \"{rest}\""
+                    )));
+                };
+                i += name.chars().count();
                 toks.push(CalcTok::Field(idx));
             }
             None => {
@@ -776,7 +784,8 @@ fn compute_pivot_grid(
         for (idx, allowed, group) in &filter_specs {
             let key = row_vals
                 .get(*idx)
-                .map(|v| group_key(v, &row_styles[*idx], date_system, *group))
+                .zip(row_styles.get(*idx))
+                .map(|(v, style)| group_key(v, style, date_system, *group))
                 .unwrap_or_default();
             if !allowed.contains(&key) {
                 continue 'rows;
@@ -787,7 +796,8 @@ fn compute_pivot_grid(
         for &(idx, _, group) in &row_fields {
             let key = row_vals
                 .get(idx)
-                .map(|v| group_key(v, &row_styles[idx], date_system, group))
+                .zip(row_styles.get(idx))
+                .map(|(v, style)| group_key(v, style, date_system, group))
                 .unwrap_or_default();
             r_key.push(key);
         }
@@ -799,7 +809,8 @@ fn compute_pivot_grid(
         for &(idx, _, group) in &col_fields {
             let key = row_vals
                 .get(idx)
-                .map(|v| group_key(v, &row_styles[idx], date_system, group))
+                .zip(row_styles.get(idx))
+                .map(|(v, style)| group_key(v, style, date_system, group))
                 .unwrap_or_default();
             c_key.push(key);
         }
@@ -856,27 +867,49 @@ fn compute_pivot_grid(
         if total == 0.0 { 0.0 } else { v / total * 100.0 }
     }
     fn rank(vals: &[f64], desc: bool) -> Vec<f64> {
+        let at = |i: usize| vals.get(i).copied().unwrap_or(0.0);
         let mut order: Vec<usize> = (0..vals.len()).collect();
         order.sort_by(|&a, &b| {
             if desc {
-                vals[b]
-                    .partial_cmp(&vals[a])
+                at(b)
+                    .partial_cmp(&at(a))
                     .unwrap_or(std::cmp::Ordering::Equal)
             } else {
-                vals[a]
-                    .partial_cmp(&vals[b])
+                at(a)
+                    .partial_cmp(&at(b))
                     .unwrap_or(std::cmp::Ordering::Equal)
             }
         });
         let mut out = vec![0.0; vals.len()];
         let mut current_rank = 1.0;
+        let mut prev_val = 0.0;
         for (pos, &i) in order.iter().enumerate() {
-            if pos > 0 && (vals[i] - vals[order[pos - 1]]).abs() > f64::EPSILON {
+            let v = at(i);
+            if pos > 0 && (v - prev_val).abs() > f64::EPSILON {
                 current_rank = (pos + 1) as f64;
             }
-            out[i] = current_rank;
+            prev_val = v;
+            if let Some(slot) = out.get_mut(i) {
+                *slot = current_rank;
+            }
         }
         out
+    }
+    fn grid3_get<T: Copy + Default>(grid: &[Vec<Vec<T>>], r: usize, c: usize, v: usize) -> T {
+        grid.get(r)
+            .and_then(|row| row.get(c))
+            .and_then(|cell| cell.get(v))
+            .copied()
+            .unwrap_or_default()
+    }
+    fn grid3_set<T>(grid: &mut [Vec<Vec<T>>], r: usize, c: usize, v: usize, value: T) {
+        if let Some(slot) = grid
+            .get_mut(r)
+            .and_then(|row| row.get_mut(c))
+            .and_then(|cell| cell.get_mut(v))
+        {
+            *slot = value;
+        }
     }
 
     // Raw aggregated body, before any "show values as" transform -- row-major, then column,
@@ -908,7 +941,7 @@ fn compute_pivot_grid(
         }
         for (col_i, c_key) in col_key_order.iter().enumerate() {
             let column: Vec<f64> = (0..row_key_order.len())
-                .map(|r_i| body[r_i][col_i][v_pos])
+                .map(|r_i| grid3_get(&body, r_i, col_i, v_pos))
                 .collect();
             let transformed: Vec<f64> = match show_as {
                 ShowAs::None => unreachable!(),
@@ -958,7 +991,7 @@ fn compute_pivot_grid(
                 ShowAs::RankDesc => rank(&column, true),
             };
             for (r_i, v) in transformed.into_iter().enumerate() {
-                body[r_i][col_i][v_pos] = v;
+                grid3_set(&mut body, r_i, col_i, v_pos, v);
             }
         }
     }
@@ -993,7 +1026,8 @@ fn compute_pivot_grid(
                 .map(|v_pos| {
                     row_totals
                         .get(&(r_key.clone(), v_pos))
-                        .map(|acc| as_f64(acc.finish(val_indices[v_pos].1)))
+                        .zip(val_indices.get(v_pos))
+                        .map(|(acc, &(_, agg, _, _))| as_f64(acc.finish(agg)))
                         .unwrap_or(0.0)
                 })
                 .collect();
@@ -1014,7 +1048,8 @@ fn compute_pivot_grid(
                     .map(|v_pos| {
                         col_totals
                             .get(&(c_key.clone(), v_pos))
-                            .map(|acc| as_f64(acc.finish(val_indices[v_pos].1)))
+                            .zip(val_indices.get(v_pos))
+                            .map(|(acc, &(_, agg, _, _))| as_f64(acc.finish(agg)))
                             .unwrap_or(0.0)
                     })
                     .collect();
@@ -1031,7 +1066,8 @@ fn compute_pivot_grid(
             .map(|v_pos| {
                 grand_totals
                     .get(v_pos)
-                    .map(|acc| as_f64(acc.finish(val_indices[v_pos].1)))
+                    .zip(val_indices.get(v_pos))
+                    .map(|(acc, &(_, agg, _, _))| as_f64(acc.finish(agg)))
                     .unwrap_or(0.0)
             })
             .collect();
@@ -1096,10 +1132,10 @@ fn compute_pivot_grid(
         }
         for (col_i, _) in col_key_order.iter().enumerate() {
             for v_pos in 0..val_indices.len() {
-                line.push(Value::Number(body[r_i][col_i][v_pos]));
+                line.push(Value::Number(grid3_get(&body, r_i, col_i, v_pos)));
             }
             for c_pos in 0..calc_exprs.len() {
-                line.push(calc_value(calc_body[r_i][col_i][c_pos]));
+                line.push(calc_value(grid3_get(&calc_body, r_i, col_i, c_pos)));
             }
         }
         if !col_indices.is_empty() {

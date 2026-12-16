@@ -1370,7 +1370,7 @@ impl Shell {
                             );
                         }
                     }
-                    Some(grid::Action::Fill { range, direction }) => {
+                    Some(grid::Action::Fill { range, direction })
                         if self.commit()
                             && self.execute(
                                 "edit.fill",
@@ -1378,22 +1378,22 @@ impl Shell {
                                     .with("direction", ParamValue::Choice(direction.to_owned()))
                                     .with("range", ParamValue::Text(range.to_string()))
                                     .with("formats", ParamValue::Logical(true)),
-                            )
-                        {
-                            let active = self
-                                .active()
-                                .map(|(_, cell)| cell)
-                                .filter(|cell| range.contains(*cell))
-                                .unwrap_or_else(|| range.first());
-                            self.execute(
-                                "selection.set",
-                                ParamValues::new()
-                                    .with("cell", ParamValue::Cell(active))
-                                    .with("range", ParamValue::Text(range.to_string())),
-                            );
-                            self.sync_editor();
-                        }
+                            ) =>
+                    {
+                        let active = self
+                            .active()
+                            .map(|(_, cell)| cell)
+                            .filter(|cell| range.contains(*cell))
+                            .unwrap_or_else(|| range.first());
+                        self.execute(
+                            "selection.set",
+                            ParamValues::new()
+                                .with("cell", ParamValue::Cell(active))
+                                .with("range", ParamValue::Text(range.to_string())),
+                        );
+                        self.sync_editor();
                     }
+                    Some(grid::Action::Fill { .. }) => {}
                     None => {}
                 }
             });

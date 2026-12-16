@@ -8,29 +8,30 @@ use std::sync::{Arc, Mutex};
 
 use vietcell_assist::consent::{Consent, DataCategory};
 use vietcell_assist::{Config, HttpProvider};
-use vietcell_engine::assist_hook::{DraftError, DraftRequest, FormulaDraftHook};
+use vietcell_engine::assist_hook::{
+    AssistConnectHook, ConnectError, ConnectRequest, DraftError, DraftRequest, FormulaDraftHook,
+};
 
-/// Holds the assistant's configuration (read once, at session start -- `vietcell-ui`'s own
-/// settings surface is what changes it, which it does by replacing the file this was loaded
-/// from and, in a later pass, the running config along with it); fetches the credential fresh
-/// from the platform fallback on every call rather than caching it, so a credential rotated or
-/// cleared mid-session is picked up the next request -- the same discipline `HttpProvider`'s own
-/// doc comment states for itself.
+/// Holds *where* the assistant's configuration lives, not a snapshot of it: loaded fresh from
+/// disk on every call, the same freshness discipline the credential already gets (see the
+/// method body below) and `HttpProvider`'s own doc comment states for itself. That is what lets
+/// connecting the assistant mid-session (`AppAssistConnectHook`, writing to this same path) take
+/// effect on the very next request, with no running state to invalidate or refresh.
 #[derive(Debug)]
 pub struct AppFormulaDraftHook {
-    config: Config,
+    config_path: Option<std::path::PathBuf>,
     credential_path: Option<std::path::PathBuf>,
     consent: Arc<Mutex<Consent>>,
 }
 
 impl AppFormulaDraftHook {
     pub fn new(
-        config: Config,
+        config_path: Option<std::path::PathBuf>,
         credential_path: Option<std::path::PathBuf>,
         consent: Arc<Mutex<Consent>>,
     ) -> Self {
         Self {
-            config,
+            config_path,
             credential_path,
             consent,
         }
@@ -39,7 +40,12 @@ impl AppFormulaDraftHook {
 
 impl FormulaDraftHook for AppFormulaDraftHook {
     fn draft(&self, request: &DraftRequest) -> Result<String, DraftError> {
-        if !self.config.enabled() {
+        let config = self
+            .config_path
+            .as_deref()
+            .map(Config::load_from)
+            .unwrap_or_default();
+        if !config.enabled() {
             return Err(DraftError::Disabled);
         }
         let credential = self
@@ -63,9 +69,9 @@ impl FormulaDraftHook for AppFormulaDraftHook {
             return Err(DraftError::Disabled);
         }
         let provider = HttpProvider::new(
-            self.config.provider(),
-            self.config.endpoint(),
-            self.config.model(),
+            config.provider(),
+            config.endpoint(),
+            config.model(),
             api_key,
         );
         let context = vietcell_assist::DraftContext {
@@ -79,14 +85,92 @@ impl FormulaDraftHook for AppFormulaDraftHook {
     }
 }
 
+/// Validates a pasted credential live, then stores it and enables the assistant -- the real work
+/// behind `assist.connect`, and the one place in the application `vietcell-ui` performs that
+/// validate-then-persist sequence (`crates/ui/src/assist/connect.rs`'s panel asks for it through
+/// the command rather than calling `vietcell-assist` itself, so the interface and a headless
+/// caller go through the exact same path).
+#[derive(Debug)]
+pub struct AppAssistConnectHook {
+    config_path: Option<std::path::PathBuf>,
+    credential_path: Option<std::path::PathBuf>,
+}
+
+impl AppAssistConnectHook {
+    pub fn new(
+        config_path: Option<std::path::PathBuf>,
+        credential_path: Option<std::path::PathBuf>,
+    ) -> Self {
+        Self {
+            config_path,
+            credential_path,
+        }
+    }
+
+    fn parse_provider(name: &str) -> Result<vietcell_assist::ProviderKind, ConnectError> {
+        match name {
+            "openai" => Ok(vietcell_assist::ProviderKind::OpenAiCompatible),
+            "anthropic" => Ok(vietcell_assist::ProviderKind::Anthropic),
+            other => Err(ConnectError::UnknownProvider(other.to_owned())),
+        }
+    }
+}
+
+impl AssistConnectHook for AppAssistConnectHook {
+    fn connect(&self, request: &ConnectRequest) -> Result<(), ConnectError> {
+        let provider = Self::parse_provider(&request.provider)?;
+        let credential_path = self
+            .credential_path
+            .as_deref()
+            .ok_or(ConnectError::NoStorageLocation)?;
+        let config_path = self
+            .config_path
+            .as_deref()
+            .ok_or(ConnectError::NoStorageLocation)?;
+
+        let http_provider = HttpProvider::new(
+            provider,
+            provider.default_endpoint(),
+            provider.default_model(),
+            request.api_key.clone(),
+        );
+        vietcell_assist::validate::validate(&http_provider)
+            .map_err(|e| ConnectError::Invalid(e.to_string()))?;
+
+        vietcell_assist::credential::store(credential_path, &request.api_key)
+            .map_err(|e| ConnectError::Storage(e.to_string()))?;
+
+        let mut config = Config::load_from(config_path);
+        config.set_provider(provider);
+        config.set_enabled(true);
+        config
+            .save_to(config_path)
+            .map_err(|e| ConnectError::Storage(e.to_string()))?;
+        Ok(())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    fn scratch(name: &str) -> std::path::PathBuf {
+        std::env::temp_dir().join(format!(
+            "vietcell-ui-hook-test-{name}-{}",
+            std::process::id()
+        ))
+    }
+
+    fn enabled_config_at(path: &std::path::Path) {
+        let mut config = Config::default();
+        config.set_enabled(true);
+        config.save_to(path).unwrap();
+    }
+
     /// With the assistant off, the hook refuses before touching the credential or the network.
     #[test]
     fn a_disabled_config_refuses_without_looking_at_credential_or_consent() {
-        let hook = AppFormulaDraftHook::new(Config::default(), None, Arc::default());
+        let hook = AppFormulaDraftHook::new(None, None, Arc::default());
         let request = DraftRequest {
             description: "tổng A1 và A2".to_owned(),
             vietnamese: true,
@@ -99,9 +183,9 @@ mod tests {
     /// Enabled but with no credential path configured (so none can ever be read) still refuses.
     #[test]
     fn enabled_with_no_credential_still_refuses() {
-        let mut config = Config::default();
-        config.set_enabled(true);
-        let hook = AppFormulaDraftHook::new(config, None, Arc::default());
+        let config_path = scratch("enabled-no-credential");
+        enabled_config_at(&config_path);
+        let hook = AppFormulaDraftHook::new(Some(config_path.clone()), None, Arc::default());
         let request = DraftRequest {
             description: "x".to_owned(),
             vietnamese: false,
@@ -109,20 +193,22 @@ mod tests {
             names: Vec::new(),
         };
         assert_eq!(hook.draft(&request), Err(DraftError::Disabled));
+        let _ = std::fs::remove_file(&config_path);
     }
 
     /// Enabled, with a credential, but consent for `Structure` not yet confirmed: still
     /// refused, as the defensive invariant the doc comment describes.
     #[test]
     fn unconfirmed_consent_refuses_even_when_otherwise_ready() {
-        let mut config = Config::default();
-        config.set_enabled(true);
-        let path = std::env::temp_dir().join(format!(
-            "vietcell-ui-hook-test-{}",
-            std::process::id()
-        ));
-        vietcell_assist::credential::store(&path, "sk-example").unwrap();
-        let hook = AppFormulaDraftHook::new(config, Some(path.clone()), Arc::default());
+        let config_path = scratch("unconfirmed-consent-config");
+        enabled_config_at(&config_path);
+        let credential_path = scratch("unconfirmed-consent-credential");
+        vietcell_assist::credential::store(&credential_path, "sk-example").unwrap();
+        let hook = AppFormulaDraftHook::new(
+            Some(config_path.clone()),
+            Some(credential_path.clone()),
+            Arc::default(),
+        );
         let request = DraftRequest {
             description: "x".to_owned(),
             vietnamese: false,
@@ -130,6 +216,69 @@ mod tests {
             names: Vec::new(),
         };
         assert_eq!(hook.draft(&request), Err(DraftError::Disabled));
-        let _ = vietcell_assist::credential::clear(&path);
+        let _ = vietcell_assist::credential::clear(&credential_path);
+        let _ = std::fs::remove_file(&config_path);
+    }
+
+    /// Once connected (config enabled, credential stored) and consent confirmed, the hook
+    /// reaches far enough to ask the provider -- proven by a request that fails for a network
+    /// reason rather than `Disabled`, since nothing here can reach a real network in a test.
+    #[test]
+    fn a_connected_and_consented_hook_reaches_the_provider() {
+        let config_path = scratch("reaches-provider-config");
+        enabled_config_at(&config_path);
+        let credential_path = scratch("reaches-provider-credential");
+        vietcell_assist::credential::store(&credential_path, "sk-example").unwrap();
+        let consent = Arc::new(Mutex::new(Consent::default()));
+        consent.lock().unwrap().confirm(DataCategory::Structure);
+        let hook = AppFormulaDraftHook::new(
+            Some(config_path.clone()),
+            Some(credential_path.clone()),
+            consent,
+        );
+        let request = DraftRequest {
+            description: "x".to_owned(),
+            vietnamese: false,
+            functions: Vec::new(),
+            names: Vec::new(),
+        };
+        match hook.draft(&request) {
+            Err(DraftError::Provider(_)) => {}
+            other => unreachable!("expected a provider-reachability error, got {other:?}"),
+        }
+        let _ = vietcell_assist::credential::clear(&credential_path);
+        let _ = std::fs::remove_file(&config_path);
+    }
+
+    #[test]
+    fn connect_hook_rejects_an_unknown_provider_before_touching_any_file() {
+        let config_path = scratch("connect-unknown-provider-config");
+        let credential_path = scratch("connect-unknown-provider-credential");
+        let _ = std::fs::remove_file(&config_path);
+        let _ = std::fs::remove_file(&credential_path);
+        let hook = AppAssistConnectHook::new(
+            Some(config_path.clone()),
+            Some(credential_path.clone()),
+        );
+        let request = ConnectRequest {
+            provider: "mistral".to_owned(),
+            api_key: "sk-example".to_owned(),
+        };
+        assert_eq!(
+            hook.connect(&request),
+            Err(ConnectError::UnknownProvider("mistral".to_owned()))
+        );
+        assert!(!config_path.exists());
+        assert!(!credential_path.exists());
+    }
+
+    #[test]
+    fn connect_hook_reports_storage_when_no_paths_are_resolvable() {
+        let hook = AppAssistConnectHook::new(None, None);
+        let request = ConnectRequest {
+            provider: "anthropic".to_owned(),
+            api_key: "sk-example".to_owned(),
+        };
+        assert_eq!(hook.connect(&request), Err(ConnectError::NoStorageLocation));
     }
 }

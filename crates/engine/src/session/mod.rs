@@ -133,6 +133,10 @@ pub(crate) struct SessionState {
     /// `crate::assist_hook` for why this is a trait object defined here rather than a
     /// dependency on `vietcell-assist`.
     pub assist: Option<Arc<dyn crate::assist_hook::FormulaDraftHook>>,
+    /// Validates, stores and enables a pasted assistant credential. Separate from `assist`
+    /// above because drafting a formula and connecting the assistant are different capabilities
+    /// a client may wire in independently (a test session typically needs neither).
+    pub assist_connect: Option<Arc<dyn crate::assist_hook::AssistConnectHook>>,
     pub print_service: Option<Arc<dyn crate::print_hook::PrintService>>,
 }
 
@@ -182,6 +186,16 @@ impl Session {
     /// `assist.formula.draft` report the assistant as unconfigured, never silently working.
     pub fn with_assist_hook(mut self, hook: Arc<dyn crate::assist_hook::FormulaDraftHook>) -> Self {
         self.state.assist = Some(hook);
+        self
+    }
+    /// Wire a connect-the-assistant hook into this session. Same discipline as
+    /// [`Session::with_assist_hook`]: nothing calls it unless a command asks for it, and no
+    /// session has one unless a client built it in.
+    pub fn with_assist_connect_hook(
+        mut self,
+        hook: Arc<dyn crate::assist_hook::AssistConnectHook>,
+    ) -> Self {
+        self.state.assist_connect = Some(hook);
         self
     }
     /// Install a native or test spooler before the session is handed to a client.

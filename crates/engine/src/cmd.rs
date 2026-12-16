@@ -10,6 +10,7 @@
 //! knowing about the others.
 
 pub mod annotation;
+pub mod assist_connect;
 pub mod assist_formula;
 pub mod auditing;
 pub mod automate;

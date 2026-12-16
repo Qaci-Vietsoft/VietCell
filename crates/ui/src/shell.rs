@@ -51,6 +51,8 @@ pub struct Shell {
     assist_pending_description: Option<String>,
     /// A drafted formula awaiting Accept or Reject.
     assist_draft: Option<crate::assist::draft::DraftPopup>,
+    /// The connect panel, shown while the user is connecting the AI assistant.
+    assist_connect: Option<crate::assist::connect::ConnectPanel>,
 }
 impl Shell {
     pub fn new(ctx: &egui::Context) -> Result<Self, Box<dyn std::error::Error + Send + Sync>> {
@@ -92,6 +94,7 @@ impl Shell {
             assist_consent: std::sync::Arc::default(),
             assist_pending_description: None,
             assist_draft: None,
+            assist_connect: None,
         };
         shell.sync_editor();
         shell.offer_recovery();
@@ -609,6 +612,10 @@ impl Shell {
             }
             return;
         }
+        if command == "assist.connect" {
+            self.assist_connect = Some(crate::assist::connect::ConnectPanel::default());
+            return;
+        }
         if command == "data.setLocale" {
             self.settings_locale = Some(
                 if self.session.locale().is_some_and(|s| s.tag() == "en-US") {
@@ -669,6 +676,7 @@ impl Shell {
             || self.pdf_export.is_some()
             || self.template.is_some()
             || self.settings_locale.is_some()
+            || self.assist_connect.is_some()
         {
             return;
         }
@@ -1561,6 +1569,36 @@ impl Shell {
             });
             if modal.should_close() {
                 self.settings_locale = None;
+            }
+        }
+        if let Some(mut panel) = self.assist_connect.take() {
+            let mut close = false;
+            let modal = egui::Modal::new(Id::unique("assist-connect")).show(ui.ctx(), |ui| {
+                ui.set_width(360.0);
+                if let Some((provider, api_key)) = panel.show(ui, &self.catalogue) {
+                    let ok = self.execute(
+                        "assist.connect",
+                        ParamValues::new()
+                            .with("provider", ParamValue::Choice(provider.to_owned()))
+                            .with("apiKey", ParamValue::Text(api_key)),
+                    );
+                    let result = if ok {
+                        Ok(())
+                    } else {
+                        Err(self
+                            .last
+                            .as_ref()
+                            .map(|o| o.format(&self.catalogue).text)
+                            .unwrap_or_default())
+                    };
+                    panel.set_result(result);
+                }
+                if ui.button(t!(&self.catalogue, "Close")).clicked() {
+                    close = true;
+                }
+            });
+            if !close && !modal.should_close() {
+                self.assist_connect = Some(panel);
             }
         }
         if let Some(path) = self.read_only_open.clone() {

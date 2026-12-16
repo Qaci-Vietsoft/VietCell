@@ -102,6 +102,9 @@ impl Workspace for Context<'_> {
     fn assist_hook(&self) -> Option<&Arc<dyn crate::assist_hook::FormulaDraftHook>> {
         self.state.assist.as_ref()
     }
+    fn assist_connect_hook(&self) -> Option<&Arc<dyn crate::assist_hook::AssistConnectHook>> {
+        self.state.assist_connect.as_ref()
+    }
     fn print_service(&self) -> Option<&Arc<dyn crate::print_hook::PrintService>> {
         self.state.print_service.as_ref()
     }

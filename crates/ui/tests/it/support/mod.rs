@@ -88,6 +88,29 @@ pub fn shell_with_assist_hook(
     Shell::from_session(session, catalogue)
 }
 
+/// A shell with a fixture `AssistConnectHook` installed, same reasoning as
+/// [`shell_with_assist_hook`]: a test proves the ribbon reaches `assist.connect` without ever
+/// validating a credential against a real network.
+pub fn shell_with_assist_connect_hook(
+    hook: std::sync::Arc<dyn vietcell_engine::assist_hook::AssistConnectHook>,
+) -> Shell {
+    let registry = match cmd::workbook::registry() {
+        Ok(registry) => registry,
+        Err(e) => unreachable!("the workbook registry must build: {e}"),
+    };
+    let mut session = match Session::new(registry) {
+        Ok(session) => session,
+        Err(e) => unreachable!("a session over that registry must open: {e}"),
+    };
+    session.execute("file.new", ParamValues::new());
+    let session = session.with_assist_connect_hook(hook);
+    let catalogue = match Catalogue::vietnamese() {
+        Ok(catalogue) => catalogue,
+        Err(e) => unreachable!("the Vietnamese catalogue must load: {e}"),
+    };
+    Shell::from_session(session, catalogue)
+}
+
 /// Type `=<description>` into the selected cell and press Tab, the way a person asks the
 /// assistant for a draft. The first Tab of a session shows the consent disclosure; this helper
 /// confirms it, exactly as the person it mimics would click "Gửi" (Send) the first time.

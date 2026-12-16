@@ -826,3 +826,5 @@
 "Connection failed: {reason}" = "Kết nối thất bại: {reason}"
 "The credential could not be stored: {reason}" = "Không lưu được thông tin đăng nhập: {reason}"
 "The configuration could not be saved: {reason}" = "Không lưu được cấu hình: {reason}"
+"{provider} is not a supported AI provider" = "{provider} không phải là nhà cung cấp AI được hỗ trợ"
+"Close" = "Đóng"

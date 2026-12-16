@@ -134,14 +134,3 @@ second ribbon button bound to the same behaviour would not add a path a person n
 control data.flashFill already has covers it.
 """
 
-[[absent]]
-command = "assist.formula.draft"
-surface = "interface"
-reason = """
-The command exists and answers; what has no control yet is the part a person sees -- a draft
-shown beside the formula bar, the ranges it references outlined on the sheet, and accept and
-reject next to it. That presentation is task 3.4 of ai-assistant, and binding a control ahead
-of it would put a button on a draft nobody can read or refuse. Reachable meanwhile from the
-command line and an agent, which is where the drafting loop is exercised.
-"""
-until = "ai-assistant"

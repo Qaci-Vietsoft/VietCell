@@ -10,8 +10,8 @@
 //! that repainted something without executing its command would pass a visual check.
 
 use crate::support::{
-    active_cell, harness, shell_with_assist_hook, type_and_commit, type_and_request_draft,
-    value_at,
+    active_cell, harness, shell_with_assist_connect_hook, shell_with_assist_hook,
+    type_and_commit, type_and_request_draft, value_at,
 };
 use egui_kittest::kittest::Queryable;
 use vietcell_core::value::Value;
@@ -359,6 +359,50 @@ fn reaches_assist_formula_draft() {
         }
         other => unreachable!("accepting the draft must write a formula, got {other:?}"),
     }
+}
+
+#[test]
+fn reaches_assist_connect() {
+    use vietcell_engine::assist_hook::{AssistConnectHook, ConnectError, ConnectRequest};
+
+    #[derive(Debug)]
+    struct Fixed;
+    impl AssistConnectHook for Fixed {
+        fn connect(&self, request: &ConnectRequest) -> Result<(), ConnectError> {
+            assert_eq!(request.provider, "anthropic");
+            assert_eq!(request.api_key, "sk-example-not-a-real-key");
+            Ok(())
+        }
+    }
+
+    let shell = shell_with_assist_connect_hook(std::sync::Arc::new(Fixed));
+    let mut h = crate::support::harness_over(shell);
+    // The File tab's buttons sit in a horizontal `ScrollArea`; wide enough that every entry,
+    // including the last one, is visible without scrolling.
+    h.set_size(egui::vec2(3200.0, 900.0));
+    h.run();
+
+    h.get_by_label("Tệp").click();
+    h.run();
+    h.get_by_label("Kết nối trợ lý AI").click();
+    h.run();
+
+    h.get_by_label("Anthropic (Claude)").click();
+    h.run();
+    h.get_by_role_and_label(egui::Role::TextInput, "Dán API key của bạn")
+        .click();
+    h.run();
+    h.get_by_role_and_label(egui::Role::TextInput, "Dán API key của bạn")
+        .type_text("sk-example-not-a-real-key");
+    h.run();
+    h.get_by_label("Kết nối").click();
+    h.run();
+
+    assert!(
+        h.query_by_label("Đã kết nối. Trợ lý AI hiện đã được bật.")
+            .is_some(),
+        "a successful connection must be reported in the panel",
+    );
 }
 
 #[test]

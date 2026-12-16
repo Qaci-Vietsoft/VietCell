@@ -214,6 +214,11 @@ pub const BINDINGS: &[Binding] = &[
         kind: PathKind::FileMenu,
     },
     Binding {
+        command: "assist.connect",
+        label: t!("Connect the AI assistant"),
+        kind: PathKind::FileMenu,
+    },
+    Binding {
         command: "insert.removeHyperlink",
         label: t!("Remove link"),
         kind: PathKind::Ribbon,

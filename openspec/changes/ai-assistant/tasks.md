@@ -89,15 +89,25 @@
   validation, and that a settings surface for direct provider/endpoint/model entry remains
   reachable for a user who does not want the wizard.
 
-  Only partially satisfied. `ConnectPanel` exists and is honest about what it is not: a provider
-  picker, a password-masked paste field, and a "Kết nối" button that calls `validate()` before
-  storing anything -- a failed validation never stores a credential or enables the assistant,
-  which its own unit tests assert. Missing: the browser deep-link to the provider's key-creation
-  page (no step opens one), the three-step guided narrative `design.md` describes, and a direct
-  provider/endpoint/model settings surface for someone who does not want the wizard (`config.rs`
-  has the fields; nothing in `vietcell-ui` exposes them yet). `ConnectPanel` is also not yet wired
-  into `Shell`'s menu or ribbon -- it exists as a usable, tested component, reachable only by a
-  future caller. Tracked here as a follow-up rather than claimed done.
+  Still partially satisfied, but the biggest gap is closed: `ConnectPanel` is now reachable from
+  the interface. A new registered command, `assist.connect` (`crates/engine/src/cmd/
+  assist_connect.rs`), is bound in the File menu (`crates/ui/src/gridcraft/ribbon.rs`,
+  `crates/ui/src/commands/bindings.rs`) and opens the panel in a modal (`crates/ui/src/shell.rs`).
+  The actual validate-then-persist sequence moved behind a new engine-neutral seam --
+  `AssistConnectHook` in `crates/engine/src/assist_hook.rs`, mirroring `FormulaDraftHook` exactly
+  -- so `ConnectPanel::show` no longer calls `vietcell-assist` directly; it returns the picked
+  provider and pasted key, and the caller runs `assist.connect`, the same path a headless client
+  uses. This also fixed a real bug: `AppFormulaDraftHook` used to snapshot `Config` once at
+  session start, so connecting mid-session would not take effect until restart; it now loads
+  `Config` fresh from disk on every draft request, the same freshness discipline the credential
+  already had. Demonstrated end to end in `crates/ui/tests/it/reachability.rs`'s
+  `reaches_assist_connect`.
+
+  Still missing: the browser deep-link to the provider's key-creation page (no step opens one),
+  the three-step guided narrative `design.md` describes (today it is a plain one-screen form,
+  reachability over guidance), and a direct provider/endpoint/model settings surface for someone
+  who does not want the wizard (`config.rs` has the fields; nothing in `vietcell-ui` exposes them
+  yet). Tracked here as follow-up rather than claimed done.
 - [ ] 2.7 Implement the no-retention request option and the honest disclosure wording in
   `crates/assist/src/retention.rs`; verify the composed request carries the provider's no-retention
   option where one exists, and that the disclosure states what VietCell cannot enforce.

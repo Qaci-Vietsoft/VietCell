@@ -914,6 +914,7 @@ fn reduce_one_step(expr: Expr, shadow: &GBook, sheet_idx: usize, at: CellRef) ->
 }
 
 fn evaluate_formula(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
+    let vietnamese = w.locale().is_none_or(|l| l.tag() == "vi-VN");
     let Some(selection) = w.selection().cloned() else {
         return Outcome::failed(t!("No worksheet is available"));
     };
@@ -968,7 +969,17 @@ fn evaluate_formula(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
             steps.push(line);
         }
     }
-    Outcome::done_with_text(steps.join("\n"), Vec::new())
+    // Shown in the user's notation: 6,4 and semicolons in Vietnamese, as the formula bar does.
+    let shown: Vec<String> = steps
+        .iter()
+        .map(|line| match line.strip_prefix('=') {
+            Some(body) => crate::calculation::display_formula(body, vietnamese),
+            None => crate::calculation::display_formula(line, vietnamese)
+                .trim_start_matches('=')
+                .to_owned(),
+        })
+        .collect();
+    Outcome::done_with_text(shown.join("\n"), Vec::new())
 }
 
 fn format_display_value(val: &Value) -> String {

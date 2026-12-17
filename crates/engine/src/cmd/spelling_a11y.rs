@@ -1614,6 +1614,14 @@ fn known_word(word_nfc: &str, kind: DictKind) -> bool {
     if with_user_dict(|dict| dict.contains(&lower)) {
         return true;
     }
+    // A capitalised word written with Vietnamese letters is taken as a name (Nguyễn, Dũng,
+    // Đặng): names are not in a dictionary, and English suggestions for them are noise.
+    if !matches!(kind, DictKind::English)
+        && word_nfc.chars().next().is_some_and(char::is_uppercase)
+        && word_nfc.chars().any(|c| !c.is_ascii() && c.is_alphabetic())
+    {
+        return true;
+    }
     if matches!(kind, DictKind::Vietnamese | DictKind::Both) && vi_dict().contains(lower.as_str()) {
         return true;
     }

@@ -57,6 +57,8 @@ pub struct Shell {
     versions_open: bool,
     /// Whether the conditional formatting Manage Rules window is open.
     rules_open: bool,
+    /// The Spelling dialog while it walks through a sheet's misspelt words.
+    spelling: Option<Spelling>,
     /// The Sort dialog while it is open.
     sort_dialog: Option<sheet_tabs::SortDialog>,
     /// Per-category consent for the AI assistant, this session. Own `Arc` regardless of which
@@ -163,6 +165,7 @@ impl Shell {
             script_text: None,
             versions_open: false,
             rules_open: false,
+            spelling: None,
             sort_dialog: None,
             assist_consent: std::sync::Arc::default(),
             assist_pending_description: None,
@@ -1274,6 +1277,10 @@ impl Shell {
             self.rules_open = true;
             return;
         }
+        if command == "review.spelling" {
+            self.open_spelling();
+            return;
+        }
         if command == "history.versionList" {
             self.versions_open = true;
             return;
@@ -1391,6 +1398,9 @@ impl Shell {
             || self.assist_pending_description.is_some()
             || self.assist_draft.is_some()
             || self.assist_queued.is_some()
+            || self.spelling.is_some()
+            || self.script_text.is_some()
+            || self.sort_dialog.is_some()
         {
             return;
         }
@@ -2371,6 +2381,7 @@ impl Shell {
             }
             self.rules_open = open;
         }
+        self.draw_spelling(ui.ctx());
         if self.versions_open {
             let document = self.session.active_id().map(|d| d.0);
             let entries = self
@@ -3129,5 +3140,170 @@ fn stamp_key(key: Key, modifiers: egui::Modifiers) -> Option<bool> {
         Key::Semicolon => Some(modifiers.shift),
         Key::Colon => Some(true),
         _ => None,
+    }
+}
+
+/// Excel's Spelling dialog: one misspelt word at a time, with Change, Ignore and Add.
+struct Spelling {
+    issues: Vec<(vietcell_core::addr::CellAddr, String, Vec<String>)>,
+    at: usize,
+    ignored: std::collections::HashSet<String>,
+    replacement: String,
+    shown: Option<usize>,
+}
+
+impl Shell {
+    fn open_spelling(&mut self) {
+        if !self.commit() {
+            return;
+        }
+        let Some(doc) = self.session.active_document() else {
+            return;
+        };
+        let Some(book) = doc.content().as_any().downcast_ref::<Workbook>() else {
+            return;
+        };
+        let selection = doc.selection();
+        let Some(sheet) = book.sheet_named(&selection.sheet) else {
+            return;
+        };
+        let range = selection.areas.first().copied().filter(|r| r.cell_count() > 1);
+        let issues = vietcell_engine::cmd::spelling_a11y::spelling_issues(sheet, range, "", 500);
+        self.spelling = Some(Spelling {
+            issues,
+            at: 0,
+            ignored: std::collections::HashSet::new(),
+            replacement: String::new(),
+            shown: None,
+        });
+    }
+
+    fn draw_spelling(&mut self, ctx: &egui::Context) {
+        let Some(mut state) = self.spelling.take() else {
+            return;
+        };
+        while state
+            .issues
+            .get(state.at)
+            .is_some_and(|(_, word, _)| state.ignored.contains(word))
+        {
+            state.at += 1;
+        }
+        let current = state.issues.get(state.at).cloned();
+        if let Some((cell, _, suggestions)) = &current
+            && state.shown != Some(state.at)
+        {
+            state.shown = Some(state.at);
+            state.replacement = suggestions.first().cloned().unwrap_or_default();
+            self.execute(
+                "selection.set",
+                ParamValues::new().with("cell", vietcell_engine::cmd::ParamValue::Cell(*cell)),
+            );
+        }
+        let mut open = true;
+        let mut action: Option<&'static str> = None;
+        egui::Window::new("Chính tả")
+            .collapsible(false)
+            .resizable(false)
+            .default_width(380.0)
+            .show(ctx, |ui| match &current {
+                None => {
+                    ui.label(if state.issues.is_empty() {
+                        "Không thấy lỗi chính tả trên trang này."
+                    } else {
+                        "Đã kiểm tra xong chính tả."
+                    });
+                    if ui.button("Đóng").clicked() {
+                        open = false;
+                    }
+                }
+                Some((cell, word, suggestions)) => {
+                    let a1 = vietcell_core::addr::RangeAddr::new(*cell, *cell).to_a1();
+                    ui.label(format!("Không có trong từ điển (ô {a1}):"));
+                    ui.label(egui::RichText::new(word).strong().size(16.0));
+                    ui.add_space(4.0);
+                    ui.horizontal(|ui| {
+                        ui.label("Đổi thành:");
+                        ui.add(
+                            egui::TextEdit::singleline(&mut state.replacement)
+                                .desired_width(220.0),
+                        );
+                    });
+                    ui.label("Gợi ý:");
+                    egui::ScrollArea::vertical()
+                        .max_height(120.0)
+                        .show(ui, |ui| {
+                            if suggestions.is_empty() {
+                                ui.weak("(Không có gợi ý)");
+                            }
+                            for s in suggestions {
+                                let picked = state.replacement == *s;
+                                if ui.selectable_label(picked, s).clicked() {
+                                    state.replacement = s.clone();
+                                }
+                            }
+                        });
+                    ui.add_space(6.0);
+                    ui.horizontal_wrapped(|ui| {
+                        let can_change = !state.replacement.trim().is_empty();
+                        if ui.add_enabled(can_change, egui::Button::new("Đổi")).clicked() {
+                            action = Some("change");
+                        }
+                        if ui.add_enabled(can_change, egui::Button::new("Đổi tất cả")).clicked() {
+                            action = Some("changeAll");
+                        }
+                        if ui.button("Bỏ qua").clicked() {
+                            action = Some("ignore");
+                        }
+                        if ui.button("Bỏ qua tất cả").clicked() {
+                            action = Some("ignoreAll");
+                        }
+                        if ui.button("Thêm vào từ điển").clicked() {
+                            action = Some("add");
+                        }
+                        if ui.button("Đóng").clicked() {
+                            open = false;
+                        }
+                    });
+                    ui.weak(format!("Lỗi {} / {}", state.at + 1, state.issues.len()));
+                }
+            });
+        if let (Some(action), Some((cell, word, _))) = (action, current) {
+            use vietcell_engine::cmd::ParamValue;
+
+            match action {
+                "change" | "changeAll" => {
+                    let all = action == "changeAll";
+                    if self.execute(
+                        "review.changeSpelling",
+                        ParamValues::new()
+                            .with("cell", ParamValue::Cell(cell))
+                            .with("from", ParamValue::Text(word.clone()))
+                            .with("to", ParamValue::Text(state.replacement.trim().to_owned()))
+                            .with("all", ParamValue::Logical(all)),
+                    ) {
+                        self.sync_editor();
+                    }
+                    if all {
+                        state.ignored.insert(word);
+                    }
+                }
+                "ignoreAll" => {
+                    state.ignored.insert(word);
+                }
+                "add" => {
+                    self.execute(
+                        "review.addToDictionary",
+                        ParamValues::new().with("word", ParamValue::Text(word.clone())),
+                    );
+                    state.ignored.insert(word);
+                }
+                _ => {}
+            }
+            state.at += 1;
+        }
+        if open {
+            self.spelling = Some(state);
+        }
     }
 }

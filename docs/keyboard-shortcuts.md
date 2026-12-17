@@ -47,6 +47,7 @@ Trên macOS, `Ctrl` là phím `Cmd`.
 | Delete, Backspace | Xóa nội dung ô |
 | Space (trên ô hộp kiểm) | Đánh dấu hoặc bỏ đánh dấu hộp kiểm |
 | Ctrl+C, Ctrl+X, Ctrl+V | Sao chép, cắt, dán |
+| Ctrl+Alt+V | Mở hộp thoại Dán đặc biệt |
 | Ctrl+D | Điền xuống |
 | Ctrl+R | Điền sang phải |
 

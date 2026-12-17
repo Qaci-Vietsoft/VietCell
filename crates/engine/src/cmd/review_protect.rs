@@ -186,13 +186,10 @@ fn now_iso8601() -> String {
         .unwrap_or_else(|| "2026-01-01T00:00:00".to_owned())
 }
 
+/// The author used when none is given. The computer's account name is not used: it is
+/// personal data the user did not choose to put in the file (and often not their name).
 fn default_author() -> String {
-    std::env::var("USERNAME")
-        .or_else(|_| std::env::var("USER"))
-        .ok()
-        .map(|s| s.trim().to_owned())
-        .filter(|s| !s.is_empty())
-        .unwrap_or_else(|| "User".to_owned())
+    "Người dùng".to_owned()
 }
 
 fn resolve_author(p: &ValidatedParams) -> String {
@@ -299,9 +296,90 @@ pub fn check_cell_write(book: &Workbook, sheet: &Sheet, addr: CellAddr) -> Resul
     if !book.styles.get(style_id).protection.locked {
         return Ok(());
     }
+    // An "allow edit range" opens its cells: at once without a password, or after it has
+    // been unlocked with its password.
+    let mut needs_password = false;
+    let ranges: Vec<EditRange> = super::charts::load_json_name(book, EDIT_RANGES);
+    for range in ranges.iter().filter(|r| r.sheet == sheet.name()) {
+        if range.areas().any(|area| area.contains(addr)) {
+            if range.hash.is_empty() || range.unlocked {
+                return Ok(());
+            }
+            needs_password = true;
+        }
+    }
+    if needs_password {
+        return Err(Outcome::failed(t!(
+            "This range needs its password before it can be edited. Unlock it in Allow Edit Ranges."
+        )));
+    }
     Err(Outcome::failed(t!(
         "This cell is protected and cannot be edited."
     )))
+}
+
+/// The hidden name that keeps each sheet's "allow edit ranges".
+const EDIT_RANGES: &str = "_vc_editranges";
+
+/// The hidden name that keeps what a protected sheet still allows (inserting rows, …).
+const SHEET_OPTIONS: &str = "_vc_sheetprot";
+
+/// The protection options `review.protectSheet` takes that allow an operation.
+const ALLOW_OPTIONS: [&str; 9] = [
+    "formatCells",
+    "formatColumns",
+    "formatRows",
+    "insertColumns",
+    "insertRows",
+    "deleteColumns",
+    "deleteRows",
+    "sort",
+    "autofilter",
+];
+
+#[derive(serde::Serialize, serde::Deserialize, Clone)]
+struct EditRange {
+    sheet: String,
+    title: String,
+    ranges: String,
+    #[serde(default)]
+    hash: String,
+    #[serde(default)]
+    unlocked: bool,
+}
+
+impl EditRange {
+    fn areas(&self) -> impl Iterator<Item = RangeAddr> + '_ {
+        self.ranges
+            .split(',')
+            .filter_map(|a| a.trim().parse::<RangeAddr>().ok())
+    }
+}
+
+#[derive(serde::Serialize, serde::Deserialize, Clone)]
+struct SheetOptions {
+    sheet: String,
+    #[serde(default)]
+    allowed: Vec<String>,
+}
+
+/// Guard for an operation a protected sheet may still allow (`insertRows`, `deleteColumns`…).
+pub fn check_structure_op(book: &Workbook, sheet: &Sheet, op: &str) -> Result<(), Outcome> {
+    if !sheet.protect_sheet {
+        return Ok(());
+    }
+    let options: Vec<SheetOptions> = super::charts::load_json_name(book, SHEET_OPTIONS);
+    let allowed = options
+        .iter()
+        .find(|o| o.sheet == sheet.name())
+        .is_some_and(|o| o.allowed.iter().any(|a| a == op));
+    if allowed {
+        Ok(())
+    } else {
+        Err(Outcome::failed(t!(
+            "Operation is not allowed on a protected sheet."
+        )))
+    }
 }
 
 /// Shared guard for structural or annotation operations on a protected sheet.
@@ -649,6 +727,33 @@ fn protect_sheet(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     if let Err(o) = super::charts::store_json_name(book, SHEET_PASSWORDS, &all) {
         return o;
     }
+    let Some(sheet_name) = book.sheet(sheet_id).map(|s| s.name().to_owned()) else {
+        return Outcome::failed(t!("No worksheet is available"));
+    };
+    let allowed: Vec<String> = ALLOW_OPTIONS
+        .iter()
+        .filter(|name| p.logical(name).map(|v| v.value()).unwrap_or(false))
+        .map(|name| (*name).to_owned())
+        .collect();
+    let mut options: Vec<SheetOptions> = super::charts::load_json_name(book, SHEET_OPTIONS);
+    options.retain(|o| o.sheet != sheet_name);
+    options.push(SheetOptions {
+        sheet: sheet_name.clone(),
+        allowed,
+    });
+    if let Err(o) = super::charts::store_json_name(book, SHEET_OPTIONS, &options) {
+        return o;
+    }
+    // Protecting again locks every password range on the sheet again.
+    let mut ranges: Vec<EditRange> = super::charts::load_json_name(book, EDIT_RANGES);
+    if ranges.iter().any(|r| r.sheet == sheet_name && r.unlocked) {
+        for r in ranges.iter_mut().filter(|r| r.sheet == sheet_name) {
+            r.unlocked = false;
+        }
+        if let Err(o) = super::charts::store_json_name(book, EDIT_RANGES, &ranges) {
+            return o;
+        }
+    }
     Outcome::Done
 }
 
@@ -707,8 +812,18 @@ fn allow_edit_ranges(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         return Outcome::failed(t!("No workbook is open"));
     };
     let requested_action = p.choice("action").map(|c| c.value()).unwrap_or("auto");
-    let title = p.text("title").map(|v| v.value().trim()).unwrap_or("");
-    let raw_range = p.text("range").map(|v| v.value().trim()).unwrap_or("");
+    let title = p
+        .text("title")
+        .map(|v| v.value().trim().to_owned())
+        .unwrap_or_default();
+    let raw_range = p
+        .text("range")
+        .map(|v| v.value().trim().to_owned())
+        .unwrap_or_default();
+    let password = p
+        .text("password")
+        .map(|v| v.value().to_owned())
+        .unwrap_or_default();
     let action = if requested_action == "auto" {
         if !raw_range.is_empty() || !title.is_empty() {
             "add"
@@ -719,8 +834,8 @@ fn allow_edit_ranges(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         requested_action
     };
     let Some(book) = w
-        .content()
-        .and_then(|c| c.as_any().downcast_ref::<Workbook>())
+        .command_content_mut()
+        .and_then(|c| c.as_any_mut().downcast_mut::<Workbook>())
     else {
         return Outcome::failed(t!("No workbook is open"));
     };
@@ -731,33 +846,131 @@ fn allow_edit_ranges(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let Some(sheet) = book.sheet(sheet_id) else {
         return Outcome::failed(t!("No worksheet is available"));
     };
+    let sheet_name = sheet.name().to_owned();
     if matches!(action, "add" | "modify" | "delete") && sheet.protect_sheet {
         return Outcome::failed(t!("Unprotect the sheet to change its edit ranges."));
     }
+    let mut ranges: Vec<EditRange> = super::charts::load_json_name(book, EDIT_RANGES);
+    let position = |ranges: &[EditRange]| {
+        ranges
+            .iter()
+            .position(|r| r.sheet == sheet_name && r.title.eq_ignore_ascii_case(&title))
+    };
     match action {
-        "list" | "unlock" => Outcome::Done,
-        "add" => match resolve_ranges(&selection, p) {
-            Ok(_) => Outcome::Done,
-            Err(outcome) => outcome,
-        },
+        "list" => {
+            let listed: Vec<String> = ranges
+                .iter()
+                .filter(|r| r.sheet == sheet_name)
+                .map(|r| format!("{} ({})", r.title, r.ranges))
+                .collect();
+            return Outcome::DoneWithContext {
+                message: t!("Edit ranges: {list}"),
+                arguments: vec![(
+                    "list",
+                    if listed.is_empty() {
+                        "-".to_owned()
+                    } else {
+                        listed.join("; ")
+                    },
+                )],
+                warnings: Vec::new(),
+            };
+        }
+        "unlock" => {
+            let Some(at) = position(&ranges) else {
+                return Outcome::failed(t!("Specify the range title to unlock"));
+            };
+            if let Some(range) = ranges.get_mut(at) {
+                if !range.hash.is_empty() && password_hash(&password) != range.hash {
+                    return Outcome::failed(t!("The password is incorrect."));
+                }
+                range.unlocked = true;
+            }
+        }
+        "add" => {
+            let areas = match resolve_ranges(&selection, p) {
+                Ok(a) => a,
+                Err(outcome) => return outcome,
+            };
+            let title = if title.is_empty() {
+                format!(
+                    "Vùng {}",
+                    ranges.iter().filter(|r| r.sheet == sheet_name).count() + 1
+                )
+            } else {
+                title.clone()
+            };
+            if ranges
+                .iter()
+                .any(|r| r.sheet == sheet_name && r.title.eq_ignore_ascii_case(&title))
+            {
+                return Outcome::failed(t!("An edit range with this title already exists"));
+            }
+            ranges.push(EditRange {
+                sheet: sheet_name.clone(),
+                title,
+                ranges: areas
+                    .iter()
+                    .map(|a| a.to_a1())
+                    .collect::<Vec<_>>()
+                    .join(","),
+                hash: if password.is_empty() {
+                    String::new()
+                } else {
+                    password_hash(&password)
+                },
+                unlocked: false,
+            });
+        }
         "modify" => {
             if title.is_empty() {
                 return Outcome::failed(t!("Specify the range title to modify"));
             }
-            if !raw_range.is_empty()
-                && let Err(outcome) = resolve_ranges(&selection, p)
-            {
-                return outcome;
+            let Some(at) = position(&ranges) else {
+                return Outcome::failed(t!("Specify the range title to modify"));
+            };
+            let areas = if raw_range.is_empty() {
+                None
+            } else {
+                match resolve_ranges(&selection, p) {
+                    Ok(a) => Some(a),
+                    Err(outcome) => return outcome,
+                }
+            };
+            let new_title = p
+                .text("newTitle")
+                .map(|v| v.value().trim().to_owned())
+                .unwrap_or_default();
+            if let Some(range) = ranges.get_mut(at) {
+                if let Some(areas) = areas {
+                    range.ranges = areas
+                        .iter()
+                        .map(|a| a.to_a1())
+                        .collect::<Vec<_>>()
+                        .join(",");
+                }
+                if !password.is_empty() {
+                    range.hash = password_hash(&password);
+                }
+                if !new_title.is_empty() {
+                    range.title = new_title;
+                }
             }
-            Outcome::Done
         }
         "delete" => {
             if title.is_empty() {
                 return Outcome::failed(t!("Specify the range title to delete"));
             }
-            Outcome::Done
+            let Some(at) = position(&ranges) else {
+                return Outcome::failed(t!("Specify the range title to delete"));
+            };
+            ranges.remove(at);
         }
-        _ => Outcome::failed(t!("Unknown edit range action")),
+        _ => return Outcome::failed(t!("Unknown edit range action")),
+    }
+    match super::charts::store_json_name(book, EDIT_RANGES, &ranges) {
+        Ok(()) => Outcome::Done,
+        Err(o) => o,
     }
 }
 

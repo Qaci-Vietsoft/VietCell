@@ -604,7 +604,10 @@ pub fn draw(
                     // Use measured glyph widths: proportional fonts and font sizes make a
                     // fixed characters-per-column estimate inaccurate.
                     if numeric && let Some(conventions) = &conventions {
-                        let available = (rect.width() - padding * 2.0).max(0.0);
+                        // A number may run to within a pixel of each gridline before it is
+                        // shortened: with the full text padding, a six-digit amount in a
+                        // default-width column turned into 4E+05 although it fits.
+                        let available = (rect.width() - 2.0).max(0.0);
                         if galley.size().x > available {
                             for chars in (0..text.chars().count()).rev() {
                                 job.text = vietcell_model::display::value_in_column(
@@ -631,9 +634,16 @@ pub fn draw(
                         HAlign::General if numeric => 1.0,
                         _ => 0.0,
                     };
+                    // A number wider than the padded box (but fitting the cell) shrinks the side
+                    // padding so it stays inside its gridlines.
+                    let side = if numeric && galley.size().x > rect.width() - padding * 2.0 {
+                        ((rect.width() - galley.size().x) / 2.0).clamp(0.0, padding)
+                    } else {
+                        padding
+                    };
                     let x = rect.left()
-                        + padding
-                        + (rect.width() - padding * 2.0 - galley.size().x) * horizontal;
+                        + side
+                        + (rect.width() - side * 2.0 - galley.size().x) * horizontal;
                     let y = match style.align.v {
                         VAlign::Top => rect.top() + padding,
                         VAlign::Bottom => rect.bottom() - padding - galley.size().y,
@@ -2863,7 +2873,104 @@ fn draw_charts(
                 );
             }
         }
-        if chart.chart_type == "pie" || chart.chart_type == "doughnut" {
+        // Several numeric columns make several series: grouped columns or one line each, a
+        // colour per series and a legend from the header row, as Excel draws them.
+        let series = chart_series(view.sheet, range);
+        let multi = series.as_ref().filter(|s| {
+            s.values.len() > 1
+                && matches!(chart.chart_type.as_str(), "column" | "line" | "area" | "")
+        });
+        if let Some(series) = multi {
+            let colour = |k: usize| {
+                palette
+                    .get(k % palette.len())
+                    .copied()
+                    .unwrap_or(theme::APP_TINT)
+            };
+            // Legend: a swatch and name per series, right-aligned under the title.
+            let legend_font = FontId::proportional((7.5 * zoom).clamp(6.0, 10.0));
+            let mut x = rect.right() - 8.0 * zoom;
+            let y = rect.top() + 24.0 * zoom;
+            for (k, name) in series.names.iter().enumerate().rev() {
+                let shown = short(name, 70.0 * zoom);
+                let galley = painter.layout_no_wrap(shown, legend_font.clone(), theme::MUTED_TEXT);
+                x -= galley.size().x;
+                painter.galley(
+                    pos2(x, y - galley.size().y / 2.0),
+                    galley,
+                    theme::MUTED_TEXT,
+                );
+                x -= 9.0 * zoom;
+                painter.rect_filled(
+                    Rect::from_center_size(pos2(x + 3.0 * zoom, y), vec2(6.0, 6.0) * zoom),
+                    1.0,
+                    colour(k),
+                );
+                x -= 8.0 * zoom;
+            }
+            painter.line_segment(
+                [plot.left_bottom(), plot.right_bottom()],
+                Stroke::new(1.0, theme::BORDER),
+            );
+            let count = series.categories.len().max(1);
+            let slot = plot.width() / count as f32;
+            let line_like = chart.chart_type == "line" || chart.chart_type == "area";
+            let x_at = |idx: usize| {
+                if line_like {
+                    plot.left() + idx as f32 / count.saturating_sub(1).max(1) as f32 * plot.width()
+                } else {
+                    plot.left() + slot * (idx as f32 + 0.5)
+                }
+            };
+            let baseline_y = y_of(0.0_f64.clamp(min_v, max_v));
+            let n = series.values.len() as f32;
+            for (k, values) in series.values.iter().enumerate() {
+                if line_like {
+                    let pts: Vec<_> = values
+                        .iter()
+                        .enumerate()
+                        .filter_map(|(idx, v)| v.map(|v| pos2(x_at(idx), y_of(v))))
+                        .collect();
+                    if pts.len() >= 2 {
+                        painter.add(egui::Shape::line(
+                            pts.clone(),
+                            Stroke::new(2.0 * zoom, colour(k)),
+                        ));
+                    }
+                    for p in pts {
+                        painter.circle_filled(p, 2.5 * zoom, colour(k));
+                    }
+                } else {
+                    let group = (slot - 6.0 * zoom).max(2.0);
+                    let width = group / n;
+                    for (idx, v) in values.iter().enumerate() {
+                        let Some(v) = v else { continue };
+                        let left = x_at(idx) - group / 2.0 + width * k as f32;
+                        let value_y = y_of(*v);
+                        painter.rect_filled(
+                            Rect::from_min_max(
+                                pos2(left, value_y.min(baseline_y)),
+                                pos2(left + (width - 1.0).max(1.0), value_y.max(baseline_y)),
+                            ),
+                            1.0,
+                            colour(k),
+                        );
+                    }
+                }
+            }
+            let step = ((22.0 * zoom / slot).ceil() as usize).max(1);
+            for (idx, name) in series.categories.iter().enumerate() {
+                if idx % step == 0 && !name.is_empty() {
+                    painter.text(
+                        pos2(x_at(idx), plot.bottom() + 2.0 * zoom),
+                        Align2::CENTER_TOP,
+                        short(name, slot * step as f32),
+                        label_font.clone(),
+                        theme::MUTED_TEXT,
+                    );
+                }
+            }
+        } else if chart.chart_type == "pie" || chart.chart_type == "doughnut" {
             let total: f64 = vals.iter().map(|v| v.abs()).sum::<f64>().max(1e-9);
             let center = plot.center();
             let radius = (plot.width().min(plot.height()) * 0.45).max(8.0);
@@ -3151,6 +3258,74 @@ fn draw_charts(
         }
     }
     action
+}
+
+/// A chart range read as Excel reads it: each numeric column is a series named by its header
+/// cell, each row a category named by the text in its first text column.
+struct ChartSeries {
+    names: Vec<String>,
+    categories: Vec<String>,
+    values: Vec<Vec<Option<f64>>>,
+}
+
+fn chart_series(sheet: &Sheet, range: RangeAddr) -> Option<ChartSeries> {
+    let number = |r: u32, c: u32| {
+        CellAddr::new(r, c)
+            .ok()
+            .and_then(|a| cell_numeric_value(sheet, a))
+    };
+    let text = |r: u32, c: u32| -> Option<String> {
+        let addr = CellAddr::new(r, c).ok()?;
+        match sheet.cells.get(addr).cached_value() {
+            Value::Text(s) if !s.trim().is_empty() => Some(s.clone()),
+            _ => None,
+        }
+    };
+    let (top, bottom) = (range.top_row(), range.bottom_row());
+    let columns: Vec<u32> = (range.left_column()..=range.right_column()).collect();
+    // A header row holds no numbers in the range.
+    let header = columns.iter().all(|&c| number(top, c).is_none()) && bottom > top;
+    let first = if header { top + 1 } else { top };
+    let numeric: Vec<u32> = columns
+        .iter()
+        .copied()
+        .filter(|&c| (first..=bottom).any(|r| number(r, c).is_some()))
+        .collect();
+    if numeric.is_empty() || columns.len() > 64 {
+        return None;
+    }
+    let rows: Vec<u32> = (first..=bottom)
+        .filter(|&r| numeric.iter().any(|&c| number(r, c).is_some()))
+        .take(500)
+        .collect();
+    let label_column = columns
+        .iter()
+        .copied()
+        .find(|c| !numeric.contains(c))
+        .or_else(|| range.left_column().checked_sub(1).filter(|c| *c >= 1));
+    let categories = rows
+        .iter()
+        .map(|&r| label_column.and_then(|c| text(r, c)).unwrap_or_default())
+        .collect();
+    let names = numeric
+        .iter()
+        .enumerate()
+        .map(|(k, &c)| {
+            header
+                .then(|| text(top, c))
+                .flatten()
+                .unwrap_or_else(|| format!("Chuỗi {}", k + 1))
+        })
+        .collect();
+    let values = numeric
+        .iter()
+        .map(|&c| rows.iter().map(|&r| number(r, c)).collect())
+        .collect();
+    Some(ChartSeries {
+        names,
+        categories,
+        values,
+    })
 }
 
 /// The egui id under which the selected drawing object (shape, picture, text box, chip…)

@@ -2981,6 +2981,15 @@ impl Shell {
                 if let Some(command) = self.sheet_dialog.as_ref().map(|d| d.command) {
                     match params {
                         Ok(params) => {
+                            // Remember the author name typed for a comment or note, so the
+                            // next one starts with it instead of the computer's account name.
+                            if matches!(
+                                command,
+                                "review.newComment" | "review.replyComment" | "insert.note"
+                            ) && let Some(ParamValue::Text(author)) = params.get("author")
+                            {
+                                crate::sheet_tabs::remember_author(author);
+                            }
                             let before =
                                 self.session.active_document().map(|d| d.content_snapshot());
                             let complete = self.execute(command, params);

@@ -434,6 +434,27 @@ fn objects(
                         }
                         continue;
                     }
+                    "star" => {
+                        // Not convex: fill it as triangles from the centre, then outline it.
+                        let c = [r.x + r.width / 2.0, r.y + r.height / 2.0];
+                        let pts: Vec<[f32; 2]> = (0..10)
+                            .map(|i| {
+                                let t = -std::f32::consts::FRAC_PI_2
+                                    + i as f32 * std::f32::consts::PI / 5.0;
+                                let k = if i % 2 == 0 { 1.0 } else { 0.4 };
+                                [
+                                    c[0] + r.width / 2.0 * k * t.cos(),
+                                    c[1] + r.height / 2.0 * k * t.sin(),
+                                ]
+                            })
+                            .collect();
+                        for (i, a) in pts.iter().enumerate() {
+                            let b = pts.get((i + 1) % pts.len()).copied().unwrap_or(*a);
+                            fill_polygon(out, &[c, *a, b], fill)?;
+                        }
+                        outline(out, &pts, stroke, ink)?;
+                        continue;
+                    }
                     _ => rect_points(r),
                 };
                 fill_polygon(out, &points, fill)?;
@@ -584,6 +605,26 @@ fn charts(
             }
             continue;
         }
+        if matches!(chart.chart_type.as_str(), "column" | "line" | "area" | "")
+            && print_multi_series(out, sheet, layout, frame, plot, range, &chart.chart_type)?
+        {
+            continue;
+        }
+        match chart.chart_type.as_str() {
+            "bar" => {
+                print_bar_chart(out, layout, frame, plot, &rows)?;
+                continue;
+            }
+            "radar" => {
+                print_radar_chart(out, layout, frame, plot, &rows)?;
+                continue;
+            }
+            "waterfall" => {
+                print_waterfall_chart(out, layout, frame, plot, &rows)?;
+                continue;
+            }
+            _ => {}
+        }
         let low = rows.iter().map(|r| r.1).fold(0.0_f64, f64::min);
         let high = rows
             .iter()
@@ -672,4 +713,390 @@ fn charts(
         }
     }
     Ok(())
+}
+
+/// A short category label that fits `room` points at `size`.
+fn fit_label(label: &str, room: f32, size: f32) -> String {
+    let max_chars = ((room / (size * 0.52)) as usize).max(1);
+    if label.chars().count() > max_chars {
+        let mut cut: String = label
+            .chars()
+            .take(max_chars.saturating_sub(1).max(1))
+            .collect();
+        cut.push('…');
+        cut
+    } else {
+        label.to_owned()
+    }
+}
+
+/// Horizontal bars, one per category, as the grid draws a "bar" chart.
+fn print_bar_chart(
+    out: &mut Page,
+    layout: &Layout<'_>,
+    frame: Rect,
+    plot: Rect,
+    rows: &[(String, f64)],
+) -> Result<(), vietcell_pdf::Error> {
+    let s = layout.scale;
+    let size = 6.5 * s;
+    let label_room = 52.0 * s;
+    let area = Rect {
+        x: frame.x + label_room + 4.0 * s,
+        width: frame.x + frame.width - 10.0 * s - (frame.x + label_room + 4.0 * s),
+        ..plot
+    };
+    let low = rows.iter().map(|r| r.1).fold(0.0_f64, f64::min);
+    let high = rows
+        .iter()
+        .map(|r| r.1)
+        .fold(0.0_f64, f64::max)
+        .max(low + 1e-9);
+    let x_of = |v: f64| area.x + ((v - low) / (high - low)) as f32 * area.width;
+    out.line(
+        [x_of(0.0), area.y],
+        [x_of(0.0), area.y + area.height],
+        0.5 * s,
+        layout.ink([120, 120, 120]),
+    )?;
+    let slot = area.height / rows.len() as f32;
+    for (k, (label, v)) in rows.iter().enumerate() {
+        let (a, b) = (x_of(0.0), x_of(*v));
+        out.fill_rect(
+            Rect {
+                x: a.min(b),
+                y: area.y + slot * k as f32 + slot * 0.2,
+                width: (a - b).abs().max(0.3),
+                height: slot * 0.6,
+            },
+            layout.ink(series_colour(k)),
+        )?;
+        if !label.is_empty() && rows.len() <= 24 {
+            let shown = fit_label(label, label_room, size);
+            let m = vietcell_pdf::measure(&shown, size, Face::Regular)?;
+            out.text(
+                [
+                    area.x - m.width - 3.0 * s,
+                    area.y + slot * (k as f32 + 0.5) + size * 0.35,
+                ],
+                size,
+                Face::Regular,
+                &shown,
+                layout.ink([60, 60, 60]),
+                Some(frame),
+            )?;
+        }
+    }
+    Ok(())
+}
+
+/// A radar (spider) chart: two guide rings, spokes and the value polygon.
+fn print_radar_chart(
+    out: &mut Page,
+    layout: &Layout<'_>,
+    frame: Rect,
+    plot: Rect,
+    rows: &[(String, f64)],
+) -> Result<(), vietcell_pdf::Error> {
+    let s = layout.scale;
+    let size = 6.0 * s;
+    let centre = [plot.x + plot.width / 2.0, plot.y + plot.height / 2.0];
+    let radius = plot.width.min(plot.height) / 2.0 - 4.0 * s;
+    let n = rows.len().max(3);
+    let top = rows.iter().map(|r| r.1).fold(f64::MIN, f64::max).max(1e-9);
+    let point = |i: usize, share: f32| {
+        let t = -std::f32::consts::FRAC_PI_2 + i as f32 / n as f32 * std::f32::consts::TAU;
+        [
+            centre[0] + t.cos() * radius * share,
+            centre[1] + t.sin() * radius * share,
+        ]
+    };
+    for ring in [0.5_f32, 1.0] {
+        let pts: Vec<_> = (0..n).map(|i| point(i, ring)).collect();
+        outline(out, &pts, 0.4 * s, layout.ink([200, 200, 200]))?;
+    }
+    for i in 0..n {
+        out.line(centre, point(i, 1.0), 0.3 * s, layout.ink([200, 200, 200]))?;
+    }
+    let pts: Vec<_> = rows
+        .iter()
+        .enumerate()
+        .map(|(i, (_, v))| point(i, (v.max(0.0) / top) as f32))
+        .collect();
+    outline(out, &pts, 1.2 * s, layout.ink(PALETTE[0]))?;
+    for (i, (label, _)) in rows.iter().enumerate() {
+        if label.is_empty() || rows.len() > 16 {
+            continue;
+        }
+        let shown = fit_label(label, 40.0 * s, size);
+        let m = vietcell_pdf::measure(&shown, size, Face::Regular)?;
+        let p = point(i, 1.14);
+        out.text(
+            [p[0] - m.width / 2.0, p[1] + size * 0.35],
+            size,
+            Face::Regular,
+            &shown,
+            layout.ink([60, 60, 60]),
+            Some(frame),
+        )?;
+    }
+    Ok(())
+}
+
+/// A waterfall: each bar floats from the running total before it, rises green, falls red.
+fn print_waterfall_chart(
+    out: &mut Page,
+    layout: &Layout<'_>,
+    frame: Rect,
+    plot: Rect,
+    rows: &[(String, f64)],
+) -> Result<(), vietcell_pdf::Error> {
+    let s = layout.scale;
+    let size = 6.5 * s;
+    let mut running = 0.0_f64;
+    let steps: Vec<(f64, f64)> = rows
+        .iter()
+        .map(|(_, v)| {
+            let step = (running, running + v);
+            running += v;
+            step
+        })
+        .collect();
+    let low = steps.iter().map(|s| s.0.min(s.1)).fold(0.0_f64, f64::min);
+    let high = steps
+        .iter()
+        .map(|s| s.0.max(s.1))
+        .fold(0.0_f64, f64::max)
+        .max(low + 1e-9);
+    let y_of = |v: f64| plot.y + plot.height - ((v - low) / (high - low)) as f32 * plot.height;
+    out.line(
+        [plot.x, y_of(0.0)],
+        [plot.x + plot.width, y_of(0.0)],
+        0.5 * s,
+        layout.ink([120, 120, 120]),
+    )?;
+    let top = axis_label(high);
+    let m = vietcell_pdf::measure(&top, size, Face::Regular)?;
+    out.text(
+        [plot.x - m.width - 2.0 * s, plot.y + size * 0.4],
+        size,
+        Face::Regular,
+        &top,
+        layout.ink([90, 90, 90]),
+        None,
+    )?;
+    let slot = plot.width / rows.len() as f32;
+    for (k, ((from, to), (label, _))) in steps.iter().zip(rows).enumerate() {
+        let (a, b) = (y_of(*from), y_of(*to));
+        let colour = if to >= from {
+            [22, 128, 61]
+        } else {
+            [200, 40, 40]
+        };
+        out.fill_rect(
+            Rect {
+                x: plot.x + slot * k as f32 + slot * 0.15,
+                y: a.min(b),
+                width: slot * 0.7,
+                height: (a - b).abs().max(0.3),
+            },
+            layout.ink(colour),
+        )?;
+        if !label.is_empty() && rows.len() <= 24 {
+            let shown = fit_label(label, slot, size);
+            let m = vietcell_pdf::measure(&shown, size, Face::Regular)?;
+            out.text(
+                [
+                    plot.x + slot * (k as f32 + 0.5) - m.width / 2.0,
+                    plot.y + plot.height + 8.0 * s,
+                ],
+                size,
+                Face::Regular,
+                &shown,
+                layout.ink([60, 60, 60]),
+                Some(frame),
+            )?;
+        }
+    }
+    Ok(())
+}
+
+/// Grouped columns or one line per series when the range has several numeric columns, with a
+/// legend from the header row. Returns false (drawing nothing) for a single series.
+fn print_multi_series(
+    out: &mut Page,
+    sheet: &Sheet,
+    layout: &Layout<'_>,
+    frame: Rect,
+    plot: Rect,
+    range: RangeAddr,
+    kind: &str,
+) -> Result<bool, vietcell_pdf::Error> {
+    let at = |r: u32, c: u32| CellAddr::new(r, c).ok();
+    let (top, bottom) = (range.top_row(), range.bottom_row());
+    let columns: Vec<u32> = (range.left_column()..=range.right_column()).collect();
+    let header = bottom > top
+        && columns
+            .iter()
+            .all(|&c| at(top, c).and_then(|a| number(sheet, a)).is_none());
+    let first = if header { top + 1 } else { top };
+    let numeric: Vec<u32> = columns
+        .iter()
+        .copied()
+        .filter(|&c| (first..=bottom).any(|r| at(r, c).and_then(|a| number(sheet, a)).is_some()))
+        .collect();
+    if numeric.len() < 2 || columns.len() > 64 {
+        return Ok(false);
+    }
+    let rows: Vec<u32> = (first..=bottom)
+        .filter(|&r| {
+            numeric
+                .iter()
+                .any(|&c| at(r, c).and_then(|a| number(sheet, a)).is_some())
+        })
+        .take(60)
+        .collect();
+    if rows.is_empty() {
+        return Ok(false);
+    }
+    let label_column = columns
+        .iter()
+        .copied()
+        .find(|c| !numeric.contains(c))
+        .or_else(|| range.left_column().checked_sub(1).filter(|c| *c >= 1));
+    let s = layout.scale;
+    let size = 6.5 * s;
+    let values: Vec<Vec<Option<f64>>> = numeric
+        .iter()
+        .map(|&c| {
+            rows.iter()
+                .map(|&r| at(r, c).and_then(|a| number(sheet, a)))
+                .collect()
+        })
+        .collect();
+    let all = values.iter().flatten().flatten().copied();
+    let low = all.clone().fold(0.0_f64, f64::min);
+    let high = all.fold(0.0_f64, f64::max).max(low + 1e-9);
+    let plot = Rect {
+        y: plot.y + 8.0 * s,
+        height: plot.height - 8.0 * s,
+        ..plot
+    };
+    let y_of = |v: f64| plot.y + plot.height - ((v - low) / (high - low)) as f32 * plot.height;
+    out.line(
+        [plot.x, plot.y],
+        [plot.x, plot.y + plot.height],
+        0.5 * s,
+        layout.ink([120, 120, 120]),
+    )?;
+    out.line(
+        [plot.x, y_of(0.0)],
+        [plot.x + plot.width, y_of(0.0)],
+        0.5 * s,
+        layout.ink([120, 120, 120]),
+    )?;
+    let top_label = axis_label(high);
+    let m = vietcell_pdf::measure(&top_label, size, Face::Regular)?;
+    out.text(
+        [plot.x - m.width - 2.0 * s, plot.y + size * 0.4],
+        size,
+        Face::Regular,
+        &top_label,
+        layout.ink([90, 90, 90]),
+        None,
+    )?;
+    // Legend, right-aligned under the title.
+    let mut x = frame.x + frame.width - 8.0 * s;
+    let legend_y = frame.y + 26.0 * s;
+    for (k, &c) in numeric.iter().enumerate().rev() {
+        let name = header
+            .then(|| at(top, c).and_then(|a| text(sheet, a)))
+            .flatten()
+            .unwrap_or_else(|| format!("Chuỗi {}", k + 1));
+        let name = fit_label(&name, 60.0 * s, size);
+        let m = vietcell_pdf::measure(&name, size, Face::Regular)?;
+        x -= m.width;
+        out.text(
+            [x, legend_y],
+            size,
+            Face::Regular,
+            &name,
+            layout.ink([60, 60, 60]),
+            Some(frame),
+        )?;
+        x -= 8.0 * s;
+        out.fill_rect(
+            Rect {
+                x,
+                y: legend_y - 5.0 * s,
+                width: 5.5 * s,
+                height: 5.5 * s,
+            },
+            layout.ink(series_colour(k)),
+        )?;
+        x -= 8.0 * s;
+    }
+    let count = rows.len();
+    let slot = plot.width / count as f32;
+    let line_like = matches!(kind, "line" | "area");
+    let x_at = |i: usize| plot.x + slot * (i as f32 + 0.5);
+    for (k, series) in values.iter().enumerate() {
+        let ink = layout.ink(series_colour(k));
+        let mut previous: Option<[f32; 2]> = None;
+        for (i, v) in series.iter().enumerate() {
+            let Some(v) = v else {
+                previous = None;
+                continue;
+            };
+            if line_like {
+                let p = [x_at(i), y_of(*v)];
+                if let Some(q) = previous {
+                    out.line(q, p, 1.2 * s, ink)?;
+                }
+                previous = Some(p);
+            } else {
+                let group = slot * 0.8;
+                let width = group / values.len() as f32;
+                let (a, b) = (y_of(0.0), y_of(*v));
+                out.fill_rect(
+                    Rect {
+                        x: x_at(i) - group / 2.0 + width * k as f32,
+                        y: a.min(b),
+                        width: width * 0.9,
+                        height: (a - b).abs().max(0.3),
+                    },
+                    ink,
+                )?;
+            }
+        }
+    }
+    if count <= 24 {
+        for (i, &r) in rows.iter().enumerate() {
+            let Some(label) = label_column
+                .and_then(|c| at(r, c))
+                .and_then(|a| text(sheet, a))
+            else {
+                continue;
+            };
+            let shown = fit_label(&label, slot, size);
+            let m = vietcell_pdf::measure(&shown, size, Face::Regular)?;
+            out.text(
+                [x_at(i) - m.width / 2.0, plot.y + plot.height + 8.0 * s],
+                size,
+                Face::Regular,
+                &shown,
+                layout.ink([60, 60, 60]),
+                Some(frame),
+            )?;
+        }
+    }
+    Ok(true)
+}
+
+/// The palette colour for series or category `k`.
+fn series_colour(k: usize) -> [u8; 3] {
+    PALETTE
+        .get(k % PALETTE.len())
+        .copied()
+        .unwrap_or([68, 114, 196])
 }

@@ -124,7 +124,11 @@ pub fn export_book(
         date_system,
         theme: book.theme.clone(),
         styles: book.styles.clone(),
-        sheets: book.sheets().iter().map(export_sheet).collect(),
+        sheets: book
+            .sheets()
+            .iter()
+            .map(|s| export_sheet(s, &book.theme))
+            .collect(),
     }
 }
 fn export_note(note: &vietcell_model::annotation::note::Note) -> vietcell_io::FileNote {
@@ -146,9 +150,10 @@ fn export_note(note: &vietcell_model::annotation::note::Note) -> vietcell_io::Fi
         },
     }
 }
-fn export_sheet(s: &vietcell_model::sheet::Sheet) -> FileSheet {
+fn export_sheet(s: &vietcell_model::sheet::Sheet, theme: &vietcell_core::style::Theme) -> FileSheet {
     FileSheet {
         layout: vietcell_io::FileLayout {
+            conditional: crate::cf_store::file_rules(s, theme),
             merges: s.merges.areas().collect(),
             protected: s.protect_sheet,
             print: s.print.clone(),
@@ -974,7 +979,7 @@ fn active_file_sheet(w: &dyn Workspace) -> Result<FileSheet, Outcome> {
         .ok_or_else(|| Outcome::failed(t!("No workbook is open")))?;
     w.selection()
         .and_then(|s| book.sheet_named(&s.sheet))
-        .map(export_sheet)
+        .map(|s| export_sheet(s, &book.theme))
         .ok_or_else(|| Outcome::failed(t!("No worksheet is available")))
 }
 fn export_ods(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {

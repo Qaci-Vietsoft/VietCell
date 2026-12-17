@@ -459,3 +459,96 @@ mod tests {
         assert!(encode(&Workbook::default()).is_none());
     }
 }
+
+/// A sheet's rules in the form Excel stores them, colours resolved against the theme. Rules
+/// Excel has no equivalent for (date periods) are left to the `_vc_cf` copy.
+pub fn file_rules(
+    sheet: &vietcell_model::sheet::Sheet,
+    theme: &vietcell_core::style::Theme,
+) -> Vec<vietcell_io::FileConditional> {
+    use vietcell_io::{FileCfOp, FileCfTest, FileConditional};
+    let rgb = |c: &Color| c.resolve(theme);
+    let text_of = |v: &Value| match v {
+        Value::Number(n) => n.to_string(),
+        Value::Text(t) => t.to_string(),
+        Value::Logical(b) => if *b { "TRUE".to_owned() } else { "FALSE".to_owned() },
+        _ => String::new(),
+    };
+    let mut out = Vec::new();
+    for (_, rule) in sheet.cf_rules.iter() {
+        let test = match &rule.kind {
+            RuleKind::Condition(k) => match k {
+                Kind::Comparison { op, first, second } => FileCfTest::Cell {
+                    op: match op {
+                        Compare::Greater => FileCfOp::Greater,
+                        Compare::GreaterOrEqual => FileCfOp::GreaterOrEqual,
+                        Compare::Less => FileCfOp::Less,
+                        Compare::LessOrEqual => FileCfOp::LessOrEqual,
+                        Compare::Equal => FileCfOp::Equal,
+                        Compare::NotEqual => FileCfOp::NotEqual,
+                        Compare::Between => FileCfOp::Between,
+                        Compare::NotBetween => FileCfOp::NotBetween,
+                    },
+                    first: text_of(first),
+                    second: second.as_ref().map(text_of),
+                },
+                Kind::Text { mode, needle } => match mode {
+                    TextMatch::Equals => FileCfTest::Cell {
+                        op: FileCfOp::Equal,
+                        first: needle.clone(),
+                        second: None,
+                    },
+                    TextMatch::Contains => FileCfTest::Text { mode: 0, needle: needle.clone() },
+                    TextMatch::NotContains => FileCfTest::Text { mode: 1, needle: needle.clone() },
+                    TextMatch::BeginsWith => FileCfTest::Text { mode: 2, needle: needle.clone() },
+                    TextMatch::EndsWith => FileCfTest::Text { mode: 3, needle: needle.clone() },
+                },
+                Kind::Blank { blank } => FileCfTest::Blank(*blank),
+                Kind::Error { error } => FileCfTest::Error(*error),
+                Kind::Rank { from_top, count, percent } => FileCfTest::Top {
+                    top: *from_top,
+                    count: *count,
+                    percent: *percent,
+                },
+                Kind::Average { above, inclusive } => FileCfTest::Average {
+                    above: *above,
+                    inclusive: *inclusive,
+                },
+                Kind::Duplicate { duplicate } => FileCfTest::Duplicate(*duplicate),
+                Kind::Formula { source } => {
+                    // Excel stores rule formulas in its own notation (commas, dot decimals).
+                    let body = source.trim_start_matches('=');
+                    let canonical = crate::calculation::parse_entry(body, false)
+                        .or_else(|_| crate::calculation::parse_entry(body, true))
+                        .unwrap_or_else(|_| body.to_owned());
+                    FileCfTest::Formula(canonical)
+                }
+                _ => continue,
+            },
+            RuleKind::ColorScale(scale) => FileCfTest::ColorScale(
+                scale.points.iter().filter_map(|p| rgb(&p.color)).collect(),
+            ),
+            RuleKind::DataBar(bar) => {
+                FileCfTest::DataBar(rgb(&bar.fill_color).unwrap_or([99, 142, 198]))
+            }
+            RuleKind::IconSet(set) => FileCfTest::IconSet {
+                count: set.kind.count(),
+                arrows: matches!(
+                    set.kind,
+                    IconSetKind::ThreeArrows | IconSetKind::FourArrows | IconSetKind::FiveArrows
+                ),
+                reverse: set.reverse,
+            },
+        };
+        out.push(FileConditional {
+            ranges: rule.ranges.clone(),
+            test,
+            fill: rule.effect.fill.as_ref().and_then(rgb),
+            font: rule.effect.font_colour.as_ref().and_then(rgb),
+            bold: rule.effect.bold == Some(true),
+            italic: rule.effect.italic == Some(true),
+            stop: rule.stop_if_true,
+        });
+    }
+    out
+}

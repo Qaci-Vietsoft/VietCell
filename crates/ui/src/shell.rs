@@ -2102,6 +2102,32 @@ impl Shell {
                         }
                     }
                     Some(grid::Action::RunSimple(command)) => self.invoke_control(command),
+                    Some(grid::Action::MoveChart { id, anchor }) => {
+                        if self.commit() {
+                            let a1 = vietcell_core::addr::RangeAddr::new(anchor, anchor).to_a1();
+                            self.execute(
+                                "chart.update",
+                                ParamValues::new()
+                                    .with("id", ParamValue::Text(id))
+                                    .with("anchor", ParamValue::Text(a1)),
+                            );
+                        }
+                    }
+                    Some(grid::Action::ChartType { id, kind }) => {
+                        if self.commit() {
+                            self.execute(
+                                "chart.update",
+                                ParamValues::new()
+                                    .with("id", ParamValue::Text(id))
+                                    .with("type", ParamValue::Text(kind.to_owned())),
+                            );
+                        }
+                    }
+                    Some(grid::Action::DeleteChart(id)) => {
+                        if self.commit() {
+                            self.execute("chart.delete", ParamValues::new().with("id", ParamValue::Text(id)));
+                        }
+                    }
                     Some(grid::Action::SetVisibility { rows, hidden }) => {
                         if self.commit() {
                             self.execute(

@@ -115,6 +115,18 @@ pub enum Action {
         rows: bool,
         hidden: bool,
     },
+    /// A chart was dragged to a new top-left cell.
+    MoveChart {
+        id: String,
+        anchor: CellAddr,
+    },
+    /// A chart's menu changed its type.
+    ChartType {
+        id: String,
+        kind: &'static str,
+    },
+    /// A chart's menu deleted it.
+    DeleteChart(String),
     InsertColumnAt(u32),
     DeleteColumnAt(u32),
     Edit(CellAddr),
@@ -1843,7 +1855,9 @@ pub fn draw(
                 }
             }
             draw_sparklines(ui, &view, &cell_rect, clip, zoom);
-            draw_charts(ui, &view, &cell_rect, clip, zoom);
+            if let Some(chart_action) = draw_charts(ui, &view, &cell_rect, clip, zoom) {
+                action = Some(chart_action);
+            }
             draw_trace_arrows(ui, &view, &cell_rect, clip, zoom);
             draw_page_breaks(ui, &view, &cell_rect, clip, zoom);
             draw_visual_objects(ui, &view, &cell_rect, clip, zoom);
@@ -2475,7 +2489,25 @@ fn draw_charts(
     cell_rect: &dyn Fn(u32, u32) -> Rect,
     clip: Rect,
     zoom: f32,
-) {
+) -> Option<Action> {
+    let mut action = None;
+    let selected_id = Id::unique("grid-selected-chart");
+    let selected: Option<String> = ui.ctx().data(|d| d.get_temp(selected_id));
+    // A click anywhere else on the grid drops the chart selection.
+    if ui.input(|i| i.pointer.primary_pressed())
+        && let Some(pos) = ui.input(|i| i.pointer.interact_pos())
+        && clip.contains(pos)
+    {
+        let on_chart = view.charts.iter().any(|c| {
+            c.anchor.parse::<CellAddr>().is_ok_and(|a| {
+                Rect::from_min_size(cell_rect(a.row(), a.column()).min, vec2(300.0 * zoom, 185.0 * zoom))
+                    .contains(pos)
+            })
+        });
+        if !on_chart {
+            ui.ctx().data_mut(|d| d.remove::<String>(selected_id));
+        }
+    }
     let painter = ui.painter().with_clip_rect(clip);
     let palette = [
         theme::APP_TINT,
@@ -2497,6 +2529,91 @@ fn draw_charts(
         if !rect.intersects(clip) {
             continue;
         }
+        // The chart is an object over the grid: click selects it, drag moves it to the cell
+        // under its new top-left corner, right-click offers type changes and delete.
+        let response = ui.interact(
+            rect.intersect(clip),
+            Id::unique(("grid-chart", chart.id.as_str())),
+            Sense::click_and_drag(),
+        );
+        if response.clicked() || response.drag_started() || response.secondary_clicked() {
+            ui.ctx().data_mut(|d| d.insert_temp(selected_id, chart.id.clone()));
+        }
+        // The press origin is gone once the button is released, so the offset is kept from
+        // the last frame of the drag.
+        let offset_id = Id::unique(("grid-chart-offset", chart.id.as_str()));
+        let offset = if response.dragged() {
+            let offset = ui.input(|i| match (i.pointer.press_origin(), i.pointer.interact_pos()) {
+                (Some(a), Some(b)) => b - a,
+                _ => vec2(0.0, 0.0),
+            });
+            ui.ctx().data_mut(|d| d.insert_temp(offset_id, offset));
+            offset
+        } else if response.drag_stopped() {
+            ui.ctx()
+                .data_mut(|d| d.remove_temp::<egui::Vec2>(offset_id))
+                .unwrap_or(vec2(0.0, 0.0))
+        } else {
+            vec2(0.0, 0.0)
+        };
+        if response.dragged() {
+            ui.ctx().set_cursor_icon(egui::CursorIcon::Grabbing);
+            painter.rect_stroke(
+                rect.translate(offset),
+                6.0,
+                Stroke::new(1.5, theme::APP_TINT),
+                StrokeKind::Inside,
+            );
+        } else if response.hovered() {
+            ui.ctx().set_cursor_icon(egui::CursorIcon::Move);
+        }
+        if response.drag_stopped() && offset.length() > 4.0 {
+            let target = rect.min + offset;
+            let (mut row, mut col) = (anchor.row(), anchor.column());
+            while row < vietcell_core::addr::MAX_ROW && cell_rect(row + 1, col).min.y <= target.y {
+                row += 1;
+            }
+            while row > 1 && cell_rect(row, col).min.y > target.y {
+                row -= 1;
+            }
+            while col < vietcell_core::addr::MAX_COLUMN && cell_rect(row, col + 1).min.x <= target.x {
+                col += 1;
+            }
+            while col > 1 && cell_rect(row, col).min.x > target.x {
+                col -= 1;
+            }
+            if let Ok(to) = CellAddr::new(row, col)
+                && to != anchor
+            {
+                action = Some(Action::MoveChart {
+                    id: chart.id.clone(),
+                    anchor: to,
+                });
+            }
+        }
+        egui::Popup::context_menu(&response).show(|ui| {
+            for (label, kind) in [
+                ("Biểu đồ cột", "column"),
+                ("Biểu đồ thanh", "bar"),
+                ("Biểu đồ đường", "line"),
+                ("Biểu đồ vùng", "area"),
+                ("Biểu đồ tròn", "pie"),
+            ] {
+                if ui.button(label).clicked() {
+                    action = Some(Action::ChartType {
+                        id: chart.id.clone(),
+                        kind,
+                    });
+                    ui.close();
+                }
+            }
+            ui.separator();
+            if ui.button("Xoá biểu đồ").clicked() {
+                action = Some(Action::DeleteChart(chart.id.clone()));
+                ui.close();
+            }
+        });
+        let is_selected = selected.as_deref() == Some(chart.id.as_str());
         painter.rect_filled(rect, 6.0, theme::CARD);
         painter.rect_stroke(
             rect,
@@ -2504,6 +2621,12 @@ fn draw_charts(
             Stroke::new(1.0, theme::BORDER),
             StrokeKind::Inside,
         );
+        if is_selected {
+            painter.rect_stroke(rect, 6.0, Stroke::new(2.0, theme::APP_TINT), StrokeKind::Inside);
+            for corner in [rect.left_top(), rect.right_top(), rect.left_bottom(), rect.right_bottom()] {
+                painter.rect_filled(Rect::from_center_size(corner, vec2(7.0, 7.0)), 1.0, theme::APP_TINT);
+            }
+        }
         let title = if chart.title.is_empty() {
             "Biểu đồ"
         } else {
@@ -2787,6 +2910,7 @@ fn draw_charts(
             }
         }
     }
+    action
 }
 
 fn draw_visual_objects(
@@ -3060,6 +3184,15 @@ fn draw_visual_objects(
                         painter.rect_filled(rect, 2.0, fill);
                         painter.rect_stroke(rect, 2.0, stroke, StrokeKind::Inside);
                     }
+                }
+                if !obj.text.is_empty() && !matches!(obj.subtype.as_str(), "line" | "arrow") {
+                    painter.text(
+                        rect.center(),
+                        Align2::CENTER_CENTER,
+                        &obj.text,
+                        FontId::proportional((12.0 * zoom).clamp(9.0, 20.0)),
+                        theme::TEXT,
+                    );
                 }
             }
         }

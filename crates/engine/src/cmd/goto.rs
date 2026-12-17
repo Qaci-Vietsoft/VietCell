@@ -91,7 +91,7 @@ fn occupied(sheet: &vietcell_model::sheet::Sheet, at: CellAddr) -> bool {
 
 /// The block of touching data around `at`, bounded by empty rows and columns (diagonal
 /// neighbours count, as in Excel).
-fn current_region(sheet: &vietcell_model::sheet::Sheet, at: CellAddr) -> RangeAddr {
+pub(crate) fn current_region(sheet: &vietcell_model::sheet::Sheet, at: CellAddr) -> RangeAddr {
     let (mut top, mut left, mut bottom, mut right) = (at.row(), at.column(), at.row(), at.column());
     let any = |r0: u32, c0: u32, r1: u32, c1: u32| -> bool {
         (r0..=r1).any(|r| (c0..=c1).any(|c| CellAddr::new(r, c).is_ok_and(|a| occupied(sheet, a))))

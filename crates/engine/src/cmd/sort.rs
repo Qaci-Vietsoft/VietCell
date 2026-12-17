@@ -197,6 +197,13 @@ fn sort(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     // Decide the block before reading a single value: widening changes which cells move, and
     // deciding it half-way through would sort some columns by one block and some by another.
     let mut warnings = Vec::new();
+    // One cell chosen: sort the data region around it, as Excel's quick sort does.
+    let block = if block.is_single_cell() {
+        let start = CellAddr::new(block.top_row(), block.left_column());
+        start.map_or(block, |at| super::goto::current_region(sheet, at))
+    } else {
+        block
+    };
     let wider = sits_inside_wider_block(sheet, block);
     let block = match (wider, expand.as_str()) {
         (true, "ask") => {

@@ -457,6 +457,13 @@ fn forecast_sheet(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     } else {
         target_name
     };
+    // Writing the forecast table into the sheet that holds the values would overwrite the
+    // source data the forecast was computed from.
+    if sheet_name == val_sheet_name {
+        return Outcome::failed(
+            "Trang dự báo phải khác trang chứa dữ liệu gốc; hãy đặt tên trang khác",
+        );
+    }
     let target_id = if let Some(existing) = book.sheet_named(&sheet_name) {
         existing.id()
     } else {

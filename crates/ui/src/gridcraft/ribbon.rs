@@ -2216,30 +2216,40 @@ fn draw_data_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                 .inner;
             egui::Popup::menu(&sort_resp).show(|ui| {
                 if ui.button("Sắp xếp A -> Z").clicked() {
+                    // Excel's quick sort: the whole data region around the active cell
+                    // moves together and its header row stays in place.
                     *ctx.action = Some(Action::RunWith(
                         "data.sort",
-                        ParamValues::new().with(
-                            "keys",
-                            ParamValue::Text(format!(
-                                "{}:asc",
-                                active_row_and_column(ctx.session)
-                                    .map_or_else(|| "A".to_owned(), |(_, c)| c)
-                            )),
-                        ),
+                        ParamValues::new()
+                            .with(
+                                "keys",
+                                ParamValue::Text(format!(
+                                    "{}:asc",
+                                    active_row_and_column(ctx.session)
+                                        .map_or_else(|| "A".to_owned(), |(_, c)| c)
+                                )),
+                            )
+                            .with("expand", ParamValue::Choice("yes".into()))
+                            .with("headerRow", ParamValue::Logical(true)),
                     ));
                     ui.close();
                 }
                 if ui.button("Sắp xếp Z -> A").clicked() {
+                    // Excel's quick sort: the whole data region around the active cell
+                    // moves together and its header row stays in place.
                     *ctx.action = Some(Action::RunWith(
                         "data.sort",
-                        ParamValues::new().with(
-                            "keys",
-                            ParamValue::Text(format!(
-                                "{}:desc",
-                                active_row_and_column(ctx.session)
-                                    .map_or_else(|| "A".to_owned(), |(_, c)| c)
-                            )),
-                        ),
+                        ParamValues::new()
+                            .with(
+                                "keys",
+                                ParamValue::Text(format!(
+                                    "{}:desc",
+                                    active_row_and_column(ctx.session)
+                                        .map_or_else(|| "A".to_owned(), |(_, c)| c)
+                                )),
+                            )
+                            .with("expand", ParamValue::Choice("yes".into()))
+                            .with("headerRow", ParamValue::Logical(true)),
                     ));
                     ui.close();
                 }
@@ -3423,6 +3433,30 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                         ));
                         ui.close();
                     }
+                    // Excel's one-click highlight and top/bottom rules, applied to the
+                    // selection with its standard light red / green fills.
+                    ui.separator();
+                    for (label, kind, fill, font) in [
+                        ("Trên trung bình", "aboveAverage", "#C6EFCE", "#006100"),
+                        ("Dưới trung bình", "belowAverage", "#FFC7CE", "#9C0006"),
+                        ("10 giá trị lớn nhất", "top", "#C6EFCE", "#006100"),
+                        ("10 giá trị nhỏ nhất", "bottom", "#FFC7CE", "#9C0006"),
+                        ("Giá trị trùng lặp", "duplicate", "#FFC7CE", "#9C0006"),
+                        ("Giá trị duy nhất", "unique", "#FFEB9C", "#9C5700"),
+                        ("Ô trống", "blanks", "#FFEB9C", "#9C5700"),
+                    ] {
+                        if ui.button(label).clicked() {
+                            *ctx.action = Some(Action::RunWith(
+                                "home.conditionalFormat",
+                                ParamValues::new()
+                                    .with("kind", ParamValue::Text(kind.to_owned()))
+                                    .with("fill", ParamValue::Text(fill.to_owned()))
+                                    .with("fontColor", ParamValue::Text(font.to_owned())),
+                            ));
+                            ui.close();
+                        }
+                    }
+                    ui.separator();
                     if ui.button("Xoá quy tắc vùng chọn").clicked() {
                         *ctx.action = Some(Action::RunWith(
                             "home.clearRules",

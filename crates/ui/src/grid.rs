@@ -8,6 +8,7 @@ use egui::{Align2, CursorIcon, FontId, Id, Rect, Sense, Stroke, StrokeKind, pos2
 use vietcell_core::addr::{CellAddr, MAX_COLUMN, MAX_ROW, RangeAddr};
 use vietcell_core::{
     serial::DateSystem,
+    value::Value,
     style::{BorderStyle, HAlign, PatternType, StyleTable, Theme, Underline, VAlign},
 };
 use vietcell_engine::session::Selection;
@@ -341,18 +342,59 @@ pub fn draw(
                         .map(|i| i + 1),
                 );
             }
+            let mut cf_population = std::collections::HashMap::<usize, Vec<Value>>::new();
             for &row in &row_list {
                 for &col in &col_list {
                     let Ok(address) = CellAddr::new(row, col) else {
                         continue;
                     };
-                    let rect = cell_rect(row, col);
+                    // A merged area is painted once, as one cell holding its top-left value,
+                    // from the first of its cells on screen; the rest of it is skipped so no
+                    // grid line or stray value shows inside it.
+                    let (address, rect) = match sheet.merges.containing(address) {
+                        Some(area) => {
+                            let first_row = row_list.iter().copied().find(|r| {
+                                (area.top_row()..=area.bottom_row()).contains(r)
+                            });
+                            let first_col = col_list.iter().copied().find(|c| {
+                                (area.left_column()..=area.right_column()).contains(c)
+                            });
+                            if first_row != Some(row) || first_col != Some(col) {
+                                continue;
+                            }
+                            let top_left = CellAddr::new(area.top_row(), area.left_column())
+                                .unwrap_or(address);
+                            let whole = cell_rect(area.top_row(), area.left_column())
+                                .union(cell_rect(area.bottom_row(), area.right_column()));
+                            (top_left, whole)
+                        }
+                        None => (address, cell_rect(row, col)),
+                    };
                     if !rect.intersects(clip) {
                         continue;
                     }
                     state.cells_read += 1;
                     let cell = sheet.cells.get(address);
-                    let style = view.styles.get(cell.style);
+                    let base_style = view.styles.get(cell.style);
+                    let conditional = (!sheet.cf_rules.is_empty())
+                        .then(|| {
+                            conditional_effect(
+                                sheet,
+                                address,
+                                cell.cached_value(),
+                                view.date_system,
+                                &mut cf_population,
+                            )
+                        })
+                        .flatten();
+                    let styled;
+                    let style = match &conditional {
+                        Some(effect) => {
+                            styled = with_effect(base_style, effect);
+                            &styled
+                        }
+                        None => base_style,
+                    };
                     let painter = ui.painter().with_clip_rect(rect.intersect(clip));
                     if style.fill.pattern != PatternType::None
                         && let Some(rgb) = style.fill.fg.resolve(view.theme)
@@ -1770,6 +1812,94 @@ fn row_resize_range(areas: &[RangeAddr], row: u32) -> String {
         }
     }
     CellAddr::new(row, 1).map_or_else(|_| String::new(), |c| RangeAddr::single(c).to_string())
+}
+
+/// What the sheet's conditional formatting rules do to one cell, or `None` when no condition
+/// rule matches. Formula rules need an evaluator the grid does not have and are left unmatched;
+/// data bars, colour scales and icon sets are overlays and are not handled here.
+fn conditional_effect(
+    sheet: &Sheet,
+    address: CellAddr,
+    value: &Value,
+    date_system: DateSystem,
+    population: &mut std::collections::HashMap<usize, Vec<Value>>,
+) -> Option<vietcell_model::cf::Effect> {
+    use vietcell_model::cf::{RuleKind, kinds};
+    let today = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0.0, |d| (d.as_secs() / 86_400) as f64 + 25_569.0);
+    let collation = vietcell_core::ord::VietnameseCollation;
+    let resolution = sheet.cf_rules.resolve(address, |index, rule| {
+        let RuleKind::Condition(kind) = &rule.kind else {
+            return false;
+        };
+        let Some(origin) = rule.ranges.first().copied() else {
+            return false;
+        };
+        let values: &[Value] = if kind.needs_population() {
+            population.entry(index).or_insert_with(|| {
+                let mut values = Vec::new();
+                'ranges: for range in &rule.ranges {
+                    for (cell, content) in sheet.cells.iter() {
+                        if range.contains(cell) {
+                            values.push(content.cached_value().clone());
+                            if values.len() >= 200_000 {
+                                break 'ranges;
+                            }
+                        }
+                    }
+                }
+                values
+            })
+        } else {
+            &[]
+        };
+        let context = kinds::Context {
+            value,
+            cell: address,
+            origin,
+            population: values,
+            today,
+            date_system,
+            collation: &collation,
+        };
+        kinds::matches(kind, &context).is_match()
+    });
+    (!resolution.applied.is_empty() && !resolution.effect.is_empty()).then_some(resolution.effect)
+}
+
+/// A cell's style with a conditional effect laid over it.
+fn with_effect(
+    base: &vietcell_core::style::Style,
+    effect: &vietcell_model::cf::Effect,
+) -> vietcell_core::style::Style {
+    let mut style = base.clone();
+    if let Some(fill) = effect.fill {
+        style.fill.pattern = PatternType::Solid;
+        style.fill.fg = fill;
+    }
+    if let Some(colour) = effect.font_colour {
+        style.font.color = colour;
+    }
+    if let Some(bold) = effect.bold {
+        style.font.bold = bold;
+    }
+    if let Some(italic) = effect.italic {
+        style.font.italic = italic;
+    }
+    if let Some(underline) = effect.underline {
+        style.font.underline = underline;
+    }
+    if let Some(strike) = effect.strike {
+        style.font.strike = strike;
+    }
+    if let Some(borders) = &effect.borders {
+        style.borders = borders.clone();
+    }
+    if let Some(num_fmt) = &effect.num_fmt {
+        style.num_fmt = num_fmt.clone();
+    }
+    style
 }
 
 fn cell_numeric_value(sheet: &Sheet, addr: CellAddr) -> Option<f64> {

@@ -160,9 +160,54 @@ fn rename(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         Ok(id) => id,
         Err(outcome) => return outcome,
     };
+    let old_name = book.sheet(id).map(|s| s.name().to_owned()).unwrap_or_default();
     match book.rename_sheet(id, &name) {
-        Ok(()) => finish(w, Some(&name), false),
+        Ok(()) => {
+            retarget_stored_objects(book, &old_name, &name);
+            finish(w, Some(&name), false)
+        }
         Err(e) => failure(e),
+    }
+}
+
+/// Charts, sparklines, shapes, PivotTables and the other objects VietCell keeps in hidden
+/// `_vc_*` names record their sheet by name; follow a rename so they stay on their sheet.
+fn retarget_stored_objects(book: &mut Workbook, old: &str, new: &str) {
+    fn walk(value: &mut serde_json::Value, old: &str, new: &str) -> bool {
+        match value {
+            serde_json::Value::Array(items) => {
+                items.iter_mut().fold(false, |changed, v| walk(v, old, new) || changed)
+            }
+            serde_json::Value::Object(map) => {
+                let mut changed = false;
+                for (key, v) in map.iter_mut() {
+                    let names_sheet = key == "sheet"
+                        || key.ends_with("Sheet")
+                        || key.ends_with("_sheet");
+                    if names_sheet && v.as_str() == Some(old) {
+                        *v = serde_json::Value::String(new.to_owned());
+                        changed = true;
+                    } else {
+                        changed |= walk(v, old, new);
+                    }
+                }
+                changed
+            }
+            _ => false,
+        }
+    }
+    if old.is_empty() || old == new {
+        return;
+    }
+    for entry in book.names.iter_mut().filter(|n| {
+        n.scope.is_none() && (n.name.starts_with("_vc_") || n.name.starts_with("_sc_"))
+    }) {
+        if let Ok(mut value) = serde_json::from_str::<serde_json::Value>(&entry.formula)
+            && walk(&mut value, old, new)
+            && let Ok(text) = serde_json::to_string(&value)
+        {
+            entry.formula = text;
+        }
     }
 }
 

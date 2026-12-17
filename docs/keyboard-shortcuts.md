@@ -68,6 +68,7 @@ Trên macOS, `Ctrl` là phím `Cmd`.
 | Ctrl+Minus | Xóa hàng hoặc cột khi vùng chọn là trọn hàng hoặc trọn cột; với vùng khác, báo cần chọn trọn hàng hoặc trọn cột |
 | Alt+= | Tự động tính tổng (AutoSum) |
 | Ctrl+T | Tạo bảng từ vùng dữ liệu quanh ô hiện tại |
+| Ctrl+G, F5 | Đi tới ô, vùng hoặc tên vùng |
 | Ctrl+F | Tìm |
 | Ctrl+H | Thay thế |
 | Ctrl+K | Chèn liên kết |

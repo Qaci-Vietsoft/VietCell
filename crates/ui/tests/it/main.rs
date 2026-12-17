@@ -112,6 +112,9 @@ mod grid_filter_values;
 mod grid_context_menu;
 
 #[cfg(test)]
+mod goto;
+
+#[cfg(test)]
 mod everyday_shortcuts;
 
 #[cfg(test)]

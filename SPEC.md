@@ -40,7 +40,7 @@ trigger and an outcome.
 | Capability | Req | Scen | Introduced by |
 |---|---|---|---|
 | [`engine/command-registry`](#enginecommand-registry) | 8 | 18 | `foundation-core-and-command-model` |
-| [`engine/editing-operations`](#engineediting-operations) | 10 | 30 | `add-paste-special` |
+| [`engine/editing-operations`](#engineediting-operations) | 10 | 30 | `add-go-to-special` |
 | [`engine/session-and-history`](#enginesession-and-history) | 8 | 19 | `foundation-core-and-command-model` |
 
 **`model/`** — Workbook, sheets, cell storage, styles, tables, visual-object data
@@ -1422,7 +1422,7 @@ SHALL NOT be recordable, so replaying a recording cannot stop its own run.
 
 ## `engine/editing-operations`
 
-*10 requirements · 30 scenarios · introduced by `add-paste-special`*
+*10 requirements · 30 scenarios · introduced by `add-go-to-special`*
 
 > The operations a user spends the day in — copy and paste, filling a series, inserting and
 > deleting rows, sorting, filtering, finding and replacing — specified once, as commands, so they

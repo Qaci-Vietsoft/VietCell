@@ -29,6 +29,7 @@ pub mod filter_outline;
 pub mod find;
 pub mod format_extra;
 pub mod formula;
+pub mod goto;
 pub mod home;
 pub mod insert;
 pub mod names;

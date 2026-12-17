@@ -1123,7 +1123,12 @@ impl Shell {
         }
         if matches!(
             command,
-            "page.setup" | "edit.fill" | "data.removeDuplicates" | "row.format" | "column.format"
+            "page.setup"
+                | "edit.fill"
+                | "data.removeDuplicates"
+                | "row.format"
+                | "column.format"
+                | "edit.goToSpecial"
         ) {
             self.sheet_dialog = sheet_tabs::Dialog::new(command, &self.session, &self.catalogue);
             return;
@@ -1235,6 +1240,10 @@ impl Shell {
                     }
                     if modifiers.command && key == Key::F1 {
                         self.ribbon.collapsed = !self.ribbon.collapsed;
+                        continue;
+                    }
+                    if (modifiers.command && !modifiers.shift && key == Key::G) || key == Key::F5 {
+                        self.invoke_control("edit.goTo");
                         continue;
                     }
                     if key == Key::F9 {

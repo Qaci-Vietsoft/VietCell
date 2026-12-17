@@ -325,6 +325,8 @@ which enters the same registry validation and transaction path as `execute`.
 `find_all_formula_search_keeps_failed_parameters_and_retries_from_the_dialog` retains an unmatched
 query, switches to stored-formula search and retries without changing calculated values.
 `reaches_edit_replace` replaces multiple text cells and undoes the whole replacement once.
+`reaches_edit_go_to` opens Go To with Ctrl+G and moves the active cell to the typed address.
+`reaches_edit_go_to_special` opens Go To Special from the Home tab and selects the blank cells of the used range.
 `reaches_edit_paste_special` copies a formula, opens Paste Special from the Home tab, pastes its value only and undoes it in one step.
 `replace_shortcut_can_remove_text_and_escape_cancels_without_changing_the_sheet` exercises Ctrl+H,
 empty replacement, an explicit search range and Escape cancellation.
@@ -339,6 +341,15 @@ through AccessKit focus and Enter; Apply is also confirmed by keyboard.
 until expansion is chosen, then moves adjacent values with the sort key.
 `filling_right_continues_the_vietnamese_weekday_list_across_the_week_boundary` exercises the
 translated direction picker and the Saturday/Sunday/Monday sequence.
+
+`ctrl_g_goes_to_a_name_on_another_sheet` opens Go To with Ctrl+G, types a defined name that
+points at another sheet and checks that sheet is activated with exactly B2:B13 selected.
+`f5_goes_to_x200_and_scrolls_the_grid_to_it` opens Go To with F5, goes to X200 and checks the
+active cell and that the grid now draws row 200 and cell X200, which it did not draw before.
+`ctrl_g_to_an_unknown_name_keeps_the_selection_and_reports_it` checks an undefined name is
+refused and leaves the selection where it was.
+`home_go_to_special_blanks_selects_exactly_a3_and_b2` uses the Home Go To Special button and the
+blanks choice and checks only the two empty cells of the selected table become selected.
 
 `reaches_column_format` sets decimal-comma widths, hides several columns, verifies keyboard
 navigation skips them and undoes the hide while retaining the size.

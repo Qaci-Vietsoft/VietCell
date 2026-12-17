@@ -78,8 +78,9 @@ pub(crate) fn commands() -> Result<Vec<CommandSpec>, RegistryError> {
         super::spec::RunFn,
         super::spec::EnablementFn,
     );
-    let entries: [Entry; 8] = [
+    let entries: [Entry; 9] = [
         ("macro.record", t!("Record action"), macro_ui_only, ready),
+        ("automation.script", t!("Command script"), macro_ui_only, ready),
         ("macro.play", t!("Replay action"), macro_ui_only, ready),
         ("history.undo", t!("Undo"), undo, undo_ready),
         ("history.redo", t!("Redo"), redo, redo_ready),

@@ -48,6 +48,8 @@ pub struct Shell {
     window_title: String,
     macro_recording: bool,
     macro_steps: Vec<(String, ParamValues)>,
+    /// The Command Script window's text while it is open.
+    script_text: Option<String>,
     /// Per-category consent for the AI assistant, this session. Own `Arc` regardless of which
     /// `FormulaDraftHook` is installed (a fixture in tests, the real one in `Shell::new`), since
     /// the disclosure gate is a UI-level concern that must exist even when no hook does -- the
@@ -148,6 +150,7 @@ impl Shell {
             window_title: String::new(),
             macro_recording: false,
             macro_steps: Vec::new(),
+            script_text: None,
             assist_consent: std::sync::Arc::default(),
             assist_pending_description: None,
             assist_draft: None,
@@ -533,6 +536,45 @@ impl Shell {
                 "Đang ghi macro: mọi thao tác ghi được sẽ được lưu. Bấm lại để dừng.".to_owned(),
             );
         }
+    }
+    /// Run a command script, one command per line, as one undo step; stops at the first line
+    /// that fails and says which.
+    fn run_script(&mut self, text: &str) {
+        let _ = self.session.execute("history.groupBegin", ParamValues::new());
+        let mut done = 0;
+        let mut failure = None;
+        for (number, line) in text.lines().enumerate() {
+            let line = line.trim();
+            if line.is_empty() || line.starts_with('#') {
+                continue;
+            }
+            match crate::script::parse(&self.session, line) {
+                Ok((id, params)) => {
+                    if self.execute(&id, params) {
+                        done += 1;
+                    } else {
+                        let reason = self
+                            .last
+                            .as_ref()
+                            .map(|o| o.format(&self.catalogue).text)
+                            .unwrap_or_default();
+                        failure = Some(format!("dòng {}: {reason}", number + 1));
+                        break;
+                    }
+                }
+                Err(reason) => {
+                    failure = Some(format!("dòng {}: {reason}", number + 1));
+                    break;
+                }
+            }
+        }
+        let _ = self.session.execute("history.groupEnd", ParamValues::new());
+        self.sync_editor();
+        let note = match failure {
+            Some(why) => format!("Kịch bản dừng sau {done} lệnh – {why}"),
+            None => format!("Đã chạy kịch bản: {done} lệnh"),
+        };
+        self.macro_note(note);
     }
     fn macro_play(&mut self) {
         if self.macro_recording {
@@ -1151,6 +1193,12 @@ impl Shell {
         }
         if command == "macro.play" {
             self.macro_play();
+            return;
+        }
+        if command == "automation.script" {
+            if self.script_text.is_none() {
+                self.script_text = Some(crate::script::EXAMPLE.to_owned());
+            }
             return;
         }
         if matches!(command, "edit.copy" | "edit.cut") {
@@ -2144,6 +2192,40 @@ impl Shell {
                 }
             }
             None => {}
+        }
+        if let Some(mut text) = self.script_text.take() {
+            let mut open = true;
+            let mut run = false;
+            egui::Window::new(t!(&self.catalogue, "Command script"))
+                .collapsible(false)
+                .resizable(true)
+                .default_width(520.0)
+                .show(ui.ctx(), |ui| {
+                    ui.label("Mỗi dòng một lệnh: tên lệnh rồi tham số=giá trị. Dòng bắt đầu bằng # là ghi chú. Danh sách lệnh: vietcell-cli list.");
+                    egui::ScrollArea::vertical().max_height(260.0).show(ui, |ui| {
+                        ui.add(
+                            egui::TextEdit::multiline(&mut text)
+                                .id(Id::unique("command-script"))
+                                .code_editor()
+                                .desired_rows(10)
+                                .desired_width(f32::INFINITY),
+                        );
+                    });
+                    ui.horizontal(|ui| {
+                        if ui.button("Chạy kịch bản").clicked() {
+                            run = true;
+                        }
+                        if ui.button(t!(&self.catalogue, "Close")).clicked() {
+                            open = false;
+                        }
+                    });
+                });
+            if run {
+                self.run_script(&text);
+            }
+            if open {
+                self.script_text = Some(text);
+            }
         }
         if let Some(dialog) = &mut self.paste_special {
             let copied = self.session.clipboard().map(|c| c.text().to_owned());

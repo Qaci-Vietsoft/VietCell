@@ -5970,6 +5970,7 @@ dependencies = [
  "serde",
  "serde_json",
  "vietcell-core",
+ "vietcell-functions",
  "vietcell-i18n",
  "vietcell-io",
  "vietcell-model",

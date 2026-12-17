@@ -127,6 +127,12 @@ pub enum Action {
         range: String,
         size: f32,
     },
+    /// Fit rows (`rows`) or columns to their content: the double-clicked line, or every
+    /// selected whole line when it is one of them.
+    Autofit {
+        rows: bool,
+        range: String,
+    },
     Fill {
         range: RangeAddr,
         direction: &'static str,
@@ -165,6 +171,7 @@ pub fn draw(
     let conventions = borrowed.as_ref().map(|b| b.conventions());
     let sheet = view.sheet;
     let active = view.selection.active_cell;
+    let lone_cell = matches!(view.selection.areas.as_slice(), [only] if only.is_single_cell());
     let mut action = None;
     state.cells_read = 0;
     let zoom = f32::from(sheet.view_zoom.clamp(10, 400)) / 100.0;
@@ -360,7 +367,10 @@ pub fn draw(
                             painter.rect_filled(rect, 0.0, theme::TABLE_STRIPE);
                         }
                     }
-                    let selected = view.selection.areas.iter().any(|r| r.contains(address));
+                    // A lone selected cell is shown by its border only, however the click
+                    // recorded it (no area, or a one-cell area).
+                    let selected =
+                        !lone_cell && view.selection.areas.iter().any(|r| r.contains(address));
                     if selected {
                         painter.rect_filled(rect, 0.0, theme::SELECTION_FILL);
                     }
@@ -785,6 +795,10 @@ pub fn draw(
                                 }
                                 if ui.button("Dán").clicked() {
                                     action = Some(Action::RunSimple("edit.paste"));
+                                    ui.close();
+                                }
+                                if ui.button(t!(cat, "Paste Special...")).clicked() {
+                                    action = Some(Action::RunSimple("edit.pasteSpecial"));
                                     ui.close();
                                 }
                                 ui.separator();
@@ -1379,8 +1393,14 @@ pub fn draw(
                     let div_resp = ui.interact(
                         div_rect,
                         Id::unique(("grid-col-resize", col)),
-                        Sense::drag(),
+                        Sense::click_and_drag(),
                     );
+                    if div_resp.double_clicked() {
+                        action = Some(Action::Autofit {
+                            rows: false,
+                            range: column_resize_range(&view.selection.areas, col),
+                        });
+                    }
                     if div_resp.hovered() || div_resp.dragged() {
                         ui.ctx().set_cursor_icon(CursorIcon::ResizeHorizontal);
                     }
@@ -1411,8 +1431,14 @@ pub fn draw(
                     let div_resp = ui.interact(
                         div_rect,
                         Id::unique(("grid-row-resize", row)),
-                        Sense::drag(),
+                        Sense::click_and_drag(),
                     );
+                    if div_resp.double_clicked() {
+                        action = Some(Action::Autofit {
+                            rows: true,
+                            range: row_resize_range(&view.selection.areas, row),
+                        });
+                    }
                     if div_resp.hovered() || div_resp.dragged() {
                         ui.ctx().set_cursor_icon(CursorIcon::ResizeVertical);
                     }
@@ -1904,6 +1930,9 @@ fn draw_charts(
             FontId::proportional((12.0 * zoom).clamp(9.0, 20.0)),
             theme::TEXT,
         );
+        // Every frame: a chart over a whole column or the whole sheet must read only the cells
+        // that hold anything, or drawing it never finishes.
+        let range = view.sheet.cells.within_used(range);
         let mut vals = Vec::new();
         for r in range.top_row()..=range.bottom_row() {
             for c in range.left_column()..=range.right_column() {

@@ -1,3 +1,4 @@
+pub mod aggregates;
 pub mod history;
 pub mod status;
 use crate::{
@@ -28,6 +29,10 @@ pub struct Shell {
     bound_message: bool,
     confirm_close: bool,
     sheet_dialog: Option<sheet_tabs::Dialog>,
+    /// Which selection aggregates the status bar shows.
+    aggregates: aggregates::Choice,
+    /// The open Paste Special dialog, if any.
+    paste_special: Option<crate::paste_special::Dialog>,
     ribbon: ribbon::RibbonState,
     file_picker: Box<dyn crate::files::FilePicker>,
     conversion: Option<crate::files::Conversion>,
@@ -89,6 +94,7 @@ impl Shell {
         let (session, consent) = crate::assist::wire_real_hook(session);
         let mut shell = Self::from_session(session, Catalogue::vietnamese()?);
         shell.assist_consent = consent;
+        shell.aggregates = aggregates::Choice::persisted();
         shell.refresh_assist_ready();
         Ok(shell)
     }
@@ -102,6 +108,7 @@ impl Shell {
         let (session, consent) = crate::assist::wire_real_hook(session);
         let mut shell = Self::from_session(session, catalogue);
         shell.assist_consent = consent;
+        shell.aggregates = aggregates::Choice::persisted();
         shell.refresh_assist_ready();
         shell
     }
@@ -124,6 +131,8 @@ impl Shell {
             bound_message: false,
             confirm_close: false,
             sheet_dialog: None,
+            aggregates: aggregates::Choice::default(),
+            paste_special: None,
             ribbon: ribbon::RibbonState::default(),
             file_picker: Box::new(crate::files::NativePicker),
             conversion: None,
@@ -890,14 +899,68 @@ impl Shell {
             self.request_draft();
         }
     }
+    /// The selected areas as `column.format` / `row.format` read them, or the active cell.
+    fn selected_lines_range(&self) -> String {
+        let Some(document) = self.session.active_document() else {
+            return String::new();
+        };
+        let selection = document.selection();
+        if selection.areas.is_empty() {
+            return selection.active_cell.to_a1();
+        }
+        selection
+            .areas
+            .iter()
+            .map(|area| area.to_string())
+            .collect::<Vec<_>>()
+            .join(",")
+    }
+    /// Fit the rows or columns of `range` to their content, measured with the grid's fonts, as
+    /// one undoable command.
+    fn autofit(&mut self, ctx: &egui::Context, rows: bool, range: String) {
+        if !self.commit() {
+            return;
+        }
+        let mut lines = std::collections::BTreeSet::new();
+        for piece in range.split(',') {
+            if let Ok(area) = piece.trim().parse::<vietcell_core::addr::RangeAddr>() {
+                let (start, end) = if rows {
+                    (area.top_row(), area.bottom_row())
+                } else {
+                    (area.left_column(), area.right_column())
+                };
+                if u64::from(end - start) + lines.len() as u64
+                    >= vietcell_engine::cmd::axis_format::MAX_FORMATTED_LINES
+                {
+                    // The command refuses this many lines and says so; measuring them first
+                    // would only stall the interface.
+                    break;
+                }
+                lines.extend(start..=end);
+            }
+        }
+        let lines: Vec<u32> = lines.into_iter().collect();
+        let fitted = crate::autofit::measure(ctx, &self.session, rows, &lines);
+        self.execute(
+            if rows { "row.format" } else { "column.format" },
+            ParamValues::new()
+                .with("range", ParamValue::Text(range))
+                .with("autofit", ParamValue::Logical(true))
+                .with("fitted", ParamValue::Text(fitted)),
+        );
+    }
     fn select(&mut self, cell: CellAddr) {
         self.grid.anchor = None;
         if !self.commit() {
             return;
         }
+        // The clicked cell is also the selected range, so a click leaves exactly one area, the
+        // same shape a drag or Shift+click leaves.
         if self.execute(
             "selection.set",
-            ParamValues::new().with("cell", ParamValue::Cell(cell)),
+            ParamValues::new()
+                .with("cell", ParamValue::Cell(cell))
+                .with("range", ParamValue::Text(format!("{cell}:{cell}"))),
         ) {
             self.sync_editor();
             self.grid.reveal = true;
@@ -1031,6 +1094,14 @@ impl Shell {
             self.request_paste = true;
             return;
         }
+        if command == "edit.pasteSpecial" {
+            self.paste_special = Some(crate::paste_special::Dialog::new(
+                self.session.clipboard().is_some(),
+            ));
+            // Text another application copied arrives as a paste event the dialog takes.
+            self.request_paste = true;
+            return;
+        }
         if command == "macro.record" {
             self.macro_toggle();
             return;
@@ -1117,6 +1188,7 @@ impl Shell {
     }
     fn keyboard(&mut self, ui: &egui::Ui) {
         if self.sheet_dialog.is_some()
+            || self.paste_special.is_some()
             || !self.recovery.records.is_empty()
             || self.confirm_close
             || self.conversion.is_some()
@@ -1170,6 +1242,10 @@ impl Shell {
                         continue;
                     }
                     if text_focus {
+                        continue;
+                    }
+                    if modifiers.command && modifiers.alt && key == Key::V {
+                        self.invoke_control("edit.pasteSpecial");
                         continue;
                     }
                     if let Some(command) = history::shortcut(key, modifiers) {
@@ -1563,6 +1639,10 @@ impl Shell {
                 {
                     match action {
                         ribbon::Action::Run(command) => self.invoke_control(command),
+                        ribbon::Action::Autofit(rows) => {
+                            let range = self.selected_lines_range();
+                            self.autofit(ui.ctx(), rows, range);
+                        }
                         ribbon::Action::RunWith(command, params) => {
                             if self.commit() {
                                 self.execute(command, params);
@@ -1708,7 +1788,12 @@ impl Shell {
                     }
                     ui.separator();
                 }
-                status::draw(ui, self.last.as_ref(), self.bound_message, &self.catalogue);
+                ui.horizontal(|ui| {
+                    status::draw(ui, self.last.as_ref(), self.bound_message, &self.catalogue);
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        aggregates::draw(ui, &self.session, &mut self.aggregates, &self.catalogue);
+                    });
+                });
             });
         egui::CentralPanel::default()
             .frame(egui::Frame::NONE.fill(theme::CARD))
@@ -1895,6 +1980,9 @@ impl Shell {
                         self.editor.insert_or_replace_ref(&range.to_a1());
                     }
                     Some(grid::Action::RequestDraft) => self.request_draft(),
+                    Some(grid::Action::Autofit { rows, range }) => {
+                        self.autofit(ui.ctx(), rows, range);
+                    }
                     Some(grid::Action::ResizeColumns { range, size }) => {
                         if self.commit() {
                             let pixels = if size <= 0.5 {
@@ -1996,6 +2084,25 @@ impl Shell {
                 }
             }
             None => {}
+        }
+        if let Some(dialog) = &mut self.paste_special {
+            let copied = self.session.clipboard().map(|c| c.text().to_owned());
+            for event in ui.input(|i| i.events.clone()) {
+                if let egui::Event::Paste(text) = event {
+                    dialog.receive(text, copied.as_deref());
+                }
+            }
+            match dialog.show(ui.ctx(), &self.catalogue) {
+                Some(crate::paste_special::Decision::Apply(params)) => {
+                    if self.execute("edit.pasteSpecial", params) {
+                        self.paste_special = None;
+                        self.sync_editor();
+                        self.grid.reveal = true;
+                    }
+                }
+                Some(crate::paste_special::Decision::Cancel) => self.paste_special = None,
+                None => {}
+            }
         }
         if self.confirm_close {
             egui::Modal::new(Id::unique("close-confirmation")).show(ui.ctx(), |ui| {
@@ -2352,6 +2459,7 @@ impl eframe::App for Shell {
         self.recovery_logic(ctx);
     }
     fn on_exit(&mut self) {
+        self.aggregates.save();
         self.record_recovery(true);
     }
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {

@@ -2107,6 +2107,51 @@ fn draw_charts(
         if vals.is_empty() {
             continue;
         }
+        // Category names: the text on each row of the range, or in the column just left of it,
+        // as Excel takes them. Only used when there is one value per row.
+        let text_at = |r: u32, c: u32| -> Option<String> {
+            let addr = CellAddr::new(r, c).ok()?;
+            match view.sheet.cells.get(addr).cached_value() {
+                Value::Text(s) if !s.trim().is_empty() => Some(s.clone()),
+                _ => None,
+            }
+        };
+        let categories: Vec<String> = (range.top_row()..=range.bottom_row())
+            .filter(|&r| {
+                (range.left_column()..=range.right_column()).any(|c| {
+                    CellAddr::new(r, c)
+                        .ok()
+                        .and_then(|a| cell_numeric_value(view.sheet, a))
+                        .is_some()
+                })
+            })
+            .map(|r| {
+                (range.left_column()..=range.right_column())
+                    .find_map(|c| text_at(r, c))
+                    .or_else(|| {
+                        range
+                            .left_column()
+                            .checked_sub(1)
+                            .filter(|c| *c >= 1)
+                            .and_then(|c| text_at(r, c))
+                    })
+                    .unwrap_or_default()
+            })
+            .collect();
+        let categories = (categories.len() == vals.len()
+            && categories.iter().any(|c| !c.is_empty()))
+        .then_some(categories);
+        let short = |text: &str, room: f32| -> String {
+            let max = ((room / (5.0 * zoom)).floor() as usize).max(1);
+            if text.chars().count() <= max {
+                text.to_owned()
+            } else {
+                let mut cut: String = text.chars().take(max.saturating_sub(1).max(1)).collect();
+                cut.push('…');
+                cut
+            }
+        };
+        let label_font = FontId::proportional((7.5 * zoom).clamp(6.0, 10.0));
         let has_value_axis = !matches!(chart.chart_type.as_str(), "pie" | "doughnut");
         // The horizontal inset makes room for axis value labels; pie and doughnut charts draw no
         // such labels, so giving them the same inset would just leave an empty left gutter.
@@ -2146,7 +2191,12 @@ fn draw_charts(
                     Stroke::new(0.5, theme::GRID_LINE),
                 );
                 let label_v = min_v + frac * span;
-                let label = if label_v.abs() >= 1000.0 {
+                // Vietnamese short scales: tỷ (10^9), tr (triệu, 10^6), k (nghìn).
+                let label = if label_v.abs() >= 1e9 {
+                    format!("{} tỷ", ((label_v / 1e9) * 10.0).round() / 10.0).replace('.', ",")
+                } else if label_v.abs() >= 1e6 {
+                    format!("{} tr", ((label_v / 1e6) * 10.0).round() / 10.0).replace('.', ",")
+                } else if label_v.abs() >= 1000.0 {
                     format!("{:.0}k", label_v / 1000.0)
                 } else if label_v.fract().abs() < 1e-6 {
                     format!("{label_v:.0}")
@@ -2192,6 +2242,34 @@ fn draw_charts(
             if chart.chart_type == "doughnut" {
                 painter.circle_filled(center, radius * 0.48, theme::CARD);
             }
+            // Legend: a swatch and name per slice down the right-hand side.
+            if let Some(names) = &categories {
+                let room = (plot.right() - (center.x + radius + 8.0 * zoom)).max(0.0);
+                if room > 24.0 * zoom {
+                    let line = 11.0 * zoom;
+                    let shown = ((plot.height() / line).floor() as usize).max(1);
+                    for (idx, name) in names.iter().take(shown).enumerate() {
+                        let y = plot.top() + idx as f32 * line + line / 2.0;
+                        let x = center.x + radius + 8.0 * zoom;
+                        let col = palette
+                            .get(idx % palette.len())
+                            .copied()
+                            .unwrap_or(theme::APP_TINT);
+                        painter.rect_filled(
+                            Rect::from_center_size(pos2(x + 3.0 * zoom, y), vec2(6.0 * zoom, 6.0 * zoom)),
+                            1.0,
+                            col,
+                        );
+                        painter.text(
+                            pos2(x + 9.0 * zoom, y),
+                            Align2::LEFT_CENTER,
+                            short(name, room - 10.0 * zoom),
+                            label_font.clone(),
+                            theme::TEXT,
+                        );
+                    }
+                }
+            }
         } else if chart.chart_type == "line"
             || chart.chart_type == "area"
             || chart.chart_type == "scatter"
@@ -2215,6 +2293,21 @@ fn draw_charts(
             if let Some(err) = error_bar {
                 for (p, v) in pts.iter().zip(vals.iter()) {
                     draw_error_whisker(&painter, *p, y_of(*v + err), y_of(*v - err), zoom);
+                }
+            }
+            if let Some(names) = &categories {
+                let room = plot.width() / vals.len().max(1) as f32;
+                let step = ((22.0 * zoom / room).ceil() as usize).max(1);
+                for (idx, (p, name)) in pts.iter().zip(names).enumerate() {
+                    if idx % step == 0 {
+                        painter.text(
+                            pos2(p.x, plot.bottom() + 2.0 * zoom),
+                            Align2::CENTER_TOP,
+                            short(name, (room * step as f32).max(20.0 * zoom)),
+                            label_font.clone(),
+                            theme::MUTED_TEXT,
+                        );
+                    }
                 }
             }
             for p in pts {
@@ -2245,6 +2338,18 @@ fn draw_charts(
                     .copied()
                     .unwrap_or(theme::APP_TINT);
                 painter.rect_filled(bar, 2.0, col);
+                if let Some(name) = categories.as_ref().and_then(|names| names.get(idx)) {
+                    let step = ((22.0 * zoom / slot).ceil() as usize).max(1);
+                    if idx % step == 0 {
+                        painter.text(
+                            pos2(bar.center().x, plot.bottom() + 2.0 * zoom),
+                            Align2::CENTER_TOP,
+                            short(name, slot * step as f32),
+                            label_font.clone(),
+                            theme::MUTED_TEXT,
+                        );
+                    }
+                }
                 if let Some(err) = error_bar {
                     draw_error_whisker(
                         &painter,

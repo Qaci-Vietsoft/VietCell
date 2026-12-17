@@ -152,6 +152,8 @@ pub struct View<'a> {
     pub styles: &'a StyleTable,
     pub theme: &'a Theme,
     pub date_system: DateSystem,
+    /// Show Formulas is on: formula cells show their formula instead of the result.
+    pub show_formulas: bool,
     /// The active locale, or `None` when none could be loaded. Carried rather than reached
     /// for, so the grid shows what the session decided instead of deciding again.
     pub locale: Option<&'a vietcell_i18n::Locale>,
@@ -438,7 +440,19 @@ pub fn draw(
                         );
                     }
                     let is_checkbox = style.num_fmt.as_str() == "checkbox";
+                    let formula_text = match &cell.content {
+                        vietcell_model::cells::CellContent::Formula { source, .. }
+                            if view.show_formulas =>
+                        {
+                            Some(vietcell_engine::calculation::display_formula(
+                                source,
+                                view.locale.is_none_or(|l| l.decimal_separator == ','),
+                            ))
+                        }
+                        _ => None,
+                    };
                     let text = match &conventions {
+                        _ if formula_text.is_some() => formula_text.clone().unwrap_or_default(),
                         Some(conventions) => vietcell_model::display::value(
                             cell.cached_value(),
                             style.num_fmt.as_str(),
@@ -480,6 +494,7 @@ pub fn draw(
                         geometry
                             .cells
                             .get(&address)
+                            .filter(|_| formula_text.is_none())
                             .map_or_else(|| text.clone(), |c| c.lines.join("\n")),
                         egui::TextFormat {
                             font_id: font,

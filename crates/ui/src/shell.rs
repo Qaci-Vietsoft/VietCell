@@ -483,6 +483,31 @@ impl Shell {
         let kept = recordable.then(|| params.clone());
         let outcome = self.session.execute(id, params);
         let success = outcome.outcome.is_complete();
+        // Show Formulas switches the grid between results and formulas for this sheet; the
+        // command's own list of every formula is for scripts and would fill the status bar.
+        if id == "formulas.showFormulas" && success {
+            let on = !outcome.format(&self.catalogue).text.starts_with("Đã tắt");
+            if let (Some(doc), Some(sheet)) = (
+                self.session.active_id(),
+                self.session.active_document().map(|d| d.selection().sheet.clone()),
+            ) && let Ok(mut shown) = FORMULAS_SHOWN.lock()
+            {
+                if on {
+                    shown.insert((doc.0, sheet));
+                } else {
+                    shown.remove(&(doc.0, sheet));
+                }
+            }
+            self.last = Some(
+                vietcell_engine::cmd::Outcome::done_with_text(
+                    if on { "Đang hiện công thức thay cho kết quả (Ctrl+` để tắt)" } else { "Đã tắt hiện công thức" },
+                    Vec::new(),
+                )
+                .into(),
+            );
+            self.bound_message = false;
+            return success;
+        }
         if success && let Some(kept) = kept {
             self.macro_steps.push((id.to_owned(), kept));
         }
@@ -2534,6 +2559,10 @@ fn active(session: &Session) -> Option<(&Sheet, CellAddr)> {
         doc.selection().active_cell,
     ))
 }
+/// Sheets of open documents showing formulas instead of results (Show Formulas).
+static FORMULAS_SHOWN: std::sync::Mutex<std::collections::BTreeSet<(u64, String)>> =
+    std::sync::Mutex::new(std::collections::BTreeSet::new());
+
 fn grid_view(session: &Session) -> Option<grid::View<'_>> {
     let doc = session.active_document()?;
     let book = doc.content().as_any().downcast_ref::<Workbook>()?;
@@ -2545,6 +2574,11 @@ fn grid_view(session: &Session) -> Option<grid::View<'_>> {
         styles: &book.styles,
         theme: &book.theme,
         date_system: doc.date_system(),
+        show_formulas: session.active_id().is_some_and(|id| {
+            FORMULAS_SHOWN
+                .lock()
+                .is_ok_and(|shown| shown.contains(&(id.0, sheet.name().to_owned())))
+        }),
         locale: session.locale().map(|selection| &selection.locale),
         charts: vietcell_engine::cmd::charts::charts_for_sheet(book, sheet.name()),
         sparklines: vietcell_engine::cmd::charts::sparklines_for_sheet(book, sheet.name()),

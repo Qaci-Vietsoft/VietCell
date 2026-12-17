@@ -6,6 +6,7 @@
 //! trade: the calculation is one a Vietnamese user otherwise does by hand, and the name says
 //! plainly where it comes from.
 
+pub mod lunar;
 pub mod name;
 pub mod words;
 
@@ -32,8 +33,29 @@ pub const NAME: FunctionSpec = FunctionSpec {
     help: "Splits a Vietnamese name into family, middle and given parts",
 };
 
+/// The solar-to-lunar date function.
+///
+/// Arguments: the date, then optionally which part to return (day, month, year, or whether the
+/// month is a leap month). With the date alone, the lunar date written out.
+pub const LUNAR: FunctionSpec = FunctionSpec {
+    name: "VN.LUNAR",
+    kind: Kind::Extension,
+    arity: Arity::between(1, 2),
+    help: "Converts a date to the Vietnamese lunar calendar",
+};
+
+/// The lunar-to-solar date function.
+///
+/// Arguments: the lunar day, month and year, then whether the month is the leap month.
+pub const SOLAR: FunctionSpec = FunctionSpec {
+    name: "VN.SOLAR",
+    kind: Kind::Extension,
+    arity: Arity::between(3, 4),
+    help: "Converts a Vietnamese lunar date back to a calendar date",
+};
+
 /// Every extension this crate declares.
-pub const SPECS: &[FunctionSpec] = &[WORDS, NAME];
+pub const SPECS: &[FunctionSpec] = &[WORDS, NAME, LUNAR, SOLAR];
 
 #[cfg(test)]
 mod tests {

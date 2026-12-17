@@ -174,6 +174,7 @@ fn normalize_sparkline_kind(raw: &str) -> Option<&'static str> {
 }
 
 fn count_numeric_columns(sheet: &Sheet, range: RangeAddr) -> usize {
+    let range = sheet.cells.within_used(range);
     let mut numeric_cols = 0usize;
     for col in range.left_column()..=range.right_column() {
         let mut has_num = false;

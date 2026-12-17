@@ -144,7 +144,7 @@ pub fn show_disclosure(
         ui.label(
             t!(
                 cat,
-                "Your description, the column headers nearby, VietCell's function names and this workbook's defined names will be sent to {provider}.",
+                "Your description, the column headers nearby, VietCell's function names and this workbook's defined names and table names will be sent to {provider}.",
                 provider = provider_label
             )
             .text,

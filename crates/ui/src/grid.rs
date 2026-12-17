@@ -347,6 +347,28 @@ pub fn draw(
                 );
             }
             let mut cf_population = std::collections::HashMap::<usize, Vec<Value>>::new();
+            // Formula rules need the workbook's values; build the evaluator only when the sheet
+            // has one.
+            let has_formula_rule = sheet.cf_rules.iter().any(|(_, rule)| {
+                matches!(
+                    rule.kind,
+                    vietcell_model::cf::RuleKind::Condition(vietcell_model::cf::kinds::Kind::Formula { .. })
+                )
+            });
+            let cf_formulas = has_formula_rule
+                .then(|| {
+                    view.snapshot
+                        .as_any()
+                        .downcast_ref::<vietcell_model::Workbook>()
+                        .and_then(|book| {
+                            vietcell_engine::cmd::auditing::FormulaRuleEvaluator::new(
+                                book,
+                                sheet.name(),
+                                view.date_system,
+                            )
+                        })
+                })
+                .flatten();
             for &row in &row_list {
                 for &col in &col_list {
                     let Ok(address) = CellAddr::new(row, col) else {
@@ -388,6 +410,7 @@ pub fn draw(
                                 cell.cached_value(),
                                 view.date_system,
                                 &mut cf_population,
+                                cf_formulas.as_ref(),
                             )
                         })
                         .flatten();
@@ -1857,6 +1880,7 @@ fn conditional_effect(
     value: &Value,
     date_system: DateSystem,
     population: &mut std::collections::HashMap<usize, Vec<Value>>,
+    formulas: Option<&vietcell_engine::cmd::auditing::FormulaRuleEvaluator>,
 ) -> Option<vietcell_model::cf::Effect> {
     use vietcell_model::cf::{RuleKind, kinds};
     let today = std::time::SystemTime::now()
@@ -1897,7 +1921,15 @@ fn conditional_effect(
             date_system,
             collation: &collation,
         };
-        kinds::matches(kind, &context).is_match()
+        match kinds::matches(kind, &context) {
+            kinds::Outcome::Matched => true,
+            kinds::Outcome::NeedsFormula {
+                source,
+                rows,
+                columns,
+            } => formulas.is_some_and(|f| f.holds(&source, rows, columns, address)),
+            _ => false,
+        }
     });
     (!resolution.applied.is_empty() && !resolution.effect.is_empty()).then_some(resolution.effect)
 }

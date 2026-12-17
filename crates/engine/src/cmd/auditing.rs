@@ -1692,3 +1692,57 @@ pub fn register(registry: &mut Registry) -> Result<(), RegistryError> {
     }
     Ok(())
 }
+
+/// Answers conditional-formatting formula rules ("Use a formula to determine which cells to
+/// format") for one sheet. Built once per paint from the workbook's stored values.
+pub struct FormulaRuleEvaluator {
+    shadow: GBook,
+    sheet: usize,
+}
+
+impl FormulaRuleEvaluator {
+    pub fn new(book: &Workbook, sheet_name: &str, system: DateSystem) -> Option<Self> {
+        let sheet = book
+            .sheets()
+            .iter()
+            .position(|s| sheet_name::equal(s.name(), sheet_name))?;
+        Some(Self {
+            shadow: build_shadow_workbook(book, system),
+            sheet,
+        })
+    }
+
+    /// Whether the rule's formula, moved from the rule's first cell to `at` by `rows` and
+    /// `columns`, gives TRUE (or a non-zero number) there.
+    pub fn holds(&self, source: &str, rows: i64, columns: i64, at: CellAddr) -> bool {
+        let canonical = if gridcraft_formula::parse(source).is_ok() {
+            source.to_owned()
+        } else {
+            match crate::calculation::parse_entry(source, true) {
+                Ok(text) => text.trim_start_matches('=').to_owned(),
+                Err(_) => return false,
+            }
+        };
+        let Some(shifted) = crate::calculation::shift_formula(&canonical, rows, columns) else {
+            return false;
+        };
+        let Ok(expr) = gridcraft_formula::parse(shifted.trim_start_matches('=')) else {
+            return false;
+        };
+        let value = gridcraft_calc::evaluate_expr(
+            &self.shadow,
+            self.sheet,
+            CellRef::new(at.row() - 1, at.column() - 1),
+            &expr,
+        );
+        fn truthy(value: &GValue) -> bool {
+            match value {
+                GValue::Bool(b) => *b,
+                GValue::Number(n) => *n != 0.0 && n.is_finite(),
+                GValue::Array(a) => a.data.first().is_some_and(truthy),
+                _ => false,
+            }
+        }
+        truthy(&value)
+    }
+}

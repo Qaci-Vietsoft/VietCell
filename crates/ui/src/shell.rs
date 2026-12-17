@@ -57,6 +57,8 @@ pub struct Shell {
     versions_open: bool,
     /// Whether the conditional formatting Manage Rules window is open.
     rules_open: bool,
+    /// The Sort dialog while it is open.
+    sort_dialog: Option<sheet_tabs::SortDialog>,
     /// Per-category consent for the AI assistant, this session. Own `Arc` regardless of which
     /// `FormulaDraftHook` is installed (a fixture in tests, the real one in `Shell::new`), since
     /// the disclosure gate is a UI-level concern that must exist even when no hook does -- the
@@ -161,6 +163,7 @@ impl Shell {
             script_text: None,
             versions_open: false,
             rules_open: false,
+            sort_dialog: None,
             assist_consent: std::sync::Arc::default(),
             assist_pending_description: None,
             assist_draft: None,
@@ -1836,6 +1839,16 @@ impl Shell {
                                 self.execute(command, params);
                             }
                         }
+                        ribbon::Action::Configure("data.sort") => {
+                            if self.commit()
+                                && let Some(doc) = self.session.active_document()
+                                && let Some(book) = doc.content().as_any().downcast_ref::<Workbook>()
+                                && let Some(sheet) = book.sheet_named(&doc.selection().sheet)
+                            {
+                                self.sort_dialog =
+                                    Some(sheet_tabs::SortDialog::new(sheet, doc.selection()));
+                            }
+                        }
                         ribbon::Action::Configure(command) => {
                             if self.commit() {
                                 if command == "object.insertImage"
@@ -2284,6 +2297,23 @@ impl Shell {
                 }
             }
             None => {}
+        }
+        if let Some(mut dialog) = self.sort_dialog.take() {
+            match dialog.show(ui.ctx()) {
+                Some(true) => {
+                    if self.execute(
+                        "data.sort",
+                        ParamValues::new()
+                            .with("keys", ParamValue::Text(dialog.keys()))
+                            .with("range", ParamValue::Text(dialog.range.to_a1()))
+                            .with("headerRow", ParamValue::Logical(dialog.header)),
+                    ) {
+                        self.sync_editor();
+                    }
+                }
+                Some(false) => {}
+                None => self.sort_dialog = Some(dialog),
+            }
         }
         if self.rules_open {
             let rules: Vec<String> = self

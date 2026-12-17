@@ -161,6 +161,19 @@ pub(crate) fn read(
                             });
                         }
                     }
+                    "mergeCell" => {
+                        let area = a
+                            .get("ref")
+                            .ok_or_else(|| bad("merged area has no reference"))?
+                            .parse::<RangeAddr>()
+                            .map_err(bad)?;
+                        if result.merges.len() >= 100_000 {
+                            return Err(Error::Limit("100000 merged areas per sheet"));
+                        }
+                        if !area.is_single_cell() {
+                            result.merges.push(area);
+                        }
+                    }
                     "pageMargins" => {
                         for (key, slot) in ["left", "right", "top", "bottom", "header", "footer"]
                             .into_iter()
@@ -354,6 +367,26 @@ fn split_areas(text: &str) -> Vec<&str> {
 }
 pub(crate) fn write(out: &mut rust_xlsxwriter::Worksheet, sheet: &FileSheet) -> Result<(), Error> {
     let layout = &sheet.layout;
+    if layout.merges.len() > 100_000 {
+        return Err(Error::Limit("100000 merged areas per sheet"));
+    }
+    // Written before the cells: the writer puts a blank in every cell of the area, and the cell
+    // loop that follows then overwrites the ones VietCell actually holds.
+    let blank = rust_xlsxwriter::Format::new();
+    for area in &layout.merges {
+        if area.is_single_cell() {
+            continue;
+        }
+        out.merge_range(
+            area.top_row() - 1,
+            (area.left_column() - 1) as u16,
+            area.bottom_row() - 1,
+            (area.right_column() - 1) as u16,
+            "",
+            &blank,
+        )
+        .map_err(bad)?;
+    }
     let p = &layout.print;
     if !layout.default_row_height.is_finite()
         || !(0.0..=546.0).contains(&layout.default_row_height)

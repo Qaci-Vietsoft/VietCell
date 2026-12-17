@@ -62,6 +62,28 @@ impl SheetCells {
             .used_cache
             .get_or_init(|| bounds(&self.root.bands))
     }
+    /// `range` with its bottom and right edges pulled in to the last row and column that hold
+    /// anything. Cells beyond them are blank, so a read-only scan of the result sees exactly
+    /// what a scan of `range` would -- but a whole-sheet range is seventeen billion cells, and
+    /// a scan of it never finishes. The top-left corner is kept, so a range's first row is
+    /// still its header. On an empty sheet, just the top-left cell.
+    pub fn within_used(
+        &self,
+        range: vietcell_core::addr::RangeAddr,
+    ) -> vietcell_core::addr::RangeAddr {
+        let first = range.first();
+        let Some(used) = self.used_range() else {
+            return vietcell_core::addr::RangeAddr::single(first);
+        };
+        let bottom = range.bottom_row().min(used.bottom.max(range.top_row()));
+        let right = range
+            .right_column()
+            .min(used.right.max(range.left_column()));
+        match CellAddr::new(bottom, right) {
+            Ok(last) => vietcell_core::addr::RangeAddr::new(first, last),
+            Err(_) => range,
+        }
+    }
     pub fn budget(&self) -> AllocationBudget {
         self.budget
     }

@@ -828,10 +828,10 @@ fn column_picker(
             for c in columns {
                 match kind {
                     Picker::SortKeys => {
-                        if ui.selectable_label(false, format!("{}  ↑ A→Z", caption(c))).clicked() {
+                        if ui.selectable_label(false, format!("{} – tăng dần (A-Z)", caption(c))).clicked() {
                             chosen = Some((format!("{}:asc", c.letters), Some(c.letters.clone())));
                         }
-                        if ui.selectable_label(false, format!("{}  ↓ Z→A", caption(c))).clicked() {
+                        if ui.selectable_label(false, format!("{} – giảm dần (Z-A)", caption(c))).clicked() {
                             chosen = Some((format!("{}:desc", c.letters), Some(c.letters.clone())));
                         }
                     }

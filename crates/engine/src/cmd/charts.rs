@@ -187,6 +187,9 @@ fn normalize_chart_type(raw: &str) -> Option<&'static str> {
         "combo" => Some("combo"),
         "scatter" => Some("scatter"),
         "area" => Some("area"),
+        "doughnut" | "donut" => Some("doughnut"),
+        "radar" => Some("radar"),
+        "waterfall" => Some("waterfall"),
         _ => None,
     }
 }

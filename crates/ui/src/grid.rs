@@ -115,6 +115,18 @@ pub enum Action {
         rows: bool,
         hidden: bool,
     },
+    /// A chart was dragged to a new top-left cell.
+    MoveChart {
+        id: String,
+        anchor: CellAddr,
+    },
+    /// A chart's menu changed its type.
+    ChartType {
+        id: String,
+        kind: &'static str,
+    },
+    /// A chart's menu deleted it.
+    DeleteChart(String),
     InsertColumnAt(u32),
     DeleteColumnAt(u32),
     Edit(CellAddr),
@@ -1843,7 +1855,9 @@ pub fn draw(
                 }
             }
             draw_sparklines(ui, &view, &cell_rect, clip, zoom);
-            draw_charts(ui, &view, &cell_rect, clip, zoom);
+            if let Some(chart_action) = draw_charts(ui, &view, &cell_rect, clip, zoom) {
+                action = Some(chart_action);
+            }
             draw_trace_arrows(ui, &view, &cell_rect, clip, zoom);
             draw_page_breaks(ui, &view, &cell_rect, clip, zoom);
             draw_visual_objects(ui, &view, &cell_rect, clip, zoom);
@@ -2475,7 +2489,25 @@ fn draw_charts(
     cell_rect: &dyn Fn(u32, u32) -> Rect,
     clip: Rect,
     zoom: f32,
-) {
+) -> Option<Action> {
+    let mut action = None;
+    let selected_id = Id::unique("grid-selected-chart");
+    let selected: Option<String> = ui.ctx().data(|d| d.get_temp(selected_id));
+    // A click anywhere else on the grid drops the chart selection.
+    if ui.input(|i| i.pointer.primary_pressed())
+        && let Some(pos) = ui.input(|i| i.pointer.interact_pos())
+        && clip.contains(pos)
+    {
+        let on_chart = view.charts.iter().any(|c| {
+            c.anchor.parse::<CellAddr>().is_ok_and(|a| {
+                Rect::from_min_size(cell_rect(a.row(), a.column()).min, vec2(300.0 * zoom, 185.0 * zoom))
+                    .contains(pos)
+            })
+        });
+        if !on_chart {
+            ui.ctx().data_mut(|d| d.remove::<String>(selected_id));
+        }
+    }
     let painter = ui.painter().with_clip_rect(clip);
     let palette = [
         theme::APP_TINT,
@@ -2497,6 +2529,94 @@ fn draw_charts(
         if !rect.intersects(clip) {
             continue;
         }
+        // The chart is an object over the grid: click selects it, drag moves it to the cell
+        // under its new top-left corner, right-click offers type changes and delete.
+        let response = ui.interact(
+            rect.intersect(clip),
+            Id::unique(("grid-chart", chart.id.as_str())),
+            Sense::click_and_drag(),
+        );
+        if response.clicked() || response.drag_started() || response.secondary_clicked() {
+            ui.ctx().data_mut(|d| d.insert_temp(selected_id, chart.id.clone()));
+        }
+        // The press origin is gone once the button is released, so the offset is kept from
+        // the last frame of the drag.
+        let offset_id = Id::unique(("grid-chart-offset", chart.id.as_str()));
+        let offset = if response.dragged() {
+            let offset = ui.input(|i| match (i.pointer.press_origin(), i.pointer.interact_pos()) {
+                (Some(a), Some(b)) => b - a,
+                _ => vec2(0.0, 0.0),
+            });
+            ui.ctx().data_mut(|d| d.insert_temp(offset_id, offset));
+            offset
+        } else if response.drag_stopped() {
+            ui.ctx()
+                .data_mut(|d| d.remove_temp::<egui::Vec2>(offset_id))
+                .unwrap_or(vec2(0.0, 0.0))
+        } else {
+            vec2(0.0, 0.0)
+        };
+        if response.dragged() {
+            ui.ctx().set_cursor_icon(egui::CursorIcon::Grabbing);
+            painter.rect_stroke(
+                rect.translate(offset),
+                6.0,
+                Stroke::new(1.5, theme::APP_TINT),
+                StrokeKind::Inside,
+            );
+        } else if response.hovered() {
+            ui.ctx().set_cursor_icon(egui::CursorIcon::Move);
+        }
+        if response.drag_stopped() && offset.length() > 4.0 {
+            let target = rect.min + offset;
+            let (mut row, mut col) = (anchor.row(), anchor.column());
+            while row < vietcell_core::addr::MAX_ROW && cell_rect(row + 1, col).min.y <= target.y {
+                row += 1;
+            }
+            while row > 1 && cell_rect(row, col).min.y > target.y {
+                row -= 1;
+            }
+            while col < vietcell_core::addr::MAX_COLUMN && cell_rect(row, col + 1).min.x <= target.x {
+                col += 1;
+            }
+            while col > 1 && cell_rect(row, col).min.x > target.x {
+                col -= 1;
+            }
+            if let Ok(to) = CellAddr::new(row, col)
+                && to != anchor
+            {
+                action = Some(Action::MoveChart {
+                    id: chart.id.clone(),
+                    anchor: to,
+                });
+            }
+        }
+        egui::Popup::context_menu(&response).show(|ui| {
+            for (label, kind) in [
+                ("Biểu đồ cột", "column"),
+                ("Biểu đồ thanh", "bar"),
+                ("Biểu đồ đường", "line"),
+                ("Biểu đồ vùng", "area"),
+                ("Biểu đồ tròn", "pie"),
+                ("Biểu đồ vành khuyên", "doughnut"),
+                ("Biểu đồ radar", "radar"),
+                ("Biểu đồ thác nước", "waterfall"),
+            ] {
+                if ui.button(label).clicked() {
+                    action = Some(Action::ChartType {
+                        id: chart.id.clone(),
+                        kind,
+                    });
+                    ui.close();
+                }
+            }
+            ui.separator();
+            if ui.button("Xoá biểu đồ").clicked() {
+                action = Some(Action::DeleteChart(chart.id.clone()));
+                ui.close();
+            }
+        });
+        let is_selected = selected.as_deref() == Some(chart.id.as_str());
         painter.rect_filled(rect, 6.0, theme::CARD);
         painter.rect_stroke(
             rect,
@@ -2504,6 +2624,12 @@ fn draw_charts(
             Stroke::new(1.0, theme::BORDER),
             StrokeKind::Inside,
         );
+        if is_selected {
+            painter.rect_stroke(rect, 6.0, Stroke::new(2.0, theme::APP_TINT), StrokeKind::Inside);
+            for corner in [rect.left_top(), rect.right_top(), rect.left_bottom(), rect.right_bottom()] {
+                painter.rect_filled(Rect::from_center_size(corner, vec2(7.0, 7.0)), 1.0, theme::APP_TINT);
+            }
+        }
         let title = if chart.title.is_empty() {
             "Biểu đồ"
         } else {
@@ -2577,7 +2703,10 @@ fn draw_charts(
             }
         };
         let label_font = FontId::proportional((7.5 * zoom).clamp(6.0, 10.0));
-        let has_value_axis = !matches!(chart.chart_type.as_str(), "pie" | "doughnut");
+        let has_value_axis = !matches!(
+            chart.chart_type.as_str(),
+            "pie" | "doughnut" | "radar" | "waterfall" | "bar"
+        );
         // The horizontal inset makes room for axis value labels; pie and doughnut charts draw no
         // such labels, so giving them the same inset would just leave an empty left gutter.
         let x_inset = if has_value_axis { 10.0 * zoom } else { 0.0 };
@@ -2738,6 +2867,108 @@ fn draw_charts(
             for p in pts {
                 painter.circle_filled(p, 3.0 * zoom, theme::PRIMARY);
             }
+        } else if chart.chart_type == "bar" {
+            // Horizontal bars, one per category, from the left edge.
+            painter.line_segment(
+                [plot.left_top(), plot.left_bottom()],
+                Stroke::new(1.0, theme::BORDER),
+            );
+            let count = vals.len().max(1) as f32;
+            let slot = plot.height() / count;
+            let x_of = |v: f64| plot.left() + (((v - min_v) / span) as f32) * plot.width();
+            let base_x = x_of(0.0_f64.clamp(min_v, max_v));
+            for (idx, v) in vals.iter().enumerate() {
+                let bar = Rect::from_min_max(
+                    pos2(x_of(*v).min(base_x), plot.top() + idx as f32 * slot + 2.0 * zoom),
+                    pos2(x_of(*v).max(base_x), plot.top() + (idx as f32 + 1.0) * slot - 2.0 * zoom),
+                );
+                let col = palette.get(idx % palette.len()).copied().unwrap_or(theme::APP_TINT);
+                painter.rect_filled(bar, 2.0, col);
+                if let Some(name) = categories.as_ref().and_then(|names| names.get(idx)) {
+                    painter.text(
+                        pos2(bar.right() + 3.0 * zoom, bar.center().y),
+                        Align2::LEFT_CENTER,
+                        short(name, 60.0 * zoom),
+                        label_font.clone(),
+                        theme::MUTED_TEXT,
+                    );
+                }
+            }
+        } else if chart.chart_type == "radar" {
+            let centre = plot.center();
+            let radius = plot.width().min(plot.height()) / 2.0;
+            let n = vals.len().max(3);
+            let top = vals.iter().copied().fold(f64::MIN, f64::max).max(1e-9);
+            let point = |i: usize, share: f32| {
+                let t = -std::f32::consts::FRAC_PI_2 + i as f32 / n as f32 * std::f32::consts::TAU;
+                centre + vec2(t.cos(), t.sin()) * radius * share
+            };
+            for ring in [0.5_f32, 1.0] {
+                let pts: Vec<_> = (0..n).map(|i| point(i, ring)).collect();
+                painter.add(egui::Shape::closed_line(pts, Stroke::new(0.8, theme::BORDER)));
+            }
+            for i in 0..n {
+                painter.line_segment([centre, point(i, 1.0)], Stroke::new(0.6, theme::BORDER));
+            }
+            let pts: Vec<_> = vals
+                .iter()
+                .enumerate()
+                .map(|(i, v)| point(i, (v.max(0.0) / top) as f32))
+                .collect();
+            painter.add(egui::Shape::closed_line(pts.clone(), Stroke::new(2.0, theme::APP_TINT)));
+            for p in pts {
+                painter.circle_filled(p, 2.5 * zoom, theme::APP_TINT);
+            }
+            if let Some(names) = categories.as_ref() {
+                for (i, name) in names.iter().enumerate() {
+                    painter.text(
+                        point(i, 1.12),
+                        Align2::CENTER_CENTER,
+                        short(name, 50.0 * zoom),
+                        label_font.clone(),
+                        theme::MUTED_TEXT,
+                    );
+                }
+            }
+        } else if chart.chart_type == "waterfall" {
+            // Each bar floats from the running total before it: rises green, falls red.
+            let mut running = 0.0_f64;
+            let mut steps = Vec::with_capacity(vals.len());
+            for v in &vals {
+                steps.push((running, running + v));
+                running += v;
+            }
+            let low = steps.iter().map(|s| s.0.min(s.1)).fold(0.0_f64, f64::min);
+            let high = steps.iter().map(|s| s.0.max(s.1)).fold(0.0_f64, f64::max).max(low + 1e-9);
+            let wy = |v: f64| plot.bottom() - (((v - low) / (high - low)) as f32) * plot.height();
+            painter.line_segment(
+                [pos2(plot.left(), wy(0.0)), pos2(plot.right(), wy(0.0))],
+                Stroke::new(1.0, theme::BORDER),
+            );
+            let slot = plot.width() / vals.len().max(1) as f32;
+            for (idx, (from, to)) in steps.iter().enumerate() {
+                let bar = Rect::from_min_max(
+                    pos2(plot.left() + idx as f32 * slot + 3.0 * zoom, wy(*from).min(wy(*to))),
+                    pos2(plot.left() + (idx as f32 + 1.0) * slot - 3.0 * zoom, wy(*from).max(wy(*to))),
+                );
+                let col = if to >= from { theme::SUCCESS } else { theme::ERROR };
+                painter.rect_filled(bar, 1.0, col);
+                if idx + 1 < steps.len() {
+                    painter.line_segment(
+                        [pos2(bar.right(), wy(*to)), pos2(bar.right() + 6.0 * zoom, wy(*to))],
+                        Stroke::new(0.8, theme::MUTED_TEXT),
+                    );
+                }
+                if let Some(name) = categories.as_ref().and_then(|names| names.get(idx)) {
+                    painter.text(
+                        pos2(bar.center().x, plot.bottom() + 2.0 * zoom),
+                        Align2::CENTER_TOP,
+                        short(name, slot),
+                        label_font.clone(),
+                        theme::MUTED_TEXT,
+                    );
+                }
+            }
         } else {
             painter.line_segment(
                 [plot.left_bottom(), plot.right_bottom()],
@@ -2787,6 +3018,7 @@ fn draw_charts(
             }
         }
     }
+    action
 }
 
 fn draw_visual_objects(
@@ -2999,7 +3231,19 @@ fn draw_visual_objects(
                 let fill = theme::SHAPE_FILL;
                 let stroke = Stroke::new(1.5, theme::APP_TINT);
                 match obj.subtype.as_str() {
-                    "ellipse" => {
+                    "pentagon" | "hexagon" => {
+                        let n = if obj.subtype == "pentagon" { 5 } else { 6 };
+                        let pts: Vec<_> = (0..n)
+                            .map(|i| {
+                                let t = -std::f32::consts::FRAC_PI_2
+                                    + i as f32 / n as f32 * std::f32::consts::TAU;
+                                rect.center()
+                                    + vec2(rect.width() / 2.0 * t.cos(), rect.height() / 2.0 * t.sin())
+                            })
+                            .collect();
+                        painter.add(egui::Shape::convex_polygon(pts, fill, stroke));
+                    }
+                    "ellipse" | "oval" | "circle" => {
                         painter.add(egui::Shape::ellipse_filled(
                             rect.center(),
                             rect.size() * 0.5,
@@ -3048,6 +3292,15 @@ fn draw_visual_objects(
                         painter.rect_filled(rect, 2.0, fill);
                         painter.rect_stroke(rect, 2.0, stroke, StrokeKind::Inside);
                     }
+                }
+                if !obj.text.is_empty() && !matches!(obj.subtype.as_str(), "line" | "arrow") {
+                    painter.text(
+                        rect.center(),
+                        Align2::CENTER_CENTER,
+                        &obj.text,
+                        FontId::proportional((12.0 * zoom).clamp(9.0, 20.0)),
+                        theme::TEXT,
+                    );
                 }
             }
         }

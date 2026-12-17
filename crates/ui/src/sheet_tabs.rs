@@ -308,7 +308,14 @@ impl Dialog {
                                     {
                                         field.value = format!("{}()", function.name);
                                     }
-                                    ui.label(function.signature);
+                                    ui.vertical(|ui| {
+                                        ui.label(function.shown_signature());
+                                        if vietcell_engine::function_help_vi::vietnamese()
+                                            && !function.description_vi.is_empty()
+                                        {
+                                            ui.weak(&function.description_vi);
+                                        }
+                                    });
                                 });
                             }
                         });
@@ -332,7 +339,12 @@ impl Dialog {
             let command = self.command;
             let mut draw_fields = |ui: &mut egui::Ui| {
                 for field in &mut self.fields {
-                    let label = ui.label(cat.translate(field.spec.label));
+                    // A tick box carries its own caption; a heading above it repeated it.
+                    let label = if field.spec.kind == ParamKind::Logical {
+                        ui.allocate_response(egui::Vec2::ZERO, egui::Sense::hover())
+                    } else {
+                        ui.label(cat.translate(field.spec.label))
+                    };
                     if self.command == "insert.symbol" {
                         crate::gridcraft::widgets::symbol_choices(ui, &mut field.value);
                     }
@@ -439,6 +451,7 @@ impl Dialog {
                         let edit_id = Id::unique((self.command, field.spec.name));
                         let mut output = egui::TextEdit::singleline(&mut field.value)
                             .id(edit_id)
+                            .password(field.spec.name == "password")
                             .show(ui);
                         // A field filled in from the selection is selected whole when it takes
                         // focus, as Excel's range boxes are, so typing replaces the suggestion

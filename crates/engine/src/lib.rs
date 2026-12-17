@@ -11,6 +11,7 @@
 
 pub mod assist_hook;
 pub mod cmd;
+pub mod function_help_vi;
 pub mod history;
 pub mod io;
 pub mod locale;

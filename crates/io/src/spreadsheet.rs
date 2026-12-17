@@ -589,6 +589,7 @@ pub fn write(book: &FileWorkbook) -> Result<Vec<u8>, Error> {
         }
         crate::notes::write_sheet(out, &sheet.notes)?;
         crate::layout::write(out, sheet)?;
+        crate::conditional::write(out, &sheet.layout.conditional)?;
         for cell in &sheet.cells {
             let row = cell.address.row() - 1;
             let col = (cell.address.column() - 1) as u16;

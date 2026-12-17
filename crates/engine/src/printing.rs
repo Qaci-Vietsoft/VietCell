@@ -13,6 +13,7 @@ use vietcell_i18n::{Locale, t};
 use vietcell_model::{Workbook, display, sheet::Sheet};
 use vietcell_pdf::{Face, TextMetrics};
 pub mod extras;
+mod drawings;
 pub const MAX_LAYOUT_LINES: usize = 2_000_000;
 pub const MAX_LAYOUT_CELLS: usize = 100_000;
 const PX_TO_PT: f32 = 0.75;
@@ -290,7 +291,26 @@ pub fn paginate(
         effective_scale: settings.scale_percent as f32,
     };
     let areas = if settings.areas.is_empty() {
-        used(sheet)?.into_iter().collect()
+        // Without a print area, Excel prints charts, shapes and sparklines too, so the printed
+        // block reaches as far as they do.
+        let mut area = used(sheet)?;
+        for extent in drawings::extents(book, sheet) {
+            area = Some(area.map_or(extent, |a| {
+                RangeAddr::new(
+                    CellAddr::new(
+                        a.top_row().min(extent.top_row()),
+                        a.left_column().min(extent.left_column()),
+                    )
+                    .unwrap_or(a.first()),
+                    CellAddr::new(
+                        a.bottom_row().max(extent.bottom_row()),
+                        a.right_column().max(extent.right_column()),
+                    )
+                    .unwrap_or(a.second()),
+                )
+            }));
+        }
+        area.into_iter().collect()
     } else {
         settings.areas.clone()
     };
@@ -888,6 +908,17 @@ pub fn render(
                 }
             }
         }
+        drawings::render(
+            &mut output,
+            sheet,
+            book,
+            &drawings::Layout {
+                rows: &rows,
+                columns: &columns,
+                scale,
+                mono: sheet.print.black_and_white,
+            },
+        )?;
         extras::render(&mut output, page, sheet.print.black_and_white)?;
         doc.add_page(output)?;
     }

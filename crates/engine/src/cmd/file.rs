@@ -124,7 +124,11 @@ pub fn export_book(
         date_system,
         theme: book.theme.clone(),
         styles: book.styles.clone(),
-        sheets: book.sheets().iter().map(export_sheet).collect(),
+        sheets: book
+            .sheets()
+            .iter()
+            .map(|s| export_sheet(s, &book.theme))
+            .collect(),
     }
 }
 fn export_note(note: &vietcell_model::annotation::note::Note) -> vietcell_io::FileNote {
@@ -146,9 +150,10 @@ fn export_note(note: &vietcell_model::annotation::note::Note) -> vietcell_io::Fi
         },
     }
 }
-fn export_sheet(s: &vietcell_model::sheet::Sheet) -> FileSheet {
+fn export_sheet(s: &vietcell_model::sheet::Sheet, theme: &vietcell_core::style::Theme) -> FileSheet {
     FileSheet {
         layout: vietcell_io::FileLayout {
+            conditional: crate::cf_store::file_rules(s, theme),
             merges: s.merges.areas().collect(),
             protected: s.protect_sheet,
             print: s.print.clone(),
@@ -239,6 +244,20 @@ fn prepare_ods_names(input: &mut vietcell_io::ReadResult) {
         sheet.name = name;
     }
 }
+/// A workbook as xlsx bytes, the form version snapshots are kept in on disk.
+pub(crate) fn book_to_xlsx(
+    book: &Workbook,
+    system: vietcell_core::serial::DateSystem,
+) -> Result<Vec<u8>, String> {
+    spreadsheet::write(&export_book(book, system)).map_err(|e| e.to_string())
+}
+
+/// A workbook read back from xlsx bytes written by [`book_to_xlsx`].
+pub(crate) fn book_from_xlsx(bytes: &[u8]) -> Result<Workbook, String> {
+    let input = spreadsheet::read(bytes).map_err(|e| e.to_string())?;
+    import_book(input.workbook).map(|(book, _)| book)
+}
+
 fn import_book(input: FileWorkbook) -> Result<(Workbook, Selection), String> {
     if input.sheets.is_empty() || !input.sheets.iter().any(|s| s.state == SheetState::Visible) {
         return Err(t!("No visible worksheet is available").to_owned());
@@ -974,7 +993,7 @@ fn active_file_sheet(w: &dyn Workspace) -> Result<FileSheet, Outcome> {
         .ok_or_else(|| Outcome::failed(t!("No workbook is open")))?;
     w.selection()
         .and_then(|s| book.sheet_named(&s.sheet))
-        .map(export_sheet)
+        .map(|s| export_sheet(s, &book.theme))
         .ok_or_else(|| Outcome::failed(t!("No worksheet is available")))
 }
 fn export_ods(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {

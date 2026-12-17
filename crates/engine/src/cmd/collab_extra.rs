@@ -917,6 +917,29 @@ fn workbook_settings(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
 static VERSION_SNAPSHOTS: std::sync::Mutex<Vec<(u64, u64, std::sync::Arc<Workbook>)>> =
     std::sync::Mutex::new(Vec::new());
 
+/// The hidden name holding the workbook's history key, which names its folder of snapshots.
+const VERSION_KEY_NAME: &str = "_vc_vkey";
+
+/// Where a workbook's version snapshots are kept between sessions.
+fn version_dir(key: &str) -> Option<std::path::PathBuf> {
+    let base = std::env::var_os(if cfg!(windows) { "LOCALAPPDATA" } else { "HOME" })
+        .filter(|v| !v.is_empty())
+        .map(std::path::PathBuf::from)?;
+    let safe: String = key.chars().filter(char::is_ascii_alphanumeric).collect();
+    (!safe.is_empty()).then(|| base.join("VietCell").join("versions").join(safe))
+}
+
+fn version_key(book: &Workbook) -> Option<String> {
+    book.names
+        .iter()
+        .find(|n| n.scope.is_none() && n.name.eq_ignore_ascii_case(VERSION_KEY_NAME))
+        .map(|n| n.formula.trim_matches('"').to_owned())
+}
+
+fn snapshot_file(book: &Workbook, id: u64) -> Option<std::path::PathBuf> {
+    version_dir(&version_key(book)?).map(|d| d.join(format!("{id}.xlsx")))
+}
+
 /// The versions saved in a workbook, newest last: number, label, author, and whether this
 /// session still holds its snapshot (so it can be restored).
 pub fn version_entries(book: &Workbook, document: Option<u64>) -> Vec<(u64, String, String, bool)> {
@@ -931,7 +954,11 @@ pub fn version_entries(book: &Workbook, document: Option<u64>) -> Vec<(u64, Stri
     );
     load_json_name::<VersionEntry>(book, VERSIONS_NAME)
         .into_iter()
-        .map(|v| (v.id, v.label, v.author, held.contains(&v.id)))
+        .map(|v| {
+            let kept = held.contains(&v.id)
+                || snapshot_file(book, v.id).is_some_and(|p| p.is_file());
+            (v.id, v.label, v.author, kept)
+        })
         .collect()
 }
 
@@ -948,6 +975,12 @@ fn version_restore(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         all.iter()
             .find(|(d, v, _)| *d == doc && *v == id)
             .map(|(_, _, book)| std::sync::Arc::clone(book))
+    });
+    // A version saved in an earlier session is read back from its file.
+    let snapshot = snapshot.or_else(|| {
+        let book = w.content()?.as_any().downcast_ref::<Workbook>()?;
+        let bytes = std::fs::read(snapshot_file(book, id)?).ok()?;
+        crate::cmd::file::book_from_xlsx(&bytes).ok().map(std::sync::Arc::new)
     });
     let Some(snapshot) = snapshot else {
         let listed = w
@@ -999,6 +1032,7 @@ fn version_save(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         .text("author")
         .map(|v| v.value().trim().to_owned())
         .unwrap_or_default();
+    let system = w.date_system().unwrap_or_default();
     let document = w.document_id().map(|d| d.0);
 
     let Some(book) = w
@@ -1038,6 +1072,32 @@ fn version_save(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     }
     if let Err(o) = store_json_name(book, VERSIONS_NAME, &versions) {
         return o;
+    }
+    // The snapshot also goes to disk under the workbook's history key, so it can be restored
+    // after the file is closed and opened again.
+    if version_key(book).is_none() {
+        let key = format!(
+            "{:x}{:x}",
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map_or(0, |d| d.as_nanos()),
+            document.unwrap_or(0)
+        );
+        book.names.retain(|n| !n.name.eq_ignore_ascii_case(VERSION_KEY_NAME));
+        book.names.push(vietcell_model::workbook::DefinedName {
+            name: VERSION_KEY_NAME.to_owned(),
+            scope: None,
+            formula: format!("\"{key}\""),
+            comment: String::new(),
+            hidden: true,
+        });
+    }
+    if let Some(path) = snapshot_file(book, next_id)
+        && let Some(dir) = path.parent()
+        && std::fs::create_dir_all(dir).is_ok()
+        && let Ok(bytes) = crate::cmd::file::book_to_xlsx(book, system)
+    {
+        let _ = std::fs::write(&path, bytes);
     }
     let snapshot = std::sync::Arc::new(book.clone());
     if let Some(doc) = document

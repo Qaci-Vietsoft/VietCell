@@ -18,16 +18,40 @@ pub struct FunctionInfo {
     /// A VietCell extension (`VN.` prefix) rather than a parity function. Counted apart, so
     /// neither the parity coverage nor the extension count inflates the other.
     pub extension: bool,
+    /// The signature as a Vietnamese user writes it: parameters named in Vietnamese,
+    /// separated by semicolons.
+    pub signature_vi: String,
+    /// What the function does, in Vietnamese (its category when it has no line of its own).
+    pub description_vi: String,
 }
+impl FunctionInfo {
+    /// The signature in the interface language's notation.
+    pub fn shown_signature(&self) -> &str {
+        if crate::function_help_vi::vietnamese() {
+            &self.signature_vi
+        } else {
+            self.signature
+        }
+    }
+}
+
 pub fn functions() -> &'static [FunctionInfo] {
     static FUNCTIONS: std::sync::OnceLock<Vec<FunctionInfo>> = std::sync::OnceLock::new();
     FUNCTIONS.get_or_init(|| {
+        let categories: std::collections::HashMap<&str, String> = gridcraft_functions::all()
+            .iter()
+            .map(|f| (f.name, format!("{:?}", f.category)))
+            .collect();
         let mut entries: std::collections::BTreeMap<_, _> = gridcraft_functions::all()
             .iter()
             .map(|f| (f.name, f.signature))
             .collect();
         for &name in gridcraft_calc::SPECIAL_FUNCTIONS {
-            entries.entry(name).or_insert("");
+            let signature = crate::function_help_vi::special_signature(name).unwrap_or("");
+            let entry = entries.entry(name).or_insert(signature);
+            if entry.is_empty() {
+                *entry = signature;
+            }
         }
         // The Vietnamese extensions, resolved around the evaluator by `calc_vn`.
         for &(name, signature) in crate::calc_vn::CATALOGUE {
@@ -39,6 +63,15 @@ pub fn functions() -> &'static [FunctionInfo] {
                 name,
                 signature,
                 extension: crate::calc_vn::CATALOGUE.iter().any(|(n, _)| *n == name),
+                signature_vi: crate::function_help_vi::signature(signature),
+                description_vi: crate::function_help_vi::description(name)
+                    .map(str::to_owned)
+                    .unwrap_or_else(|| {
+                        categories
+                            .get(name)
+                            .map(|c| crate::function_help_vi::category(c).to_owned())
+                            .unwrap_or_default()
+                    }),
             })
             .collect()
     })

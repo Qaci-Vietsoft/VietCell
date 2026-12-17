@@ -1761,6 +1761,46 @@ fn replace_word(text: &str, from: &str, to: &str, replace_all: bool) -> (String,
     (out, count)
 }
 
+/// The misspelt words of a sheet's text cells in reading order, each with its cell and up to
+/// a few suggestions: what the Spelling dialog walks through.
+pub fn spelling_issues(
+    sheet: &vietcell_model::sheet::Sheet,
+    range: Option<vietcell_core::addr::RangeAddr>,
+    language: &str,
+    limit: usize,
+) -> Vec<(CellAddr, String, Vec<String>)> {
+    let Some(dict_kind) = resolve_dictionary(language) else {
+        return Vec::new();
+    };
+    let mut cells: Vec<(CellAddr, &str)> = sheet
+        .cells
+        .iter()
+        .filter(|(addr, _)| range.is_none_or(|area| area.contains(*addr)))
+        .filter_map(|(addr, cell)| match &cell.content {
+            CellContent::Value(Value::Text(text)) => Some((addr, text.as_str())),
+            _ => None,
+        })
+        .collect();
+    cells.sort_by_key(|(addr, _)| (addr.row(), addr.column()));
+    let mut issues = Vec::new();
+    for (addr, text) in cells {
+        let normalized = to_nfc(text);
+        for token in normalized.split(|ch: char| !is_word_char(ch)) {
+            let word = token.trim_matches('\'');
+            if word.chars().count() < 2 || word.chars().all(char::is_uppercase) {
+                continue;
+            }
+            if !known_word(word, dict_kind) {
+                issues.push((addr, word.to_owned(), suggestions(word, dict_kind)));
+                if issues.len() >= limit {
+                    return issues;
+                }
+            }
+        }
+    }
+    issues
+}
+
 fn spelling(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let language = p.text("language").map(|v| v.value()).unwrap_or("");
     let Some(dict_kind) = resolve_dictionary(language) else {

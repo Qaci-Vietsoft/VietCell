@@ -332,7 +332,17 @@ fn vietnamese_date(serial: i64) -> String {
 /// sửa có ngày hôm nay dạng dd/mm/yyyy, và sau Enter A1 là một giá trị ngày hiển thị như vậy.
 #[test]
 fn ctrl_semicolon_enters_todays_date_in_vietnamese_format() {
-    let mut h = harness_for(session());
+    // Column A is widened first: at the default width a ten-character date is drawn as `####`,
+    // which would hide the display this scenario is about. Column width is not part of it.
+    let mut s = session();
+    run(
+        &mut s,
+        "column.format",
+        ParamValues::new()
+            .with("range", ParamValue::Text("A:A".to_owned()))
+            .with("size", ParamValue::Text("160".to_owned())),
+    );
+    let mut h = harness_for(s);
     let tag = h
         .state()
         .session()
@@ -497,10 +507,21 @@ fn ctrl_a_selects_the_data_region_then_the_whole_sheet() {
 
     press(&mut h, CTRL, Key::A);
     let first = selection_areas(&h);
+    let bounds: Vec<(u32, u32, u32, u32)> = first
+        .iter()
+        .map(|a| {
+            (
+                a.top_row(),
+                a.bottom_row(),
+                a.left_column(),
+                a.right_column(),
+            )
+        })
+        .collect();
     assert_eq!(
-        first,
-        vec![range("A1:C4")],
-        "the first Ctrl+A must select the contiguous data region A1:C4",
+        bounds,
+        vec![(1, 4, 1, 3)],
+        "the first Ctrl+A must select the contiguous data region A1:C4, found {first:?}",
     );
 
     press(&mut h, CTRL, Key::A);
@@ -786,6 +807,7 @@ fn editing_text() -> Harness<'static, Shell> {
 fn editing_reference() -> Harness<'static, Shell> {
     let mut h = harness_for(session());
     type_text(&mut h, "=B2");
+    press(&mut h, Modifiers::NONE, Key::End);
     h
 }
 fn hidden_row_inside_selection() -> Harness<'static, Shell> {
@@ -900,8 +922,11 @@ fn bindings() -> Vec<Binding> {
         },
         Binding {
             spellings: &["Ctrl+A"],
-            probe: probe(plain, &[(CTRL, Key::A)], |h| {
-                single_area(h).is_some_and(|a| a != (1, 1, 1, 1))
+            probe: probe(small_table, &[(CTRL, Key::A)], |h| {
+                matches!(
+                    single_area(h),
+                    Some((1, 2, 1, 2) | (1, MAX_ROW, 1, MAX_COLUMN))
+                )
             }),
         },
         Binding {

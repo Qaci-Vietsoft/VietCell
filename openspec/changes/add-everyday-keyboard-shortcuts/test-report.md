@@ -6,7 +6,8 @@ read `tasks.md`, any `design.md`, or implementation history. It read UI code onl
 to drive the harness.
 
 - Tested commit: `c69eb27f5e6897342ea1f1d41443a36cd098b100`. That is the G1 approval commit;
-  no implementation exists yet.
+  no implementation exists yet. The red run was repeated on the tests' own commit, which adds
+  only tests, documentation and this report; the results were the same.
 - Test file: `crates/ui/tests/it/everyday_shortcuts.rs`, registered in `crates/ui/tests/it/main.rs`.
 - Command:
   `CARGO_TARGET_DIR=<shared target> cargo test -p vietcell-ui --test it -- everyday_shortcuts`
@@ -67,6 +68,11 @@ Ctrl+Shift+0, Ctrl+Plus, Ctrl+Minus, Alt+=, Ctrl+T, Ctrl+Shift+4 and Ctrl+Shift+
    - The stored value must be `Value::Number(serial)`, a date value rather than text.
    - "Displayed 17/12/2026" is checked by finding that exact string among the texts drawn in
      the frame.
+   - Column A is widened to 160 px in the GIVEN. A throwaway control showed why: `cell.set
+     A1 "17/12/2026"` stores `Number(46373)`, but at the default column width it is drawn as
+     `####`. With the column widened, the drawn text is `17/12/2026`. That control confirms the
+     display check can see a correctly entered date. The default width drawing a ten-character
+     date as `####` is outside this change's scenarios and is recorded here only.
    - The vi-VN locale is asserted as a precondition.
 2. **Two lines.** "Two lines" in the Alt+Enter scenario means `str::lines()` on the stored text
    gives exactly `["Họ tên", "Lớp"]`, so LF or CRLF are both accepted.
@@ -75,10 +81,13 @@ Ctrl+Shift+0, Ctrl+Plus, Ctrl+Minus, Alt+=, Ctrl+T, Ctrl+Shift+4 and Ctrl+Shift+
 4. **Ctrl+Minus message.** The spec does not fix the wording or channel of the message about
    selecting whole rows or columns. The test diffs the drawn text before and after the press
    and requires a **new** string containing both "hàng" and "cột". It also requires that no data
-   moved and that history length is unchanged.
-5. **Alt+= result.** The stored formula is compared without its leading `=` and
+   moved and that history length is unchanged. A throwaway control showed that command messages
+   reach the scanned text: Ctrl+B on a number newly draws "Đã hoàn tất".
+5. **Ctrl+A comparison.** The first press is compared by bounds (rows 1–4, columns 1–3), not by
+   the exact `RangeAddr` value, so corner order and anchors do not matter.
+6. **Alt+= result.** The stored formula is compared without its leading `=` and
    case-insensitively, as `SUM(A1:A3)`. The cached value must be 6.
-6. **Key aliases.** The shortcut-table probes accept more than one physical delivery for some
+7. **Key aliases.** The shortcut-table probes accept more than one physical delivery for some
    bindings, and the document may use any of the listed spellings:
    - Ctrl+Shift+; may arrive as `Semicolon`+Ctrl+Shift, `Colon`+Ctrl+Shift or `Colon`+Ctrl,
      because egui maps the logical `:`.
@@ -87,11 +96,11 @@ Ctrl+Shift+0, Ctrl+Plus, Ctrl+Minus, Alt+=, Ctrl+T, Ctrl+Shift+4 and Ctrl+Shift+
    - Other aliases include `Ctrl+-`, `Ctrl+$`, `Ctrl+%`, `Ctrl+(`, `Ctrl+)`, `Ctrl+PgDn` and
      `Ctrl+Page Down`.
    - Spellings are compared after removing whitespace and lower-casing.
-7. **Existing shortcuts in the table.** The table must also list the existing shortcuts the
+8. **Existing shortcuts in the table.** The table must also list the existing shortcuts the
    proposal names: Ctrl+O/S/N/Z/Y/F/H/K/B/I/U/D/R, Ctrl+`, Ctrl+Shift+L, F2 and F9, plus the
    arrow keys ("mũi tên" or "arrow"). These are checked for presence only, not driven. Driving
    Ctrl+O, Ctrl+S, Ctrl+Z or F9 from a neutral state has no reliable observable effect.
-8. **One effect per binding.** Each probed binding must leave the effect of its registered
+9. **One effect per binding.** Each probed binding must leave the effect of its registered
    command. An earlier version of this test used a generic "anything changed" check, and it
    gave false positives: Alt+Enter commits the edit, Ctrl+PageDown moves the active cell, and
    Ctrl+Plus and Ctrl+Minus trigger egui zoom. The effects checked are:
@@ -102,7 +111,7 @@ Ctrl+Shift+0, Ctrl+Plus, Ctrl+Minus, Alt+=, Ctrl+T, Ctrl+Shift+4 and Ctrl+Shift+
    | Ctrl+Shift+; | the draft contains a time |
    | Alt+Enter | the draft contains a newline and nothing was committed |
    | F4 | `=B2` becomes `=$B$2` |
-   | Ctrl+A | the selection grows |
+   | Ctrl+A | from A1 of a filled A1:B2, the selection becomes A1:B2 or the whole sheet |
    | Ctrl+Space | the whole column is selected |
    | Shift+Space | the whole row is selected |
    | Ctrl+PageDown / Ctrl+PageUp | the active sheet changes |
@@ -138,9 +147,11 @@ The verification run after implementation must record which of these was used. U
 
 ## Observations for the implementer (facts seen while running, not design advice)
 
-- In the harness, egui's built-in keyboard zoom handles Ctrl+Minus and visibly zooms out
-  before the shell sees the key. egui's zoom shortcuts also include Ctrl+Plus, Ctrl+= and
-  Ctrl+0.
+- In the harness, egui's built-in keyboard zoom takes these keys:
+  - Ctrl+Minus zooms out: `pixels_per_point` becomes 0.9 and more headers are drawn.
+  - Ctrl+Plus and Ctrl+= zoom in: `pixels_per_point` becomes 1.1.
+  - Ctrl+0 is egui's zoom reset. At default zoom it changes nothing visible, so whether it is
+    consumed was not observed.
 - The pre-existing test `documented::every_test_in_this_suite_is_named_in_the_document`
   **already fails** at `c69eb27`. 167 test names are missing from `docs/interface-testing.md`,
   for example `ctrl_b_toggles_bold` and the `reaches_*` reachability tests. None of the 11 new

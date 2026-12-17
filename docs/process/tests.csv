@@ -1,1 +1,2 @@
 ﻿Change,Requirement,Scenario,Tầng,Test/lệnh,Commit,OS,Kết quả,Người/agent,Bằng chứng,Mã lỗi
+add-status-bar-aggregates,Thanh trạng thái tổng hợp vùng chọn,tất cả scenario trong file,UI,cargo test -p vietcell-ui --test it status_aggregates::,72b998e,Windows 11,Đạt 7/7,agent triển khai (tạm thời; chưa phải QA độc lập),test-report.md của change; log cargo test cục bộ,

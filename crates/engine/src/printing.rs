@@ -323,6 +323,10 @@ pub fn paginate(
             (Value::Error(_), PrintErrors::Blank) => String::new(),
             (Value::Error(_), PrintErrors::Dash) => "--".to_owned(),
             (Value::Error(_), PrintErrors::NotAvailable) => "#N/A".to_owned(),
+            // A checkbox prints as a box, ticked or not, rather than the TRUE/FALSE it holds.
+            (Value::Logical(on), _) if style.num_fmt.as_str() == "checkbox" => {
+                if *on { "[x]" } else { "[ ]" }.to_owned()
+            }
             (value, _) => display::value(
                 value,
                 style.num_fmt.as_str(),

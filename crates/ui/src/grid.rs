@@ -1286,16 +1286,18 @@ pub fn draw(
                     0.0,
                     theme::MUTED,
                 );
-                for col in geometry
-                    .columns
-                    .visible(first_col - 1, last_col - 1)
-                    .map(|i| i + 1)
-                {
+                // Frozen columns keep their letters in place; scrolled ones pass under them.
+                let frozen_col_list: Vec<u32> = (1..=frozen_cols)
+                    .filter(|&c| !sheet.lines.cols.get(c).hidden.is_hidden())
+                    .collect();
+                for col in frozen_col_list.into_iter().chain(
+                    geometry
+                        .columns
+                        .visible(first_col - 1, last_col - 1)
+                        .map(|i| i + 1),
+                ) {
                     let rect = Rect::from_min_size(
-                        pos2(
-                            origin.x + header_w + geometry.columns.start(col - 1) as f32 * zoom,
-                            top,
-                        ),
+                        pos2(cell_rect(1, col).left(), top),
                         vec2(
                             (geometry.columns.start(col) - geometry.columns.start(col - 1)) as f32
                                 * zoom,
@@ -1317,7 +1319,7 @@ pub fn draw(
                         .take_while(|c| c.is_ascii_alphabetic())
                         .collect();
                     let header_painter = painter.with_clip_rect(Rect::from_min_max(
-                        pos2(left + header_w, top),
+                        pos2(left + header_w + if col > frozen_cols { frozen_w } else { 0.0 }, top),
                         pos2(origin.x + viewport.right(), top + header_h),
                     ));
                     if selected {
@@ -1363,11 +1365,16 @@ pub fn draw(
                         });
                     }
                 }
-                for row in geometry
-                    .rows
-                    .visible(first_row - 1, last_row - 1)
-                    .map(|i| i + 1)
-                {
+                // Frozen rows keep their numbers in place; scrolled ones pass under them.
+                let frozen_row_list: Vec<u32> = (1..=frozen_rows)
+                    .filter(|&r| !sheet.lines.rows.get(r).hidden.is_hidden())
+                    .collect();
+                for row in frozen_row_list.into_iter().chain(
+                    geometry
+                        .rows
+                        .visible(first_row - 1, last_row - 1)
+                        .map(|i| i + 1),
+                ) {
                     let rect = cell_rect(row, 1);
                     let selected = row == active.row()
                         || view
@@ -1376,7 +1383,7 @@ pub fn draw(
                             .iter()
                             .any(|r| row >= r.top_row() && row <= r.bottom_row());
                     let header_painter = painter.with_clip_rect(Rect::from_min_max(
-                        pos2(left, top + header_h),
+                        pos2(left, top + header_h + if row > frozen_rows { frozen_h } else { 0.0 }),
                         pos2(left + header_w, origin.y + viewport.bottom()),
                     ));
                     if selected {

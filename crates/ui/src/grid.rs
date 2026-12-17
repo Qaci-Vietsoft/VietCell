@@ -778,6 +778,10 @@ pub fn draw(
                                     action = Some(Action::RunSimple("edit.paste"));
                                     ui.close();
                                 }
+                                if ui.button(t!(cat, "Paste Special...")).clicked() {
+                                    action = Some(Action::RunSimple("edit.pasteSpecial"));
+                                    ui.close();
+                                }
                                 ui.separator();
                                 if ui.button("Xoá nội dung").clicked() {
                                     action = Some(Action::RunSimple("home.clear"));

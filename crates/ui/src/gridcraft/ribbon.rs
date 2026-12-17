@@ -81,6 +81,12 @@ macro_rules! control {
 // commands remain visible but disabled; they are never registered as successful placeholders.
 const HOME: &[Control] = &[
     control!(t!("Clipboard"), "edit.paste", t!("Paste"), Paste, large),
+    control!(
+        t!("Clipboard"),
+        "edit.pasteSpecial",
+        t!("Paste Special..."),
+        Paste
+    ),
     control!(t!("Clipboard"), "edit.cut", t!("Cut"), Cut),
     control!(t!("Clipboard"), "edit.copy", t!("Copy"), Copy),
     control!(
@@ -3175,6 +3181,14 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
             ui.vertical(|ui| {
                 draw_cmd_small(ui, &mut ctx, "edit.cut", Icon::Cut, t!("Cut"), false);
                 draw_cmd_small(ui, &mut ctx, "edit.copy", Icon::Copy, t!("Copy"), false);
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "edit.pasteSpecial",
+                    Icon::Paste,
+                    t!("Paste Special..."),
+                    false,
+                );
                 draw_cmd_small(
                     ui,
                     &mut ctx,

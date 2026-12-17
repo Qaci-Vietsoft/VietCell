@@ -310,6 +310,15 @@ until expansion is chosen, then moves adjacent values with the sort key.
 `filling_right_continues_the_vietnamese_weekday_list_across_the_week_boundary` exercises the
 translated direction picker and the Saturday/Sunday/Monday sequence.
 
+`ctrl_g_goes_to_a_name_on_another_sheet` opens Go To with Ctrl+G, types a defined name that
+points at another sheet and checks that sheet is activated with exactly B2:B13 selected.
+`f5_goes_to_x200_and_scrolls_the_grid_to_it` opens Go To with F5, goes to X200 and checks the
+active cell and that the grid now draws row 200 and cell X200, which it did not draw before.
+`ctrl_g_to_an_unknown_name_keeps_the_selection_and_reports_it` checks an undefined name is
+refused and leaves the selection where it was.
+`home_go_to_special_blanks_selects_exactly_a3_and_b2` uses the Home Go To Special button and the
+blanks choice and checks only the two empty cells of the selected table become selected.
+
 `reaches_column_format` sets decimal-comma widths, hides several columns, verifies keyboard
 navigation skips them and undoes the hide while retaining the size.
 `reaches_row_format` sets heights, hides rows, skips them by keyboard and combines show/reset

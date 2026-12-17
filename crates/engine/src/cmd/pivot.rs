@@ -46,11 +46,11 @@ impl AggKind {
 
     fn label(self) -> &'static str {
         match self {
-            Self::Sum => "SUM",
-            Self::Count => "COUNT",
-            Self::Avg => "AVG",
-            Self::Min => "MIN",
-            Self::Max => "MAX",
+            Self::Sum => "Tổng",
+            Self::Count => "Đếm",
+            Self::Avg => "Trung bình",
+            Self::Min => "Nhỏ nhất",
+            Self::Max => "Lớn nhất",
         }
     }
 }
@@ -1112,7 +1112,7 @@ fn compute_pivot_grid(
     }
     if !col_indices.is_empty() {
         for (_, agg, field_name, _) in &val_indices {
-            header_row.push(Value::text(format!("Tổng {} ({field_name})", agg.label())));
+            header_row.push(Value::text(format!("Tổng cộng – {} ({field_name})", agg.label())));
         }
         for (calc_name, _) in &calc_exprs {
             header_row.push(Value::text(format!("Tổng {calc_name}")));
@@ -1646,14 +1646,26 @@ fn pivot_recommend(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         let col = source_range.left_column().saturating_add(idx as u32);
         let mut has_num = false;
         let mut has_text = false;
+        let mut has_date = false;
         for row in data_start..=source_range.bottom_row() {
             if let Ok(addr) = CellAddr::new(row, col) {
-                match sheet.cells.get(addr).cached_value() {
-                    Value::Number(_) => has_num = true,
+                let cell = sheet.cells.get(addr);
+                match cell.cached_value() {
+                    Value::Number(_) => {
+                        has_num = true;
+                        // A date or time column is a label to group by, not an amount to sum.
+                        let code = book.styles.get(cell.style).num_fmt.as_str().to_ascii_lowercase();
+                        if code != "general" && (code.contains('d') || code.contains('y') || code.contains('h')) {
+                            has_date = true;
+                        }
+                    }
                     Value::Text(_) => has_text = true,
                     _ => {}
                 }
             }
+        }
+        if has_date {
+            continue;
         }
         if has_num {
             num_cols.push(header.clone());
@@ -1662,7 +1674,8 @@ fn pivot_recommend(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         }
     }
 
-    let Some(val_col) = num_cols.first() else {
+    // The right-most amount, as in a typical table whose figures follow its labels.
+    let Some(val_col) = num_cols.last() else {
         return Outcome::DoneWithWarnings {
             warnings: vec![Warning::plain("Không có cột số để gợi ý tổng hợp")],
         };
@@ -1682,7 +1695,7 @@ fn pivot_recommend(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     };
     let val_reason = if num_cols.len() > 1 {
         format!(
-            "\"{val_col}\" là cột số đầu tiên trong {} cột số tìm thấy, nên được tổng hợp bằng SUM",
+            "\"{val_col}\" là cột số cuối cùng trong {} cột số tìm thấy, nên được tổng hợp bằng SUM",
             num_cols.len()
         )
     } else {

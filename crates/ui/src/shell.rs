@@ -28,6 +28,8 @@ pub struct Shell {
     bound_message: bool,
     confirm_close: bool,
     sheet_dialog: Option<sheet_tabs::Dialog>,
+    /// The open Paste Special dialog, if any.
+    paste_special: Option<crate::paste_special::Dialog>,
     ribbon: ribbon::RibbonState,
     file_picker: Box<dyn crate::files::FilePicker>,
     conversion: Option<crate::files::Conversion>,
@@ -124,6 +126,7 @@ impl Shell {
             bound_message: false,
             confirm_close: false,
             sheet_dialog: None,
+            paste_special: None,
             ribbon: ribbon::RibbonState::default(),
             file_picker: Box::new(crate::files::NativePicker),
             conversion: None,
@@ -897,6 +900,14 @@ impl Shell {
             self.request_paste = true;
             return;
         }
+        if command == "edit.pasteSpecial" {
+            self.paste_special = Some(crate::paste_special::Dialog::new(
+                self.session.clipboard().is_some(),
+            ));
+            // Text another application copied arrives as a paste event the dialog takes.
+            self.request_paste = true;
+            return;
+        }
         if command == "macro.record" {
             self.macro_toggle();
             return;
@@ -983,6 +994,7 @@ impl Shell {
     }
     fn keyboard(&mut self, ui: &egui::Ui) {
         if self.sheet_dialog.is_some()
+            || self.paste_special.is_some()
             || !self.recovery.records.is_empty()
             || self.confirm_close
             || self.conversion.is_some()
@@ -1034,6 +1046,10 @@ impl Shell {
                         continue;
                     }
                     if text_focus {
+                        continue;
+                    }
+                    if modifiers.command && modifiers.alt && key == Key::V {
+                        self.invoke_control("edit.pasteSpecial");
                         continue;
                     }
                     if let Some(command) = history::shortcut(key, modifiers) {
@@ -1725,6 +1741,25 @@ impl Shell {
                 }
             }
             None => {}
+        }
+        if let Some(dialog) = &mut self.paste_special {
+            let copied = self.session.clipboard().map(|c| c.text().to_owned());
+            for event in ui.input(|i| i.events.clone()) {
+                if let egui::Event::Paste(text) = event {
+                    dialog.receive(text, copied.as_deref());
+                }
+            }
+            match dialog.show(ui.ctx(), &self.catalogue) {
+                Some(crate::paste_special::Decision::Apply(params)) => {
+                    if self.execute("edit.pasteSpecial", params) {
+                        self.paste_special = None;
+                        self.sync_editor();
+                        self.grid.reveal = true;
+                    }
+                }
+                Some(crate::paste_special::Decision::Cancel) => self.paste_special = None,
+                None => {}
+            }
         }
         if self.confirm_close {
             egui::Modal::new(Id::unique("close-confirmation")).show(ui.ctx(), |ui| {

@@ -1,1 +1,3 @@
 ﻿Change,Requirement,Scenario,Tầng,Test/lệnh,Commit,OS,Kết quả,Người/agent,Bằng chứng,Mã lỗi
+add-paste-special,Dán đặc biệt,tất cả scenario trong file,engine,cargo test -p vietcell-engine --test paste_special_scenarios --test paste_special_variants,46e205c,Windows 11,Đạt 14/14,agent triển khai (tạm thời; chưa phải QA độc lập),test-report.md của change; log cargo test cục bộ,
+add-paste-special,Dán đặc biệt (giao diện),tất cả scenario trong file,UI,cargo test -p vietcell-ui --test it paste_special:: và reaches_edit_paste_special,46e205c,Windows 11,Đạt,agent triển khai (tạm thời; chưa phải QA độc lập),test-report.md của change; log cargo test cục bộ,

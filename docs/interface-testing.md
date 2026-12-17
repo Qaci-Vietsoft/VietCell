@@ -296,6 +296,7 @@ which enters the same registry validation and transaction path as `execute`.
 `find_all_formula_search_keeps_failed_parameters_and_retries_from_the_dialog` retains an unmatched
 query, switches to stored-formula search and retries without changing calculated values.
 `reaches_edit_replace` replaces multiple text cells and undoes the whole replacement once.
+`reaches_edit_paste_special` copies a formula, opens Paste Special from the Home tab, pastes its value only and undoes it in one step.
 `replace_shortcut_can_remove_text_and_escape_cancels_without_changing_the_sheet` exercises Ctrl+H,
 empty replacement, an explicit search range and Escape cancellation.
 `partial_replace_closes_after_a_real_edit_and_preserves_formula_cells_and_one_step_undo` checks
@@ -315,6 +316,20 @@ navigation skips them and undoes the hide while retaining the size.
 `reaches_row_format` sets heights, hides rows, skips them by keyboard and combines show/reset
 in one undoable operation. `axis_dialog_errors_keep_parameters_and_escape_preserves_the_workbook`
 checks invalid grouping, retained fields and cancellation after correction.
+
+## Paste special (independent QA scenarios)
+
+Written by the independent testing session from the approved `add-paste-special` proposal and
+delta before implementation; see `openspec/changes/add-paste-special/test-report.md`.
+
+- `paste_special_values_by_keyboard_drops_the_formula` — after copying `=1+1` from A1, Ctrl+Alt+V
+  on C1 opens the dialog, "Giá trị" is chosen and confirmed, and C1 holds the number 2 with no
+  formula.
+- `paste_special_with_nothing_copied_changes_no_cell_and_reports` — with both clipboards empty,
+  Ctrl+Alt+V changes no cell and reports that there is nothing to paste.
+- `paste_special_from_another_applications_text_offers_only_values` — when the host supplies
+  plain text "1\t2" and nothing was copied inside VietCell, the dialog offers "Giá trị", shows
+  "Định dạng" locked with a reason, and does not paste the text straight away.
 
 ## Checked by hand
 No automated test in this repository covers these. A contributor changing the interface is

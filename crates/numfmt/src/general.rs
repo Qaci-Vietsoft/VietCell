@@ -31,12 +31,20 @@ fn number(value: f64, conventions: &Conventions<'_>, width: Option<usize>) -> St
     if !value.is_finite() {
         return String::new();
     }
+    // Excel keeps 15 significant digits, so binary noise such as 4.4 + 7.2 =
+    // 11.600000000000001 shows as 11.6.
+    let value = significant(value, 15);
     let plain = plain_decimal(value, conventions.decimal);
     let Some(width) = width else {
         return plain;
     };
     if plain.chars().count() <= width {
         return plain;
+    }
+    // A fraction that does not fit loses decimal places before it turns scientific, as in
+    // Excel: 3.14159265 in a narrow column reads 3.1416, not 3.1E+00.
+    if let Some(text) = fewer_decimals(value, conventions.decimal, width) {
+        return text;
     }
     match scientific(value, conventions.decimal, width) {
         Some(text) => text,
@@ -52,6 +60,40 @@ fn plain_decimal(value: f64, decimal: char) -> String {
         Some((integer, fraction)) => format!("{integer}{decimal}{fraction}"),
         None => text,
     }
+}
+
+/// `value` rounded to `digits` significant decimal digits.
+fn significant(value: f64, digits: usize) -> f64 {
+    if value == 0.0 {
+        return value;
+    }
+    format!("{value:.*e}", digits.saturating_sub(1))
+        .parse::<f64>()
+        .unwrap_or(value)
+}
+
+/// The fixed decimal form with as many fraction digits as fit `width`, trailing zeros dropped,
+/// or `None` when even the whole number does not fit.
+fn fewer_decimals(value: f64, decimal: char, width: usize) -> Option<String> {
+    for places in (0..=15usize).rev() {
+        let text = format!("{value:.places$}");
+        let text = if text.contains('.') {
+            text.trim_end_matches('0').trim_end_matches('.').to_owned()
+        } else {
+            text
+        };
+        if text == "-0" {
+            continue;
+        }
+        let text = match text.split_once('.') {
+            Some((integer, fraction)) => format!("{integer}{decimal}{fraction}"),
+            None => text,
+        };
+        if text.chars().count() <= width {
+            return Some(text);
+        }
+    }
+    None
 }
 
 /// The widest scientific rendering that fits `width`, narrowing the mantissa's precision one

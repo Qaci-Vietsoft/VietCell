@@ -314,7 +314,8 @@ impl Dialog {
                         });
                 });
             }
-            let scroll_fields = self.command == "page.setup";
+            // A long dialog scrolls inside the window instead of running off the bottom of it.
+            let scroll_fields = self.command == "page.setup" || self.fields.len() > 7;
             let mut picked_preset = None;
             // Columns offered by the pickers come from the block the user is working on: the
             // source/range field as it now reads, else the block the dialog was opened on.

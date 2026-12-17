@@ -346,6 +346,22 @@ navigation skips them and undoes the hide while retaining the size.
 in one undoable operation. `axis_dialog_errors_keep_parameters_and_escape_preserves_the_workbook`
 checks invalid grouping, retained fields and cancellation after correction.
 
+Autofit is checked by double-clicking header boundaries and through Home > Định dạng. Widths are
+compared with the text measured in the harness fonts plus the cell inset. Heights use the drawn row
+header and the ink of every line.
+`double_clicking_a_cell_still_opens_the_editor` is the control that proves the harness delivers a
+double-click. `double_clicking_a_column_boundary_fits_its_longest_text` fits column B to its
+longest Vietnamese text.
+`double_clicking_a_selected_column_boundary_fits_every_selected_column_to_its_own_text` fits each
+of columns A to C to its own text and undoes all three in one step.
+`double_clicking_an_empty_column_boundary_restores_the_standard_width` returns an empty, widened
+column to the default width.
+`double_clicking_a_column_of_5000_characters_clamps_to_the_maximum_width` stops at the maximum
+column width without an error.
+`double_clicking_a_row_boundary_fits_three_wrapped_lines_with_stacked_diacritics` grows a clipped
+row until every line and stacked mark is visible.
+`reaches_home_autofit_column_width_and_undoes_it_in_one_step` and `reaches_home_autofit_row_height`
+reach both ribbon entries; one undo restores the previous width.
 ## Paste special (independent QA scenarios)
 
 Written by the independent testing session from the approved `add-paste-special` proposal and

@@ -1,5 +1,6 @@
 //! Native and headless-testable interface. All document actions dispatch engine commands.
 pub mod assist;
+pub mod autofit;
 pub mod commands;
 pub mod editor;
 pub mod files;

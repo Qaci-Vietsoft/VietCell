@@ -46,6 +46,8 @@ pub enum Action {
     Run(&'static str),
     RunWith(&'static str, ParamValues),
     Configure(&'static str),
+    /// Fit the selected rows (`true`) or columns (`false`) to their content.
+    Autofit(bool),
 }
 
 struct Control {
@@ -3369,117 +3371,122 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
 
     draw_group(ui, t!("Styles"), false, cat, |ui| {
         ui.horizontal_top(|ui| {
-            let cf_enabled = is_enabled(ctx.session, "home.conditionalFormat");
-            let cf_resp = ui
-                .add_enabled_ui(cf_enabled, |ui| {
-                    widgets::big_button(
-                        ui,
-                        Icon::CondFormat,
-                        cat.translate(t!("Conditional formatting")),
-                        cat.translate(t!("Conditional formatting")),
-                        true,
-                    )
-                })
-                .inner;
-            egui::Popup::menu(&cf_resp).show(|ui| {
-                if ui.button("Thanh dữ liệu (Data Bar)").clicked() {
-                    *ctx.action = Some(Action::RunWith(
-                        "home.conditionalFormat",
-                        ParamValues::new()
-                            .with("kind", ParamValue::Text("dataBar".to_owned()))
-                            .with("color", ParamValue::Text("#08774D".to_owned())),
-                    ));
-                    ui.close();
-                }
-                if ui.button("Thang màu (Color Scale)").clicked() {
-                    *ctx.action = Some(Action::RunWith(
-                        "home.conditionalFormat",
-                        ParamValues::new()
-                            .with("kind", ParamValue::Text("colorScale".to_owned()))
-                            .with(
-                                "stops",
-                                ParamValue::Text("0:#F8696B,50:#FFEB84,100:#63BE7B".to_owned()),
-                            ),
-                    ));
-                    ui.close();
-                }
-                if ui.button("Xoá quy tắc vùng chọn").clicked() {
-                    *ctx.action = Some(Action::RunWith(
-                        "home.clearRules",
-                        ParamValues::new()
-                            .with("scope", ParamValue::Choice("selection".to_owned())),
-                    ));
-                    ui.close();
-                }
-                if ui.button(cat.translate(t!("Manage rules"))).clicked() {
-                    *ctx.action = Some(trigger_command(ctx.session, "home.manageRules"));
-                    ui.close();
-                }
-                ui.separator();
-                if ui.button("Quy tắc tuỳ chỉnh...").clicked() {
-                    *ctx.action = Some(Action::Configure("home.conditionalFormat"));
-                    ui.close();
-                }
-            });
-
-            let ft_enabled = is_enabled(ctx.session, "home.formatAsTable");
-            let ft_resp = ui
-                .add_enabled_ui(ft_enabled, |ui| {
-                    widgets::big_button(
-                        ui,
-                        Icon::FormatTable,
-                        cat.translate(t!("Format table")),
-                        cat.translate(t!("Format table")),
-                        true,
-                    )
-                })
-                .inner;
-            egui::Popup::menu(&ft_resp).show(|ui| {
-                for (label, style) in [
-                    ("Xanh dương (Medium 2)", "TableStyleMedium2"),
-                    ("Xanh lá (Medium 7)", "TableStyleMedium7"),
-                    ("Cam (Medium 3)", "TableStyleMedium3"),
-                    ("Xám (Medium 1)", "TableStyleMedium1"),
-                    ("Nhạt (Light 1)", "TableStyleLight1"),
-                ] {
-                    if ui.button(label).clicked() {
+            // The three style menus stacked, as the spreadsheet ribbon stacks them, so the Home
+            // tab fits a 1440 px window without hiding the Cells group under the overflow arrow.
+            ui.vertical(|ui| {
+                let cf_enabled = is_enabled(ctx.session, "home.conditionalFormat");
+                let cf_resp = ui
+                    .add_enabled_ui(cf_enabled, |ui| {
+                        widgets::small_button(
+                            ui,
+                            Icon::CondFormat,
+                            cat.translate(t!("Conditional formatting")),
+                            cat.translate(t!("Conditional formatting")),
+                            true,
+                        )
+                    })
+                    .inner;
+                egui::Popup::menu(&cf_resp).show(|ui| {
+                    if ui.button("Thanh dữ liệu (Data Bar)").clicked() {
                         *ctx.action = Some(Action::RunWith(
-                            "home.formatAsTable",
-                            ParamValues::new().with("style", ParamValue::Text(style.to_owned())),
+                            "home.conditionalFormat",
+                            ParamValues::new()
+                                .with("kind", ParamValue::Text("dataBar".to_owned()))
+                                .with("color", ParamValue::Text("#08774D".to_owned())),
                         ));
                         ui.close();
                     }
-                }
-            });
-
-            let cs_enabled = is_enabled(ctx.session, "home.cellStyle");
-            let cs_resp = ui
-                .add_enabled_ui(cs_enabled, |ui| {
-                    widgets::big_button(ui, Icon::CellStyles, "Kiểu ô", "Kiểu ô", true)
-                })
-                .inner;
-            egui::Popup::menu(&cs_resp).show(|ui| {
-                for (label, name) in [
-                    ("Bình thường (Normal)", "Normal"),
-                    ("Tốt (Good)", "Good"),
-                    ("Cảnh báo (Neutral)", "Neutral"),
-                    ("Lỗi (Bad)", "Bad"),
-                    ("Tiêu đề 1 (Heading 1)", "Heading 1"),
-                    ("Tổng (Total)", "Total"),
-                ] {
-                    if ui.button(label).clicked() {
+                    if ui.button("Thang màu (Color Scale)").clicked() {
                         *ctx.action = Some(Action::RunWith(
-                            "home.cellStyle",
-                            ParamValues::new().with("name", ParamValue::Text(name.to_owned())),
+                            "home.conditionalFormat",
+                            ParamValues::new()
+                                .with("kind", ParamValue::Text("colorScale".to_owned()))
+                                .with(
+                                    "stops",
+                                    ParamValue::Text("0:#F8696B,50:#FFEB84,100:#63BE7B".to_owned()),
+                                ),
                         ));
                         ui.close();
                     }
-                }
-                ui.separator();
-                if ui.button(cat.translate(t!("New cell style"))).clicked() {
-                    *ctx.action = Some(Action::Configure("home.newCellStyle"));
-                    ui.close();
-                }
+                    if ui.button("Xoá quy tắc vùng chọn").clicked() {
+                        *ctx.action = Some(Action::RunWith(
+                            "home.clearRules",
+                            ParamValues::new()
+                                .with("scope", ParamValue::Choice("selection".to_owned())),
+                        ));
+                        ui.close();
+                    }
+                    if ui.button(cat.translate(t!("Manage rules"))).clicked() {
+                        *ctx.action = Some(trigger_command(ctx.session, "home.manageRules"));
+                        ui.close();
+                    }
+                    ui.separator();
+                    if ui.button("Quy tắc tuỳ chỉnh...").clicked() {
+                        *ctx.action = Some(Action::Configure("home.conditionalFormat"));
+                        ui.close();
+                    }
+                });
+
+                let ft_enabled = is_enabled(ctx.session, "home.formatAsTable");
+                let ft_resp = ui
+                    .add_enabled_ui(ft_enabled, |ui| {
+                        widgets::small_button(
+                            ui,
+                            Icon::FormatTable,
+                            cat.translate(t!("Format table")),
+                            cat.translate(t!("Format table")),
+                            true,
+                        )
+                    })
+                    .inner;
+                egui::Popup::menu(&ft_resp).show(|ui| {
+                    for (label, style) in [
+                        ("Xanh dương (Medium 2)", "TableStyleMedium2"),
+                        ("Xanh lá (Medium 7)", "TableStyleMedium7"),
+                        ("Cam (Medium 3)", "TableStyleMedium3"),
+                        ("Xám (Medium 1)", "TableStyleMedium1"),
+                        ("Nhạt (Light 1)", "TableStyleLight1"),
+                    ] {
+                        if ui.button(label).clicked() {
+                            *ctx.action = Some(Action::RunWith(
+                                "home.formatAsTable",
+                                ParamValues::new()
+                                    .with("style", ParamValue::Text(style.to_owned())),
+                            ));
+                            ui.close();
+                        }
+                    }
+                });
+
+                let cs_enabled = is_enabled(ctx.session, "home.cellStyle");
+                let cs_resp = ui
+                    .add_enabled_ui(cs_enabled, |ui| {
+                        widgets::small_button(ui, Icon::CellStyles, "Kiểu ô", "Kiểu ô", true)
+                    })
+                    .inner;
+                egui::Popup::menu(&cs_resp).show(|ui| {
+                    for (label, name) in [
+                        ("Bình thường (Normal)", "Normal"),
+                        ("Tốt (Good)", "Good"),
+                        ("Cảnh báo (Neutral)", "Neutral"),
+                        ("Lỗi (Bad)", "Bad"),
+                        ("Tiêu đề 1 (Heading 1)", "Heading 1"),
+                        ("Tổng (Total)", "Total"),
+                    ] {
+                        if ui.button(label).clicked() {
+                            *ctx.action = Some(Action::RunWith(
+                                "home.cellStyle",
+                                ParamValues::new().with("name", ParamValue::Text(name.to_owned())),
+                            ));
+                            ui.close();
+                        }
+                    }
+                    ui.separator();
+                    if ui.button(cat.translate(t!("New cell style"))).clicked() {
+                        *ctx.action = Some(Action::Configure("home.newCellStyle"));
+                        ui.close();
+                    }
+                });
             });
             ui.vertical(|ui| {
                 draw_cmd_small(
@@ -3583,6 +3590,28 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                         *ctx.action = Some(trigger_command(ctx.session, id));
                         ui.close();
                     }
+                }
+                ui.separator();
+                let fits = is_enabled(ctx.session, "column.format");
+                if ui
+                    .add_enabled(
+                        fits,
+                        egui::Button::new(ctx.cat.translate(t!("AutoFit column width"))),
+                    )
+                    .clicked()
+                {
+                    *ctx.action = Some(Action::Autofit(false));
+                    ui.close();
+                }
+                if ui
+                    .add_enabled(
+                        fits,
+                        egui::Button::new(ctx.cat.translate(t!("AutoFit row height"))),
+                    )
+                    .clicked()
+                {
+                    *ctx.action = Some(Action::Autofit(true));
+                    ui.close();
                 }
             });
         });

@@ -16,7 +16,9 @@ use vietcell_model::{
     cf::{
         Effect, Rule, RuleKind, Rules,
         kinds::{Compare, Kind, Period, TextMatch},
-        visual::{Bound, ColorScale, ColorScalePoint, DataBar, IconSet, IconSetKind, IconThreshold},
+        visual::{
+            Bound, ColorScale, ColorScalePoint, DataBar, IconSet, IconSetKind, IconThreshold,
+        },
     },
 };
 
@@ -446,7 +448,9 @@ mod tests {
             }),
             0xFFC7CE,
         ));
-        sheet.cf_rules.add(rule(RuleKind::ColorScale(ColorScale::three_point()), 0));
+        sheet
+            .cf_rules
+            .add(rule(RuleKind::ColorScale(ColorScale::three_point()), 0));
         let expected = sheet.cf_rules.clone();
         let text = encode(&book).unwrap();
         book.sheet_mut(id).unwrap().cf_rules = Rules::default();
@@ -471,7 +475,13 @@ pub fn file_rules(
     let text_of = |v: &Value| match v {
         Value::Number(n) => n.to_string(),
         Value::Text(t) => t.to_string(),
-        Value::Logical(b) => if *b { "TRUE".to_owned() } else { "FALSE".to_owned() },
+        Value::Logical(b) => {
+            if *b {
+                "TRUE".to_owned()
+            } else {
+                "FALSE".to_owned()
+            }
+        }
         _ => String::new(),
     };
     let mut out = Vec::new();
@@ -498,14 +508,30 @@ pub fn file_rules(
                         first: needle.clone(),
                         second: None,
                     },
-                    TextMatch::Contains => FileCfTest::Text { mode: 0, needle: needle.clone() },
-                    TextMatch::NotContains => FileCfTest::Text { mode: 1, needle: needle.clone() },
-                    TextMatch::BeginsWith => FileCfTest::Text { mode: 2, needle: needle.clone() },
-                    TextMatch::EndsWith => FileCfTest::Text { mode: 3, needle: needle.clone() },
+                    TextMatch::Contains => FileCfTest::Text {
+                        mode: 0,
+                        needle: needle.clone(),
+                    },
+                    TextMatch::NotContains => FileCfTest::Text {
+                        mode: 1,
+                        needle: needle.clone(),
+                    },
+                    TextMatch::BeginsWith => FileCfTest::Text {
+                        mode: 2,
+                        needle: needle.clone(),
+                    },
+                    TextMatch::EndsWith => FileCfTest::Text {
+                        mode: 3,
+                        needle: needle.clone(),
+                    },
                 },
                 Kind::Blank { blank } => FileCfTest::Blank(*blank),
                 Kind::Error { error } => FileCfTest::Error(*error),
-                Kind::Rank { from_top, count, percent } => FileCfTest::Top {
+                Kind::Rank {
+                    from_top,
+                    count,
+                    percent,
+                } => FileCfTest::Top {
                     top: *from_top,
                     count: *count,
                     percent: *percent,
@@ -525,9 +551,9 @@ pub fn file_rules(
                 }
                 _ => continue,
             },
-            RuleKind::ColorScale(scale) => FileCfTest::ColorScale(
-                scale.points.iter().filter_map(|p| rgb(&p.color)).collect(),
-            ),
+            RuleKind::ColorScale(scale) => {
+                FileCfTest::ColorScale(scale.points.iter().filter_map(|p| rgb(&p.color)).collect())
+            }
             RuleKind::DataBar(bar) => {
                 FileCfTest::DataBar(rgb(&bar.fill_color).unwrap_or([99, 142, 198]))
             }

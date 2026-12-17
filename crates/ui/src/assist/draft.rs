@@ -26,6 +26,8 @@ pub struct DraftPopup {
     /// What the user asked for, shown back so the draft can be judged against it.
     pub description: String,
     pub formula: String,
+    /// The target cell already holds something, which accepting replaces.
+    pub overwrites: bool,
 }
 
 /// What the user did with the draft popup, if anything this frame.
@@ -91,6 +93,15 @@ pub fn show_draft(ctx: &egui::Context, popup: &DraftPopup, cat: &Catalogue) -> O
                 );
             });
         ui.add_space(4.0);
+        if popup.overwrites {
+            ui.label(
+                RichText::new(format!(
+                    "Ô {} đang có dữ liệu; Chấp nhận sẽ ghi đè lên dữ liệu đó.",
+                    popup.cell
+                ))
+                .color(crate::theme::ERROR),
+            );
+        }
         ui.label(
             RichText::new(t!(cat, "Unverified model output; review before accepting"))
                 .small()
@@ -195,6 +206,7 @@ mod tests {
             cell: "A1".parse().unwrap(),
             description: "tổng A1 đến A10".to_owned(),
             formula: "=SUM(A1:A10)".to_owned(),
+            overwrites: false,
         };
         let action = std::rc::Rc::new(std::cell::Cell::new(None));
         let action_write = action.clone();

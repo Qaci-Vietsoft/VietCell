@@ -2115,7 +2115,9 @@ fn workbook_statistics(w: &mut dyn Workspace, _: &ValidatedParams) -> Outcome {
             ("formulas", sheet_formulas.to_string()),
             (
                 "charts",
-                super::charts::charts_for_sheet(book, sheet.name()).len().to_string(),
+                super::charts::charts_for_sheet(book, sheet.name())
+                    .len()
+                    .to_string(),
             ),
             ("comments", sheet_comments.to_string()),
             ("workbookSheets", wb_sheets.to_string()),

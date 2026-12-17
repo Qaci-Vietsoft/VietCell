@@ -8,8 +8,8 @@ use egui::{Align2, CursorIcon, FontId, Id, Rect, Sense, Stroke, StrokeKind, pos2
 use vietcell_core::addr::{CellAddr, MAX_COLUMN, MAX_ROW, RangeAddr};
 use vietcell_core::{
     serial::DateSystem,
-    value::Value,
     style::{BorderStyle, HAlign, PatternType, StyleTable, Theme, Underline, VAlign},
+    value::Value,
 };
 use vietcell_engine::session::Selection;
 use vietcell_i18n::{Catalogue, t};
@@ -376,7 +376,9 @@ pub fn draw(
             let has_formula_rule = sheet.cf_rules.iter().any(|(_, rule)| {
                 matches!(
                     rule.kind,
-                    vietcell_model::cf::RuleKind::Condition(vietcell_model::cf::kinds::Kind::Formula { .. })
+                    vietcell_model::cf::RuleKind::Condition(
+                        vietcell_model::cf::kinds::Kind::Formula { .. }
+                    )
                 )
             });
             let cf_formulas = has_formula_rule
@@ -403,12 +405,14 @@ pub fn draw(
                     // grid line or stray value shows inside it.
                     let (address, rect) = match sheet.merges.containing(address) {
                         Some(area) => {
-                            let first_row = row_list.iter().copied().find(|r| {
-                                (area.top_row()..=area.bottom_row()).contains(r)
-                            });
-                            let first_col = col_list.iter().copied().find(|c| {
-                                (area.left_column()..=area.right_column()).contains(c)
-                            });
+                            let first_row = row_list
+                                .iter()
+                                .copied()
+                                .find(|r| (area.top_row()..=area.bottom_row()).contains(r));
+                            let first_col = col_list
+                                .iter()
+                                .copied()
+                                .find(|c| (area.left_column()..=area.right_column()).contains(c));
                             if first_row != Some(row) || first_col != Some(col) {
                                 continue;
                             }
@@ -1134,7 +1138,10 @@ pub fn draw(
                         .then(|| {
                             CellAddr::new(af.range.top_row() + 1, af.range.left_column())
                                 .ok()
-                                .zip(CellAddr::new(af.range.bottom_row(), af.range.right_column()).ok())
+                                .zip(
+                                    CellAddr::new(af.range.bottom_row(), af.range.right_column())
+                                        .ok(),
+                                )
                                 .map(|(a, b)| RangeAddr::new(a, b))
                         })
                         .flatten();
@@ -1419,7 +1426,10 @@ pub fn draw(
                         .take_while(|c| c.is_ascii_alphabetic())
                         .collect();
                     let header_painter = painter.with_clip_rect(Rect::from_min_max(
-                        pos2(left + header_w + if col > frozen_cols { frozen_w } else { 0.0 }, top),
+                        pos2(
+                            left + header_w + if col > frozen_cols { frozen_w } else { 0.0 },
+                            top,
+                        ),
                         pos2(origin.x + viewport.right(), top + header_h),
                     ));
                     if selected {
@@ -1491,7 +1501,10 @@ pub fn draw(
                             .iter()
                             .any(|r| row >= r.top_row() && row <= r.bottom_row());
                     let header_painter = painter.with_clip_rect(Rect::from_min_max(
-                        pos2(left, top + header_h + if row > frozen_rows { frozen_h } else { 0.0 }),
+                        pos2(
+                            left,
+                            top + header_h + if row > frozen_rows { frozen_h } else { 0.0 },
+                        ),
                         pos2(left + header_w, origin.y + viewport.bottom()),
                     ));
                     if selected {
@@ -2028,9 +2041,7 @@ fn draw_visual_rules(
         return;
     };
     let v = *v;
-    let colour = |c: &vietcell_core::style::Color| {
-        c.resolve(theme_colours).map(theme::tab_colour)
-    };
+    let colour = |c: &vietcell_core::style::Color| c.resolve(theme_colours).map(theme::tab_colour);
     for (index, rule) in sheet.cf_rules.iter() {
         if matches!(rule.kind, RuleKind::Condition(_))
             || !rule.ranges.iter().any(|r| r.contains(address))
@@ -2093,11 +2104,21 @@ fn draw_visual_rules(
                         for pair in points.windows(2) {
                             let ((a, ca), (b, cb)) = (pair[0], pair[1]);
                             if v >= a && v <= b {
-                                let t = if b > a { ((v - a) / (b - a)) as f32 } else { 0.0 };
+                                let t = if b > a {
+                                    ((v - a) / (b - a)) as f32
+                                } else {
+                                    0.0
+                                };
                                 fill = egui::Color32::from_rgb(
-                                    (f32::from(ca.r()) + (f32::from(cb.r()) - f32::from(ca.r())) * t) as u8,
-                                    (f32::from(ca.g()) + (f32::from(cb.g()) - f32::from(ca.g())) * t) as u8,
-                                    (f32::from(ca.b()) + (f32::from(cb.b()) - f32::from(ca.b())) * t) as u8,
+                                    (f32::from(ca.r())
+                                        + (f32::from(cb.r()) - f32::from(ca.r())) * t)
+                                        as u8,
+                                    (f32::from(ca.g())
+                                        + (f32::from(cb.g()) - f32::from(ca.g())) * t)
+                                        as u8,
+                                    (f32::from(ca.b())
+                                        + (f32::from(cb.b()) - f32::from(ca.b())) * t)
+                                        as u8,
                                 );
                                 break;
                             }
@@ -2124,8 +2145,12 @@ fn draw_visual_rules(
                 } else {
                     Rect::from_min_max(pos2(inner.right() - width, inner.top()), inner.max)
                 };
-                let fill = colour(if v < 0.0 { &bar.negative_color } else { &bar.fill_color })
-                    .unwrap_or(theme::APP_TINT);
+                let fill = colour(if v < 0.0 {
+                    &bar.negative_color
+                } else {
+                    &bar.fill_color
+                })
+                .unwrap_or(theme::APP_TINT);
                 painter.rect_filled(bar_rect, 1.0, fill.gamma_multiply(0.75));
             }
             RuleKind::IconSet(set) => {
@@ -2139,7 +2164,11 @@ fn draw_visual_rules(
                         &threshold.bound,
                         low + (high - low) * (i + 1) as f64 / count as f64,
                     );
-                    let passes = if threshold.inclusive { v >= limit } else { v > limit };
+                    let passes = if threshold.inclusive {
+                        v >= limit
+                    } else {
+                        v > limit
+                    };
                     if passes {
                         level = i + 1;
                     }
@@ -2148,7 +2177,11 @@ fn draw_visual_rules(
                     level = (((v - low) / (high - low)) * count as f64).floor() as usize;
                 }
                 let level = level.min(count - 1);
-                let level = if set.reverse { count - 1 - level } else { level };
+                let level = if set.reverse {
+                    count - 1 - level
+                } else {
+                    level
+                };
                 let good = level as f32 / (count - 1).max(1) as f32;
                 let tint = if good >= 0.66 {
                     egui::Color32::from_rgb(0x63, 0xBE, 0x7B)
@@ -2168,11 +2201,23 @@ fn draw_visual_rules(
                 if arrows {
                     let half = size / 2.0;
                     let points = if good >= 0.66 {
-                        vec![centre + vec2(0.0, -half), centre + vec2(half, half), centre + vec2(-half, half)]
+                        vec![
+                            centre + vec2(0.0, -half),
+                            centre + vec2(half, half),
+                            centre + vec2(-half, half),
+                        ]
                     } else if good >= 0.33 {
-                        vec![centre + vec2(half, 0.0), centre + vec2(-half, -half), centre + vec2(-half, half)]
+                        vec![
+                            centre + vec2(half, 0.0),
+                            centre + vec2(-half, -half),
+                            centre + vec2(-half, half),
+                        ]
                     } else {
-                        vec![centre + vec2(0.0, half), centre + vec2(-half, -half), centre + vec2(half, -half)]
+                        vec![
+                            centre + vec2(0.0, half),
+                            centre + vec2(-half, -half),
+                            centre + vec2(half, -half),
+                        ]
                     };
                     painter.add(egui::Shape::convex_polygon(points, tint, Stroke::NONE));
                 } else {
@@ -2361,7 +2406,14 @@ fn header_menu(ui: &mut egui::Ui, action: &mut Option<Action>, rows: bool, index
         pick(ui, "Độ rộng cột...", Action::RunSimple("column.format"));
     }
     pick(ui, "Ẩn", Action::SetVisibility { rows, hidden: true });
-    pick(ui, "Bỏ ẩn", Action::SetVisibility { rows, hidden: false });
+    pick(
+        ui,
+        "Bỏ ẩn",
+        Action::SetVisibility {
+            rows,
+            hidden: false,
+        },
+    );
 }
 
 /// Page Break Preview: each printed page outlined in blue with its number across it, as Excel
@@ -2424,7 +2476,9 @@ pub fn formula_refs(source: &str) -> Vec<RangeAddr> {
             continue;
         }
         let start = i;
-        while i < chars.len() && (chars[i].is_ascii_alphanumeric() || matches!(chars[i], '$' | ':' | '!' | '.' | '_')) {
+        while i < chars.len()
+            && (chars[i].is_ascii_alphanumeric() || matches!(chars[i], '$' | ':' | '!' | '.' | '_'))
+        {
             i += 1;
         }
         let word: String = chars[start..i].iter().collect();
@@ -2476,7 +2530,11 @@ fn draw_trace_arrows(
         let side = vec2(-dir.y, dir.x);
         let size = 7.0 * zoom.max(0.75);
         painter.add(egui::Shape::convex_polygon(
-            vec![end, end - dir * size + side * size * 0.5, end - dir * size - side * size * 0.5],
+            vec![
+                end,
+                end - dir * size + side * size * 0.5,
+                end - dir * size - side * size * 0.5,
+            ],
             blue,
             Stroke::NONE,
         ));
@@ -2500,8 +2558,11 @@ fn draw_charts(
     {
         let on_chart = view.charts.iter().any(|c| {
             c.anchor.parse::<CellAddr>().is_ok_and(|a| {
-                Rect::from_min_size(cell_rect(a.row(), a.column()).min, vec2(300.0 * zoom, 185.0 * zoom))
-                    .contains(pos)
+                Rect::from_min_size(
+                    cell_rect(a.row(), a.column()).min,
+                    vec2(300.0 * zoom, 185.0 * zoom),
+                )
+                .contains(pos)
             })
         });
         if !on_chart {
@@ -2537,16 +2598,19 @@ fn draw_charts(
             Sense::click_and_drag(),
         );
         if response.clicked() || response.drag_started() || response.secondary_clicked() {
-            ui.ctx().data_mut(|d| d.insert_temp(selected_id, chart.id.clone()));
+            ui.ctx()
+                .data_mut(|d| d.insert_temp(selected_id, chart.id.clone()));
         }
         // The press origin is gone once the button is released, so the offset is kept from
         // the last frame of the drag.
         let offset_id = Id::unique(("grid-chart-offset", chart.id.as_str()));
         let offset = if response.dragged() {
-            let offset = ui.input(|i| match (i.pointer.press_origin(), i.pointer.interact_pos()) {
-                (Some(a), Some(b)) => b - a,
-                _ => vec2(0.0, 0.0),
-            });
+            let offset = ui.input(
+                |i| match (i.pointer.press_origin(), i.pointer.interact_pos()) {
+                    (Some(a), Some(b)) => b - a,
+                    _ => vec2(0.0, 0.0),
+                },
+            );
             ui.ctx().data_mut(|d| d.insert_temp(offset_id, offset));
             offset
         } else if response.drag_stopped() {
@@ -2576,7 +2640,8 @@ fn draw_charts(
             while row > 1 && cell_rect(row, col).min.y > target.y {
                 row -= 1;
             }
-            while col < vietcell_core::addr::MAX_COLUMN && cell_rect(row, col + 1).min.x <= target.x {
+            while col < vietcell_core::addr::MAX_COLUMN && cell_rect(row, col + 1).min.x <= target.x
+            {
                 col += 1;
             }
             while col > 1 && cell_rect(row, col).min.x > target.x {
@@ -2625,9 +2690,23 @@ fn draw_charts(
             StrokeKind::Inside,
         );
         if is_selected {
-            painter.rect_stroke(rect, 6.0, Stroke::new(2.0, theme::APP_TINT), StrokeKind::Inside);
-            for corner in [rect.left_top(), rect.right_top(), rect.left_bottom(), rect.right_bottom()] {
-                painter.rect_filled(Rect::from_center_size(corner, vec2(7.0, 7.0)), 1.0, theme::APP_TINT);
+            painter.rect_stroke(
+                rect,
+                6.0,
+                Stroke::new(2.0, theme::APP_TINT),
+                StrokeKind::Inside,
+            );
+            for corner in [
+                rect.left_top(),
+                rect.right_top(),
+                rect.left_bottom(),
+                rect.right_bottom(),
+            ] {
+                painter.rect_filled(
+                    Rect::from_center_size(corner, vec2(7.0, 7.0)),
+                    1.0,
+                    theme::APP_TINT,
+                );
             }
         }
         let title = if chart.title.is_empty() {
@@ -2810,7 +2889,10 @@ fn draw_charts(
                             .copied()
                             .unwrap_or(theme::APP_TINT);
                         painter.rect_filled(
-                            Rect::from_center_size(pos2(x + 3.0 * zoom, y), vec2(6.0 * zoom, 6.0 * zoom)),
+                            Rect::from_center_size(
+                                pos2(x + 3.0 * zoom, y),
+                                vec2(6.0 * zoom, 6.0 * zoom),
+                            ),
                             1.0,
                             col,
                         );
@@ -2879,10 +2961,19 @@ fn draw_charts(
             let base_x = x_of(0.0_f64.clamp(min_v, max_v));
             for (idx, v) in vals.iter().enumerate() {
                 let bar = Rect::from_min_max(
-                    pos2(x_of(*v).min(base_x), plot.top() + idx as f32 * slot + 2.0 * zoom),
-                    pos2(x_of(*v).max(base_x), plot.top() + (idx as f32 + 1.0) * slot - 2.0 * zoom),
+                    pos2(
+                        x_of(*v).min(base_x),
+                        plot.top() + idx as f32 * slot + 2.0 * zoom,
+                    ),
+                    pos2(
+                        x_of(*v).max(base_x),
+                        plot.top() + (idx as f32 + 1.0) * slot - 2.0 * zoom,
+                    ),
                 );
-                let col = palette.get(idx % palette.len()).copied().unwrap_or(theme::APP_TINT);
+                let col = palette
+                    .get(idx % palette.len())
+                    .copied()
+                    .unwrap_or(theme::APP_TINT);
                 painter.rect_filled(bar, 2.0, col);
                 if let Some(name) = categories.as_ref().and_then(|names| names.get(idx)) {
                     painter.text(
@@ -2905,7 +2996,10 @@ fn draw_charts(
             };
             for ring in [0.5_f32, 1.0] {
                 let pts: Vec<_> = (0..n).map(|i| point(i, ring)).collect();
-                painter.add(egui::Shape::closed_line(pts, Stroke::new(0.8, theme::BORDER)));
+                painter.add(egui::Shape::closed_line(
+                    pts,
+                    Stroke::new(0.8, theme::BORDER),
+                ));
             }
             for i in 0..n {
                 painter.line_segment([centre, point(i, 1.0)], Stroke::new(0.6, theme::BORDER));
@@ -2915,7 +3009,10 @@ fn draw_charts(
                 .enumerate()
                 .map(|(i, v)| point(i, (v.max(0.0) / top) as f32))
                 .collect();
-            painter.add(egui::Shape::closed_line(pts.clone(), Stroke::new(2.0, theme::APP_TINT)));
+            painter.add(egui::Shape::closed_line(
+                pts.clone(),
+                Stroke::new(2.0, theme::APP_TINT),
+            ));
             for p in pts {
                 painter.circle_filled(p, 2.5 * zoom, theme::APP_TINT);
             }
@@ -2939,7 +3036,11 @@ fn draw_charts(
                 running += v;
             }
             let low = steps.iter().map(|s| s.0.min(s.1)).fold(0.0_f64, f64::min);
-            let high = steps.iter().map(|s| s.0.max(s.1)).fold(0.0_f64, f64::max).max(low + 1e-9);
+            let high = steps
+                .iter()
+                .map(|s| s.0.max(s.1))
+                .fold(0.0_f64, f64::max)
+                .max(low + 1e-9);
             let wy = |v: f64| plot.bottom() - (((v - low) / (high - low)) as f32) * plot.height();
             painter.line_segment(
                 [pos2(plot.left(), wy(0.0)), pos2(plot.right(), wy(0.0))],
@@ -2948,14 +3049,27 @@ fn draw_charts(
             let slot = plot.width() / vals.len().max(1) as f32;
             for (idx, (from, to)) in steps.iter().enumerate() {
                 let bar = Rect::from_min_max(
-                    pos2(plot.left() + idx as f32 * slot + 3.0 * zoom, wy(*from).min(wy(*to))),
-                    pos2(plot.left() + (idx as f32 + 1.0) * slot - 3.0 * zoom, wy(*from).max(wy(*to))),
+                    pos2(
+                        plot.left() + idx as f32 * slot + 3.0 * zoom,
+                        wy(*from).min(wy(*to)),
+                    ),
+                    pos2(
+                        plot.left() + (idx as f32 + 1.0) * slot - 3.0 * zoom,
+                        wy(*from).max(wy(*to)),
+                    ),
                 );
-                let col = if to >= from { theme::SUCCESS } else { theme::ERROR };
+                let col = if to >= from {
+                    theme::SUCCESS
+                } else {
+                    theme::ERROR
+                };
                 painter.rect_filled(bar, 1.0, col);
                 if idx + 1 < steps.len() {
                     painter.line_segment(
-                        [pos2(bar.right(), wy(*to)), pos2(bar.right() + 6.0 * zoom, wy(*to))],
+                        [
+                            pos2(bar.right(), wy(*to)),
+                            pos2(bar.right() + 6.0 * zoom, wy(*to)),
+                        ],
                         Stroke::new(0.8, theme::MUTED_TEXT),
                     );
                 }
@@ -3238,7 +3352,10 @@ fn draw_visual_objects(
                                 let t = -std::f32::consts::FRAC_PI_2
                                     + i as f32 / n as f32 * std::f32::consts::TAU;
                                 rect.center()
-                                    + vec2(rect.width() / 2.0 * t.cos(), rect.height() / 2.0 * t.sin())
+                                    + vec2(
+                                        rect.width() / 2.0 * t.cos(),
+                                        rect.height() / 2.0 * t.sin(),
+                                    )
                             })
                             .collect();
                         painter.add(egui::Shape::convex_polygon(pts, fill, stroke));

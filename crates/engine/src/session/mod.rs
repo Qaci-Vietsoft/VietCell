@@ -204,6 +204,11 @@ impl Session {
     pub fn has_assist_hook(&self) -> bool {
         self.state.assist.is_some()
     }
+    /// The installed formula-draft hook, for a client that calls it off its interface thread
+    /// (see `cmd::assist_formula::prepare_draft`).
+    pub fn assist_hook_arc(&self) -> Option<Arc<dyn crate::assist_hook::FormulaDraftHook>> {
+        self.state.assist.clone()
+    }
     /// Whether a client has wired in a hook that can connect the assistant. `assist.connect`
     /// reports [`crate::cmd::Outcome::Unsupported`] whenever this is `false`.
     pub fn has_assist_connect_hook(&self) -> bool {

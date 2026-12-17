@@ -901,7 +901,11 @@ pub fn readable_summary(text: &str) -> Option<String> {
             }
             grouped.push(c);
         }
-        if frac.is_empty() { format!("{sign}{grouped}") } else { format!("{sign}{grouped},{frac}") }
+        if frac.is_empty() {
+            format!("{sign}{grouped}")
+        } else {
+            format!("{sign}{grouped},{frac}")
+        }
     };
     let parts: Vec<String> = map
         .iter()

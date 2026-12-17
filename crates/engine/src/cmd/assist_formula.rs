@@ -35,6 +35,14 @@ fn draft(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         .locale()
         .is_some_and(|selection| selection.locale.language().to_string().starts_with("vi"));
     let names = workbook_names(w);
+    let sheet = match (
+        w.selection().cloned(),
+        w.content()
+            .and_then(|c| c.as_any().downcast_ref::<vietcell_model::Workbook>()),
+    ) {
+        (Some(selection), Some(book)) => sheet_layout(book, &selection),
+        _ => String::new(),
+    };
 
     let request = DraftRequest {
         description,
@@ -44,6 +52,7 @@ fn draft(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
             .map(|f| (f.name.to_owned(), f.signature.to_owned()))
             .collect(),
         names: names.clone(),
+        sheet,
     };
 
     let raw = match hook.draft(&request) {
@@ -51,31 +60,179 @@ fn draft(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         Err(e) => return Outcome::failed(e.to_string()),
     };
 
-    match validate(&raw, &names) {
-        Ok(canonical) => {
-            let displayed = crate::calculation::display_formula(&canonical, vietnamese);
-            Outcome::done_with_text(
-                displayed,
-                vec![outcome::Warning::plain(
-                    "Unverified model output; review before accepting",
-                )],
-            )
-        }
-        Err(reason) => Outcome::failed(format!(
-            "{} ({reason})",
-            t!("No usable formula was drafted")
-        )),
+    match finish_draft(&raw, &names, vietnamese) {
+        Ok(displayed) => Outcome::done_with_text(
+            displayed,
+            vec![outcome::Warning::plain(
+                "Unverified model output; review before accepting",
+            )],
+        ),
+        Err(reason) => Outcome::failed(reason),
     }
 }
 
+/// A draft request ready to send off the interface thread: the hook to call, the request, and
+/// what [`finish_draft`] needs to check the answer. Built from the session as it is now, so
+/// the request describes the cell and sheet the user is looking at.
+#[derive(Clone, Debug)]
+pub struct PreparedDraft {
+    pub hook: std::sync::Arc<dyn crate::assist_hook::FormulaDraftHook>,
+    pub request: DraftRequest,
+    pub names: Vec<String>,
+}
+
+/// Compose the same request `assist.formula.draft` sends, without sending it, so a client can
+/// make the (slow, network) call on a background thread and keep its interface responsive.
+/// `None` when no hook is installed or no workbook is open.
+pub fn prepare_draft(session: &crate::Session, description: &str) -> Option<PreparedDraft> {
+    let hook = session.assist_hook_arc()?;
+    let document = session.active_document()?;
+    let book = document
+        .content()
+        .as_any()
+        .downcast_ref::<vietcell_model::Workbook>()?;
+    let vietnamese = session
+        .locale()
+        .is_some_and(|selection| selection.locale.language().to_string().starts_with("vi"));
+    let names = names_of(book);
+    Some(PreparedDraft {
+        hook,
+        request: DraftRequest {
+            description: description.to_owned(),
+            vietnamese,
+            functions: crate::calculation::functions()
+                .iter()
+                .map(|f| (f.name.to_owned(), f.signature.to_owned()))
+                .collect(),
+            names: names.clone(),
+            sheet: sheet_layout(book, document.selection()),
+        },
+        names,
+    })
+}
+
+/// Check a model's raw answer exactly as `assist.formula.draft` does and render it for the
+/// user's locale, or say in plain words why it cannot be offered.
+///
+/// # Errors
+/// The reason the answer is not one usable formula.
+pub fn finish_draft(raw: &str, names: &[String], vietnamese: bool) -> Result<String, String> {
+    validate(raw, names)
+        .map(|canonical| crate::calculation::display_formula(&canonical, vietnamese))
+        .map_err(|reason| format!("{} ({reason})", t!("No usable formula was drafted")))
+}
+
 /// The names a draft may refer to: the workbook's visible defined names and its tables.
-fn workbook_names(w: &mut dyn Workspace) -> Vec<String> {
-    let Some(book) = w
-        .command_content_mut()
-        .and_then(|c| c.as_any_mut().downcast_mut::<vietcell_model::Workbook>())
-    else {
-        return Vec::new();
+/// The target cell and the sheet's table layout, in words, for the model: which column holds
+/// what (from the header row) and which rows hold data. Header titles are structure, the same
+/// category the consent disclosure names; no data cell's value is included.
+fn sheet_layout(book: &vietcell_model::Workbook, selection: &crate::session::Selection) -> String {
+    use vietcell_core::addr::a1::column_letters;
+    use vietcell_core::value::Value;
+    use vietcell_model::cells::CellContent;
+    let Some(sheet) = book.sheet_named(&selection.sheet) else {
+        return String::new();
     };
+    let target = selection.active_cell;
+    let mut out = format!(
+        "The formula will be entered in cell {} on sheet \"{}\".\n",
+        target.to_a1(),
+        selection.sheet
+    );
+    let Some(used) = sheet.cells.used_range() else {
+        out.push_str("The sheet is empty.\n");
+        return out;
+    };
+    let text_of = |row: u32, col: u32| -> Option<String> {
+        let addr = vietcell_core::addr::CellAddr::new(row, col).ok()?;
+        match &sheet.cells.get(addr).content {
+            CellContent::Value(Value::Text(t)) => {
+                let t = t.trim();
+                (!t.is_empty()).then(|| t.chars().take(40).collect())
+            }
+            _ => None,
+        }
+    };
+    // The header row: the first used row with text in at least half its filled columns.
+    // A header needs data under it: a lone row of text is content, not titles.
+    let header = (used.top..used.bottom.min(used.top + 6)).find(|&row| {
+        let cols = used.left..=used.right.min(used.left + 59);
+        let texts = cols.clone().filter(|&c| text_of(row, c).is_some()).count();
+        let filled = cols
+            .filter(|&c| {
+                vietcell_core::addr::CellAddr::new(row, c).is_ok_and(|a| {
+                    !matches!(sheet.cells.get(a).content, CellContent::Value(Value::Blank))
+                })
+            })
+            .count();
+        texts > 0 && texts * 2 >= filled
+    });
+    let Some(header) = header else {
+        out.push_str(&format!(
+            "The sheet's data spans rows {} to {}, columns {} to {}, without a header row.\n",
+            used.top,
+            used.bottom,
+            column_letters(used.left).unwrap_or_default(),
+            column_letters(used.right).unwrap_or_default()
+        ));
+        return out;
+    };
+    // The data ends at the last row that fills at least half the titled columns, so a total
+    // row underneath (often the very formula being drafted next to) is not counted as data.
+    let titled: Vec<u32> = (used.left..=used.right.min(used.left + 59))
+        .filter(|&c| text_of(header, c).is_some())
+        .collect();
+    let filled_in = |row: u32| {
+        titled
+            .iter()
+            .filter(|&&c| {
+                vietcell_core::addr::CellAddr::new(row, c).is_ok_and(|a| {
+                    !matches!(sheet.cells.get(a).content, CellContent::Value(Value::Blank))
+                })
+            })
+            .count()
+    };
+    let first = header + 1;
+    let last = (first..=used.bottom.max(first))
+        .rev()
+        .find(|&row| filled_in(row) * 2 >= titled.len().max(1))
+        .unwrap_or(first);
+    out.push_str(&format!(
+        "The data table has its headers in row {header} and data in rows {first} to {last}:\n"
+    ));
+    for col in used.left..=used.right.min(used.left + 59) {
+        if let Some(title) = text_of(header, col) {
+            out.push_str(&format!(
+                "- Column {}: \"{}\"\n",
+                column_letters(col).unwrap_or_default(),
+                title.replace('"', "'")
+            ));
+        }
+    }
+    let row = target.row();
+    if (first..=last).contains(&row) {
+        out.push_str(&format!(
+            "The target cell is on data row {row}: a per-row result should use that row's cells \
+             (for example H{row}), so it can be filled down.\n"
+        ));
+    } else {
+        out.push_str(
+            "The target cell is outside the data rows: a summary should cover the whole data \
+             range of the relevant column.\n",
+        );
+    }
+    out.push_str("Refer to columns by the letters above. Never refer to the target cell itself.\n");
+    out
+}
+
+fn workbook_names(w: &mut dyn Workspace) -> Vec<String> {
+    w.command_content_mut()
+        .and_then(|c| c.as_any_mut().downcast_mut::<vietcell_model::Workbook>())
+        .map(|book| names_of(book))
+        .unwrap_or_default()
+}
+
+fn names_of(book: &vietcell_model::Workbook) -> Vec<String> {
     let mut names: Vec<String> = book
         .names
         .iter()

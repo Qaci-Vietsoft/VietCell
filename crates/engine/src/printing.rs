@@ -12,8 +12,8 @@ use vietcell_core::{
 use vietcell_i18n::{Locale, t};
 use vietcell_model::{Workbook, display, sheet::Sheet};
 use vietcell_pdf::{Face, TextMetrics};
-pub mod extras;
 mod drawings;
+pub mod extras;
 pub const MAX_LAYOUT_LINES: usize = 2_000_000;
 pub const MAX_LAYOUT_CELLS: usize = 100_000;
 const PX_TO_PT: f32 = 0.75;

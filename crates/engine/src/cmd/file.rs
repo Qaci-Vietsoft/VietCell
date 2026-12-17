@@ -150,7 +150,10 @@ fn export_note(note: &vietcell_model::annotation::note::Note) -> vietcell_io::Fi
         },
     }
 }
-fn export_sheet(s: &vietcell_model::sheet::Sheet, theme: &vietcell_core::style::Theme) -> FileSheet {
+fn export_sheet(
+    s: &vietcell_model::sheet::Sheet,
+    theme: &vietcell_core::style::Theme,
+) -> FileSheet {
     FileSheet {
         layout: vietcell_io::FileLayout {
             conditional: crate::cf_store::file_rules(s, theme),
@@ -703,14 +706,18 @@ fn open(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     // converters) would show empty cells until the user recalculated; compute them on open.
     // Text files are excluded: their formulas are only calculated on an explicit command.
     let spreadsheet = detection.format != vietcell_io::sniff::Format::Delimited;
-    let missing_results = spreadsheet && book.sheets().iter().any(|sheet| {
-        sheet.cells.iter().any(|(_, cell)| {
-            matches!(
-                &cell.content,
-                CellContent::Formula { cached: vietcell_core::value::Value::Blank, .. }
-            )
-        })
-    });
+    let missing_results = spreadsheet
+        && book.sheets().iter().any(|sheet| {
+            sheet.cells.iter().any(|(_, cell)| {
+                matches!(
+                    &cell.content,
+                    CellContent::Formula {
+                        cached: vietcell_core::value::Value::Blank,
+                        ..
+                    }
+                )
+            })
+        });
     if missing_results {
         let before = book.clone();
         if crate::calculation::recalculate(&before, &mut book, system, true).is_ok() {

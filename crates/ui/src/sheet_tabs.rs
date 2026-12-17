@@ -4,15 +4,15 @@ use crate::{
     theme,
 };
 use egui::{Id, RichText};
+use vietcell_core::{
+    addr::{CellAddr, MAX_COLUMN, MAX_ROW, RangeAddr, a1::column_letters},
+    value::Value,
+};
 use vietcell_engine::{
     Session,
     cmd::{CommandOutcome, ParamError, ParamKind, ParamSpec, ParamValues},
 };
 use vietcell_i18n::{Catalogue, t};
-use vietcell_core::{
-    addr::{CellAddr, MAX_COLUMN, MAX_ROW, RangeAddr, a1::column_letters},
-    value::Value,
-};
 use vietcell_model::{
     Workbook,
     sheet::{Sheet, visibility::Visibility},
@@ -124,7 +124,11 @@ impl Dialog {
             .unwrap_or_default();
         let selection = document.selection();
         let active = selection.active_cell;
-        let chosen = selection.areas.first().copied().filter(|r| !r.is_single_cell());
+        let chosen = selection
+            .areas
+            .first()
+            .copied()
+            .filter(|r| !r.is_single_cell());
         let block = chosen.unwrap_or_else(|| {
             if REGION_COMMANDS.contains(&command) {
                 region_around(current, active)
@@ -172,7 +176,13 @@ impl Dialog {
                         String::new()
                     }
                     "sheet" if command == "analysis.forecastSheet" => (1..)
-                        .map(|n: u32| if n == 1 { "Dự báo".to_owned() } else { format!("Dự báo {n}") })
+                        .map(|n: u32| {
+                            if n == 1 {
+                                "Dự báo".to_owned()
+                            } else {
+                                format!("Dự báo {n}")
+                            }
+                        })
                         .find(|name| book.sheet_named(name).is_none())
                         .unwrap_or_default(),
                     "sheet" => current.name().to_owned(),
@@ -671,7 +681,10 @@ struct HeaderColumn {
 
 fn header_columns(sheet: &Sheet, block: RangeAddr) -> Vec<HeaderColumn> {
     let top = block.top_row();
-    (block.left_column()..=block.right_column().min(block.left_column().saturating_add(255)))
+    (block.left_column()
+        ..=block
+            .right_column()
+            .min(block.left_column().saturating_add(255)))
         .filter_map(|col| {
             let letters = column_letters(col).ok()?;
             let title = CellAddr::new(top, col)
@@ -691,7 +704,9 @@ fn header_columns(sheet: &Sheet, block: RangeAddr) -> Vec<HeaderColumn> {
 }
 
 fn cell_a1(row: u32, col: u32) -> Option<String> {
-    CellAddr::new(row, col).ok().map(|a| RangeAddr::new(a, a).to_a1())
+    CellAddr::new(row, col)
+        .ok()
+        .map(|a| RangeAddr::new(a, a).to_a1())
 }
 
 /// A starting value for a field, from what the user selected before opening the dialog.
@@ -841,10 +856,16 @@ fn column_picker(
             for c in columns {
                 match kind {
                     Picker::SortKeys => {
-                        if ui.selectable_label(false, format!("{} – tăng dần (A-Z)", caption(c))).clicked() {
+                        if ui
+                            .selectable_label(false, format!("{} – tăng dần (A-Z)", caption(c)))
+                            .clicked()
+                        {
                             chosen = Some((format!("{}:asc", c.letters), Some(c.letters.clone())));
                         }
-                        if ui.selectable_label(false, format!("{} – giảm dần (Z-A)", caption(c))).clicked() {
+                        if ui
+                            .selectable_label(false, format!("{} – giảm dần (Z-A)", caption(c)))
+                            .clicked()
+                        {
                             chosen = Some((format!("{}:desc", c.letters), Some(c.letters.clone())));
                         }
                     }
@@ -919,20 +940,25 @@ impl SortDialog {
             .iter()
             .filter_map(|(index, ascending)| {
                 let (letters, _) = self.columns.get(*index)?;
-                Some(format!("{letters}:{}", if *ascending { "asc" } else { "desc" }))
+                Some(format!(
+                    "{letters}:{}",
+                    if *ascending { "asc" } else { "desc" }
+                ))
             })
             .collect::<Vec<_>>()
             .join(",")
     }
 
     fn caption(&self, index: usize) -> String {
-        self.columns.get(index).map_or_else(String::new, |(letters, title)| {
-            if self.header && !title.is_empty() {
-                format!("{letters} – {title}")
-            } else {
-                format!("Cột {letters}")
-            }
-        })
+        self.columns
+            .get(index)
+            .map_or_else(String::new, |(letters, title)| {
+                if self.header && !title.is_empty() {
+                    format!("{letters} – {title}")
+                } else {
+                    format!("Cột {letters}")
+                }
+            })
     }
 
     /// Draw the dialog; `Some(true)` when the user chose Sort, `Some(false)` on Cancel.
@@ -947,41 +973,66 @@ impl SortDialog {
                 ui.checkbox(&mut self.header, "Dữ liệu có hàng tiêu đề");
                 ui.add_space(4.0);
                 let mut remove = None;
-                egui::Grid::new("sort-levels").num_columns(4).show(ui, |ui| {
-                    for (at, level) in self.levels.clone().iter().enumerate() {
-                        ui.label(if at == 0 { "Sắp xếp theo" } else { "Rồi theo" });
-                        let mut chosen = level.0;
-                        egui::ComboBox::from_id_salt(("sort-column", at))
-                            .width(200.0)
-                            .height(320.0)
-                            .selected_text(self.caption(chosen))
-                            .show_ui(ui, |ui| {
-                                for index in 0..self.columns.len() {
-                                    ui.selectable_value(&mut chosen, index, self.caption(index));
-                                }
+                egui::Grid::new("sort-levels")
+                    .num_columns(4)
+                    .show(ui, |ui| {
+                        for (at, level) in self.levels.clone().iter().enumerate() {
+                            ui.label(if at == 0 {
+                                "Sắp xếp theo"
+                            } else {
+                                "Rồi theo"
                             });
-                        let mut ascending = level.1;
-                        egui::ComboBox::from_id_salt(("sort-order", at))
-                            .width(130.0)
-                            .selected_text(if ascending { "Tăng dần" } else { "Giảm dần" })
-                            .show_ui(ui, |ui| {
-                                ui.selectable_value(&mut ascending, true, "Tăng dần (A-Z, nhỏ đến lớn)");
-                                ui.selectable_value(&mut ascending, false, "Giảm dần (Z-A, lớn đến nhỏ)");
-                            });
-                        if let Some(slot) = self.levels.get_mut(at) {
-                            *slot = (chosen, ascending);
+                            let mut chosen = level.0;
+                            egui::ComboBox::from_id_salt(("sort-column", at))
+                                .width(200.0)
+                                .height(320.0)
+                                .selected_text(self.caption(chosen))
+                                .show_ui(ui, |ui| {
+                                    for index in 0..self.columns.len() {
+                                        ui.selectable_value(
+                                            &mut chosen,
+                                            index,
+                                            self.caption(index),
+                                        );
+                                    }
+                                });
+                            let mut ascending = level.1;
+                            egui::ComboBox::from_id_salt(("sort-order", at))
+                                .width(130.0)
+                                .selected_text(if ascending {
+                                    "Tăng dần"
+                                } else {
+                                    "Giảm dần"
+                                })
+                                .show_ui(ui, |ui| {
+                                    ui.selectable_value(
+                                        &mut ascending,
+                                        true,
+                                        "Tăng dần (A-Z, nhỏ đến lớn)",
+                                    );
+                                    ui.selectable_value(
+                                        &mut ascending,
+                                        false,
+                                        "Giảm dần (Z-A, lớn đến nhỏ)",
+                                    );
+                                });
+                            if let Some(slot) = self.levels.get_mut(at) {
+                                *slot = (chosen, ascending);
+                            }
+                            if self.levels.len() > 1 && ui.button("Xoá").clicked() {
+                                remove = Some(at);
+                            }
+                            ui.end_row();
                         }
-                        if self.levels.len() > 1 && ui.button("Xoá").clicked() {
-                            remove = Some(at);
-                        }
-                        ui.end_row();
-                    }
-                });
+                    });
                 if let Some(at) = remove {
                     self.levels.remove(at);
                 }
                 if self.levels.len() < 8 && ui.button("Thêm mức").clicked() {
-                    let next = self.levels.last().map_or(0, |l| (l.0 + 1) % self.columns.len().max(1));
+                    let next = self
+                        .levels
+                        .last()
+                        .map_or(0, |l| (l.0 + 1) % self.columns.len().max(1));
                     self.levels.push((next, true));
                 }
                 ui.add_space(6.0);

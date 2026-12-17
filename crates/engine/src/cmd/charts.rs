@@ -84,7 +84,9 @@ pub(crate) fn free_anchor(sheet: &Sheet, range: RangeAddr, charts: &[ChartDef]) 
     let column = sheet
         .cells
         .used_range()
-        .map_or(range.right_column(), |used| used.right.max(range.right_column()))
+        .map_or(range.right_column(), |used| {
+            used.right.max(range.right_column())
+        })
         .saturating_add(2)
         .min(vietcell_core::addr::MAX_COLUMN);
     let mut row = range.top_row().max(1);
@@ -94,7 +96,9 @@ pub(crate) fn free_anchor(sheet: &Sheet, range: RangeAddr, charts: &[ChartDef]) 
         .filter_map(|c| c.anchor.parse::<CellAddr>().ok())
         .collect();
     while taken.iter().any(|a| {
-        a.column().abs_diff(column) < 5 && a.row() < row + ROWS_PER_CHART && row < a.row() + ROWS_PER_CHART
+        a.column().abs_diff(column) < 5
+            && a.row() < row + ROWS_PER_CHART
+            && row < a.row() + ROWS_PER_CHART
     }) && row < vietcell_core::addr::MAX_ROW - ROWS_PER_CHART
     {
         row += ROWS_PER_CHART + 1;

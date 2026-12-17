@@ -25,6 +25,9 @@ pub struct DraftRequest {
     pub functions: Vec<(String, String)>,
     /// Defined names in the open workbook, so a description naming one can use it.
     pub names: Vec<String>,
+    /// The sheet's layout in words: the target cell, the header row's column titles and the
+    /// rows the data fills. Structure only -- never a data cell's value.
+    pub sheet: String,
 }
 
 /// Why a draft could not be produced.
@@ -137,6 +140,7 @@ mod tests {
             vietnamese: true,
             functions: Vec::new(),
             names: Vec::new(),
+            sheet: String::new(),
         };
         assert_eq!(hook.draft(&request), Ok("=SUM(A1:A2)".to_owned()));
     }

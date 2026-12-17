@@ -2898,97 +2898,99 @@ fn draw_view_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
     });
     draw_group(ui, t!("Window"), false, cat, |ui| {
         ui.horizontal_top(|ui| {
-        ui.vertical(|ui| {
-            draw_cmd_small(
-                ui,
-                &mut ctx,
-                "view.freezePanes",
-                Icon::Freeze,
-                t!("Freeze panes"),
-                false,
-            );
-            draw_cmd_small(
-                ui,
-                &mut ctx,
-                "view.freezeTopRow",
-                Icon::Freeze,
-                t!("Freeze Top Row"),
-                false,
-            );
-            draw_cmd_small(
-                ui,
-                &mut ctx,
-                "view.freezeFirstColumn",
-                Icon::Freeze,
-                t!("Freeze First Column"),
-                false,
-            );
-        });
-        ui.vertical(|ui| {
-            draw_cmd_small(
-                ui,
-                &mut ctx,
-                "view.unfreezePanes",
-                Icon::Freeze,
-                t!("Unfreeze Panes"),
-                false,
-            );
-            draw_cmd_small(ui, &mut ctx, "view.split", Icon::Freeze, t!("Split"), false);
-        });
-        ui.vertical(|ui| {
-            let sv_enabled = is_enabled(ctx.session, "view.sheetView");
-            let sv_resp = ui
-                .add_enabled_ui(sv_enabled, |ui| {
-                    widgets::small_button(
-                        ui,
-                        Icon::Normal,
-                        cat.translate(t!("Sheet view")),
-                        cat.translate(t!("Sheet view")),
-                        true,
-                    )
-                })
-                .inner;
-            egui::Popup::menu(&sv_resp).show(|ui| {
-                for (label, mode) in [
-                    ("Bình thường", "normal"),
-                    ("Bố cục trang", "pageLayout"),
-                    ("Xem trước ngắt trang", "pageBreakPreview"),
-                ] {
-                    if ui.button(label).clicked() {
+            ui.vertical(|ui| {
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "view.freezePanes",
+                    Icon::Freeze,
+                    t!("Freeze panes"),
+                    false,
+                );
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "view.freezeTopRow",
+                    Icon::Freeze,
+                    t!("Freeze Top Row"),
+                    false,
+                );
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "view.freezeFirstColumn",
+                    Icon::Freeze,
+                    t!("Freeze First Column"),
+                    false,
+                );
+            });
+            ui.vertical(|ui| {
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "view.unfreezePanes",
+                    Icon::Freeze,
+                    t!("Unfreeze Panes"),
+                    false,
+                );
+                draw_cmd_small(ui, &mut ctx, "view.split", Icon::Freeze, t!("Split"), false);
+            });
+            ui.vertical(|ui| {
+                let sv_enabled = is_enabled(ctx.session, "view.sheetView");
+                let sv_resp = ui
+                    .add_enabled_ui(sv_enabled, |ui| {
+                        widgets::small_button(
+                            ui,
+                            Icon::Normal,
+                            cat.translate(t!("Sheet view")),
+                            cat.translate(t!("Sheet view")),
+                            true,
+                        )
+                    })
+                    .inner;
+                egui::Popup::menu(&sv_resp).show(|ui| {
+                    for (label, mode) in [
+                        ("Bình thường", "normal"),
+                        ("Bố cục trang", "pageLayout"),
+                        ("Xem trước ngắt trang", "pageBreakPreview"),
+                    ] {
+                        if ui.button(label).clicked() {
+                            *ctx.action = Some(Action::RunWith(
+                                "view.sheetView",
+                                ParamValues::new()
+                                    .with("mode", ParamValue::Choice(mode.to_owned())),
+                            ));
+                            ui.close();
+                        }
+                    }
+                });
+                let cv_enabled = is_enabled(ctx.session, "view.customViews");
+                let cv_resp = ui
+                    .add_enabled_ui(cv_enabled, |ui| {
+                        widgets::small_button(
+                            ui,
+                            Icon::Normal,
+                            cat.translate(t!("Custom Views")),
+                            cat.translate(t!("Custom Views")),
+                            true,
+                        )
+                    })
+                    .inner;
+                egui::Popup::menu(&cv_resp).show(|ui| {
+                    if ui.button("Danh sách").clicked() {
                         *ctx.action = Some(Action::RunWith(
-                            "view.sheetView",
-                            ParamValues::new().with("mode", ParamValue::Choice(mode.to_owned())),
+                            "view.customViews",
+                            ParamValues::new()
+                                .with("action", ParamValue::Choice("list".to_owned())),
                         ));
                         ui.close();
                     }
-                }
-            });
-            let cv_enabled = is_enabled(ctx.session, "view.customViews");
-            let cv_resp = ui
-                .add_enabled_ui(cv_enabled, |ui| {
-                    widgets::small_button(
-                        ui,
-                        Icon::Normal,
-                        cat.translate(t!("Custom Views")),
-                        cat.translate(t!("Custom Views")),
-                        true,
-                    )
-                })
-                .inner;
-            egui::Popup::menu(&cv_resp).show(|ui| {
-                if ui.button("Danh sách").clicked() {
-                    *ctx.action = Some(Action::RunWith(
-                        "view.customViews",
-                        ParamValues::new().with("action", ParamValue::Choice("list".to_owned())),
-                    ));
-                    ui.close();
-                }
-                if ui.button("Tuỳ chỉnh...").clicked() {
-                    *ctx.action = Some(Action::Configure("view.customViews"));
-                    ui.close();
-                }
-            });
+                    if ui.button("Tuỳ chỉnh...").clicked() {
+                        *ctx.action = Some(Action::Configure("view.customViews"));
+                        ui.close();
+                    }
                 });
+            });
         });
     });
     draw_group(ui, t!("Sheets"), true, cat, |ui| {

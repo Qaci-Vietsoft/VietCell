@@ -174,8 +174,12 @@ fn resolve_target_range(
         .copied()
         .unwrap_or(RangeAddr::new(selection.active_cell, selection.active_cell));
     if let Some(table) = sheet.tables.iter().find(|t| {
-        t.range.contains(CellAddr::new(chosen.top_row(), chosen.left_column()).unwrap_or(selection.active_cell))
-            && t.range.contains(CellAddr::new(chosen.bottom_row(), chosen.right_column()).unwrap_or(selection.active_cell))
+        t.range.contains(
+            CellAddr::new(chosen.top_row(), chosen.left_column()).unwrap_or(selection.active_cell),
+        ) && t.range.contains(
+            CellAddr::new(chosen.bottom_row(), chosen.right_column())
+                .unwrap_or(selection.active_cell),
+        )
     }) {
         return Ok(table.range);
     }

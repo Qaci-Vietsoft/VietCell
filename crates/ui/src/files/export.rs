@@ -64,7 +64,8 @@ impl TextExport {
             let mut choosing = false;
             ui.horizontal(|ui| {
                 let label = ui.label(t!(cat, "Text encoding"));
-                let picker = egui::ComboBox::from_id_salt("export-encoding").height(320.0)
+                let picker = egui::ComboBox::from_id_salt("export-encoding")
+                    .height(320.0)
                     .selected_text(encoding_label(cat, self.encoding))
                     .show_ui(ui, |ui| {
                         for key in ["utf8", "utf16le", "utf16be", "windows1258", "tcvn3", "vni"] {

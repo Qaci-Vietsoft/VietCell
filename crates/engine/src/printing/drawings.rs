@@ -81,7 +81,11 @@ pub(super) fn extents(book: &Workbook, sheet: &Sheet) -> Vec<RangeAddr> {
     }
     for obj in crate::cmd::visual_objects::objects_for_sheet(book, sheet.name()) {
         if let Ok(anchor) = obj.anchor.parse::<CellAddr>()
-            && let Some(r) = span(anchor, (obj.width as f32).max(28.0), (obj.height as f32).max(20.0))
+            && let Some(r) = span(
+                anchor,
+                (obj.width as f32).max(28.0),
+                (obj.height as f32).max(20.0),
+            )
         {
             out.push(r);
         }
@@ -129,12 +133,19 @@ fn text(sheet: &Sheet, at: CellAddr) -> Option<String> {
 }
 
 /// Fills a convex polygon with horizontal strips.
-fn fill_polygon(out: &mut Page, points: &[[f32; 2]], rgb: [u8; 3]) -> Result<(), vietcell_pdf::Error> {
+fn fill_polygon(
+    out: &mut Page,
+    points: &[[f32; 2]],
+    rgb: [u8; 3],
+) -> Result<(), vietcell_pdf::Error> {
     if points.len() < 3 {
         return Ok(());
     }
     let top = points.iter().map(|p| p[1]).fold(f32::INFINITY, f32::min);
-    let bottom = points.iter().map(|p| p[1]).fold(f32::NEG_INFINITY, f32::max);
+    let bottom = points
+        .iter()
+        .map(|p| p[1])
+        .fold(f32::NEG_INFINITY, f32::max);
     let step = 0.75_f32;
     let mut y = top;
     while y < bottom {
@@ -166,7 +177,12 @@ fn fill_polygon(out: &mut Page, points: &[[f32; 2]], rgb: [u8; 3]) -> Result<(),
     Ok(())
 }
 
-fn outline(out: &mut Page, points: &[[f32; 2]], width: f32, rgb: [u8; 3]) -> Result<(), vietcell_pdf::Error> {
+fn outline(
+    out: &mut Page,
+    points: &[[f32; 2]],
+    width: f32,
+    rgb: [u8; 3],
+) -> Result<(), vietcell_pdf::Error> {
     for i in 0..points.len() {
         out.line(points[i], points[(i + 1) % points.len()], width, rgb)?;
     }
@@ -329,19 +345,52 @@ fn objects(
             "textBox" | "textbox" => {
                 out.fill_rect(r, layout.ink([255, 255, 255]))?;
                 outline(out, &rect_points(r), stroke, ink)?;
-                centred_text(out, r, 10.0 * layout.scale, Face::Regular, &obj.text, layout.ink([20, 20, 20]))?;
+                centred_text(
+                    out,
+                    r,
+                    10.0 * layout.scale,
+                    Face::Regular,
+                    &obj.text,
+                    layout.ink([20, 20, 20]),
+                )?;
             }
             "wordArt" | "wordart" => {
                 let size = (r.height * 0.5).clamp(9.0, 54.0);
-                let label = if obj.text.is_empty() { "WordArt" } else { obj.text.as_str() };
-                let shadow = Rect { x: r.x + 1.2, y: r.y + 1.2, ..r };
-                centred_text(out, shadow, size, Face::Bold, label, layout.ink([200, 200, 200]))?;
+                let label = if obj.text.is_empty() {
+                    "WordArt"
+                } else {
+                    obj.text.as_str()
+                };
+                let shadow = Rect {
+                    x: r.x + 1.2,
+                    y: r.y + 1.2,
+                    ..r
+                };
+                centred_text(
+                    out,
+                    shadow,
+                    size,
+                    Face::Bold,
+                    label,
+                    layout.ink([200, 200, 200]),
+                )?;
                 centred_text(out, r, size, Face::Bold, label, layout.ink([47, 84, 150]))?;
             }
             "image" => {
                 outline(out, &rect_points(r), stroke, layout.ink([160, 160, 160]))?;
-                let label = if obj.alt_text.is_empty() { "Ảnh" } else { obj.alt_text.as_str() };
-                centred_text(out, r, 8.0 * layout.scale, Face::Regular, label, layout.ink([110, 110, 110]))?;
+                let label = if obj.alt_text.is_empty() {
+                    "Ảnh"
+                } else {
+                    obj.alt_text.as_str()
+                };
+                centred_text(
+                    out,
+                    r,
+                    8.0 * layout.scale,
+                    Face::Regular,
+                    label,
+                    layout.ink([110, 110, 110]),
+                )?;
             }
             "shape" => {
                 let points = match obj.subtype.as_str() {
@@ -371,7 +420,10 @@ fn objects(
                         [r.x, r.y + r.height / 2.0],
                     ],
                     "line" | "arrow" => {
-                        let (a, b) = ([r.x, r.y + r.height / 2.0], [r.x + r.width, r.y + r.height / 2.0]);
+                        let (a, b) = (
+                            [r.x, r.y + r.height / 2.0],
+                            [r.x + r.width, r.y + r.height / 2.0],
+                        );
                         out.line(a, b, 1.5 * layout.scale, ink)?;
                         if obj.subtype == "arrow" {
                             fill_polygon(
@@ -387,7 +439,14 @@ fn objects(
                 fill_polygon(out, &points, fill)?;
                 outline(out, &points, stroke, ink)?;
                 if !obj.text.is_empty() {
-                    centred_text(out, r, 10.0 * layout.scale, Face::Regular, &obj.text, layout.ink([20, 20, 20]))?;
+                    centred_text(
+                        out,
+                        r,
+                        10.0 * layout.scale,
+                        Face::Regular,
+                        &obj.text,
+                        layout.ink([20, 20, 20]),
+                    )?;
                 }
             }
             _ => {
@@ -424,11 +483,23 @@ fn charts(
             height: 185.0 * PX_TO_PT * s,
         };
         out.fill_rect(frame, layout.ink([255, 255, 255]))?;
-        outline(out, &rect_points(frame), 0.6 * s, layout.ink([190, 190, 190]))?;
-        let title = if chart.title.is_empty() { "Biểu đồ" } else { chart.title.as_str() };
+        outline(
+            out,
+            &rect_points(frame),
+            0.6 * s,
+            layout.ink([190, 190, 190]),
+        )?;
+        let title = if chart.title.is_empty() {
+            "Biểu đồ"
+        } else {
+            chart.title.as_str()
+        };
         centred_text(
             out,
-            Rect { height: 18.0 * s, ..frame },
+            Rect {
+                height: 18.0 * s,
+                ..frame
+            },
             9.0 * s,
             Face::Bold,
             title,
@@ -479,7 +550,12 @@ fn charts(
             for (k, (_, v)) in rows.iter().enumerate() {
                 let w = (v.abs() / total) as f32 * plot.width;
                 out.fill_rect(
-                    Rect { x, y: plot.y, width: w, height: 18.0 * s },
+                    Rect {
+                        x,
+                        y: plot.y,
+                        width: w,
+                        height: 18.0 * s,
+                    },
                     layout.ink(PALETTE[k % PALETTE.len()]),
                 )?;
                 x += w;
@@ -487,24 +563,57 @@ fn charts(
             for (k, (label, v)) in rows.iter().enumerate().take(8) {
                 let y = plot.y + 26.0 * s + k as f32 * 9.0 * s;
                 out.fill_rect(
-                    Rect { x: plot.x, y: y - 5.5 * s, width: 6.0 * s, height: 6.0 * s },
+                    Rect {
+                        x: plot.x,
+                        y: y - 5.5 * s,
+                        width: 6.0 * s,
+                        height: 6.0 * s,
+                    },
                     layout.ink(PALETTE[k % PALETTE.len()]),
                 )?;
                 let share = v.abs() / total * 100.0;
                 let line = format!("{label} – {share:.0}%");
-                out.text([plot.x + 9.0 * s, y], label_size, Face::Regular, &line, layout.ink([40, 40, 40]), Some(frame))?;
+                out.text(
+                    [plot.x + 9.0 * s, y],
+                    label_size,
+                    Face::Regular,
+                    &line,
+                    layout.ink([40, 40, 40]),
+                    Some(frame),
+                )?;
             }
             continue;
         }
         let low = rows.iter().map(|r| r.1).fold(0.0_f64, f64::min);
-        let high = rows.iter().map(|r| r.1).fold(0.0_f64, f64::max).max(low + 1e-9);
+        let high = rows
+            .iter()
+            .map(|r| r.1)
+            .fold(0.0_f64, f64::max)
+            .max(low + 1e-9);
         let y_of = |v: f64| plot.y + plot.height - ((v - low) / (high - low)) as f32 * plot.height;
         // Axes and the top value.
-        out.line([plot.x, plot.y], [plot.x, plot.y + plot.height], 0.5 * s, layout.ink([120, 120, 120]))?;
-        out.line([plot.x, y_of(0.0)], [plot.x + plot.width, y_of(0.0)], 0.5 * s, layout.ink([120, 120, 120]))?;
+        out.line(
+            [plot.x, plot.y],
+            [plot.x, plot.y + plot.height],
+            0.5 * s,
+            layout.ink([120, 120, 120]),
+        )?;
+        out.line(
+            [plot.x, y_of(0.0)],
+            [plot.x + plot.width, y_of(0.0)],
+            0.5 * s,
+            layout.ink([120, 120, 120]),
+        )?;
         let top = axis_label(high);
         let m = vietcell_pdf::measure(&top, label_size, Face::Regular)?;
-        out.text([plot.x - m.width - 2.0 * s, plot.y + label_size * 0.4], label_size, Face::Regular, &top, layout.ink([90, 90, 90]), None)?;
+        out.text(
+            [plot.x - m.width - 2.0 * s, plot.y + label_size * 0.4],
+            label_size,
+            Face::Regular,
+            &top,
+            layout.ink([90, 90, 90]),
+            None,
+        )?;
         let slot = plot.width / rows.len() as f32;
         let line_like = matches!(chart.chart_type.as_str(), "line" | "area" | "scatter");
         let mut previous: Option<[f32; 2]> = None;
@@ -515,20 +624,36 @@ fn charts(
                 if let Some(q) = previous {
                     out.line(q, p, 1.2 * s, layout.ink(PALETTE[0]))?;
                 }
-                out.fill_rect(Rect { x: p[0] - 1.2 * s, y: p[1] - 1.2 * s, width: 2.4 * s, height: 2.4 * s }, layout.ink(PALETTE[0]))?;
+                out.fill_rect(
+                    Rect {
+                        x: p[0] - 1.2 * s,
+                        y: p[1] - 1.2 * s,
+                        width: 2.4 * s,
+                        height: 2.4 * s,
+                    },
+                    layout.ink(PALETTE[0]),
+                )?;
                 previous = Some(p);
             } else {
                 let (a, b) = (y_of(0.0), y_of(*v));
                 let w = slot * 0.6;
                 out.fill_rect(
-                    Rect { x: centre - w / 2.0, y: a.min(b), width: w, height: (a - b).abs().max(0.3) },
+                    Rect {
+                        x: centre - w / 2.0,
+                        y: a.min(b),
+                        width: w,
+                        height: (a - b).abs().max(0.3),
+                    },
                     layout.ink(PALETTE[0]),
                 )?;
             }
             if !label.is_empty() && rows.len() <= 24 {
                 let max_chars = ((slot / (3.4 * s)) as usize).max(1);
                 let shown: String = if label.chars().count() > max_chars {
-                    let mut cut: String = label.chars().take(max_chars.saturating_sub(1).max(1)).collect();
+                    let mut cut: String = label
+                        .chars()
+                        .take(max_chars.saturating_sub(1).max(1))
+                        .collect();
                     cut.push('…');
                     cut
                 } else {

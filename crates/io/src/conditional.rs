@@ -57,8 +57,11 @@ pub(crate) fn write(out: &mut Worksheet, rules: &[FileConditional]) -> Result<()
         let fmt = format(rule);
         macro_rules! add {
             ($cf:expr) => {{
-                let cf = $cf.set_multi_range(multi.clone()).set_stop_if_true(rule.stop);
-                out.add_conditional_format(r0, c0, r1, c1, &cf).map_err(corrupt)?;
+                let cf = $cf
+                    .set_multi_range(multi.clone())
+                    .set_stop_if_true(rule.stop);
+                out.add_conditional_format(r0, c0, r1, c1, &cf)
+                    .map_err(corrupt)?;
             }};
         }
         match &rule.test {
@@ -73,13 +76,19 @@ pub(crate) fn write(out: &mut Worksheet, rules: &[FileConditional]) -> Result<()
                                 ConditionalFormatCellRule::GreaterThanOrEqualTo(a)
                             }
                             FileCfOp::Less => ConditionalFormatCellRule::LessThan(a),
-                            FileCfOp::LessOrEqual => ConditionalFormatCellRule::LessThanOrEqualTo(a),
+                            FileCfOp::LessOrEqual => {
+                                ConditionalFormatCellRule::LessThanOrEqualTo(a)
+                            }
                             FileCfOp::Equal => ConditionalFormatCellRule::EqualTo(a),
                             FileCfOp::NotEqual => ConditionalFormatCellRule::NotEqualTo(a),
                             FileCfOp::Between => ConditionalFormatCellRule::Between(a, b),
                             FileCfOp::NotBetween => ConditionalFormatCellRule::NotBetween(a, b),
                         };
-                        add!(ConditionalFormatCell::new().set_rule(cell_rule).set_format(fmt));
+                        add!(
+                            ConditionalFormatCell::new()
+                                .set_rule(cell_rule)
+                                .set_format(fmt)
+                        );
                     }};
                 }
                 // Numbers go in as numbers; anything else as text, which the writer quotes.
@@ -95,7 +104,11 @@ pub(crate) fn write(out: &mut Worksheet, rules: &[FileConditional]) -> Result<()
                     3 => ConditionalFormatTextRule::EndsWith(needle.clone()),
                     _ => ConditionalFormatTextRule::Contains(needle.clone()),
                 };
-                add!(ConditionalFormatText::new().set_rule(text_rule).set_format(fmt));
+                add!(
+                    ConditionalFormatText::new()
+                        .set_rule(text_rule)
+                        .set_format(fmt)
+                );
             }
             FileCfTest::Blank(blank) => {
                 let cf = ConditionalFormatBlank::new().set_format(fmt);
@@ -105,7 +118,11 @@ pub(crate) fn write(out: &mut Worksheet, rules: &[FileConditional]) -> Result<()
                 let cf = ConditionalFormatError::new().set_format(fmt);
                 add!(if *error { cf } else { cf.invert() });
             }
-            FileCfTest::Top { top, count, percent } => {
+            FileCfTest::Top {
+                top,
+                count,
+                percent,
+            } => {
                 let n = u16::try_from(*count).unwrap_or(u16::MAX).max(1);
                 let top_rule = match (top, percent) {
                     (true, false) => ConditionalFormatTopRule::Top(n),
@@ -113,7 +130,11 @@ pub(crate) fn write(out: &mut Worksheet, rules: &[FileConditional]) -> Result<()
                     (true, true) => ConditionalFormatTopRule::TopPercent(n),
                     (false, true) => ConditionalFormatTopRule::BottomPercent(n),
                 };
-                add!(ConditionalFormatTop::new().set_rule(top_rule).set_format(fmt));
+                add!(
+                    ConditionalFormatTop::new()
+                        .set_rule(top_rule)
+                        .set_format(fmt)
+                );
             }
             FileCfTest::Average { above, inclusive } => {
                 let avg = match (above, inclusive) {
@@ -122,7 +143,11 @@ pub(crate) fn write(out: &mut Worksheet, rules: &[FileConditional]) -> Result<()
                     (true, true) => ConditionalFormatAverageRule::EqualOrAboveAverage,
                     (false, true) => ConditionalFormatAverageRule::EqualOrBelowAverage,
                 };
-                add!(ConditionalFormatAverage::new().set_rule(avg).set_format(fmt));
+                add!(
+                    ConditionalFormatAverage::new()
+                        .set_rule(avg)
+                        .set_format(fmt)
+                );
             }
             FileCfTest::Duplicate(duplicate) => {
                 let cf = ConditionalFormatDuplicate::new().set_format(fmt);
@@ -134,22 +159,34 @@ pub(crate) fn write(out: &mut Worksheet, rules: &[FileConditional]) -> Result<()
                 } else {
                     format!("={source}")
                 };
-                add!(ConditionalFormatFormula::new().set_rule(source.as_str()).set_format(fmt));
+                add!(
+                    ConditionalFormatFormula::new()
+                        .set_rule(source.as_str())
+                        .set_format(fmt)
+                );
             }
             FileCfTest::ColorScale(colours) => match colours.as_slice() {
-                [low, high] => add!(ConditionalFormat2ColorScale::new()
-                    .set_minimum_color(rgb(*low))
-                    .set_maximum_color(rgb(*high))),
-                [low, mid, high, ..] => add!(ConditionalFormat3ColorScale::new()
-                    .set_minimum_color(rgb(*low))
-                    .set_midpoint_color(rgb(*mid))
-                    .set_maximum_color(rgb(*high))),
+                [low, high] => add!(
+                    ConditionalFormat2ColorScale::new()
+                        .set_minimum_color(rgb(*low))
+                        .set_maximum_color(rgb(*high))
+                ),
+                [low, mid, high, ..] => add!(
+                    ConditionalFormat3ColorScale::new()
+                        .set_minimum_color(rgb(*low))
+                        .set_midpoint_color(rgb(*mid))
+                        .set_maximum_color(rgb(*high))
+                ),
                 _ => add!(ConditionalFormat3ColorScale::new()),
             },
             FileCfTest::DataBar(colour) => {
                 add!(ConditionalFormatDataBar::new().set_fill_color(rgb(*colour)));
             }
-            FileCfTest::IconSet { count, arrows, reverse } => {
+            FileCfTest::IconSet {
+                count,
+                arrows,
+                reverse,
+            } => {
                 let icons = match (count, arrows) {
                     (4, true) => ConditionalFormatIconType::FourArrows,
                     (4, false) => ConditionalFormatIconType::FourTrafficLights,
@@ -158,9 +195,11 @@ pub(crate) fn write(out: &mut Worksheet, rules: &[FileConditional]) -> Result<()
                     (_, true) => ConditionalFormatIconType::ThreeArrows,
                     _ => ConditionalFormatIconType::ThreeTrafficLights,
                 };
-                add!(ConditionalFormatIconSet::new()
-                    .set_icon_type(icons)
-                    .reverse_icons(*reverse));
+                add!(
+                    ConditionalFormatIconSet::new()
+                        .set_icon_type(icons)
+                        .reverse_icons(*reverse)
+                );
             }
         }
     }

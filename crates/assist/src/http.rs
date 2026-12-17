@@ -14,6 +14,7 @@ pub struct HttpProvider {
     endpoint: String,
     model: String,
     api_key: String,
+    timeout: std::time::Duration,
 }
 
 // Hand-written so a credential never reaches a derived `Debug` -- not even behind a `Mutex` or
@@ -25,11 +26,22 @@ impl std::fmt::Debug for HttpProvider {
             .field("endpoint", &self.endpoint)
             .field("model", &self.model)
             .field("api_key", &"<redacted>")
+            .field("timeout", &self.timeout)
             .finish()
     }
 }
 
 impl HttpProvider {
+    /// How long one whole request may take -- connecting, sending, and reading the answer --
+    /// before it fails as a request error. Without a bound, a provider that accepts the
+    /// connection and never answers would leave the assistant "thinking" forever, which the
+    /// offline-and-failed-states requirement rules out.
+    pub const DEFAULT_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(60);
+
+    /// How long connecting alone may take; an unreachable host should fail well before the
+    /// whole-request bound.
+    pub const CONNECT_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
+
     pub fn new(
         kind: ProviderKind,
         endpoint: impl Into<String>,
@@ -41,16 +53,38 @@ impl HttpProvider {
             endpoint: endpoint.into(),
             model: model.into(),
             api_key: api_key.into(),
+            timeout: Self::DEFAULT_TIMEOUT,
         }
+    }
+
+    /// The same provider with a different whole-request bound.
+    #[must_use]
+    pub fn with_timeout(mut self, timeout: std::time::Duration) -> Self {
+        self.timeout = timeout;
+        self
+    }
+
+    /// The whole-request bound this provider uses.
+    pub fn timeout(&self) -> std::time::Duration {
+        self.timeout
+    }
+
+    fn agent(&self) -> ureq::Agent {
+        ureq::AgentBuilder::new()
+            .timeout_connect(Self::CONNECT_TIMEOUT.min(self.timeout))
+            .timeout(self.timeout)
+            .build()
     }
 }
 
 impl Provider for HttpProvider {
     fn complete(&self, system: &str, user: &str) -> Result<String, Error> {
+        let agent = self.agent();
         let (request, response) = match self.kind {
             ProviderKind::OpenAiCompatible => {
                 let body = crate::openai::request_body(&self.model, system, user);
-                let response = ureq::post(&self.endpoint)
+                let response = agent
+                    .post(&self.endpoint)
                     .set("Authorization", &format!("Bearer {}", self.api_key))
                     .send_json(body)
                     .map_err(|e| Error::Request(e.to_string()))?;
@@ -66,7 +100,8 @@ impl Provider for HttpProvider {
                     user,
                     crate::anthropic::DEFAULT_MAX_TOKENS,
                 );
-                let response = ureq::post(&self.endpoint)
+                let response = agent
+                    .post(&self.endpoint)
                     .set("x-api-key", &self.api_key)
                     .set("anthropic-version", "2023-06-01")
                     .send_json(body)

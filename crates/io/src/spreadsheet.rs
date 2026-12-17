@@ -231,8 +231,22 @@ pub(crate) fn read_archive(
                 })
                 .formula = Some(formula.clone());
         }
+        // The style grid is dense over the used rectangle: a position the file never styled
+        // comes back holding the default format, not as an absent entry. Only positions the
+        // sheet actually gives a non-default format count; importing the rest would fill the
+        // whole rectangle with blank cells (two cells at A1 and Z500 became 13 000).
+        let styled: std::collections::HashSet<(u32, u32)> = {
+            let mut reader = book.worksheet_cells_reader(&meta.name).map_err(corrupt)?;
+            let mut set = std::collections::HashSet::new();
+            while let Some((row, col, id)) = reader.next_style_id().map_err(corrupt)? {
+                if id > 0 {
+                    set.insert((row, col));
+                }
+            }
+            set
+        };
         for (row, col, format) in formats.cells() {
-            if cells.contains_key(&(row, col)) {
+            if cells.contains_key(&(row, col)) || !styled.contains(&(row, col)) {
                 continue;
             }
             let style = styles.intern(import_style(format));

@@ -94,7 +94,14 @@ fn function_library_handles_lazy_if_let_lambda_errors_and_financial_functions() 
     }
     set(&mut s, "A1", "=PMT(0,01;12;1000)");
     assert!(matches!(value(&s,"A1"), Value::Number(n) if (n + 88.8487886783).abs() < 1e-8));
-    assert!(vietcell_engine::calculation::functions().len() >= 505);
+    // Parity functions only: the Vietnamese extensions are counted apart.
+    assert!(
+        vietcell_engine::calculation::functions()
+            .iter()
+            .filter(|f| !f.extension)
+            .count()
+            >= 505
+    );
     println!(
         "function catalogue {}",
         vietcell_engine::calculation::functions().len()

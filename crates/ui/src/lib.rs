@@ -8,6 +8,7 @@ pub mod formula_complete;
 pub mod glyphs;
 pub mod grid;
 pub mod gridcraft;
+pub mod paste_special;
 pub mod print;
 pub mod recovery;
 pub mod sheet_tabs;

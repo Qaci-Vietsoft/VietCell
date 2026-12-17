@@ -782,6 +782,10 @@ pub fn draw(
                                     action = Some(Action::RunSimple("edit.paste"));
                                     ui.close();
                                 }
+                                if ui.button(t!(cat, "Paste Special...")).clicked() {
+                                    action = Some(Action::RunSimple("edit.pasteSpecial"));
+                                    ui.close();
+                                }
                                 ui.separator();
                                 if ui.button("Xoá nội dung").clicked() {
                                     action = Some(Action::RunSimple("home.clear"));
@@ -1899,6 +1903,9 @@ fn draw_charts(
             FontId::proportional((12.0 * zoom).clamp(9.0, 20.0)),
             theme::TEXT,
         );
+        // Every frame: a chart over a whole column or the whole sheet must read only the cells
+        // that hold anything, or drawing it never finishes.
+        let range = view.sheet.cells.within_used(range);
         let mut vals = Vec::new();
         for r in range.top_row()..=range.bottom_row() {
             for c in range.left_column()..=range.right_column() {

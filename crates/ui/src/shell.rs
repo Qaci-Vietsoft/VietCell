@@ -55,6 +55,8 @@ pub struct Shell {
     script_text: Option<String>,
     /// Whether the Version history window is open.
     versions_open: bool,
+    /// Whether the conditional formatting Manage Rules window is open.
+    rules_open: bool,
     /// Per-category consent for the AI assistant, this session. Own `Arc` regardless of which
     /// `FormulaDraftHook` is installed (a fixture in tests, the real one in `Shell::new`), since
     /// the disclosure gate is a UI-level concern that must exist even when no hook does -- the
@@ -158,6 +160,7 @@ impl Shell {
             macro_origin: None,
             script_text: None,
             versions_open: false,
+            rules_open: false,
             assist_consent: std::sync::Arc::default(),
             assist_pending_description: None,
             assist_draft: None,
@@ -1264,6 +1267,10 @@ impl Shell {
             self.macro_play();
             return;
         }
+        if command == "home.manageRules" {
+            self.rules_open = true;
+            return;
+        }
         if command == "history.versionList" {
             self.versions_open = true;
             return;
@@ -2277,6 +2284,62 @@ impl Shell {
                 }
             }
             None => {}
+        }
+        if self.rules_open {
+            let rules: Vec<String> = self
+                .active()
+                .map(|(sheet, _)| {
+                    sheet
+                        .cf_rules
+                        .iter()
+                        .map(|(_, rule)| crate::script::rule_label(rule))
+                        .collect()
+                })
+                .unwrap_or_default();
+            let mut open = true;
+            let mut chosen: Option<(&'static str, usize)> = None;
+            egui::Window::new("Quản lý quy tắc định dạng có điều kiện")
+                .collapsible(false)
+                .resizable(false)
+                .default_width(460.0)
+                .show(ui.ctx(), |ui| {
+                    if rules.is_empty() {
+                        ui.label("Trang này chưa có quy tắc nào.");
+                    } else {
+                        ui.label("Quy tắc ở trên được ưu tiên trước.");
+                    }
+                    egui::ScrollArea::vertical().max_height(300.0).show(ui, |ui| {
+                        egui::Grid::new("cf-rules").striped(true).num_columns(4).show(ui, |ui| {
+                            let last = rules.len().saturating_sub(1);
+                            for (index, label) in rules.iter().enumerate() {
+                                ui.label(label);
+                                if ui.add_enabled(index > 0, egui::Button::new("Lên")).clicked() {
+                                    chosen = Some(("moveUp", index));
+                                }
+                                if ui.add_enabled(index < last, egui::Button::new("Xuống")).clicked() {
+                                    chosen = Some(("moveDown", index));
+                                }
+                                if ui.button("Xoá").clicked() {
+                                    chosen = Some(("delete", index));
+                                }
+                                ui.end_row();
+                            }
+                        });
+                    });
+                    ui.add_space(4.0);
+                    if ui.button(t!(&self.catalogue, "Close")).clicked() {
+                        open = false;
+                    }
+                });
+            if let Some((action, index)) = chosen {
+                self.execute(
+                    "home.manageRules",
+                    ParamValues::new()
+                        .with("action", ParamValue::Text(action.to_owned()))
+                        .with("index", ParamValue::Text(index.to_string())),
+                );
+            }
+            self.rules_open = open;
         }
         if self.versions_open {
             let document = self.session.active_id().map(|d| d.0);

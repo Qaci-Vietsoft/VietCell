@@ -358,6 +358,7 @@ pub fn draw(
                 );
             }
             let mut cf_population = std::collections::HashMap::<usize, Vec<Value>>::new();
+            let mut visual_population = std::collections::HashMap::<usize, Vec<f64>>::new();
             // Formula rules need the workbook's values; build the evaluator only when the sheet
             // has one.
             let has_formula_rule = sheet.cf_rules.iter().any(|(_, rule)| {
@@ -455,6 +456,17 @@ pub fn draw(
                         {
                             painter.rect_filled(rect, 0.0, theme::TABLE_STRIPE);
                         }
+                    }
+                    if !sheet.cf_rules.is_empty() {
+                        draw_visual_rules(
+                            &painter,
+                            sheet,
+                            address,
+                            cell.cached_value(),
+                            rect,
+                            &mut visual_population,
+                            view.theme,
+                        );
                     }
                     // A lone selected cell is shown by its border only, however the click
                     // recorded it (no area, or a one-cell area).
@@ -1958,6 +1970,179 @@ fn conditional_effect(
         }
     });
     (!resolution.applied.is_empty() && !resolution.effect.is_empty()).then_some(resolution.effect)
+}
+
+/// Colour scales, data bars and icon sets: drawn into the cell from where its number sits
+/// among the numbers of the rule's range, as Excel draws them.
+#[allow(clippy::too_many_arguments)]
+fn draw_visual_rules(
+    painter: &egui::Painter,
+    sheet: &Sheet,
+    address: CellAddr,
+    value: &Value,
+    rect: Rect,
+    population: &mut std::collections::HashMap<usize, Vec<f64>>,
+    theme_colours: &Theme,
+) {
+    use vietcell_model::cf::{RuleKind, visual::Bound};
+    let Value::Number(v) = value else {
+        return;
+    };
+    let v = *v;
+    let colour = |c: &vietcell_core::style::Color| {
+        c.resolve(theme_colours).map(theme::tab_colour)
+    };
+    for (index, rule) in sheet.cf_rules.iter() {
+        if matches!(rule.kind, RuleKind::Condition(_))
+            || !rule.ranges.iter().any(|r| r.contains(address))
+        {
+            continue;
+        }
+        let numbers = population.entry(index).or_insert_with(|| {
+            let mut values: Vec<f64> = Vec::new();
+            for range in &rule.ranges {
+                for (cell, content) in sheet.cells.iter() {
+                    if range.contains(cell)
+                        && let Value::Number(n) = content.cached_value()
+                        && n.is_finite()
+                    {
+                        values.push(*n);
+                    }
+                }
+            }
+            values.sort_by(f64::total_cmp);
+            values
+        });
+        let (Some(&low), Some(&high)) = (numbers.first(), numbers.last()) else {
+            continue;
+        };
+        let at = |bound: &Bound, fallback: f64| -> f64 {
+            match bound {
+                Bound::AutoMin => low,
+                Bound::AutoMax => high,
+                Bound::Number(n) => *n,
+                Bound::Percent(p) => low + (high - low) * p / 100.0,
+                Bound::Percentile(p) => {
+                    let rank = (p / 100.0).clamp(0.0, 1.0) * (numbers.len() - 1) as f64;
+                    let below = rank.floor() as usize;
+                    let above = rank.ceil() as usize;
+                    let frac = rank - below as f64;
+                    numbers[below] + (numbers[above] - numbers[below]) * frac
+                }
+                Bound::Formula(_) => fallback,
+            }
+        };
+        match &rule.kind {
+            RuleKind::ColorScale(scale) => {
+                let points: Vec<(f64, egui::Color32)> = scale
+                    .points
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(i, p)| {
+                        let fallback = if i == 0 { low } else { high };
+                        Some((at(&p.bound, fallback), colour(&p.color)?))
+                    })
+                    .collect();
+                let fill = match points.as_slice() {
+                    [] => None,
+                    [only] => Some(only.1),
+                    _ => {
+                        let mut fill = points[0].1;
+                        if v >= points[points.len() - 1].0 {
+                            fill = points[points.len() - 1].1;
+                        }
+                        for pair in points.windows(2) {
+                            let ((a, ca), (b, cb)) = (pair[0], pair[1]);
+                            if v >= a && v <= b {
+                                let t = if b > a { ((v - a) / (b - a)) as f32 } else { 0.0 };
+                                fill = egui::Color32::from_rgb(
+                                    (f32::from(ca.r()) + (f32::from(cb.r()) - f32::from(ca.r())) * t) as u8,
+                                    (f32::from(ca.g()) + (f32::from(cb.g()) - f32::from(ca.g())) * t) as u8,
+                                    (f32::from(ca.b()) + (f32::from(cb.b()) - f32::from(ca.b())) * t) as u8,
+                                );
+                                break;
+                            }
+                        }
+                        Some(fill)
+                    }
+                };
+                if let Some(fill) = fill {
+                    painter.rect_filled(rect, 0.0, fill);
+                }
+            }
+            RuleKind::DataBar(bar) => {
+                let min = at(&bar.min, low).min(0.0_f64.max(low));
+                let max = at(&bar.max, high);
+                let share = if max > min {
+                    ((v - min) / (max - min)).clamp(0.0, 1.0) as f32
+                } else {
+                    1.0
+                };
+                let inner = rect.shrink2(vec2(2.0, 3.0));
+                let width = inner.width() * share;
+                let bar_rect = if bar.direction_ltr {
+                    Rect::from_min_size(inner.min, vec2(width, inner.height()))
+                } else {
+                    Rect::from_min_max(pos2(inner.right() - width, inner.top()), inner.max)
+                };
+                let fill = colour(if v < 0.0 { &bar.negative_color } else { &bar.fill_color })
+                    .unwrap_or(theme::APP_TINT);
+                painter.rect_filled(bar_rect, 1.0, fill.gamma_multiply(0.75));
+            }
+            RuleKind::IconSet(set) => {
+                let count = usize::from(set.kind.count());
+                // Thresholds split the range, one fewer than there are icons (a file may also
+                // carry Excel's leading 0% entry); without them, equal shares.
+                let skip = usize::from(set.thresholds.len() >= count);
+                let mut level = 0;
+                for (i, threshold) in set.thresholds.iter().skip(skip).enumerate() {
+                    let limit = at(
+                        &threshold.bound,
+                        low + (high - low) * (i + 1) as f64 / count as f64,
+                    );
+                    let passes = if threshold.inclusive { v >= limit } else { v > limit };
+                    if passes {
+                        level = i + 1;
+                    }
+                }
+                if set.thresholds.is_empty() && high > low {
+                    level = (((v - low) / (high - low)) * count as f64).floor() as usize;
+                }
+                let level = level.min(count - 1);
+                let level = if set.reverse { count - 1 - level } else { level };
+                let good = level as f32 / (count - 1).max(1) as f32;
+                let tint = if good >= 0.66 {
+                    egui::Color32::from_rgb(0x63, 0xBE, 0x7B)
+                } else if good >= 0.33 {
+                    egui::Color32::from_rgb(0xFF, 0xC0, 0x00)
+                } else {
+                    egui::Color32::from_rgb(0xF8, 0x69, 0x6B)
+                };
+                let size = (rect.height() * 0.55).min(14.0);
+                let centre = pos2(rect.left() + 3.0 + size / 2.0, rect.center().y);
+                let arrows = matches!(
+                    set.kind,
+                    vietcell_model::cf::visual::IconSetKind::ThreeArrows
+                        | vietcell_model::cf::visual::IconSetKind::FourArrows
+                        | vietcell_model::cf::visual::IconSetKind::FiveArrows
+                );
+                if arrows {
+                    let half = size / 2.0;
+                    let points = if good >= 0.66 {
+                        vec![centre + vec2(0.0, -half), centre + vec2(half, half), centre + vec2(-half, half)]
+                    } else if good >= 0.33 {
+                        vec![centre + vec2(half, 0.0), centre + vec2(-half, -half), centre + vec2(-half, half)]
+                    } else {
+                        vec![centre + vec2(0.0, half), centre + vec2(-half, -half), centre + vec2(half, -half)]
+                    };
+                    painter.add(egui::Shape::convex_polygon(points, tint, Stroke::NONE));
+                } else {
+                    painter.circle_filled(centre, size / 2.0, tint);
+                }
+            }
+            RuleKind::Condition(_) => {}
+        }
+    }
 }
 
 /// A cell's style with a conditional effect laid over it.

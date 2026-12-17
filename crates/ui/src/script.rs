@@ -161,3 +161,53 @@ pub fn moved(params: &ParamValues, rows: i64, columns: i64) -> ParamValues {
     }
     out
 }
+
+/// A conditional formatting rule in words, for the Manage Rules list: what it tests and where.
+pub fn rule_label(rule: &vietcell_model::cf::Rule) -> String {
+    use vietcell_model::cf::{
+        RuleKind,
+        kinds::{Compare, Kind},
+    };
+    let value = |v: &vietcell_core::value::Value| vietcell_model::display::plain(v);
+    let what = match &rule.kind {
+        RuleKind::Condition(kind) => match kind {
+            Kind::Comparison { op, first, second } => {
+                let op_text = match op {
+                    Compare::Greater => "lớn hơn",
+                    Compare::GreaterOrEqual => "lớn hơn hoặc bằng",
+                    Compare::Less => "nhỏ hơn",
+                    Compare::LessOrEqual => "nhỏ hơn hoặc bằng",
+                    Compare::Equal => "bằng",
+                    Compare::NotEqual => "khác",
+                    Compare::Between => "trong khoảng",
+                    Compare::NotBetween => "ngoài khoảng",
+                };
+                match second {
+                    Some(s) => format!("Giá trị {op_text} {} và {}", value(first), value(s)),
+                    None => format!("Giá trị {op_text} {}", value(first)),
+                }
+            }
+            Kind::Text { needle, .. } => format!("Văn bản có “{needle}”"),
+            Kind::Blank { blank: true } => "Ô trống".to_owned(),
+            Kind::Blank { blank: false } => "Ô không trống".to_owned(),
+            Kind::Error { error: true } => "Ô lỗi".to_owned(),
+            Kind::Error { error: false } => "Ô không lỗi".to_owned(),
+            Kind::DatePeriod(_) => "Ngày trong khoảng thời gian".to_owned(),
+            Kind::Rank { from_top, count, percent } => format!(
+                "{} {count}{}",
+                if *from_top { "Lớn nhất" } else { "Nhỏ nhất" },
+                if *percent { "%" } else { "" }
+            ),
+            Kind::Average { above: true, .. } => "Trên trung bình".to_owned(),
+            Kind::Average { above: false, .. } => "Dưới trung bình".to_owned(),
+            Kind::Duplicate { duplicate: true } => "Giá trị trùng lặp".to_owned(),
+            Kind::Duplicate { duplicate: false } => "Giá trị duy nhất".to_owned(),
+            Kind::Formula { source } => format!("Công thức: ={source}"),
+        },
+        RuleKind::DataBar(_) => "Thanh dữ liệu".to_owned(),
+        RuleKind::ColorScale(_) => "Thang màu".to_owned(),
+        RuleKind::IconSet(_) => "Bộ biểu tượng".to_owned(),
+    };
+    let ranges: Vec<String> = rule.ranges.iter().map(|r| r.to_a1()).collect();
+    format!("{what} — {}", ranges.join(", "))
+}

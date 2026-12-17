@@ -127,6 +127,22 @@ pub enum Action {
     },
     /// A chart's menu deleted it.
     DeleteChart(String),
+    /// A drawing object (shape, picture, text box, chip…) was dragged to a new top-left cell.
+    MoveObject {
+        id: String,
+        anchor: CellAddr,
+    },
+    /// A drawing object's corner handle resized it (the anchor moves for top/left corners).
+    ResizeObject {
+        id: String,
+        anchor: CellAddr,
+        width: f64,
+        height: f64,
+    },
+    /// A drawing object's menu asked to edit its text.
+    EditObjectText(String),
+    /// A drawing object's menu deleted it.
+    DeleteObject(String),
     InsertColumnAt(u32),
     DeleteColumnAt(u32),
     Edit(CellAddr),
@@ -1873,7 +1889,9 @@ pub fn draw(
             }
             draw_trace_arrows(ui, &view, &cell_rect, clip, zoom);
             draw_page_breaks(ui, &view, &cell_rect, clip, zoom);
-            draw_visual_objects(ui, &view, &cell_rect, clip, zoom);
+            if let Some(object_action) = draw_visual_objects(ui, &view, &cell_rect, clip, zoom) {
+                action = Some(object_action);
+            }
             if reveal {
                 ui.scroll_to_rect(
                     cell_rect(active.row(), active.column())
@@ -3135,295 +3153,723 @@ fn draw_charts(
     action
 }
 
+/// The egui id under which the selected drawing object (shape, picture, text box, chip…)
+/// is kept, so the shell can route Delete and Escape to it instead of the cells.
+const SELECTED_OBJECT: &str = "grid-selected-object";
+
+/// The drawing object selected on the grid, if any.
+pub fn selected_object(ctx: &egui::Context) -> Option<String> {
+    ctx.data(|d| d.get_temp::<String>(Id::unique(SELECTED_OBJECT)))
+}
+
+/// Drop the drawing-object selection (after deleting it, or on Escape).
+pub fn clear_selected_object(ctx: &egui::Context) {
+    ctx.data_mut(|d| d.remove::<String>(Id::unique(SELECTED_OBJECT)));
+}
+
+/// Where a drawing object sits on screen: its anchor cell's top-left plus its stored size.
+/// A smart chip is as wide as its label, like a chip in a document.
+fn object_rect(
+    ui: &egui::Ui,
+    obj: &vietcell_engine::cmd::visual_objects::VisualObject,
+    cell_rect: &dyn Fn(u32, u32) -> Rect,
+    zoom: f32,
+) -> Option<Rect> {
+    let anchor = obj.anchor.parse::<CellAddr>().ok()?;
+    let cell = cell_rect(anchor.row(), anchor.column());
+    if obj.kind == "smartChip" {
+        let label = chip_label(obj);
+        let galley = ui.painter().layout_no_wrap(
+            label.to_owned(),
+            FontId::proportional((12.0 * zoom).clamp(9.0, 18.0)),
+            theme::TEXT,
+        );
+        let height = (cell.height() - 2.0).clamp(14.0 * zoom, 24.0 * zoom);
+        let width = galley.size().x + 34.0 * zoom;
+        return Some(Rect::from_min_size(
+            pos2(cell.min.x + 2.0, cell.center().y - height / 2.0),
+            vec2(width, height),
+        ));
+    }
+    let w = (obj.width as f32 * zoom).max(12.0 * zoom);
+    let h = (obj.height as f32 * zoom).max(12.0 * zoom);
+    Some(Rect::from_min_size(cell.min, vec2(w, h)))
+}
+
+fn chip_label(obj: &vietcell_engine::cmd::visual_objects::VisualObject) -> &str {
+    if obj.text.trim().is_empty() {
+        match obj.subtype.as_str() {
+            "person" => "Người",
+            "file" => "Tệp",
+            "date" => "Ngày",
+            "place" => "Địa điểm",
+            "stock" => "Cổ phiếu",
+            "currency" => "Tiền tệ",
+            other => other,
+        }
+    } else {
+        obj.text.as_str()
+    }
+}
+
+/// The cell whose top-left corner is nearest above-left of `point`, walking from `start`.
+fn cell_at(cell_rect: &dyn Fn(u32, u32) -> Rect, start: CellAddr, point: egui::Pos2) -> CellAddr {
+    let (mut row, mut col) = (start.row(), start.column());
+    while row < vietcell_core::addr::MAX_ROW && cell_rect(row + 1, col).min.y <= point.y {
+        row += 1;
+    }
+    while row > 1 && cell_rect(row, col).min.y > point.y {
+        row -= 1;
+    }
+    while col < vietcell_core::addr::MAX_COLUMN && cell_rect(row, col + 1).min.x <= point.x {
+        col += 1;
+    }
+    while col > 1 && cell_rect(row, col).min.x > point.x {
+        col -= 1;
+    }
+    CellAddr::new(row, col).unwrap_or(start)
+}
+
+/// Drawing objects over the grid. Like charts they are objects, not cells: a click selects
+/// one, dragging it moves it to the cell under its new top-left corner, the square handles
+/// on a selected object resize it (pictures keep their proportions), and right-click offers
+/// editing its text and deleting it. Every change goes through `object.update` /
+/// `object.delete`, so it is undoable like any other edit.
 fn draw_visual_objects(
     ui: &egui::Ui,
     view: &View<'_>,
     cell_rect: &dyn Fn(u32, u32) -> Rect,
     clip: Rect,
     zoom: f32,
-) {
+) -> Option<Action> {
+    let mut action = None;
+    let selected_key = Id::unique(SELECTED_OBJECT);
+    let selected: Option<String> = ui.ctx().data(|d| d.get_temp(selected_key));
+    let placed: Vec<_> = view
+        .objects
+        .iter()
+        .filter_map(|obj| object_rect(ui, obj, cell_rect, zoom).map(|rect| (obj, rect)))
+        .collect();
+    // A press anywhere else on the grid drops the selection (handles stick out a little).
+    if ui.input(|i| i.pointer.primary_pressed())
+        && let Some(pos) = ui.input(|i| i.pointer.interact_pos())
+        && clip.contains(pos)
+        && !placed.iter().any(|(_, r)| r.expand(8.0).contains(pos))
+    {
+        ui.ctx().data_mut(|d| d.remove::<String>(selected_key));
+    }
     let painter = ui.painter().with_clip_rect(clip);
-    for obj in &view.objects {
+    for (obj, rect) in placed {
+        let rect: Rect = rect;
+        if !rect.expand(8.0).intersects(clip) {
+            continue;
+        }
         let Ok(anchor) = obj.anchor.parse::<CellAddr>() else {
             continue;
         };
-        let tl = cell_rect(anchor.row(), anchor.column()).min;
-        let w = (obj.width as f32 * zoom).max(28.0 * zoom);
-        let h = (obj.height as f32 * zoom).max(20.0 * zoom);
-        let rect = Rect::from_min_size(tl, vec2(w, h));
-        if !rect.intersects(clip) {
-            continue;
+        let is_line = matches!(obj.subtype.as_str(), "line" | "arrow");
+        let hit = if is_line {
+            rect.expand2(vec2(0.0, 6.0))
+        } else {
+            rect
+        };
+        let body = ui.interact(
+            hit.intersect(clip),
+            Id::unique(("grid-object", obj.id.as_str())),
+            Sense::click_and_drag(),
+        );
+        let is_selected = selected.as_deref() == Some(obj.id.as_str());
+        if body.clicked() || body.drag_started() || body.secondary_clicked() {
+            ui.ctx()
+                .data_mut(|d| d.insert_temp(selected_key, obj.id.clone()));
         }
-        match obj.kind.as_str() {
-            "textBox" | "textbox" => {
-                painter.rect_filled(rect, 4.0, theme::CARD);
-                painter.rect_stroke(
-                    rect,
-                    4.0,
-                    Stroke::new(1.2, theme::APP_TINT),
-                    StrokeKind::Inside,
-                );
-                let label = if obj.text.is_empty() {
-                    "Hộp văn bản"
+        let chip_target = (obj.kind == "smartChip")
+            .then(|| chip_link(&obj.subtype, &obj.extra))
+            .flatten();
+        let hover = match obj.kind.as_str() {
+            "smartChip" => match &chip_target {
+                Some(_) => format!("{}: {} (bấm để mở {})", chip_kind_name(&obj.subtype), chip_label(obj), obj.extra),
+                None => format!("{}: {}", chip_kind_name(&obj.subtype), chip_label(obj)),
+            },
+            _ => "Kéo để di chuyển; chọn rồi kéo ô vuông ở góc để đổi kích thước; chuột phải để sửa hoặc xoá".to_owned(),
+        };
+        let body = body.on_hover_text(hover);
+        // A plain click on a chip that points somewhere opens it, like a link.
+        if body.clicked()
+            && is_selected
+            && let Some(url) = &chip_target
+        {
+            ui.ctx().open_url(egui::OpenUrl::new_tab(url));
+        }
+        // Moving: the press origin is gone on release, so the offset of the last frame is kept.
+        let offset_key = Id::unique(("grid-object-offset", obj.id.as_str()));
+        let offset = if body.dragged() {
+            let offset = ui.input(
+                |i| match (i.pointer.press_origin(), i.pointer.interact_pos()) {
+                    (Some(a), Some(b)) => b - a,
+                    _ => vec2(0.0, 0.0),
+                },
+            );
+            ui.ctx().data_mut(|d| d.insert_temp(offset_key, offset));
+            offset
+        } else if body.drag_stopped() {
+            ui.ctx()
+                .data_mut(|d| d.remove_temp::<egui::Vec2>(offset_key))
+                .unwrap_or(vec2(0.0, 0.0))
+        } else {
+            vec2(0.0, 0.0)
+        };
+        if body.dragged() {
+            ui.ctx().set_cursor_icon(egui::CursorIcon::Grabbing);
+        } else if body.hovered() {
+            ui.ctx()
+                .set_cursor_icon(if chip_target.is_some() && is_selected {
+                    egui::CursorIcon::PointingHand
                 } else {
-                    obj.text.as_str()
-                };
-                painter.text(
-                    rect.center(),
-                    Align2::CENTER_CENTER,
-                    label,
-                    FontId::proportional((12.0 * zoom).clamp(9.0, 20.0)),
-                    theme::TEXT,
-                );
+                    egui::CursorIcon::Move
+                });
+        }
+        if body.drag_stopped() && offset.length() > 4.0 {
+            let to = cell_at(cell_rect, anchor, rect.min + offset);
+            if to != anchor {
+                action = Some(Action::MoveObject {
+                    id: obj.id.clone(),
+                    anchor: to,
+                });
             }
-            "wordArt" | "wordart" => {
-                let label = if obj.text.is_empty() {
-                    "WordArt"
-                } else {
-                    obj.text.as_str()
-                };
-                // WordArt is display text: it fills the height of its box.
-                let font = FontId::new(
-                    (rect.height() * 0.5).clamp(12.0, 72.0),
-                    egui::FontFamily::Name("Semibold".into()),
+        }
+        // Resizing from the four corners of a selected object (not chips: they fit their text).
+        let mut shown = rect.translate(offset);
+        if (is_selected || body.drag_started()) && obj.kind != "smartChip" {
+            let corners = [
+                (rect.left_top(), -1.0, -1.0, egui::CursorIcon::ResizeNwSe),
+                (rect.right_top(), 1.0, -1.0, egui::CursorIcon::ResizeNeSw),
+                (rect.left_bottom(), -1.0, 1.0, egui::CursorIcon::ResizeNeSw),
+                (rect.right_bottom(), 1.0, 1.0, egui::CursorIcon::ResizeNwSe),
+            ];
+            for (index, (corner, sx, sy, cursor)) in corners.into_iter().enumerate() {
+                let handle = ui.interact(
+                    Rect::from_center_size(corner, vec2(12.0, 12.0)),
+                    Id::unique(("grid-object-handle", obj.id.as_str(), index)),
+                    Sense::drag(),
                 );
-                painter.text(
-                    rect.center() + vec2(1.5, 1.5),
-                    Align2::CENTER_CENTER,
-                    label,
-                    font.clone(),
-                    theme::BORDER,
-                );
-                painter.text(
-                    rect.center(),
-                    Align2::CENTER_CENTER,
-                    label,
-                    font,
-                    theme::PRIMARY,
-                );
-            }
-            "smartChip" => {
-                let chip_rect = Rect::from_min_size(
-                    tl + vec2(2.0, 2.0),
-                    vec2(w.min(168.0 * zoom), 22.0 * zoom),
-                );
-                let (bg, fg, ic) = match obj.subtype.as_str() {
-                    "person" => (
-                        theme::CHIP_INDIGO,
-                        theme::PRIMARY,
-                        crate::gridcraft::icons::Icon::Home,
-                    ),
-                    "file" => (
-                        theme::CHIP_GREEN,
-                        theme::APP_TINT,
-                        crate::gridcraft::icons::Icon::Sheet,
-                    ),
-                    "date" => (
-                        theme::CHIP_ORANGE,
-                        theme::WARNING,
-                        crate::gridcraft::icons::Icon::Table,
-                    ),
-                    "stock" | "currency" => (
-                        theme::CHIP_TEAL,
-                        theme::SUCCESS,
-                        crate::gridcraft::icons::Icon::ChartBar,
-                    ),
-                    _ => (
-                        theme::SELECTION_FILL,
-                        theme::APP_TINT,
-                        crate::gridcraft::icons::Icon::QuickAnalysis,
-                    ),
-                };
-                painter.rect_filled(chip_rect, 10.0, bg);
-                painter.rect_stroke(chip_rect, 10.0, Stroke::new(1.0, fg), StrokeKind::Inside);
-                crate::gridcraft::icons::paint(
-                    &painter,
-                    Rect::from_center_size(
-                        pos2(chip_rect.left() + 12.0 * zoom, chip_rect.center().y),
-                        vec2(12.0 * zoom, 12.0 * zoom),
-                    ),
-                    ic,
-                    fg,
-                );
-                let label = if obj.text.is_empty() {
-                    obj.subtype.as_str()
-                } else {
-                    obj.text.as_str()
-                };
-                painter.text(
-                    pos2(chip_rect.left() + 22.0 * zoom, chip_rect.center().y),
-                    Align2::LEFT_CENTER,
-                    label,
-                    FontId::proportional((11.5 * zoom).clamp(8.5, 16.0)),
-                    fg,
-                );
-            }
-            "icon" => {
-                let icon = crate::gridcraft::icons::LIBRARY
-                    .iter()
-                    .find(|(name, _)| name.eq_ignore_ascii_case(&obj.subtype))
-                    .map_or(crate::gridcraft::icons::Icon::Theme, |(_, ic)| *ic);
-                crate::gridcraft::icons::paint(
-                    &painter,
-                    rect.shrink(4.0 * zoom),
-                    icon,
-                    theme::APP_TINT,
-                );
-            }
-            "image" => {
-                let loaded_tex = if !obj.text.is_empty() {
-                    let cache_id = egui::Id::unique(("vc_img", &obj.id, obj.revision));
-                    let cached = ui
-                        .ctx()
-                        .data_mut(|d| d.get_temp::<Option<egui::TextureHandle>>(cache_id));
-                    match cached {
-                        Some(tex) => tex,
-                        None => {
-                            let tex = image::open(&obj.text).ok().map(|img| {
-                                let rgba = img.to_rgba8();
-                                let size = [rgba.width() as usize, rgba.height() as usize];
-                                let color_img =
-                                    egui::ColorImage::from_rgba_unmultiplied(size, rgba.as_raw());
-                                ui.ctx().load_texture(
-                                    format!("vc_img_{}_{}", obj.id, obj.revision),
-                                    color_img,
-                                    egui::TextureOptions::LINEAR,
-                                )
-                            });
-                            ui.ctx().data_mut(|d| d.insert_temp(cache_id, tex.clone()));
-                            tex
-                        }
-                    }
+                if handle.hovered() || handle.dragged() {
+                    ui.ctx().set_cursor_icon(cursor);
+                }
+                let delta_key = Id::unique(("grid-object-resize", obj.id.as_str(), index));
+                let delta = if handle.dragged() {
+                    let delta =
+                        ui.input(
+                            |i| match (i.pointer.press_origin(), i.pointer.interact_pos()) {
+                                (Some(a), Some(b)) => b - a,
+                                _ => vec2(0.0, 0.0),
+                            },
+                        );
+                    ui.ctx().data_mut(|d| d.insert_temp(delta_key, delta));
+                    Some(delta)
+                } else if handle.drag_stopped() {
+                    ui.ctx()
+                        .data_mut(|d| d.remove_temp::<egui::Vec2>(delta_key))
                 } else {
                     None
                 };
-                if let Some(tex) = loaded_tex {
-                    painter.image(
-                        tex.id(),
-                        rect,
-                        Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)),
-                        theme::IMAGE_TINT,
-                    );
-                    painter.rect_stroke(
-                        rect,
-                        2.0,
-                        Stroke::new(1.0, theme::BORDER),
-                        StrokeKind::Inside,
-                    );
-                } else {
-                    painter.rect_filled(rect, 4.0, theme::BACKGROUND);
-                    painter.rect_stroke(
-                        rect,
-                        4.0,
-                        Stroke::new(1.0, theme::BORDER),
-                        StrokeKind::Inside,
-                    );
-                    crate::gridcraft::icons::paint(
-                        &painter,
-                        Rect::from_center_size(
-                            rect.center() - vec2(0.0, 8.0 * zoom),
-                            vec2(26.0 * zoom, 26.0 * zoom),
-                        ),
-                        crate::gridcraft::icons::Icon::Picture,
-                        theme::APP_TINT,
-                    );
-                    let label = if obj.alt_text.is_empty() {
-                        "Ảnh"
+                let Some(delta) = delta else {
+                    continue;
+                };
+                let resized = resize_rect(rect, delta, sx, sy, obj.kind == "image", 12.0 * zoom);
+                shown = resized;
+                if handle.drag_stopped() && delta.length() > 2.0 {
+                    let to = if resized.min == rect.min {
+                        anchor
                     } else {
-                        obj.alt_text.as_str()
+                        cell_at(cell_rect, anchor, resized.min)
                     };
-                    painter.text(
-                        pos2(rect.center().x, rect.bottom() - 12.0 * zoom),
-                        Align2::CENTER_CENTER,
-                        label,
-                        FontId::proportional((10.5 * zoom).clamp(8.0, 15.0)),
-                        theme::MUTED_TEXT,
-                    );
+                    action = Some(Action::ResizeObject {
+                        id: obj.id.clone(),
+                        anchor: to,
+                        width: f64::from((resized.width() / zoom).round()),
+                        height: f64::from((resized.height() / zoom).round()),
+                    });
                 }
             }
-            _ => {
-                let fill = theme::SHAPE_FILL;
-                let stroke = Stroke::new(1.5, theme::APP_TINT);
-                match obj.subtype.as_str() {
-                    "pentagon" | "hexagon" => {
-                        let n = if obj.subtype == "pentagon" { 5 } else { 6 };
-                        let pts: Vec<_> = (0..n)
-                            .map(|i| {
-                                let t = -std::f32::consts::FRAC_PI_2
-                                    + i as f32 / n as f32 * std::f32::consts::TAU;
-                                rect.center()
-                                    + vec2(
-                                        rect.width() / 2.0 * t.cos(),
-                                        rect.height() / 2.0 * t.sin(),
-                                    )
-                            })
-                            .collect();
-                        painter.add(egui::Shape::convex_polygon(pts, fill, stroke));
-                    }
-                    "ellipse" | "oval" | "circle" => {
-                        painter.add(egui::Shape::ellipse_filled(
-                            rect.center(),
-                            rect.size() * 0.5,
-                            fill,
-                        ));
-                        painter.add(egui::Shape::ellipse_stroke(
-                            rect.center(),
-                            rect.size() * 0.5,
-                            stroke,
-                        ));
-                    }
-                    "triangle" => {
-                        let pts = vec![
-                            pos2(rect.center().x, rect.top()),
-                            rect.right_bottom(),
-                            rect.left_bottom(),
-                        ];
-                        painter.add(egui::Shape::convex_polygon(pts, fill, stroke));
-                    }
-                    "diamond" => {
-                        let pts = vec![
-                            pos2(rect.center().x, rect.top()),
-                            pos2(rect.right(), rect.center().y),
-                            pos2(rect.center().x, rect.bottom()),
-                            pos2(rect.left(), rect.center().y),
-                        ];
-                        painter.add(egui::Shape::convex_polygon(pts, fill, stroke));
-                    }
-                    "line" | "arrow" => {
-                        let a = pos2(rect.left(), rect.center().y);
-                        let b = pos2(rect.right(), rect.center().y);
-                        painter.line_segment([a, b], Stroke::new(2.0, theme::APP_TINT));
-                        if obj.subtype == "arrow" {
-                            painter.add(egui::Shape::convex_polygon(
-                                vec![b, pos2(b.x - 8.0, b.y - 5.0), pos2(b.x - 8.0, b.y + 5.0)],
-                                theme::APP_TINT,
-                                Stroke::NONE,
-                            ));
-                        }
-                    }
-                    "roundedRectangle" => {
-                        painter.rect_filled(rect, 10.0, fill);
-                        painter.rect_stroke(rect, 10.0, stroke, StrokeKind::Inside);
-                    }
-                    _ => {
-                        painter.rect_filled(rect, 2.0, fill);
-                        painter.rect_stroke(rect, 2.0, stroke, StrokeKind::Inside);
-                    }
-                }
-                if !obj.text.is_empty() && !matches!(obj.subtype.as_str(), "line" | "arrow") {
-                    painter.text(
-                        rect.center(),
-                        Align2::CENTER_CENTER,
-                        &obj.text,
-                        FontId::proportional((12.0 * zoom).clamp(9.0, 20.0)),
-                        theme::TEXT,
+        }
+        egui::Popup::context_menu(&body).show(|ui| {
+            if !matches!(obj.kind.as_str(), "image" | "icon") && ui.button("Sửa chữ…").clicked()
+            {
+                action = Some(Action::EditObjectText(obj.id.clone()));
+                ui.close();
+            }
+            if obj.kind == "smartChip"
+                && let Some(url) = &chip_target
+                && ui.button("Mở liên kết").clicked()
+            {
+                ui.ctx().open_url(egui::OpenUrl::new_tab(url));
+                ui.close();
+            }
+            if obj.kind != "smartChip" && ui.button("Kích thước ban đầu").clicked() {
+                let (width, height) = default_object_size(obj);
+                action = Some(Action::ResizeObject {
+                    id: obj.id.clone(),
+                    anchor,
+                    width,
+                    height,
+                });
+                ui.close();
+            }
+            ui.separator();
+            if ui.button("Xoá đối tượng  (Delete)").clicked() {
+                action = Some(Action::DeleteObject(obj.id.clone()));
+                ui.close();
+            }
+        });
+        let moving = shown != rect;
+        paint_object(ui, &painter, obj, shown, zoom);
+        if moving {
+            // The original position stays faint while moving, so the move reads as one.
+            painter.rect_stroke(
+                rect,
+                2.0,
+                Stroke::new(1.0, theme::BORDER),
+                StrokeKind::Inside,
+            );
+        }
+        let is_selected = ui
+            .ctx()
+            .data(|d| d.get_temp::<String>(selected_key))
+            .as_deref()
+            == Some(obj.id.as_str());
+        if is_selected || body.dragged() {
+            painter.rect_stroke(
+                shown.expand(1.0),
+                2.0,
+                Stroke::new(1.5, theme::PRIMARY),
+                StrokeKind::Outside,
+            );
+            if obj.kind != "smartChip" {
+                for corner in [
+                    shown.left_top(),
+                    shown.right_top(),
+                    shown.left_bottom(),
+                    shown.right_bottom(),
+                ] {
+                    let handle = Rect::from_center_size(corner, vec2(9.0, 9.0));
+                    painter.rect_filled(handle, 1.5, theme::CARD);
+                    painter.rect_stroke(
+                        handle,
+                        1.5,
+                        Stroke::new(1.5, theme::PRIMARY),
+                        StrokeKind::Inside,
                     );
                 }
             }
         }
     }
+    action
 }
 
+/// `rect` resized by dragging the corner on side (`sx`, `sy`) by `delta`. The opposite corner
+/// stays put; a picture keeps its proportions.
+fn resize_rect(
+    rect: Rect,
+    delta: egui::Vec2,
+    sx: f32,
+    sy: f32,
+    keep_ratio: bool,
+    min: f32,
+) -> Rect {
+    let mut width = (rect.width() + sx * delta.x).max(min);
+    let mut height = (rect.height() + sy * delta.y).max(min);
+    if keep_ratio && rect.width() > 0.0 && rect.height() > 0.0 {
+        let scale = (width / rect.width()).max(height / rect.height());
+        width = (rect.width() * scale).max(min);
+        height = (rect.height() * scale).max(min);
+    }
+    let x = if sx < 0.0 {
+        rect.max.x - width
+    } else {
+        rect.min.x
+    };
+    let y = if sy < 0.0 {
+        rect.max.y - height
+    } else {
+        rect.min.y
+    };
+    Rect::from_min_size(pos2(x, y), vec2(width, height))
+}
+
+/// The size an object is inserted at, for "Kích thước ban đầu".
+fn default_object_size(obj: &vietcell_engine::cmd::visual_objects::VisualObject) -> (f64, f64) {
+    match obj.kind.as_str() {
+        "image" => (200.0, 150.0),
+        "textBox" | "textbox" => (180.0, 80.0),
+        "wordArt" | "wordart" => (240.0, 80.0),
+        "icon" => (48.0, 48.0),
+        _ => (100.0, 50.0),
+    }
+}
+
+fn chip_kind_name(kind: &str) -> &'static str {
+    match kind {
+        "person" => "Người",
+        "file" => "Tệp",
+        "date" => "Ngày",
+        "place" => "Địa điểm",
+        "stock" => "Cổ phiếu",
+        "currency" => "Tiền tệ",
+        _ => "Chip",
+    }
+}
+
+/// Where clicking a chip goes: a web address as is, an e-mail address as `mailto:`, a place
+/// as a map search. Anything else (a plain name, a date) is not a link.
+fn chip_link(kind: &str, target: &str) -> Option<String> {
+    let target = target.trim();
+    if target.is_empty() {
+        return None;
+    }
+    if target.starts_with("http://")
+        || target.starts_with("https://")
+        || target.starts_with("mailto:")
+    {
+        return Some(target.to_owned());
+    }
+    if target.contains('@') && !target.contains(' ') {
+        return Some(format!("mailto:{target}"));
+    }
+    if kind == "place" {
+        let query: String = target
+            .chars()
+            .map(|c| if c == ' ' { '+' } else { c })
+            .collect();
+        return Some(format!("https://www.google.com/maps/search/{query}"));
+    }
+    None
+}
+
+/// Paint one drawing object into `rect`.
+fn paint_object(
+    ui: &egui::Ui,
+    painter: &egui::Painter,
+    obj: &vietcell_engine::cmd::visual_objects::VisualObject,
+    rect: Rect,
+    zoom: f32,
+) {
+    match obj.kind.as_str() {
+        "textBox" | "textbox" => {
+            painter.rect_filled(rect, 4.0, theme::CARD);
+            painter.rect_stroke(
+                rect,
+                4.0,
+                Stroke::new(1.2, theme::APP_TINT),
+                StrokeKind::Inside,
+            );
+            let label = if obj.text.is_empty() {
+                "Hộp văn bản"
+            } else {
+                obj.text.as_str()
+            };
+            painter.text(
+                rect.center(),
+                Align2::CENTER_CENTER,
+                label,
+                FontId::proportional((12.0 * zoom).clamp(9.0, 20.0)),
+                theme::TEXT,
+            );
+        }
+        "wordArt" | "wordart" => {
+            let label = if obj.text.is_empty() {
+                "WordArt"
+            } else {
+                obj.text.as_str()
+            };
+            // WordArt is display text: it fills the height of its box.
+            let font = FontId::new(
+                (rect.height() * 0.5).clamp(12.0, 72.0),
+                egui::FontFamily::Name("Semibold".into()),
+            );
+            painter.text(
+                rect.center() + vec2(1.5, 1.5),
+                Align2::CENTER_CENTER,
+                label,
+                font.clone(),
+                theme::BORDER,
+            );
+            painter.text(
+                rect.center(),
+                Align2::CENTER_CENTER,
+                label,
+                font,
+                theme::PRIMARY,
+            );
+        }
+        "smartChip" => {
+            let (bg, fg) = match obj.subtype.as_str() {
+                "person" => (theme::CHIP_INDIGO, theme::PRIMARY),
+                "file" => (theme::CHIP_GREEN, theme::APP_TINT),
+                "date" => (theme::CHIP_ORANGE, theme::WARNING),
+                "stock" | "currency" => (theme::CHIP_TEAL, theme::SUCCESS),
+                _ => (theme::SELECTION_FILL, theme::APP_TINT),
+            };
+            let radius = rect.height() / 2.0;
+            painter.rect_filled(rect, radius, bg);
+            painter.rect_stroke(rect, radius, Stroke::new(1.0, fg), StrokeKind::Inside);
+            let glyph = Rect::from_center_size(
+                pos2(rect.left() + 12.0 * zoom, rect.center().y),
+                vec2(12.0 * zoom, 12.0 * zoom),
+            );
+            paint_chip_glyph(painter, glyph, &obj.subtype, fg);
+            painter.text(
+                pos2(rect.left() + 22.0 * zoom, rect.center().y),
+                Align2::LEFT_CENTER,
+                chip_label(obj),
+                FontId::proportional((12.0 * zoom).clamp(9.0, 18.0)),
+                fg,
+            );
+        }
+        "icon" => {
+            let icon = crate::gridcraft::icons::LIBRARY
+                .iter()
+                .find(|(name, _)| name.eq_ignore_ascii_case(&obj.subtype))
+                .map_or(crate::gridcraft::icons::Icon::Theme, |(_, ic)| *ic);
+            crate::gridcraft::icons::paint(
+                &painter,
+                rect.shrink(4.0 * zoom),
+                icon,
+                theme::APP_TINT,
+            );
+        }
+        "image" => {
+            let loaded_tex = if !obj.text.is_empty() {
+                let cache_id = egui::Id::unique(("vc_img", &obj.id, obj.revision));
+                let cached = ui
+                    .ctx()
+                    .data_mut(|d| d.get_temp::<Option<egui::TextureHandle>>(cache_id));
+                match cached {
+                    Some(tex) => tex,
+                    None => {
+                        let tex = image::open(&obj.text).ok().map(|img| {
+                            let rgba = img.to_rgba8();
+                            let size = [rgba.width() as usize, rgba.height() as usize];
+                            let color_img =
+                                egui::ColorImage::from_rgba_unmultiplied(size, rgba.as_raw());
+                            ui.ctx().load_texture(
+                                format!("vc_img_{}_{}", obj.id, obj.revision),
+                                color_img,
+                                egui::TextureOptions::LINEAR,
+                            )
+                        });
+                        ui.ctx().data_mut(|d| d.insert_temp(cache_id, tex.clone()));
+                        tex
+                    }
+                }
+            } else {
+                None
+            };
+            if let Some(tex) = loaded_tex {
+                painter.image(
+                    tex.id(),
+                    rect,
+                    Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)),
+                    theme::IMAGE_TINT,
+                );
+                painter.rect_stroke(
+                    rect,
+                    2.0,
+                    Stroke::new(1.0, theme::BORDER),
+                    StrokeKind::Inside,
+                );
+            } else {
+                painter.rect_filled(rect, 4.0, theme::BACKGROUND);
+                painter.rect_stroke(
+                    rect,
+                    4.0,
+                    Stroke::new(1.0, theme::BORDER),
+                    StrokeKind::Inside,
+                );
+                crate::gridcraft::icons::paint(
+                    &painter,
+                    Rect::from_center_size(
+                        rect.center() - vec2(0.0, 8.0 * zoom),
+                        vec2(26.0 * zoom, 26.0 * zoom),
+                    ),
+                    crate::gridcraft::icons::Icon::Picture,
+                    theme::APP_TINT,
+                );
+                let label = if obj.alt_text.is_empty() {
+                    "Ảnh"
+                } else {
+                    obj.alt_text.as_str()
+                };
+                painter.text(
+                    pos2(rect.center().x, rect.bottom() - 12.0 * zoom),
+                    Align2::CENTER_CENTER,
+                    label,
+                    FontId::proportional((10.5 * zoom).clamp(8.0, 15.0)),
+                    theme::MUTED_TEXT,
+                );
+            }
+        }
+        _ => {
+            let fill = theme::SHAPE_FILL;
+            let stroke = Stroke::new(1.5, theme::APP_TINT);
+            match obj.subtype.as_str() {
+                "pentagon" | "hexagon" => {
+                    let n = if obj.subtype == "pentagon" { 5 } else { 6 };
+                    let pts: Vec<_> = (0..n)
+                        .map(|i| {
+                            let t = -std::f32::consts::FRAC_PI_2
+                                + i as f32 / n as f32 * std::f32::consts::TAU;
+                            rect.center()
+                                + vec2(rect.width() / 2.0 * t.cos(), rect.height() / 2.0 * t.sin())
+                        })
+                        .collect();
+                    painter.add(egui::Shape::convex_polygon(pts, fill, stroke));
+                }
+                "ellipse" | "oval" | "circle" => {
+                    painter.add(egui::Shape::ellipse_filled(
+                        rect.center(),
+                        rect.size() * 0.5,
+                        fill,
+                    ));
+                    painter.add(egui::Shape::ellipse_stroke(
+                        rect.center(),
+                        rect.size() * 0.5,
+                        stroke,
+                    ));
+                }
+                "triangle" => {
+                    let pts = vec![
+                        pos2(rect.center().x, rect.top()),
+                        rect.right_bottom(),
+                        rect.left_bottom(),
+                    ];
+                    painter.add(egui::Shape::convex_polygon(pts, fill, stroke));
+                }
+                "diamond" => {
+                    let pts = vec![
+                        pos2(rect.center().x, rect.top()),
+                        pos2(rect.right(), rect.center().y),
+                        pos2(rect.center().x, rect.bottom()),
+                        pos2(rect.left(), rect.center().y),
+                    ];
+                    painter.add(egui::Shape::convex_polygon(pts, fill, stroke));
+                }
+                "line" | "arrow" => {
+                    let a = pos2(rect.left(), rect.center().y);
+                    let b = pos2(rect.right(), rect.center().y);
+                    painter.line_segment([a, b], Stroke::new(2.0, theme::APP_TINT));
+                    if obj.subtype == "arrow" {
+                        let (len, half) = (9.0 * zoom, 5.5 * zoom);
+                        painter.add(egui::Shape::convex_polygon(
+                            vec![b, pos2(b.x - len, b.y - half), pos2(b.x - len, b.y + half)],
+                            theme::APP_TINT,
+                            Stroke::NONE,
+                        ));
+                    }
+                }
+                "star" => {
+                    // Five points: a star is not convex, so fill it as a fan of triangles
+                    // from the centre and stroke its outline as one closed path.
+                    let c = rect.center();
+                    let outer = rect.size() * 0.5;
+                    let pts: Vec<_> = (0..10)
+                        .map(|i| {
+                            let t = -std::f32::consts::FRAC_PI_2
+                                + i as f32 * std::f32::consts::PI / 5.0;
+                            let k = if i % 2 == 0 { 1.0 } else { 0.4 };
+                            c + vec2(outer.x * k * t.cos(), outer.y * k * t.sin())
+                        })
+                        .collect();
+                    let mut mesh = egui::Mesh::default();
+                    mesh.colored_vertex(c, fill);
+                    for p in &pts {
+                        mesh.colored_vertex(*p, fill);
+                    }
+                    for i in 0..10u32 {
+                        mesh.add_triangle(0, 1 + i, 1 + (i + 1) % 10);
+                    }
+                    painter.add(egui::Shape::mesh(mesh));
+                    painter.add(egui::Shape::closed_line(pts, stroke));
+                }
+                "roundedRectangle" => {
+                    painter.rect_filled(rect, 10.0, fill);
+                    painter.rect_stroke(rect, 10.0, stroke, StrokeKind::Inside);
+                }
+                _ => {
+                    painter.rect_filled(rect, 2.0, fill);
+                    painter.rect_stroke(rect, 2.0, stroke, StrokeKind::Inside);
+                }
+            }
+            if !obj.text.is_empty() && !matches!(obj.subtype.as_str(), "line" | "arrow") {
+                painter.text(
+                    rect.center(),
+                    Align2::CENTER_CENTER,
+                    &obj.text,
+                    FontId::proportional((12.0 * zoom).clamp(9.0, 20.0)),
+                    theme::TEXT,
+                );
+            }
+        }
+    }
+}
+
+/// A small drawing for a chip's kind, so a person, a place and a date read apart at a glance.
+fn paint_chip_glyph(painter: &egui::Painter, rect: Rect, kind: &str, colour: egui::Color32) {
+    let c = rect.center();
+    let s = rect.width();
+    match kind {
+        "person" => {
+            painter.circle_filled(c - vec2(0.0, s * 0.2), s * 0.22, colour);
+            let shoulders =
+                Rect::from_center_size(c + vec2(0.0, s * 0.33), vec2(s * 0.8, s * 0.42));
+            painter.rect_filled(shoulders, egui::CornerRadius::same((s * 0.2) as u8), colour);
+        }
+        "place" => {
+            let head = c - vec2(0.0, s * 0.12);
+            painter.add(egui::Shape::convex_polygon(
+                vec![
+                    head + vec2(-s * 0.27, s * 0.08),
+                    head + vec2(s * 0.27, s * 0.08),
+                    c + vec2(0.0, s * 0.5),
+                ],
+                colour,
+                Stroke::NONE,
+            ));
+            painter.circle_filled(head, s * 0.3, colour);
+            painter.circle_filled(head, s * 0.11, egui::Color32::WHITE);
+        }
+        "file" => crate::gridcraft::icons::paint(
+            painter,
+            rect,
+            crate::gridcraft::icons::Icon::NewFile,
+            colour,
+        ),
+        "date" => crate::gridcraft::icons::paint(
+            painter,
+            rect,
+            crate::gridcraft::icons::Icon::Calendar,
+            colour,
+        ),
+        "stock" => crate::gridcraft::icons::paint(
+            painter,
+            rect,
+            crate::gridcraft::icons::Icon::ChartLine,
+            colour,
+        ),
+        "currency" => crate::gridcraft::icons::paint(
+            painter,
+            rect,
+            crate::gridcraft::icons::Icon::Currency,
+            colour,
+        ),
+        _ => crate::gridcraft::icons::paint(
+            painter,
+            rect,
+            crate::gridcraft::icons::Icon::Link,
+            colour,
+        ),
+    }
+}
 #[cfg(test)]
 mod tests {
     use super::*;

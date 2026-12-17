@@ -78,7 +78,16 @@ fn reaches_object_insert_smart_chip() {
     open_insert_tab(&mut h);
     h.get_by_label(&label("Smart Chip")).click();
     h.run();
-    h.get_by_label("Người (Person)").click();
+    // A chip kind opens the chip dialog; the chip is inserted once it has a label.
+    h.get_by_label("Người…").click();
+    h.run();
+    h.get_by_role_and_label(egui::Role::TextInput, "Nội dung hiển thị")
+        .click();
+    h.run();
+    h.get_by_role_and_label(egui::Role::TextInput, "Nội dung hiển thị")
+        .type_text("Nguyễn Văn An");
+    h.run();
+    h.get_by_label("Chèn chip").click();
     h.run();
     ok(&h);
 }

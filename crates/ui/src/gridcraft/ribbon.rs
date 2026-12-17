@@ -1125,20 +1125,20 @@ fn draw_insert_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                     })
                     .inner;
                 egui::Popup::menu(&chip_resp).show(|ui| {
-                    for (label, kind, sample) in [
-                        ("Người (Person)", "person", "Nguyễn Văn A"),
-                        ("Tệp (File)", "file", "BaoCao.xlsx"),
-                        ("Ngày (Date)", "date", "2026-12-15"),
-                        ("Địa điểm (Place)", "place", "Hà Nội"),
-                        ("Cổ phiếu (Stock)", "stock", "VNM"),
-                        ("Tiền tệ (Currency)", "currency", "USD/VND"),
+                    // Each kind opens the chip dialog (no label yet), starting from the
+                    // active cell's text, instead of inserting a fixed sample.
+                    for (label, kind) in [
+                        ("Người…", "person"),
+                        ("Tệp…", "file"),
+                        ("Ngày…", "date"),
+                        ("Địa điểm…", "place"),
+                        ("Cổ phiếu…", "stock"),
+                        ("Tiền tệ…", "currency"),
                     ] {
                         if ui.button(label).clicked() {
                             *ctx.action = Some(Action::RunWith(
                                 "object.insertSmartChip",
-                                ParamValues::new()
-                                    .with("kind", ParamValue::Text(kind.to_owned()))
-                                    .with("label", ParamValue::Text(sample.to_owned())),
+                                ParamValues::new().with("kind", ParamValue::Text(kind.to_owned())),
                             ));
                             ui.close();
                         }

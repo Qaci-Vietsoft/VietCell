@@ -132,6 +132,31 @@ fn paint_big_label(ui: &Ui, rect: Rect, lines: &[std::sync::Arc<egui::Galley>], 
     }
 }
 
+/// The narrow arrow beside a large button that opens its menu, as a split button's lower half.
+/// `label` names it for assistive technology and the tooltip.
+pub fn split_arrow(ui: &mut Ui, label: &str) -> Response {
+    let t = Tokens::get(ui.ctx());
+    let label = tr(ui, label);
+    let (rect, resp) = ui.allocate_exact_size(vec2(16.0, 72.0), Sense::click());
+    if resp.is_pointer_button_down_on() {
+        ui.painter().rect_filled(rect, 5.0, t.pressed);
+    } else if resp.hovered() {
+        ui.painter().rect_filled(rect, 5.0, t.hover);
+    }
+    icons::paint(
+        ui.painter(),
+        Rect::from_center_size(
+            pos2(rect.center().x, rect.top() + 46.0),
+            vec2(BIG_ARROW, BIG_ARROW),
+        ),
+        Icon::Chevron,
+        t.text_dim,
+    );
+    let enabled = ui.is_enabled();
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, label));
+    resp.on_hover_text(tip_text(ui, label))
+}
+
 pub fn small_button(ui: &mut Ui, icon: Icon, label: &str, tip: &str, dropdown: bool) -> Response {
     small_button_accent(ui, icon, None, label, tip, dropdown)
 }

@@ -356,6 +356,9 @@ fn reaches_edit_paste_special() {
     open(&mut h, "Copy");
     h.get_by_role_and_label(egui::Role::Cell, "Ô B1").click();
     h.run();
+    h.get_by_role_and_label(egui::Role::Button, &label("Paste options"))
+        .click();
+    h.run();
     open(&mut h, "Paste Special...");
     h.get_by_role_and_label(egui::Role::RadioButton, &label("Paste values"))
         .click();

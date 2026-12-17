@@ -3187,9 +3187,13 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
     draw_group(ui, t!("Clipboard"), false, cat, |ui| {
         ui.horizontal_top(|ui| {
             draw_cmd_big(ui, &mut ctx, "edit.paste", Icon::Paste, t!("Paste"), false);
-            ui.vertical(|ui| {
-                draw_cmd_small(ui, &mut ctx, "edit.cut", Icon::Cut, t!("Cut"), false);
-                draw_cmd_small(ui, &mut ctx, "edit.copy", Icon::Copy, t!("Copy"), false);
+            // Paste Special sits behind the arrow beside Paste, as in a split button, so the
+            // group keeps three rows and its caption stays inside the ribbon.
+            let gap = ui.spacing().item_spacing.x;
+            ui.spacing_mut().item_spacing.x = 0.0;
+            let options = widgets::split_arrow(ui, ctx.cat.translate(t!("Paste options")));
+            ui.spacing_mut().item_spacing.x = gap;
+            egui::Popup::menu(&options).show(|ui| {
                 draw_cmd_small(
                     ui,
                     &mut ctx,
@@ -3198,6 +3202,10 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                     t!("Paste Special..."),
                     false,
                 );
+            });
+            ui.vertical(|ui| {
+                draw_cmd_small(ui, &mut ctx, "edit.cut", Icon::Cut, t!("Cut"), false);
+                draw_cmd_small(ui, &mut ctx, "edit.copy", Icon::Copy, t!("Copy"), false);
                 draw_cmd_small(
                     ui,
                     &mut ctx,

@@ -1,3 +1,4 @@
+pub mod aggregates;
 pub mod history;
 pub mod status;
 use crate::{
@@ -28,6 +29,10 @@ pub struct Shell {
     bound_message: bool,
     confirm_close: bool,
     sheet_dialog: Option<sheet_tabs::Dialog>,
+    /// Which selection aggregates the status bar shows.
+    aggregates: aggregates::Choice,
+    /// The open Paste Special dialog, if any.
+    paste_special: Option<crate::paste_special::Dialog>,
     ribbon: ribbon::RibbonState,
     file_picker: Box<dyn crate::files::FilePicker>,
     conversion: Option<crate::files::Conversion>,
@@ -89,6 +94,7 @@ impl Shell {
         let (session, consent) = crate::assist::wire_real_hook(session);
         let mut shell = Self::from_session(session, Catalogue::vietnamese()?);
         shell.assist_consent = consent;
+        shell.aggregates = aggregates::Choice::persisted();
         shell.refresh_assist_ready();
         Ok(shell)
     }
@@ -102,6 +108,7 @@ impl Shell {
         let (session, consent) = crate::assist::wire_real_hook(session);
         let mut shell = Self::from_session(session, catalogue);
         shell.assist_consent = consent;
+        shell.aggregates = aggregates::Choice::persisted();
         shell.refresh_assist_ready();
         shell
     }
@@ -124,6 +131,8 @@ impl Shell {
             bound_message: false,
             confirm_close: false,
             sheet_dialog: None,
+            aggregates: aggregates::Choice::default(),
+            paste_special: None,
             ribbon: ribbon::RibbonState::default(),
             file_picker: Box::new(crate::files::NativePicker),
             conversion: None,
@@ -811,9 +820,13 @@ impl Shell {
         if !self.commit() {
             return;
         }
+        // The clicked cell is also the selected range, so a click leaves exactly one area, the
+        // same shape a drag or Shift+click leaves.
         if self.execute(
             "selection.set",
-            ParamValues::new().with("cell", ParamValue::Cell(cell)),
+            ParamValues::new()
+                .with("cell", ParamValue::Cell(cell))
+                .with("range", ParamValue::Text(format!("{cell}:{cell}"))),
         ) {
             self.sync_editor();
             self.grid.reveal = true;
@@ -947,6 +960,14 @@ impl Shell {
             self.request_paste = true;
             return;
         }
+        if command == "edit.pasteSpecial" {
+            self.paste_special = Some(crate::paste_special::Dialog::new(
+                self.session.clipboard().is_some(),
+            ));
+            // Text another application copied arrives as a paste event the dialog takes.
+            self.request_paste = true;
+            return;
+        }
         if command == "macro.record" {
             self.macro_toggle();
             return;
@@ -1033,6 +1054,7 @@ impl Shell {
     }
     fn keyboard(&mut self, ui: &egui::Ui) {
         if self.sheet_dialog.is_some()
+            || self.paste_special.is_some()
             || !self.recovery.records.is_empty()
             || self.confirm_close
             || self.conversion.is_some()
@@ -1084,6 +1106,10 @@ impl Shell {
                         continue;
                     }
                     if text_focus {
+                        continue;
+                    }
+                    if modifiers.command && modifiers.alt && key == Key::V {
+                        self.invoke_control("edit.pasteSpecial");
                         continue;
                     }
                     if let Some(command) = history::shortcut(key, modifiers) {
@@ -1502,7 +1528,12 @@ impl Shell {
                     }
                     ui.separator();
                 }
-                status::draw(ui, self.last.as_ref(), self.bound_message, &self.catalogue);
+                ui.horizontal(|ui| {
+                    status::draw(ui, self.last.as_ref(), self.bound_message, &self.catalogue);
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        aggregates::draw(ui, &self.session, &mut self.aggregates, &self.catalogue);
+                    });
+                });
             });
         egui::CentralPanel::default()
             .frame(egui::Frame::NONE.fill(theme::CARD))
@@ -1782,6 +1813,25 @@ impl Shell {
                 }
             }
             None => {}
+        }
+        if let Some(dialog) = &mut self.paste_special {
+            let copied = self.session.clipboard().map(|c| c.text().to_owned());
+            for event in ui.input(|i| i.events.clone()) {
+                if let egui::Event::Paste(text) = event {
+                    dialog.receive(text, copied.as_deref());
+                }
+            }
+            match dialog.show(ui.ctx(), &self.catalogue) {
+                Some(crate::paste_special::Decision::Apply(params)) => {
+                    if self.execute("edit.pasteSpecial", params) {
+                        self.paste_special = None;
+                        self.sync_editor();
+                        self.grid.reveal = true;
+                    }
+                }
+                Some(crate::paste_special::Decision::Cancel) => self.paste_special = None,
+                None => {}
+            }
         }
         if self.confirm_close {
             egui::Modal::new(Id::unique("close-confirmation")).show(ui.ctx(), |ui| {
@@ -2138,6 +2188,7 @@ impl eframe::App for Shell {
         self.recovery_logic(ctx);
     }
     fn on_exit(&mut self) {
+        self.aggregates.save();
         self.record_recovery(true);
     }
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {

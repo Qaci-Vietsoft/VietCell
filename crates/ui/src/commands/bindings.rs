@@ -174,6 +174,11 @@ pub const BINDINGS: &[Binding] = &[
         kind: PathKind::Ribbon,
     },
     Binding {
+        command: "edit.pasteSpecial",
+        label: t!("Paste Special..."),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
         command: "edit.find",
         label: t!("Find"),
         kind: PathKind::Ribbon,

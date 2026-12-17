@@ -53,6 +53,8 @@ pub struct FileLayout {
     pub columns: Vec<FileLine>,
     pub default_row_height: f32,
     pub default_column_width: f32,
+    /// Merged areas, each at least two cells and none overlapping another.
+    pub merges: Vec<vietcell_core::addr::RangeAddr>,
 }
 impl Default for FileLayout {
     fn default() -> Self {
@@ -62,6 +64,7 @@ impl Default for FileLayout {
             columns: Vec::new(),
             default_row_height: 20.0,
             default_column_width: 64.0,
+            merges: Vec::new(),
         }
     }
 }

@@ -76,7 +76,11 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p evidence
-          cargo llvm-cov --workspace --lcov --output-path evidence/coverage.lcov --fail-under-lines 70 2>&1 | tee evidence/coverage.log
+          # --no-fail-fast runs every test binary and --ignore-run-fail still writes the report
+          # when some test fails: without them the first failing binary stopped the run and no
+          # coverage number was ever produced. Failing tests are the CI test gate's job; this
+          # job measures coverage, and the 70% threshold still fails it.
+          cargo llvm-cov --workspace --no-fail-fast --ignore-run-fail --lcov --output-path evidence/coverage.lcov --fail-under-lines 70 2>&1 | tee evidence/coverage.log
       - name: Preserve coverage even when the threshold fails
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

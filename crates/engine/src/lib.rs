@@ -19,6 +19,7 @@ pub use session::Session;
 
 #[doc = include_str!("../../../docs/commands.md")]
 pub mod command_contract {}
+mod calc_vn;
 pub mod calculation;
 pub mod print_hook;
 pub mod printing;

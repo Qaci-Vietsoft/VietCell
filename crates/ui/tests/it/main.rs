@@ -113,3 +113,9 @@ mod grid_context_menu;
 
 #[cfg(test)]
 mod autofit;
+
+#[cfg(test)]
+mod status_aggregates;
+
+#[cfg(test)]
+mod paste_special;

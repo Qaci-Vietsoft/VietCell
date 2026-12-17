@@ -316,6 +316,20 @@ navigation skips them and undoes the hide while retaining the size.
 in one undoable operation. `axis_dialog_errors_keep_parameters_and_escape_preserves_the_workbook`
 checks invalid grouping, retained fields and cancellation after correction.
 
+## Paste special (independent QA scenarios)
+
+Written by the independent testing session from the approved `add-paste-special` proposal and
+delta before implementation; see `openspec/changes/add-paste-special/test-report.md`.
+
+- `paste_special_values_by_keyboard_drops_the_formula` — after copying `=1+1` from A1, Ctrl+Alt+V
+  on C1 opens the dialog, "Giá trị" is chosen and confirmed, and C1 holds the number 2 with no
+  formula.
+- `paste_special_with_nothing_copied_changes_no_cell_and_reports` — with both clipboards empty,
+  Ctrl+Alt+V changes no cell and reports that there is nothing to paste.
+- `paste_special_from_another_applications_text_offers_only_values` — when the host supplies
+  plain text "1\t2" and nothing was copied inside VietCell, the dialog offers "Giá trị", shows
+  "Định dạng" locked with a reason, and does not paste the text straight away.
+
 ## Checked by hand
 No automated test in this repository covers these. A contributor changing the interface is
 responsible for them.

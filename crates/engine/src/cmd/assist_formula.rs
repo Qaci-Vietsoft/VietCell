@@ -34,6 +34,7 @@ fn draft(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let vietnamese = w
         .locale()
         .is_some_and(|selection| selection.locale.language().to_string().starts_with("vi"));
+    let names = workbook_names(w);
 
     let request = DraftRequest {
         description,
@@ -42,7 +43,7 @@ fn draft(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
             .iter()
             .map(|f| (f.name.to_owned(), f.signature.to_owned()))
             .collect(),
-        names: Vec::new(),
+        names: names.clone(),
     };
 
     let raw = match hook.draft(&request) {
@@ -50,7 +51,7 @@ fn draft(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         Err(e) => return Outcome::failed(e.to_string()),
     };
 
-    match validate(&raw) {
+    match validate(&raw, &names) {
         Ok(canonical) => {
             let displayed = crate::calculation::display_formula(&canonical, vietnamese);
             Outcome::done_with_text(
@@ -67,18 +68,60 @@ fn draft(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     }
 }
 
-/// Parse the model's raw answer and check every function name it calls against the registry.
+/// The names a draft may refer to: the workbook's visible defined names and its tables.
+fn workbook_names(w: &mut dyn Workspace) -> Vec<String> {
+    let Some(book) = w
+        .command_content_mut()
+        .and_then(|c| c.as_any_mut().downcast_mut::<vietcell_model::Workbook>())
+    else {
+        return Vec::new();
+    };
+    let mut names: Vec<String> = book
+        .names
+        .iter()
+        .filter(|n| !n.hidden && !n.name.starts_with("_xlnm."))
+        .map(|n| n.name.clone())
+        .collect();
+    names.extend(
+        book.sheets()
+            .iter()
+            .flat_map(|sheet| sheet.tables.iter().map(|t| t.name.clone())),
+    );
+    names.sort();
+    names.dedup();
+    names
+}
+
+/// Parse the model's raw answer and check every function name it calls against the registry,
+/// and every other name it uses against the workbook.
 ///
 /// A formula that parses but calls a function the registry does not have is the specific bad
 /// outcome this exists to catch: confident-looking, and unusable the moment someone tries it.
+/// The same goes for a name the workbook does not define, which is also how a reference past
+/// the last row or column reads to the parser (`XFE1` is a name, not a cell), and for an answer
+/// of more than one line, which would otherwise be joined into one formula with whatever the
+/// model added after it.
 ///
 /// Tried as en-US first, the dialect virtually every model's training data uses, and as vi-VN
 /// only if that fails: asking the model itself to get a dialect's separator right would be one
 /// more way a correct formula gets refused for a typographic reason, which parsing is not the
 /// place to be strict about.
-fn validate(raw: &str) -> Result<String, String> {
+fn validate(raw: &str, names: &[String]) -> Result<String, String> {
+    // One formula may be laid out over several lines (a long LET), but a second line that
+    // starts its own formula is a second answer, and joining it on would read as a comparison.
+    let mut lines = raw.lines().map(str::trim).filter(|l| !l.is_empty());
+    let first = lines.next().unwrap_or_default();
+    let rest: Vec<&str> = lines.collect();
+    if rest.iter().any(|l| l.starts_with('=')) {
+        return Err(t!("The answer was more than one formula").to_owned());
+    }
+    let joined = std::iter::once(first)
+        .chain(rest)
+        .collect::<Vec<_>>()
+        .join(" ");
+    let trimmed = joined.trim();
     // A leading `=` is how a person would type it; the parser wants the expression alone.
-    let body = raw.trim().strip_prefix('=').unwrap_or(raw.trim());
+    let body = trimmed.strip_prefix('=').unwrap_or(trimmed);
     let canonical = match crate::calculation::parse_entry(body, false) {
         Ok(canonical) => canonical,
         Err(en_error) => crate::calculation::parse_entry(body, true).map_err(|_| en_error)?,
@@ -100,7 +143,59 @@ fn validate(raw: &str) -> Result<String, String> {
             ));
         }
     }
+
+    let expr = gridcraft_formula::parser::parse(&canonical)
+        .map_err(|_| t!("No usable formula was drafted").to_owned())?;
+    let mut bound: Vec<String> = Vec::new();
+    let mut used: Vec<String> = Vec::new();
+    expr.walk(&mut |e| match e {
+        gridcraft_formula::ast::Expr::Call(function, args) => {
+            let parameters: Vec<&gridcraft_formula::ast::Expr> = match function.as_str() {
+                // LET(name1, value1, name2, value2, ..., result)
+                "LET" => args
+                    .iter()
+                    .take(args.len().saturating_sub(1))
+                    .step_by(2)
+                    .collect(),
+                // LAMBDA(param1, param2, ..., body)
+                "LAMBDA" => args.iter().take(args.len().saturating_sub(1)).collect(),
+                _ => Vec::new(),
+            };
+            for p in parameters {
+                if let gridcraft_formula::ast::Expr::Name(n) = p {
+                    bound.push(n.to_uppercase());
+                }
+            }
+        }
+        gridcraft_formula::ast::Expr::Name(n) => used.push(n.clone()),
+        _ => {}
+    });
+    for name in used {
+        let upper = name.to_uppercase();
+        let defined = names.iter().any(|n| n.to_uppercase() == upper);
+        if defined || bound.contains(&upper) {
+            continue;
+        }
+        if looks_like_cell(&name) {
+            return Err(format!(
+                "{}: {name}",
+                t!("The drafted formula refers outside the grid")
+            ));
+        }
+        return Err(format!(
+            "{}: {name}",
+            t!("The drafted formula uses a name this workbook does not define")
+        ));
+    }
     Ok(canonical)
+}
+
+/// Letters then digits, like a cell reference -- which, reaching this point as a name, means
+/// one past the grid's last column or row.
+fn looks_like_cell(name: &str) -> bool {
+    let bare = name.replace('$', "");
+    let letters = bare.chars().take_while(char::is_ascii_alphabetic).count();
+    letters > 0 && letters < bare.len() && bare.chars().skip(letters).all(|c| c.is_ascii_digit())
 }
 
 /// Add `assist.formula.draft` to a registry.

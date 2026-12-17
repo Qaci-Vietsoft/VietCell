@@ -109,6 +109,7 @@ fn parse_range_on_sheet(
 }
 
 fn collect_numbers(sheet: &Sheet, range: RangeAddr) -> Vec<f64> {
+    let range = sheet.cells.within_used(range);
     let mut out = Vec::new();
     for r in range.top_row()..=range.bottom_row() {
         for c in range.left_column()..=range.right_column() {
@@ -174,6 +175,7 @@ fn analyze_data(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let Some(sheet) = book.sheet_named(&sheet_name) else {
         return Outcome::failed("Không tìm thấy trang tính được chỉ định");
     };
+    let range = sheet.cells.within_used(range);
     if range.row_count() < 2 {
         return Outcome::DoneWithWarnings {
             warnings: vec![Warning::plain(
@@ -653,6 +655,7 @@ fn translate_cmd(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let Some(src_sheet) = book.sheet_named(&sheet_name) else {
         return Outcome::failed(t!("No worksheet is available"));
     };
+    let range = src_sheet.cells.within_used(range);
 
     let mut translated_lines = Vec::new();
     let mut grid: Vec<(u32, u32, String)> = Vec::new();

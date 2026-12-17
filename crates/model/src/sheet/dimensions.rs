@@ -147,7 +147,9 @@ mod tests {
     #[test]
     fn autofit_col_clamps_to_max() {
         let mut s = sheet();
-        s.autofit_col(1, f32::INFINITY).expect("clamped to max");
+        // A finite extent far beyond the maximum: a non-finite one is ignored altogether (see
+        // `autofit_col_no_op_on_zero_or_nonfinite`), so it cannot exercise the clamp.
+        s.autofit_col(1, 1.0e6).expect("clamped to max");
         // After clamping, the value should be MAX_COL_WIDTH.
         assert_eq!(s.get_col(1), MAX_COL_WIDTH);
     }

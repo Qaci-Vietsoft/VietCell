@@ -2897,6 +2897,7 @@ fn draw_view_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
         });
     });
     draw_group(ui, t!("Window"), false, cat, |ui| {
+        ui.horizontal_top(|ui| {
         ui.vertical(|ui| {
             draw_cmd_small(
                 ui,
@@ -2922,6 +2923,8 @@ fn draw_view_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                 t!("Freeze First Column"),
                 false,
             );
+        });
+        ui.vertical(|ui| {
             draw_cmd_small(
                 ui,
                 &mut ctx,
@@ -2930,6 +2933,9 @@ fn draw_view_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                 t!("Unfreeze Panes"),
                 false,
             );
+            draw_cmd_small(ui, &mut ctx, "view.split", Icon::Freeze, t!("Split"), false);
+        });
+        ui.vertical(|ui| {
             let sv_enabled = is_enabled(ctx.session, "view.sheetView");
             let sv_resp = ui
                 .add_enabled_ui(sv_enabled, |ui| {
@@ -2982,7 +2988,7 @@ fn draw_view_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                     ui.close();
                 }
             });
-            draw_cmd_small(ui, &mut ctx, "view.split", Icon::Freeze, t!("Split"), false);
+                });
         });
     });
     draw_group(ui, t!("Sheets"), true, cat, |ui| {

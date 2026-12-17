@@ -2999,7 +2999,19 @@ fn draw_visual_objects(
                 let fill = theme::SHAPE_FILL;
                 let stroke = Stroke::new(1.5, theme::APP_TINT);
                 match obj.subtype.as_str() {
-                    "ellipse" => {
+                    "pentagon" | "hexagon" => {
+                        let n = if obj.subtype == "pentagon" { 5 } else { 6 };
+                        let pts: Vec<_> = (0..n)
+                            .map(|i| {
+                                let t = -std::f32::consts::FRAC_PI_2
+                                    + i as f32 / n as f32 * std::f32::consts::TAU;
+                                rect.center()
+                                    + vec2(rect.width() / 2.0 * t.cos(), rect.height() / 2.0 * t.sin())
+                            })
+                            .collect();
+                        painter.add(egui::Shape::convex_polygon(pts, fill, stroke));
+                    }
+                    "ellipse" | "oval" | "circle" => {
                         painter.add(egui::Shape::ellipse_filled(
                             rect.center(),
                             rect.size() * 0.5,

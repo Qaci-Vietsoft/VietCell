@@ -1,1 +1,2 @@
 ﻿Change,Requirement,Scenario,Tầng,Test/lệnh,Commit,OS,Kết quả,Người/agent,Bằng chứng,Mã lỗi
+add-everyday-keyboard-shortcuts,Phím tắt hằng ngày,tất cả scenario trong file,UI,cargo test -p vietcell-ui --test it everyday_shortcuts:: keyboard_shortcuts::,22d9f29,Windows 11,Đạt 23/23,agent triển khai (tạm thời; chưa phải QA độc lập),test-report.md của change; log cargo test cục bộ,

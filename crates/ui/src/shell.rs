@@ -488,6 +488,14 @@ impl Shell {
         let success = outcome.outcome.is_complete();
         // Show Formulas switches the grid between results and formulas for this sheet; the
         // command's own list of every formula is for scripts and would fill the status bar.
+        if success
+            && matches!(
+                id,
+                "formulas.tracePrecedents" | "formulas.traceDependents" | "formulas.removeArrows"
+            )
+        {
+            self.update_trace_arrows(id);
+        }
         if id == "formulas.showFormulas" && success {
             let on = !outcome.format(&self.catalogue).text.starts_with("Đã tắt");
             if let (Some(doc), Some(sheet)) = (
@@ -575,6 +583,47 @@ impl Shell {
             None => format!("Đã chạy kịch bản: {done} lệnh"),
         };
         self.macro_note(note);
+    }
+    /// Keep the grid's auditing arrows in step with the trace commands.
+    fn update_trace_arrows(&mut self, id: &str) {
+        let Some(doc) = self.session.active_id() else { return };
+        let Some((sheet, active)) = self.active() else { return };
+        let name = sheet.name().to_owned();
+        let formula = |cell: &vietcell_model::cells::Cell| match &cell.content {
+            vietcell_model::cells::CellContent::Formula { source, .. } => Some(source.clone()),
+            _ => None,
+        };
+        let mut found = Vec::new();
+        match id {
+            "formulas.tracePrecedents" => {
+                if let Some(source) = formula(sheet.cells.get(active)) {
+                    for range in grid::formula_refs(&source) {
+                        found.push((range, active));
+                    }
+                }
+            }
+            "formulas.traceDependents" => {
+                for (addr, cell) in sheet.cells.iter() {
+                    if let Some(source) = formula(cell)
+                        && grid::formula_refs(&source).iter().any(|r| r.contains(active))
+                    {
+                        found.push((RangeAddr::new(active, active), addr));
+                    }
+                }
+            }
+            _ => {}
+        }
+        if let Ok(mut all) = TRACE_ARROWS.lock() {
+            if id == "formulas.removeArrows" {
+                all.retain(|(d, s, _, _)| !(*d == doc.0 && *s == name));
+            }
+            for (from, to) in found {
+                let entry = (doc.0, name.clone(), from, to);
+                if !all.contains(&entry) && all.len() < 2_000 {
+                    all.push(entry);
+                }
+            }
+        }
     }
     fn macro_play(&mut self) {
         if self.macro_recording {
@@ -2641,6 +2690,11 @@ fn active(session: &Session) -> Option<(&Sheet, CellAddr)> {
         doc.selection().active_cell,
     ))
 }
+/// Trace Precedents/Dependents arrows: document, sheet, the referenced cells, the formula cell.
+#[allow(clippy::type_complexity)]
+static TRACE_ARROWS: std::sync::Mutex<Vec<(u64, String, RangeAddr, CellAddr)>> =
+    std::sync::Mutex::new(Vec::new());
+
 /// Sheets of open documents showing formulas instead of results (Show Formulas).
 static FORMULAS_SHOWN: std::sync::Mutex<std::collections::BTreeSet<(u64, String)>> =
     std::sync::Mutex::new(std::collections::BTreeSet::new());
@@ -2665,6 +2719,17 @@ fn grid_view(session: &Session) -> Option<grid::View<'_>> {
         charts: vietcell_engine::cmd::charts::charts_for_sheet(book, sheet.name()),
         sparklines: vietcell_engine::cmd::charts::sparklines_for_sheet(book, sheet.name()),
         objects: vietcell_engine::cmd::visual_objects::objects_for_sheet(book, sheet.name()),
+        arrows: session.active_id().map_or_else(Vec::new, |id| {
+            TRACE_ARROWS.lock().map_or_else(
+                |_| Vec::new(),
+                |all| {
+                    all.iter()
+                        .filter(|(doc, name, _, _)| *doc == id.0 && name == sheet.name())
+                        .map(|(_, _, from, to)| (*from, *to))
+                        .collect()
+                },
+            )
+        }),
     })
 }
 fn state(session: &Session) -> State {

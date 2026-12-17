@@ -160,6 +160,8 @@ pub struct View<'a> {
     pub charts: Vec<vietcell_engine::cmd::charts::ChartDef>,
     pub sparklines: Vec<vietcell_engine::cmd::charts::SparklineGroup>,
     pub objects: Vec<vietcell_engine::cmd::visual_objects::VisualObject>,
+    /// Trace Precedents/Dependents arrows: from a cell or range to the cell that uses it.
+    pub arrows: Vec<(RangeAddr, CellAddr)>,
 }
 pub fn draw(
     ui: &mut egui::Ui,
@@ -1757,6 +1759,7 @@ pub fn draw(
             }
             draw_sparklines(ui, &view, &cell_rect, clip, zoom);
             draw_charts(ui, &view, &cell_rect, clip, zoom);
+            draw_trace_arrows(ui, &view, &cell_rect, clip, zoom);
             draw_visual_objects(ui, &view, &cell_rect, clip, zoom);
             if reveal {
                 ui.scroll_to_rect(
@@ -2042,6 +2045,83 @@ fn draw_error_whisker(
         ],
         stroke,
     );
+}
+
+/// The same-sheet cells and ranges a formula refers to, read from its text.
+pub fn formula_refs(source: &str) -> Vec<RangeAddr> {
+    let chars: Vec<char> = source.chars().collect();
+    let mut refs = Vec::new();
+    let mut i = 0;
+    let mut in_text = false;
+    while i < chars.len() {
+        let c = chars[i];
+        if c == '"' {
+            in_text = !in_text;
+            i += 1;
+            continue;
+        }
+        if in_text || !(c.is_ascii_alphanumeric() || c == '$') {
+            i += 1;
+            continue;
+        }
+        let start = i;
+        while i < chars.len() && (chars[i].is_ascii_alphanumeric() || matches!(chars[i], '$' | ':' | '!' | '.' | '_')) {
+            i += 1;
+        }
+        let word: String = chars[start..i].iter().collect();
+        let called = chars.get(i) == Some(&'(');
+        let qualified = word.contains('!') || chars.get(start.wrapping_sub(1)) == Some(&'!');
+        if called || qualified {
+            continue;
+        }
+        let plain = word.replace('$', "");
+        if let Ok(range) = plain.parse::<RangeAddr>() {
+            refs.push(range);
+        } else if let Ok(cell) = plain.parse::<CellAddr>() {
+            refs.push(RangeAddr::new(cell, cell));
+        }
+    }
+    refs
+}
+
+/// Blue auditing arrows, as Excel draws them: a box round a precedent range, a line from it
+/// to the formula cell, and an arrowhead and dot at the ends.
+fn draw_trace_arrows(
+    ui: &egui::Ui,
+    view: &View<'_>,
+    cell_rect: &dyn Fn(u32, u32) -> Rect,
+    clip: Rect,
+    zoom: f32,
+) {
+    let painter = ui.painter().with_clip_rect(clip);
+    let blue = egui::Color32::from_rgb(0x1F, 0x4E, 0xD8);
+    let stroke = Stroke::new(1.5 * zoom.max(0.75), blue);
+    for (from, to) in &view.arrows {
+        let source = cell_rect(from.top_row(), from.left_column())
+            .union(cell_rect(from.bottom_row(), from.right_column()));
+        if !from.is_single_cell() {
+            painter.rect_stroke(source, 0.0, stroke, StrokeKind::Inside);
+        }
+        let start = if from.is_single_cell() {
+            source.center()
+        } else {
+            source.left_top() + vec2(6.0 * zoom, 6.0 * zoom)
+        };
+        let end = cell_rect(to.row(), to.column()).center();
+        if (end - start).length() < 1.0 {
+            continue;
+        }
+        painter.line_segment([start, end], stroke);
+        painter.circle_filled(start, 2.5 * zoom.max(0.75), blue);
+        let dir = (end - start).normalized();
+        let side = vec2(-dir.y, dir.x);
+        let size = 7.0 * zoom.max(0.75);
+        painter.add(egui::Shape::convex_polygon(
+            vec![end, end - dir * size + side * size * 0.5, end - dir * size - side * size * 0.5],
+            blue,
+            Stroke::NONE,
+        ));
+    }
 }
 
 fn draw_charts(

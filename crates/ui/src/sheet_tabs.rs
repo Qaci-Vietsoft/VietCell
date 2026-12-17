@@ -436,11 +436,24 @@ impl Dialog {
                         )
                         .labelled_by(label.id);
                     } else {
-                        let response = ui.add(
-                            egui::TextEdit::singleline(&mut field.value)
-                                .id(Id::unique((self.command, field.spec.name))),
-                        )
-                        .labelled_by(label.id);
+                        let edit_id = Id::unique((self.command, field.spec.name));
+                        let mut output = egui::TextEdit::singleline(&mut field.value)
+                            .id(edit_id)
+                            .show(ui);
+                        // A field filled in from the selection is selected whole when it takes
+                        // focus, as Excel's range boxes are, so typing replaces the suggestion
+                        // instead of being appended to it.
+                        if output.response.gained_focus() && !field.value.is_empty() {
+                            let end = field.value.chars().count();
+                            output.state.cursor.set_char_range(Some(
+                                egui::text::CCursorRange::two(
+                                    egui::text::CCursor::new(0),
+                                    egui::text::CCursor::new(end),
+                                ),
+                            ));
+                            output.state.store(ui.ctx(), edit_id);
+                        }
+                        let response = (*output.response).clone().labelled_by(label.id);
                         if self.focus_pending {
                             response.request_focus();
                             self.focus_pending = false;

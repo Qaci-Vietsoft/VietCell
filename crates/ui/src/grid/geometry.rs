@@ -173,6 +173,7 @@ mod tests {
             charts: Vec::new(),
             sparklines: Vec::new(),
             objects: Vec::new(),
+            arrows: Vec::new(),
         };
         let geometry = Geometry::new(&view);
         assert_eq!(geometry.rows.start(1), 65.0);

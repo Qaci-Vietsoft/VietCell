@@ -249,6 +249,37 @@ impl G<'_> {
                 .rect_stroke(r, 1.0, Stroke::new(1.0, c), egui::StrokeKind::Inside);
         }
     }
+    /// A four-point sparkle with concave, curved sides, filled with a colour that runs from
+    /// `core` at the centre to `tip` at the points. Built as a fan from the centre, which the
+    /// shape is star-convex about, so the concave outline fills cleanly.
+    fn sparkle(&self, cx: f32, cy: f32, radius: f32, core: Color32, tip: Color32) {
+        let mut mesh = egui::epaint::Mesh::default();
+        let centre = self.pt(cx, cy);
+        mesh.colored_vertex(centre, core);
+        let tips = [(0.0_f32, -1.0_f32), (1.0, 0.0), (0.0, 1.0), (-1.0, 0.0)];
+        let waist = 0.16;
+        const STEPS: u32 = 10;
+        for i in 0..4 {
+            let (ax, ay) = tips[i];
+            let (bx, by) = tips[(i + 1) % 4];
+            // Quadratic curve from tip to tip, pulled in towards the centre.
+            let (kx, ky) = ((ax + bx) * waist, (ay + by) * waist);
+            for step in 0..STEPS {
+                let t = step as f32 / STEPS as f32;
+                let u = 1.0 - t;
+                let x = u * u * ax + 2.0 * u * t * kx + t * t * bx;
+                let y = u * u * ay + 2.0 * u * t * ky + t * t * by;
+                let d = (x * x + y * y).sqrt().min(1.0);
+                let colour = lerp_colour(core, tip, d);
+                mesh.colored_vertex(self.pt(cx + x * radius, cy + y * radius), colour);
+            }
+        }
+        let n = 4 * STEPS;
+        for k in 0..n {
+            mesh.add_triangle(0, 1 + k, 1 + (k + 1) % n);
+        }
+        self.p.add(egui::Shape::mesh(mesh));
+    }
     fn poly(&self, pts: &[(f32, f32)], fill: Color32) {
         let v: Vec<Pos2> = pts.iter().map(|(x, y)| self.pt(*x, *y)).collect();
         self.p.add(PathShape::convex_polygon(v, fill, Stroke::NONE));
@@ -682,19 +713,18 @@ fn paint_with(p: &Painter, rect: Rect, icon: Icon, c: Color32, pal: &Palette) {
         }
         Icon::Fx => g.text(8.0, 8.0, "fx", 10.5, c, (false, true)),
         Icon::Assist => {
-            g.poly(
-                &[
-                    (8.0, 1.0),
-                    (9.6, 6.4),
-                    (15.0, 8.0),
-                    (9.6, 9.6),
-                    (8.0, 15.0),
-                    (6.4, 9.6),
-                    (1.0, 8.0),
-                    (6.4, 6.4),
-                ],
-                c,
-            );
+            // VietCell AI: a large sparkle in indigo-to-violet, a small one in violet-to-pink
+            // above it, and a dot -- reads as "AI" at 16 px and stays distinct from the
+            // ribbon's flat single-colour icons. In a disabled state `c` is faded, so follow it.
+            let fade = c.a() as f32 / 255.0;
+            let tone = |col: Color32| col.gamma_multiply(fade.max(0.35));
+            let indigo = tone(Color32::from_rgb(79, 70, 229));
+            let violet = tone(Color32::from_rgb(147, 51, 234));
+            let pink = tone(Color32::from_rgb(219, 39, 119));
+            let glow = tone(Color32::from_rgb(196, 181, 253));
+            g.sparkle(6.6, 9.2, 6.4, glow, indigo);
+            g.sparkle(12.6, 3.6, 3.1, glow, violet);
+            g.circle(13.0, 12.6, 1.25, Some(pink), None);
         }
         Icon::Plus => {
             g.line(&[(8.0, 3.0), (8.0, 13.0)], c, 1.3);
@@ -1305,4 +1335,16 @@ fn paint_alignment(g: &G<'_>, icon: Icon, c: Color32, light: Color32, blue: Colo
             g.poly(&[(5.0, 6.0), (2.0, 8.0), (5.0, 10.0)], blue);
         }
     }
+}
+
+/// The colour `t` of the way from `a` to `b` (both straight, unmultiplied sRGB).
+fn lerp_colour(a: Color32, b: Color32, t: f32) -> Color32 {
+    let t = t.clamp(0.0, 1.0);
+    let mix = |x: u8, y: u8| (f32::from(x) + (f32::from(y) - f32::from(x)) * t).round() as u8;
+    Color32::from_rgba_unmultiplied(
+        mix(a.r(), b.r()),
+        mix(a.g(), b.g()),
+        mix(a.b(), b.b()),
+        mix(a.a(), b.a()),
+    )
 }

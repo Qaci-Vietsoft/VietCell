@@ -26,7 +26,26 @@ pub struct Context<'a> {
 /// # Errors
 /// Whatever [`Provider::complete`] returns.
 pub fn draft(context: &Context<'_>, provider: &dyn Provider) -> Result<String, Error> {
-    provider.complete(&system_prompt(context), context.description)
+    draft_with_sheet(context, "", provider)
+}
+
+/// [`draft`], with the sheet's layout (target cell, column titles, data rows) added to the
+/// instructions so the model can pick the right columns. `sheet` is structure only.
+///
+/// # Errors
+/// Whatever [`Provider::complete`] returns.
+pub fn draft_with_sheet(
+    context: &Context<'_>,
+    sheet: &str,
+    provider: &dyn Provider,
+) -> Result<String, Error> {
+    let mut system = system_prompt(context);
+    if !sheet.trim().is_empty() {
+        system.push_str("\nThe sheet:\n");
+        system.push_str(sheet.trim_end());
+        system.push('\n');
+    }
+    provider.complete(&system, context.description)
 }
 
 fn system_prompt(context: &Context<'_>) -> String {
@@ -34,7 +53,9 @@ fn system_prompt(context: &Context<'_>) -> String {
         "You are a spreadsheet formula assistant for VietCell, a Vietnamese-first spreadsheet \
          program. Given a description of what a person wants, reply with ONLY a single \
          Excel-compatible formula starting with '=' -- no explanation, no markdown fences, no \
-         other text.\n",
+         backticks, no label such as 'Formula:', no other text. Write it on one line with \
+         commas between arguments and a dot for decimals; VietCell converts it for the \
+         person's locale.\n",
     );
     if !context.functions.is_empty() {
         out.push_str("Use only these functions (name: signature):\n");

@@ -922,9 +922,13 @@ const VERSION_KEY_NAME: &str = "_vc_vkey";
 
 /// Where a workbook's version snapshots are kept between sessions.
 fn version_dir(key: &str) -> Option<std::path::PathBuf> {
-    let base = std::env::var_os(if cfg!(windows) { "LOCALAPPDATA" } else { "HOME" })
-        .filter(|v| !v.is_empty())
-        .map(std::path::PathBuf::from)?;
+    let base = std::env::var_os(if cfg!(windows) {
+        "LOCALAPPDATA"
+    } else {
+        "HOME"
+    })
+    .filter(|v| !v.is_empty())
+    .map(std::path::PathBuf::from)?;
     let safe: String = key.chars().filter(char::is_ascii_alphanumeric).collect();
     (!safe.is_empty()).then(|| base.join("VietCell").join("versions").join(safe))
 }
@@ -955,8 +959,8 @@ pub fn version_entries(book: &Workbook, document: Option<u64>) -> Vec<(u64, Stri
     load_json_name::<VersionEntry>(book, VERSIONS_NAME)
         .into_iter()
         .map(|v| {
-            let kept = held.contains(&v.id)
-                || snapshot_file(book, v.id).is_some_and(|p| p.is_file());
+            let kept =
+                held.contains(&v.id) || snapshot_file(book, v.id).is_some_and(|p| p.is_file());
             (v.id, v.label, v.author, kept)
         })
         .collect()
@@ -980,13 +984,19 @@ fn version_restore(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let snapshot = snapshot.or_else(|| {
         let book = w.content()?.as_any().downcast_ref::<Workbook>()?;
         let bytes = std::fs::read(snapshot_file(book, id)?).ok()?;
-        crate::cmd::file::book_from_xlsx(&bytes).ok().map(std::sync::Arc::new)
+        crate::cmd::file::book_from_xlsx(&bytes)
+            .ok()
+            .map(std::sync::Arc::new)
     });
     let Some(snapshot) = snapshot else {
         let listed = w
             .content()
             .and_then(|c| c.as_any().downcast_ref::<Workbook>())
-            .is_some_and(|b| load_json_name::<VersionEntry>(b, VERSIONS_NAME).iter().any(|v| v.id == id));
+            .is_some_and(|b| {
+                load_json_name::<VersionEntry>(b, VERSIONS_NAME)
+                    .iter()
+                    .any(|v| v.id == id)
+            });
         if !listed {
             return Outcome::failed(format!("Không có phiên bản #{id} trong lịch sử"));
         }
@@ -1015,12 +1025,18 @@ fn version_restore(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let sheet_kept = selection
         .as_ref()
         .is_some_and(|s| book.sheet_named(&s.sheet).is_some());
-    if !sheet_kept && let Some(first) = book.sheets().first().map(|s| s.name().to_owned())
+    if !sheet_kept
+        && let Some(first) = book.sheets().first().map(|s| s.name().to_owned())
         && let Ok(a1) = CellAddr::new(1, 1)
     {
         let _ = w.command_set_selection(crate::session::Selection::new(first, a1));
     }
-    Outcome::done_with_text(format!("Đã khôi phục phiên bản “{label}”. Bấm Hoàn tác (Ctrl+Z) để quay lại trạng thái trước."), Vec::new())
+    Outcome::done_with_text(
+        format!(
+            "Đã khôi phục phiên bản “{label}”. Bấm Hoàn tác (Ctrl+Z) để quay lại trạng thái trước."
+        ),
+        Vec::new(),
+    )
 }
 
 fn version_save(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
@@ -1083,7 +1099,8 @@ fn version_save(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
                 .map_or(0, |d| d.as_nanos()),
             document.unwrap_or(0)
         );
-        book.names.retain(|n| !n.name.eq_ignore_ascii_case(VERSION_KEY_NAME));
+        book.names
+            .retain(|n| !n.name.eq_ignore_ascii_case(VERSION_KEY_NAME));
         book.names.push(vietcell_model::workbook::DefinedName {
             name: VERSION_KEY_NAME.to_owned(),
             scope: None,

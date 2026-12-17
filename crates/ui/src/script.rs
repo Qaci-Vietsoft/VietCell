@@ -108,8 +108,14 @@ mod tests {
             .with("range", ParamValue::Text("M2:N3".to_owned()))
             .with("text", ParamValue::Text("B2".to_owned()));
         let out = moved(&params, 3, -10);
-        assert_eq!(out.get("cell"), Some(&ParamValue::Cell("C5".parse().unwrap())));
-        assert_eq!(out.get("range"), Some(&ParamValue::Text("C5:D6".to_owned())));
+        assert_eq!(
+            out.get("cell"),
+            Some(&ParamValue::Cell("C5".parse().unwrap()))
+        );
+        assert_eq!(
+            out.get("range"),
+            Some(&ParamValue::Text("C5:D6".to_owned()))
+        );
         // Text typed into a cell is not an address to move.
         assert_eq!(out.get("text"), Some(&ParamValue::Text("B2".to_owned())));
     }
@@ -125,7 +131,15 @@ mod tests {
 }
 
 /// Parameter names whose text is a cell or range address, and so moves with a macro.
-const ADDRESS_NAMES: &[&str] = &["cell", "range", "target", "source", "anchor", "destination", "at"];
+const ADDRESS_NAMES: &[&str] = &[
+    "cell",
+    "range",
+    "target",
+    "source",
+    "anchor",
+    "destination",
+    "at",
+];
 
 /// A recorded command's parameters with every cell and range moved by `rows` and `columns`.
 /// An address that would leave the grid is left where it was.
@@ -134,13 +148,18 @@ pub fn moved(params: &ParamValues, rows: i64, columns: i64) -> ParamValues {
         return params.clone();
     }
     let move_cell = |c: CellAddr| c.offset(rows, columns).unwrap_or(c);
-    let move_range = |r: RangeAddr| match (r.first().offset(rows, columns), r.second().offset(rows, columns)) {
+    let move_range = |r: RangeAddr| match (
+        r.first().offset(rows, columns),
+        r.second().offset(rows, columns),
+    ) {
         (Ok(a), Ok(b)) => RangeAddr::new(a, b),
         _ => r,
     };
     let mut out = params.clone();
     for name in params.names() {
-        let Some(value) = params.get(name) else { continue };
+        let Some(value) = params.get(name) else {
+            continue;
+        };
         let changed = match value {
             ParamValue::Cell(c) => Some(ParamValue::Cell(move_cell(*c))),
             ParamValue::Range(r) => Some(ParamValue::Range(move_range(*r))),
@@ -193,9 +212,17 @@ pub fn rule_label(rule: &vietcell_model::cf::Rule) -> String {
             Kind::Error { error: true } => "Ô lỗi".to_owned(),
             Kind::Error { error: false } => "Ô không lỗi".to_owned(),
             Kind::DatePeriod(_) => "Ngày trong khoảng thời gian".to_owned(),
-            Kind::Rank { from_top, count, percent } => format!(
+            Kind::Rank {
+                from_top,
+                count,
+                percent,
+            } => format!(
                 "{} {count}{}",
-                if *from_top { "Lớn nhất" } else { "Nhỏ nhất" },
+                if *from_top {
+                    "Lớn nhất"
+                } else {
+                    "Nhỏ nhất"
+                },
                 if *percent { "%" } else { "" }
             ),
             Kind::Average { above: true, .. } => "Trên trung bình".to_owned(),

@@ -80,7 +80,7 @@ impl FormulaDraftHook for AppFormulaDraftHook {
             functions: &request.functions,
             names: &request.names,
         };
-        vietcell_assist::draft::draft(&context, &provider)
+        vietcell_assist::draft::draft_with_sheet(&context, &request.sheet, &provider)
             .map_err(|e| DraftError::Provider(e.to_string()))
     }
 }
@@ -176,6 +176,7 @@ mod tests {
             vietnamese: true,
             functions: Vec::new(),
             names: Vec::new(),
+            sheet: String::new(),
         };
         assert_eq!(hook.draft(&request), Err(DraftError::Disabled));
     }
@@ -191,6 +192,7 @@ mod tests {
             vietnamese: false,
             functions: Vec::new(),
             names: Vec::new(),
+            sheet: String::new(),
         };
         assert_eq!(hook.draft(&request), Err(DraftError::Disabled));
         let _ = std::fs::remove_file(&config_path);
@@ -214,6 +216,7 @@ mod tests {
             vietnamese: false,
             functions: Vec::new(),
             names: Vec::new(),
+            sheet: String::new(),
         };
         assert_eq!(hook.draft(&request), Err(DraftError::Disabled));
         let _ = vietcell_assist::credential::clear(&credential_path);
@@ -241,6 +244,7 @@ mod tests {
             vietnamese: false,
             functions: Vec::new(),
             names: Vec::new(),
+            sheet: String::new(),
         };
         match hook.draft(&request) {
             Err(DraftError::Provider(_)) => {}

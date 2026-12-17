@@ -353,7 +353,12 @@ impl Shell {
                 &view.sheet.cells.get(cell).content
             && let Some(locale) = view.locale
         {
-            let code = view.styles.get(view.sheet.cells.get(cell).style).num_fmt.as_str().to_owned();
+            let code = view
+                .styles
+                .get(view.sheet.cells.get(cell).style)
+                .num_fmt
+                .as_str()
+                .to_owned();
             if let Some(pattern) = editor::date_entry_pattern(&code, *n) {
                 let borrowed = vietcell_model::display::Borrowed::new(locale);
                 self.editor.draft = vietcell_model::display::value(
@@ -516,7 +521,9 @@ impl Shell {
             let on = !outcome.format(&self.catalogue).text.starts_with("Đã tắt");
             if let (Some(doc), Some(sheet)) = (
                 self.session.active_id(),
-                self.session.active_document().map(|d| d.selection().sheet.clone()),
+                self.session
+                    .active_document()
+                    .map(|d| d.selection().sheet.clone()),
             ) && let Ok(mut shown) = FORMULAS_SHOWN.lock()
             {
                 if on {
@@ -527,7 +534,11 @@ impl Shell {
             }
             self.last = Some(
                 vietcell_engine::cmd::Outcome::done_with_text(
-                    if on { "Đang hiện công thức thay cho kết quả (Ctrl+` để tắt)" } else { "Đã tắt hiện công thức" },
+                    if on {
+                        "Đang hiện công thức thay cho kết quả (Ctrl+` để tắt)"
+                    } else {
+                        "Đã tắt hiện công thức"
+                    },
                     Vec::new(),
                 )
                 .into(),
@@ -565,7 +576,9 @@ impl Shell {
     /// Run a command script, one command per line, as one undo step; stops at the first line
     /// that fails and says which.
     fn run_script(&mut self, text: &str) {
-        let _ = self.session.execute("history.groupBegin", ParamValues::new());
+        let _ = self
+            .session
+            .execute("history.groupBegin", ParamValues::new());
         let mut done = 0;
         let mut failure = None;
         for (number, line) in text.lines().enumerate() {
@@ -603,8 +616,12 @@ impl Shell {
     }
     /// Keep the grid's auditing arrows in step with the trace commands.
     fn update_trace_arrows(&mut self, id: &str) {
-        let Some(doc) = self.session.active_id() else { return };
-        let Some((sheet, active)) = self.active() else { return };
+        let Some(doc) = self.session.active_id() else {
+            return;
+        };
+        let Some((sheet, active)) = self.active() else {
+            return;
+        };
         let name = sheet.name().to_owned();
         let formula = |cell: &vietcell_model::cells::Cell| match &cell.content {
             vietcell_model::cells::CellContent::Formula { source, .. } => Some(source.clone()),
@@ -622,7 +639,9 @@ impl Shell {
             "formulas.traceDependents" => {
                 for (addr, cell) in sheet.cells.iter() {
                     if let Some(source) = formula(cell)
-                        && grid::formula_refs(&source).iter().any(|r| r.contains(active))
+                        && grid::formula_refs(&source)
+                            .iter()
+                            .any(|r| r.contains(active))
                     {
                         found.push((RangeAddr::new(active, active), addr));
                     }
@@ -805,6 +824,7 @@ impl Shell {
         let Some((_, cell)) = self.active() else {
             return;
         };
+        let overwrites = !self.editor.draft.trim().is_empty();
         let succeeded = self.execute(
             "assist.formula.draft",
             ParamValues::new().with("description", ParamValue::Text(description.to_owned())),
@@ -815,13 +835,32 @@ impl Shell {
                     cell,
                     description: description.to_owned(),
                     formula: text,
+                    overwrites,
                 });
             }
             _ => {
+                // The engine joins a reason onto its headline ("No usable formula was drafted
+                // (reason: NAME)"), which the catalogue cannot look up whole; translate the
+                // known pieces so a Vietnamese user does not get an English sentence.
+                const PIECES: [&str; 7] = [
+                    "No usable formula was drafted",
+                    "The drafted formula calls a function VietCell does not have",
+                    "The drafted formula refers outside the grid",
+                    "The drafted formula uses a name this workbook does not define",
+                    "The answer was more than one formula",
+                    "Invalid formula at position",
+                    "The AI assistant is not configured",
+                ];
+                let catalogue = &self.catalogue;
+                let translate = |text: String| {
+                    PIECES.iter().fold(text, |acc, piece| {
+                        acc.replace(piece, catalogue.translate(piece))
+                    })
+                };
                 self.assist_error = Some(
                     self.last
                         .as_ref()
-                        .map(|outcome| outcome.format(&self.catalogue).text)
+                        .map(|outcome| translate(outcome.format(&self.catalogue).text))
                         .filter(|text| !text.trim().is_empty())
                         .unwrap_or_else(|| {
                             t!(&self.catalogue, "The assistant returned no formula").to_owned()
@@ -878,7 +917,14 @@ impl Shell {
             .inner_margin(egui::Margin::symmetric(8, 0))
             .show(ui, |ui| {
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new("AI").color(theme::PRIMARY).strong());
+                    let (mark, _) =
+                        ui.allocate_exact_size(egui::vec2(20.0, 20.0), egui::Sense::hover());
+                    crate::gridcraft::icons::paint(
+                        ui.painter(),
+                        mark,
+                        crate::gridcraft::icons::Icon::Assist,
+                        theme::PRIMARY,
+                    );
                     let reserve = if busy { 190.0 } else { 120.0 };
                     let width = (ui.available_width() - reserve).max(120.0);
                     let response = ui.add_enabled(
@@ -1856,7 +1902,8 @@ impl Shell {
                         ribbon::Action::Configure("data.sort") => {
                             if self.commit()
                                 && let Some(doc) = self.session.active_document()
-                                && let Some(book) = doc.content().as_any().downcast_ref::<Workbook>()
+                                && let Some(book) =
+                                    doc.content().as_any().downcast_ref::<Workbook>()
                                 && let Some(sheet) = book.sheet_named(&doc.selection().sheet)
                             {
                                 self.sort_dialog =
@@ -2126,7 +2173,10 @@ impl Shell {
                     }
                     Some(grid::Action::DeleteChart(id)) => {
                         if self.commit() {
-                            self.execute("chart.delete", ParamValues::new().with("id", ParamValue::Text(id)));
+                            self.execute(
+                                "chart.delete",
+                                ParamValues::new().with("id", ParamValue::Text(id)),
+                            );
                         }
                     }
                     Some(grid::Action::SetVisibility { rows, hidden }) => {
@@ -2135,7 +2185,9 @@ impl Shell {
                                 if rows { "row.format" } else { "column.format" },
                                 ParamValues::new().with(
                                     "visibility",
-                                    ParamValue::Choice(if hidden { "hidden" } else { "visible" }.to_owned()),
+                                    ParamValue::Choice(
+                                        if hidden { "hidden" } else { "visible" }.to_owned(),
+                                    ),
                                 ),
                             );
                             self.sync_editor();
@@ -2378,24 +2430,35 @@ impl Shell {
                     } else {
                         ui.label("Quy tắc ở trên được ưu tiên trước.");
                     }
-                    egui::ScrollArea::vertical().max_height(300.0).show(ui, |ui| {
-                        egui::Grid::new("cf-rules").striped(true).num_columns(4).show(ui, |ui| {
-                            let last = rules.len().saturating_sub(1);
-                            for (index, label) in rules.iter().enumerate() {
-                                ui.label(label);
-                                if ui.add_enabled(index > 0, egui::Button::new("Lên")).clicked() {
-                                    chosen = Some(("moveUp", index));
-                                }
-                                if ui.add_enabled(index < last, egui::Button::new("Xuống")).clicked() {
-                                    chosen = Some(("moveDown", index));
-                                }
-                                if ui.button("Xoá").clicked() {
-                                    chosen = Some(("delete", index));
-                                }
-                                ui.end_row();
-                            }
+                    egui::ScrollArea::vertical()
+                        .max_height(300.0)
+                        .show(ui, |ui| {
+                            egui::Grid::new("cf-rules")
+                                .striped(true)
+                                .num_columns(4)
+                                .show(ui, |ui| {
+                                    let last = rules.len().saturating_sub(1);
+                                    for (index, label) in rules.iter().enumerate() {
+                                        ui.label(label);
+                                        if ui
+                                            .add_enabled(index > 0, egui::Button::new("Lên"))
+                                            .clicked()
+                                        {
+                                            chosen = Some(("moveUp", index));
+                                        }
+                                        if ui
+                                            .add_enabled(index < last, egui::Button::new("Xuống"))
+                                            .clicked()
+                                        {
+                                            chosen = Some(("moveDown", index));
+                                        }
+                                        if ui.button("Xoá").clicked() {
+                                            chosen = Some(("delete", index));
+                                        }
+                                        ui.end_row();
+                                    }
+                                });
                         });
-                    });
                     ui.add_space(4.0);
                     if ui.button(t!(&self.catalogue, "Close")).clicked() {
                         open = false;
@@ -2456,7 +2519,8 @@ impl Shell {
             if let Some(id) = restore {
                 if self.execute(
                     "history.versionRestore",
-                    ParamValues::new().with("id", vietcell_engine::cmd::ParamValue::Number(id as f64)),
+                    ParamValues::new()
+                        .with("id", vietcell_engine::cmd::ParamValue::Number(id as f64)),
                 ) {
                     self.sync_editor();
                 }
@@ -2893,13 +2957,12 @@ fn argument_hint(
     } else {
         function.shown_signature().to_owned()
     };
-    let text = if vietcell_engine::function_help_vi::vietnamese()
-        && !function.description_vi.is_empty()
-    {
-        format!("{text}\n{}", function.description_vi)
-    } else {
-        text
-    };
+    let text =
+        if vietcell_engine::function_help_vi::vietnamese() && !function.description_vi.is_empty() {
+            format!("{text}\n{}", function.description_vi)
+        } else {
+            text
+        };
     egui::Area::new(Id::unique("formula-argument-hint"))
         .order(egui::Order::Tooltip)
         .fixed_pos(field.left_bottom() + egui::vec2(0.0, 2.0))
@@ -3204,7 +3267,11 @@ impl Shell {
         let Some(sheet) = book.sheet_named(&selection.sheet) else {
             return;
         };
-        let range = selection.areas.first().copied().filter(|r| r.cell_count() > 1);
+        let range = selection
+            .areas
+            .first()
+            .copied()
+            .filter(|r| r.cell_count() > 1);
         let issues = vietcell_engine::cmd::spelling_a11y::spelling_issues(sheet, range, "", 500);
         self.spelling = Some(Spelling {
             issues,
@@ -3262,8 +3329,7 @@ impl Shell {
                     ui.horizontal(|ui| {
                         ui.label("Đổi thành:");
                         ui.add(
-                            egui::TextEdit::singleline(&mut state.replacement)
-                                .desired_width(220.0),
+                            egui::TextEdit::singleline(&mut state.replacement).desired_width(220.0),
                         );
                     });
                     ui.label("Gợi ý:");
@@ -3283,10 +3349,16 @@ impl Shell {
                     ui.add_space(6.0);
                     ui.horizontal_wrapped(|ui| {
                         let can_change = !state.replacement.trim().is_empty();
-                        if ui.add_enabled(can_change, egui::Button::new("Đổi")).clicked() {
+                        if ui
+                            .add_enabled(can_change, egui::Button::new("Đổi"))
+                            .clicked()
+                        {
                             action = Some("change");
                         }
-                        if ui.add_enabled(can_change, egui::Button::new("Đổi tất cả")).clicked() {
+                        if ui
+                            .add_enabled(can_change, egui::Button::new("Đổi tất cả"))
+                            .clicked()
+                        {
                             action = Some("changeAll");
                         }
                         if ui.button("Bỏ qua").clicked() {

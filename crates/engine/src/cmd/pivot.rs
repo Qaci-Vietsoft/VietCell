@@ -1112,7 +1112,10 @@ fn compute_pivot_grid(
     }
     if !col_indices.is_empty() {
         for (_, agg, field_name, _) in &val_indices {
-            header_row.push(Value::text(format!("Tổng cộng – {} ({field_name})", agg.label())));
+            header_row.push(Value::text(format!(
+                "Tổng cộng – {} ({field_name})",
+                agg.label()
+            )));
         }
         for (calc_name, _) in &calc_exprs {
             header_row.push(Value::text(format!("Tổng {calc_name}")));
@@ -1654,8 +1657,15 @@ fn pivot_recommend(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
                     Value::Number(_) => {
                         has_num = true;
                         // A date or time column is a label to group by, not an amount to sum.
-                        let code = book.styles.get(cell.style).num_fmt.as_str().to_ascii_lowercase();
-                        if code != "general" && (code.contains('d') || code.contains('y') || code.contains('h')) {
+                        let code = book
+                            .styles
+                            .get(cell.style)
+                            .num_fmt
+                            .as_str()
+                            .to_ascii_lowercase();
+                        if code != "general"
+                            && (code.contains('d') || code.contains('y') || code.contains('h'))
+                        {
                             has_date = true;
                         }
                     }

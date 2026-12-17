@@ -36,7 +36,11 @@ pub fn signature(english: &str) -> String {
             let digits = &bare[stem.len()..];
             let word = param(stem).map_or_else(|| stem.to_owned(), str::to_owned);
             let shown = format!("{word}{digits}");
-            if optional { format!("[{shown}]") } else { shown }
+            if optional {
+                format!("[{shown}]")
+            } else {
+                shown
+            }
         })
         .collect();
     format!("{name}({})", params.join("; "))
@@ -406,7 +410,10 @@ mod tests {
 
     #[test]
     fn signatures_read_in_vietnamese() {
-        assert_eq!(signature("SUM(number1, [number2], ...)"), "SUM(số1; [số2]; ...)");
+        assert_eq!(
+            signature("SUM(number1, [number2], ...)"),
+            "SUM(số1; [số2]; ...)"
+        );
         assert_eq!(
             signature("IF(logical_test, [value_if_true], [value_if_false])"),
             "IF(điều_kiện; [giá_trị_nếu_đúng]; [giá_trị_nếu_sai])"

@@ -634,7 +634,10 @@ fn protect_sheet(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     }
     sheet.protect_sheet = true;
     let name = sheet.name().to_owned();
-    let password = p.text("password").map(|v| v.value().to_owned()).unwrap_or_default();
+    let password = p
+        .text("password")
+        .map(|v| v.value().to_owned())
+        .unwrap_or_default();
     let mut all: Vec<SheetPassword> = super::charts::load_json_name(book, SHEET_PASSWORDS);
     all.retain(|e| e.sheet != name);
     if !password.is_empty() {

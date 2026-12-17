@@ -1374,3 +1374,4 @@
 "expected {expected}, found {found}" = "cần {expected}, nhận được {found}"
 "Command panicked: {id}" = "Lệnh bị lỗi nghiêm trọng: {id}"
 "Select whole rows or whole columns to insert or delete them" = "Hãy chọn trọn hàng hoặc trọn cột để chèn hoặc xóa"
+"Paste options" = "Tùy chọn dán"

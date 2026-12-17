@@ -171,7 +171,7 @@ impl CommandOutcome {
             .map(|warning| {
                 let message = catalogue.translate(warning.message);
                 match &warning.about {
-                    Some(about) => {
+                    Some(about) if !about.trim().is_empty() => {
                         t!(
                             catalogue,
                             "{message}: {about}",
@@ -180,7 +180,7 @@ impl CommandOutcome {
                         )
                         .text
                     }
-                    None => message.to_owned(),
+                    _ => message.to_owned(),
                 }
             })
             .collect();

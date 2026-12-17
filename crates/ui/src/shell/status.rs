@@ -11,7 +11,19 @@ pub fn draw(ui: &mut egui::Ui, outcome: Option<&CommandOutcome>, bound: bool, ca
         return;
     }
     if let Some(outcome) = outcome {
-        let formatted = outcome.format(cat);
+        let mut formatted = outcome.format(cat);
+        // "Default applied: name = value" is a note for scripts; in the window it only puts
+        // parameter names in front of the person after almost every click.
+        let marker = t!(cat, "Default applied: {name} = {value}", name = "\u{1}", value = "").text;
+        if let Some((prefix, _)) = marker.split_once('\u{1}')
+            && !prefix.is_empty()
+        {
+            formatted.warnings.retain(|w| !w.starts_with(prefix));
+            if formatted.warnings.is_empty() && formatted.status == "done-with-warnings" {
+                formatted.status = "done";
+                formatted.text = t!(cat, "Completed").to_owned();
+            }
+        }
         let is_failure = !matches!(
             formatted.status,
             "done" | "done-with-text" | "done-with-warnings" | "partial" | "unsupported"

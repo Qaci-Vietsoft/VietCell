@@ -166,6 +166,19 @@ fn resolve_target_range(
             .parse::<RangeAddr>()
             .map_err(|e| Outcome::failed(e.to_string()));
     }
+    // Inside a table, the filter covers the whole table, as Excel's table filter does: a
+    // selection or current region cut through it would be refused as a partial overlap.
+    let chosen = selection
+        .areas
+        .first()
+        .copied()
+        .unwrap_or(RangeAddr::new(selection.active_cell, selection.active_cell));
+    if let Some(table) = sheet.tables.iter().find(|t| {
+        t.range.contains(CellAddr::new(chosen.top_row(), chosen.left_column()).unwrap_or(selection.active_cell))
+            && t.range.contains(CellAddr::new(chosen.bottom_row(), chosen.right_column()).unwrap_or(selection.active_cell))
+    }) {
+        return Ok(table.range);
+    }
     if let Some(area) = selection.areas.first().copied() {
         if area.is_single_cell()
             && let Ok(tl) = CellAddr::new(area.top_row(), area.left_column())

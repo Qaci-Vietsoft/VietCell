@@ -100,7 +100,43 @@ pub struct Shell {
     assist_job: Option<AssistJob>,
     /// The latest automatic suggestion, shown under the formula bar.
     assist_suggestion: Option<AssistSuggestion>,
+    /// The text being edited for a drawing object (its id and the draft), from its menu.
+    object_text: Option<(String, String)>,
+    /// A smart chip being described before it is inserted.
+    chip_draft: Option<ChipDraft>,
 }
+
+/// A text field with a visible box: the theme draws text fields frameless on the dialog's
+/// own colour, which leaves them invisible in a modal.
+fn text_box(
+    ui: &mut egui::Ui,
+    add: impl FnOnce(&mut egui::Ui) -> egui::Response,
+) -> egui::Response {
+    egui::Frame::new()
+        .fill(theme::CARD)
+        .stroke(egui::Stroke::new(1.2, theme::BORDER))
+        .corner_radius(5.0)
+        .inner_margin(egui::Margin::symmetric(8, 5))
+        .show(ui, add)
+        .inner
+}
+
+/// The smart-chip dialog: what kind of chip, what it shows and where it points.
+struct ChipDraft {
+    kind: &'static str,
+    label: String,
+    target: String,
+    focus: bool,
+}
+
+const CHIP_KINDS: [(&str, &str); 6] = [
+    ("person", "Người"),
+    ("file", "Tệp"),
+    ("date", "Ngày"),
+    ("place", "Địa điểm"),
+    ("stock", "Cổ phiếu"),
+    ("currency", "Tiền tệ"),
+];
 
 /// An automatic draft request running on a background thread.
 struct AssistJob {
@@ -212,6 +248,8 @@ impl Shell {
             assist_last_sent: String::new(),
             assist_job: None,
             assist_suggestion: None,
+            object_text: None,
+            chip_draft: None,
         };
         shell.assist_ready = shell.session.has_assist_hook();
         shell.sync_editor();
@@ -1074,6 +1112,196 @@ impl Shell {
             self.editor.request_focus = true;
         }
     }
+    /// Open the smart-chip dialog, starting from the active cell's text: a chip usually names
+    /// what the cell already says.
+    fn open_chip_dialog(&mut self, kind: &'static str) {
+        if !self.commit() {
+            return;
+        }
+        let label = self
+            .active()
+            .and_then(|(sheet, cell)| match sheet.cells.get(cell).cached_value() {
+                Value::Text(text) => Some(text.to_string()),
+                _ => None,
+            })
+            .unwrap_or_default();
+        let label = if label.trim().is_empty() || label.starts_with('#') {
+            String::new()
+        } else {
+            label
+        };
+        self.chip_draft = Some(ChipDraft {
+            kind,
+            label,
+            target: String::new(),
+            focus: true,
+        });
+    }
+    /// The small dialogs drawing objects use: editing an object's text and describing a chip.
+    fn object_dialogs(&mut self, ui: &egui::Ui) {
+        if let Some((id, mut text)) = self.object_text.take() {
+            let mut save = false;
+            let mut cancel = false;
+            let modal = egui::Modal::new(Id::unique("object-text")).show(ui.ctx(), |ui| {
+                ui.set_width(380.0);
+                ui.label(
+                    RichText::new("Sửa chữ trên đối tượng")
+                        .size(17.0)
+                        .strong()
+                        .color(theme::TEXT),
+                );
+                ui.add_space(6.0);
+                let field = text_box(ui, |ui| {
+                    ui.add(
+                        egui::TextEdit::multiline(&mut text)
+                            .desired_rows(3)
+                            .desired_width(f32::INFINITY)
+                            .text_color(theme::TEXT)
+                            .frame(egui::Frame::NONE),
+                    )
+                });
+                if !field.has_focus() && !ui.ctx().memory(|m| m.has_focus(field.id)) {
+                    field.request_focus();
+                }
+                ui.add_space(8.0);
+                ui.horizontal(|ui| {
+                    save = ui
+                        .add(
+                            egui::Button::new(RichText::new("Lưu").color(theme::ON_TINT).strong())
+                                .fill(theme::PRIMARY)
+                                .min_size(egui::vec2(80.0, 30.0)),
+                        )
+                        .clicked();
+                    cancel = ui.button("Huỷ").clicked();
+                });
+            });
+            if save {
+                self.execute(
+                    "object.update",
+                    ParamValues::new()
+                        .with("id", ParamValue::Text(id))
+                        .with("text", ParamValue::Text(text)),
+                );
+            } else if !cancel && !modal.should_close() {
+                self.object_text = Some((id, text));
+            }
+        }
+        if let Some(mut draft) = self.chip_draft.take() {
+            let mut insert = false;
+            let mut cancel = false;
+            let modal = egui::Modal::new(Id::unique("chip-dialog")).show(ui.ctx(), |ui| {
+                ui.set_width(420.0);
+                ui.label(
+                    RichText::new("Chèn Smart Chip")
+                        .size(17.0)
+                        .strong()
+                        .color(theme::TEXT),
+                );
+                ui.label(
+                    RichText::new("Chip hiện trên ô đang chọn; bấm vào chip có liên kết để mở.")
+                        .color(theme::MUTED_TEXT),
+                );
+                ui.add_space(8.0);
+                ui.label(RichText::new("Loại").strong().color(theme::TEXT));
+                ui.horizontal_wrapped(|ui| {
+                    for (kind, name) in CHIP_KINDS {
+                        let on = draft.kind == kind;
+                        let button = egui::Button::new(RichText::new(name).color(if on {
+                            theme::ON_TINT
+                        } else {
+                            theme::TEXT
+                        }))
+                        .fill(if on { theme::PRIMARY } else { theme::CARD })
+                        .stroke(egui::Stroke::new(
+                            1.0,
+                            if on { theme::PRIMARY } else { theme::BORDER },
+                        ))
+                        .min_size(egui::vec2(60.0, 28.0));
+                        if ui.add(button).clicked() {
+                            draft.kind = kind;
+                        }
+                    }
+                });
+                ui.add_space(8.0);
+                ui.label(
+                    RichText::new("Nội dung hiển thị")
+                        .strong()
+                        .color(theme::TEXT),
+                );
+                let hint = match draft.kind {
+                    "person" => "Ví dụ: Nguyễn Văn An",
+                    "file" => "Ví dụ: BaoCao-Quy4.xlsx",
+                    "date" => "Ví dụ: 20/12/2026",
+                    "place" => "Ví dụ: Hà Nội",
+                    "stock" => "Ví dụ: VNM",
+                    _ => "Ví dụ: USD/VND",
+                };
+                let label = text_box(ui, |ui| {
+                    ui.add(
+                        egui::TextEdit::singleline(&mut draft.label)
+                            .hint_text(hint)
+                            .desired_width(f32::INFINITY)
+                            .text_color(theme::TEXT)
+                            .frame(egui::Frame::NONE),
+                    )
+                });
+                label.widget_info(|| {
+                    egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Nội dung hiển thị")
+                });
+                if std::mem::take(&mut draft.focus) {
+                    label.request_focus();
+                }
+                ui.add_space(6.0);
+                let target_name = match draft.kind {
+                    "person" => "Email (tuỳ chọn)",
+                    "place" => "Địa chỉ để mở bản đồ (tuỳ chọn)",
+                    _ => "Liên kết web (tuỳ chọn)",
+                };
+                ui.label(RichText::new(target_name).strong().color(theme::TEXT));
+                text_box(ui, |ui| {
+                    ui.add(
+                        egui::TextEdit::singleline(&mut draft.target)
+                            .hint_text(match draft.kind {
+                                "person" => "ten@congty.vn",
+                                "place" => "Số 1 Tràng Tiền, Hà Nội",
+                                _ => "https://…",
+                            })
+                            .desired_width(f32::INFINITY)
+                            .text_color(theme::TEXT)
+                            .frame(egui::Frame::NONE),
+                    )
+                });
+                ui.add_space(10.0);
+                ui.horizontal(|ui| {
+                    insert = ui
+                        .add_enabled(
+                            !draft.label.trim().is_empty(),
+                            egui::Button::new(
+                                RichText::new("Chèn chip").color(theme::ON_TINT).strong(),
+                            )
+                            .fill(theme::PRIMARY)
+                            .min_size(egui::vec2(100.0, 30.0)),
+                        )
+                        .clicked()
+                        || (label.lost_focus()
+                            && ui.input(|i| i.key_pressed(Key::Enter))
+                            && !draft.label.trim().is_empty());
+                    cancel = ui.button("Huỷ").clicked();
+                });
+            });
+            if insert {
+                self.execute(
+                    "object.insertSmartChip",
+                    ParamValues::new()
+                        .with("kind", ParamValue::Text(draft.kind.to_owned()))
+                        .with("label", ParamValue::Text(draft.label.trim().to_owned()))
+                        .with("target", ParamValue::Text(draft.target.trim().to_owned())),
+                );
+            } else if !cancel && !modal.should_close() {
+                self.chip_draft = Some(draft);
+            }
+        }
+    }
     /// The current suggestion, if it answers the description now in the field.
     fn current_suggestion(&self) -> Option<&AssistSuggestion> {
         self.assist_suggestion
@@ -1753,6 +1981,8 @@ impl Shell {
             || self.spelling.is_some()
             || self.script_text.is_some()
             || self.sort_dialog.is_some()
+            || self.chip_draft.is_some()
+            || self.object_text.is_some()
         {
             return;
         }
@@ -1994,6 +2224,21 @@ impl Shell {
                         self.editor.request_focus = true;
                         continue;
                     }
+                    // A selected drawing object takes Delete and Escape before the cells do.
+                    if let Some(id) = grid::selected_object(ui.ctx()) {
+                        if key == Key::Delete || key == Key::Backspace {
+                            self.execute(
+                                "object.delete",
+                                ParamValues::new().with("id", ParamValue::Text(id)),
+                            );
+                            grid::clear_selected_object(ui.ctx());
+                            continue;
+                        }
+                        if key == Key::Escape {
+                            grid::clear_selected_object(ui.ctx());
+                            continue;
+                        }
+                    }
                     if key == Key::Delete || key == Key::Backspace {
                         self.editor.draft.clear();
                         self.editor.dirty = true;
@@ -2198,6 +2443,21 @@ impl Shell {
                         ribbon::Action::Autofit(rows) => {
                             let range = self.selected_lines_range();
                             self.autofit(ui.ctx(), rows, range);
+                        }
+                        ribbon::Action::RunWith("object.insertSmartChip", params)
+                            if params.get("label").is_none() =>
+                        {
+                            let kind = match params.get("kind") {
+                                Some(ParamValue::Text(k)) => CHIP_KINDS
+                                    .iter()
+                                    .find(|(id, _)| id == k)
+                                    .map_or("person", |(id, _)| *id),
+                                _ => "person",
+                            };
+                            self.open_chip_dialog(kind);
+                        }
+                        ribbon::Action::Configure("object.insertSmartChip") => {
+                            self.open_chip_dialog("person");
                         }
                         ribbon::Action::RunWith(command, params) => {
                             if self.commit() {
@@ -2478,6 +2738,59 @@ impl Shell {
                                     .with("id", ParamValue::Text(id))
                                     .with("type", ParamValue::Text(kind.to_owned())),
                             );
+                        }
+                    }
+                    Some(grid::Action::MoveObject { id, anchor }) => {
+                        if self.commit() {
+                            self.execute(
+                                "object.update",
+                                ParamValues::new()
+                                    .with("id", ParamValue::Text(id))
+                                    .with("anchor", ParamValue::Cell(anchor)),
+                            );
+                        }
+                    }
+                    Some(grid::Action::ResizeObject {
+                        id,
+                        anchor,
+                        width,
+                        height,
+                    }) => {
+                        if self.commit() {
+                            self.execute(
+                                "object.update",
+                                ParamValues::new()
+                                    .with("id", ParamValue::Text(id))
+                                    .with("anchor", ParamValue::Cell(anchor))
+                                    .with("width", ParamValue::Number(width))
+                                    .with("height", ParamValue::Number(height)),
+                            );
+                        }
+                    }
+                    Some(grid::Action::EditObjectText(id)) => {
+                        let text = self
+                            .session
+                            .active_document()
+                            .and_then(|doc| {
+                                let book = doc.content().as_any().downcast_ref::<Workbook>()?;
+                                vietcell_engine::cmd::visual_objects::objects_for_sheet(
+                                    book,
+                                    &doc.selection().sheet,
+                                )
+                                .into_iter()
+                                .find(|o| o.id == id)
+                                .map(|o| o.text)
+                            })
+                            .unwrap_or_default();
+                        self.object_text = Some((id, text));
+                    }
+                    Some(grid::Action::DeleteObject(id)) => {
+                        if self.commit() {
+                            self.execute(
+                                "object.delete",
+                                ParamValues::new().with("id", ParamValue::Text(id)),
+                            );
+                            grid::clear_selected_object(ui.ctx());
                         }
                     }
                     Some(grid::Action::DeleteChart(id)) => {
@@ -3146,6 +3459,7 @@ impl Shell {
                 self.assist_connect = Some(panel);
             }
         }
+        self.object_dialogs(ui);
         if let Some(path) = self.read_only_open.clone() {
             let mut open_copy = false;
             let mut cancel = false;

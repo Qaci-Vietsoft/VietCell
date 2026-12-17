@@ -9,7 +9,7 @@ use crate::{
     sheet_tabs, theme,
 };
 use egui::{Id, Key, RichText};
-use vietcell_core::addr::CellAddr;
+use vietcell_core::addr::{CellAddr, MAX_COLUMN, MAX_ROW, RangeAddr};
 use vietcell_core::value::Value;
 use vietcell_engine::{
     Session,
@@ -322,6 +322,130 @@ impl Shell {
         self.editor.surface = None;
         self.editor.request_focus = false;
         self.editor.reset_pointing();
+    }
+    /// The selection's single area, if it spans every row of some columns or every column of
+    /// some rows -- the only shapes Ctrl+Plus/Ctrl+Minus can unambiguously insert or delete
+    /// whole rows or columns for, without the dialog Excel shows for any other selection shape.
+    fn whole_row_or_column_selection(&self) -> Option<RangeAddr> {
+        let doc = self.session.active_document()?;
+        let selection = doc.selection();
+        let area = match selection.areas.as_slice() {
+            [area] => *area,
+            _ => return None,
+        };
+        let is_full_row = area.left_column() == 1 && area.right_column() == MAX_COLUMN;
+        let is_full_col = area.top_row() == 1 && area.bottom_row() == MAX_ROW;
+        (is_full_row || is_full_col).then_some(area)
+    }
+    /// The block of data around the active cell, as Ctrl+A and Ctrl+T take it.
+    fn current_region(&self) -> Option<(CellAddr, CellAddr)> {
+        let (sheet, cell) = self.active()?;
+        grid::selection::current_region(cell, sheet.cells.used_range(), &|addr| {
+            !matches!(sheet.cells.get(addr).cached_value(), Value::Blank)
+        })
+    }
+    /// Select `from:to`, keeping the active cell.
+    fn select_area(&mut self, from: CellAddr, to: CellAddr) {
+        self.grid.anchor = None;
+        let Some((_, active)) = self.active() else {
+            return;
+        };
+        if self.commit()
+            && self.execute(
+                "selection.set",
+                ParamValues::new()
+                    .with("cell", ParamValue::Cell(active))
+                    .with("range", ParamValue::Text(format!("{from}:{to}"))),
+            )
+        {
+            self.sync_editor();
+        }
+    }
+    /// Ctrl+A: the data around the active cell; the whole sheet when that is already selected
+    /// or there is no data around it.
+    fn select_region_or_sheet(&mut self) {
+        let (Ok(first), Ok(last)) = (CellAddr::new(1, 1), CellAddr::new(MAX_ROW, MAX_COLUMN))
+        else {
+            return;
+        };
+        let selected =
+            self.session
+                .active_document()
+                .and_then(|d| match d.selection().areas.as_slice() {
+                    [area] => Some((area.first(), area.second())),
+                    _ => None,
+                });
+        match self.current_region() {
+            Some(region) if selected != Some(region) => self.select_area(region.0, region.1),
+            _ => self.select_area(first, last),
+        }
+    }
+    /// Ctrl+Space selects the whole columns of the selection, Shift+Space the whole rows.
+    fn select_whole_lines(&mut self, rows: bool) {
+        let Some(doc) = self.session.active_document() else {
+            return;
+        };
+        let selection = doc.selection();
+        let (top, bottom, left, right) = match selection.areas.first() {
+            Some(area) => (
+                area.top_row(),
+                area.bottom_row(),
+                area.left_column(),
+                area.right_column(),
+            ),
+            None => {
+                let c = selection.active_cell;
+                (c.row(), c.row(), c.column(), c.column())
+            }
+        };
+        let (from, to) = if rows {
+            (CellAddr::new(top, 1), CellAddr::new(bottom, MAX_COLUMN))
+        } else {
+            (CellAddr::new(1, left), CellAddr::new(MAX_ROW, right))
+        };
+        if let (Ok(from), Ok(to)) = (from, to) {
+            self.select_area(from, to);
+        }
+    }
+    /// Ctrl+PageDown and Ctrl+PageUp: the next or previous sheet a person can see, staying put
+    /// at either end.
+    fn activate_neighbour_sheet(&mut self, forward: bool) {
+        let Some(doc) = self.session.active_document() else {
+            return;
+        };
+        let current = doc.selection().sheet.clone();
+        let Some(book) = doc.content().as_any().downcast_ref::<Workbook>() else {
+            return;
+        };
+        let visible: Vec<String> = book
+            .sheets()
+            .iter()
+            .filter(|s| {
+                matches!(
+                    s.visibility(),
+                    vietcell_model::sheet::visibility::Visibility::Visible
+                )
+            })
+            .map(|s| s.name().to_owned())
+            .collect();
+        let Some(at) = visible.iter().position(|name| *name == current) else {
+            return;
+        };
+        let next = if forward {
+            visible.get(at + 1)
+        } else {
+            at.checked_sub(1).and_then(|i| visible.get(i))
+        };
+        if let Some(next) = next.cloned()
+            && self.commit()
+            && self.execute(
+                "sheet.activate",
+                ParamValues::new().with("sheet", ParamValue::Text(next)),
+            )
+        {
+            self.sync_editor();
+            self.grid.reveal = true;
+        }
     }
     fn execute(&mut self, id: &str, params: ParamValues) -> bool {
         let recordable = self.macro_recording
@@ -657,6 +781,16 @@ impl Shell {
         // the draft is a formula, so Tab still navigates away from a plain value, as
         // it does everywhere else. (While the completion popup is open, it takes Tab
         // first: accepting a suggested function name wins over asking the assistant.)
+        if editor::edit_keys(
+            ui,
+            Id::unique(editor::BAR_ID),
+            &mut self.editor.draft,
+            self.session.locale().map(|s| &s.locale),
+        ) {
+            self.editor.surface = Some(Surface::Bar);
+            self.editor.dirty = true;
+            self.editor.point_ref_span = None;
+        }
         let wants_tab = self.editor.draft.trim_start().starts_with('=');
         let width = ui.available_width();
         let completion = egui::CompletionPopup::new(Id::unique(editor::BAR_ID))
@@ -1007,6 +1141,8 @@ impl Shell {
         });
         let events = ui.input(|i| i.events.clone());
         let mut toggled_checkbox = false;
+        // The text a handled key would also type, on platforms that send both.
+        let mut swallow: Option<&str> = None;
         for event in events {
             match event {
                 egui::Event::Key {
@@ -1080,6 +1216,121 @@ impl Shell {
                         self.invoke_control("data.filter");
                         continue;
                     }
+                    if let Some(time) = stamp_key(key, modifiers) {
+                        // Ctrl+; and Ctrl+Shift+; open the cell with today's date or the time
+                        // now, ready for Enter, as typing them would.
+                        self.editor.draft =
+                            editor::stamp(self.session.locale().map(|s| &s.locale), time);
+                        self.editor.caret = Some(self.editor.draft.len());
+                        self.editor.dirty = true;
+                        self.editor.surface = Some(Surface::Cell);
+                        self.editor.request_focus = true;
+                        continue;
+                    }
+                    if modifiers.command && !modifiers.shift && !modifiers.alt && key == Key::A {
+                        self.select_region_or_sheet();
+                        continue;
+                    }
+                    if key == Key::Space && (modifiers.command != modifiers.shift) && !modifiers.alt
+                    {
+                        self.select_whole_lines(modifiers.shift);
+                        swallow = Some(" ");
+                        continue;
+                    }
+                    if modifiers.command && matches!(key, Key::PageDown | Key::PageUp) {
+                        self.activate_neighbour_sheet(key == Key::PageDown);
+                        continue;
+                    }
+                    if modifiers.alt && !modifiers.command && key == Key::Equals {
+                        if self.commit() {
+                            self.execute("home.autoSum", ParamValues::new());
+                            self.sync_editor();
+                        }
+                        swallow = Some("=");
+                        continue;
+                    }
+                    if modifiers.command && !modifiers.shift && key == Key::T {
+                        if self.commit() {
+                            let range = self
+                                .current_region()
+                                .map(|(from, to)| format!("{from}:{to}"))
+                                .unwrap_or_default();
+                            self.execute(
+                                "insert.table",
+                                ParamValues::new().with("range", ParamValue::Text(range)),
+                            );
+                        }
+                        continue;
+                    }
+                    if modifiers.command && modifiers.shift && matches!(key, Key::Num4 | Key::Num5)
+                    {
+                        self.invoke_control(if key == Key::Num4 {
+                            "home.currency"
+                        } else {
+                            "home.percent"
+                        });
+                        continue;
+                    }
+                    if modifiers.command && matches!(key, Key::Num9 | Key::Num0) {
+                        let visibility = if modifiers.shift { "visible" } else { "hidden" };
+                        let command = if key == Key::Num9 {
+                            "row.format"
+                        } else {
+                            "column.format"
+                        };
+                        if self.commit() {
+                            self.execute(
+                                command,
+                                ParamValues::new()
+                                    .with("visibility", ParamValue::Choice(visibility.to_owned())),
+                            );
+                        }
+                        continue;
+                    }
+                    if modifiers.command && matches!(key, Key::Plus | Key::Equals | Key::Minus) {
+                        let inserting = key != Key::Minus;
+                        if let Some(area) = self.whole_row_or_column_selection() {
+                            let is_row =
+                                area.left_column() == 1 && area.right_column() == MAX_COLUMN;
+                            let (command, at, count) = if is_row {
+                                (
+                                    if inserting {
+                                        "row.insert"
+                                    } else {
+                                        "row.delete"
+                                    },
+                                    area.top_row(),
+                                    area.bottom_row() - area.top_row() + 1,
+                                )
+                            } else {
+                                (
+                                    if inserting {
+                                        "column.insert"
+                                    } else {
+                                        "column.delete"
+                                    },
+                                    area.left_column(),
+                                    area.right_column() - area.left_column() + 1,
+                                )
+                            };
+                            if self.commit() {
+                                self.execute(
+                                    command,
+                                    ParamValues::new()
+                                        .with("at", ParamValue::Text(at.to_string()))
+                                        .with("count", ParamValue::Text(count.to_string())),
+                                );
+                            }
+                        } else {
+                            self.last = Some(
+                                cmd::Outcome::failed(t!(
+                                    "Select whole rows or whole columns to insert or delete them"
+                                ))
+                                .into(),
+                            );
+                        }
+                        continue;
+                    }
                     if key == Key::Space && !modifiers.any() {
                         let active_cb = self.session.active_document().and_then(|doc| {
                             doc.content()
@@ -1142,7 +1393,11 @@ impl Shell {
                         }
                     }
                 }
-                egui::Event::Text(text) if !text_focus && !(toggled_checkbox && text == " ") => {
+                egui::Event::Text(text)
+                    if !text_focus
+                        && !(toggled_checkbox && text == " ")
+                        && swallow != Some(text.as_str()) =>
+                {
                     self.editor.draft = text;
                     self.editor.dirty = true;
                     self.editor.surface = Some(Surface::Cell);
@@ -1165,6 +1420,11 @@ impl Shell {
         }
     }
     pub fn show(&mut self, ui: &mut egui::Ui) {
+        // Ctrl+Plus, Ctrl+Minus and Ctrl+0 belong to the sheet (insert, delete, hide), not to
+        // egui's own interface zoom; zooming stays on the View tab and the status bar.
+        if ui.ctx().options(|o| o.zoom_with_keyboard) {
+            ui.ctx().options_mut(|o| o.zoom_with_keyboard = false);
+        }
         self.recovery_logic(ui.ctx());
         self.keyboard(ui);
         egui::Panel::top("title-and-commands")
@@ -1601,7 +1861,18 @@ impl Shell {
                         self.editor.request_focus = true;
                     }
                     Some(grid::Action::Commit) => {
-                        self.commit();
+                        // Enter in the cell keeps the value and moves down a visible row, as a
+                        // spreadsheet does, so a column can be typed one value after another.
+                        if self.commit()
+                            && let Some((sheet, cell)) = self.active()
+                            && let Ok(below) =
+                                CellAddr::new((cell.row() + 1).min(MAX_ROW), cell.column())
+                        {
+                            let next = grid::selection::visible_destination(sheet, cell, below);
+                            if next != cell {
+                                self.select(next);
+                            }
+                        }
                     }
                     Some(grid::Action::Cancel) => self.sync_editor(),
                     Some(grid::Action::ToggleCheckbox(cell)) => {
@@ -2319,5 +2590,18 @@ mod recovery_tests {
         assert_eq!(shell.editor.draft, "incomplete formula");
         assert!(shell.editor.dirty);
         assert!(shell.session().active_document().unwrap().is_modified());
+    }
+}
+
+/// Whether `key` with `modifiers` asks for a stamp in a cell: `Some(false)` for today's date
+/// (Ctrl+;), `Some(true)` for the time now (Ctrl+Shift+;, which some layouts send as Ctrl+:).
+fn stamp_key(key: Key, modifiers: egui::Modifiers) -> Option<bool> {
+    if !modifiers.command || modifiers.alt {
+        return None;
+    }
+    match key {
+        Key::Semicolon => Some(modifiers.shift),
+        Key::Colon => Some(true),
+        _ => None,
     }
 }

@@ -579,6 +579,15 @@ pub fn draw(
                         // The same function-name completion as the formula bar, so typing
                         // straight into a cell offers it too.
                         let field = rect.shrink(2.0);
+                        if editor::edit_keys(
+                            ui,
+                            Id::unique(editor::CELL_ID),
+                            &mut editor.draft,
+                            view.locale,
+                        ) {
+                            editor.dirty = true;
+                            editor.point_ref_span = None;
+                        }
                         let completion = ui
                             .scope_builder(egui::UiBuilder::new().max_rect(field), |ui| {
                                 egui::CompletionPopup::new(Id::unique(editor::CELL_ID))

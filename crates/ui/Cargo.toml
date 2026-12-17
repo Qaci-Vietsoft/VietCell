@@ -19,6 +19,8 @@ vietcell-model = { path = "../model" }
 vietcell-i18n = { path = "../i18n" }
 rfd = { version = "=0.18.0", default-features = false, features = ["xdg-portal"] }
 image = { version = "=0.25.10", default-features = false, features = ["png"] }
+# Today's date and the time now for Ctrl+; and Ctrl+Shift+;, in the local time zone.
+chrono = { version = "0.4.45", default-features = false, features = ["clock", "wasmbind"] }
 
 [dev-dependencies]
 egui_kittest.workspace = true

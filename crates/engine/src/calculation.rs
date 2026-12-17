@@ -15,6 +15,9 @@ pub const MAX_SPILLED_CELLS: usize = 100_000;
 pub struct FunctionInfo {
     pub name: &'static str,
     pub signature: &'static str,
+    /// A VietCell extension (`VN.` prefix) rather than a parity function. Counted apart, so
+    /// neither the parity coverage nor the extension count inflates the other.
+    pub extension: bool,
 }
 pub fn functions() -> &'static [FunctionInfo] {
     static FUNCTIONS: std::sync::OnceLock<Vec<FunctionInfo>> = std::sync::OnceLock::new();
@@ -26,9 +29,17 @@ pub fn functions() -> &'static [FunctionInfo] {
         for &name in gridcraft_calc::SPECIAL_FUNCTIONS {
             entries.entry(name).or_insert("");
         }
+        // The Vietnamese extensions, resolved around the evaluator by `calc_vn`.
+        for &(name, signature) in crate::calc_vn::CATALOGUE {
+            entries.insert(name, signature);
+        }
         entries
             .into_iter()
-            .map(|(name, signature)| FunctionInfo { name, signature })
+            .map(|(name, signature)| FunctionInfo {
+                name,
+                signature,
+                extension: crate::calc_vn::CATALOGUE.iter().any(|(n, _)| *n == name),
+            })
             .collect()
     })
 }
@@ -228,7 +239,8 @@ pub fn recalculate(
         gridcraft_core::DateSystem::D1900
     };
     let mut formulas = 0usize;
-    for sheet in book.sheets() {
+    let mut vn_formulas = Vec::new();
+    for (sheet_index, sheet) in book.sheets().iter().enumerate() {
         let mut target = GSheet::new(sheet.name());
         for (at, cell) in sheet.cells.iter() {
             if matches!(cell.content, CellContent::Spill { .. }) {
@@ -241,6 +253,13 @@ pub fn recalculate(
                     return Err(t!("Calculation exceeds 10000 formula cells").into());
                 }
                 output.formula = Some(Arc::new(Formula::new(source)));
+                if crate::calc_vn::mentions(source) {
+                    vn_formulas.push((
+                        sheet_index,
+                        CellRef::new(at.row() - 1, at.column() - 1),
+                        source.clone(),
+                    ));
+                }
             }
             target.set_cell(CellRef::new(at.row() - 1, at.column() - 1), output);
         }
@@ -267,6 +286,8 @@ pub fn recalculate(
         .spawn(move || {
             let mut calc = gridcraft_calc::Calc::new();
             calc.recalc_all(&mut shadow);
+            let sites = crate::calc_vn::sites(vn_formulas);
+            crate::calc_vn::resolve(&mut shadow, &mut calc, &sites);
             (shadow, calc.circular)
         })
         .map_err(|e| e.to_string())?

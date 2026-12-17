@@ -76,6 +76,35 @@ prose and not a control: there is no widget name to ask for.
   declined by the registry rather than silently accepted, so the path is exercised end to end and
   not only through a constructed outcome.
 
+## Asserted on the status bar's selection aggregates
+
+Written by an independent testing session from the approved `add-status-bar-aggregates` delta,
+before the feature was implemented. Read from the accessibility tree (a label's text is its
+value). Each test runs in a child process whose platform configuration and data directories
+(`APPDATA`, `LOCALAPPDATA`, `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `HOME`, `USERPROFILE`) point at a
+fresh temporary directory. Provided the implementation derives its settings location from those
+variables, a persisted aggregate choice does not leak into another test or into the real
+application's settings.
+
+- `enabling_maximum_from_the_status_menu_survives_reopening_the_application` — "Lớn nhất" turned
+  on from the status bar's right-click menu in one process, which then closes the shell through
+  `on_exit`, is still on in a second process sharing only the user profile directory; selecting
+  A1:A2 holding 3 and 8 there shows "Lớn nhất: 8".
+- `turning_sum_off_hides_it_and_keeps_average_and_count` — with "Tổng" turned off, a numeric
+  selection shows no "Tổng: ..." but still shows "Trung bình" and "Đếm".
+- `a_mixed_range_under_vi_vn_shows_average_count_and_sum_in_vietnamese_notation` — 1000, 234,5
+  and "ghi chú" under vi-VN show "Trung bình: 617,25", "Đếm: 3" and "Tổng: 1.234,5": Đếm counts
+  every non-empty cell, the others only numbers.
+- `aggregate_numbers_follow_the_locale_in_use_not_a_fixed_notation` — the same data under en-US
+  shows "Tổng: 1,234.5", so the vi-VN notation is the locale's and not hard-coded.
+- `a_text_only_range_shows_only_the_count` — two text cells show "Đếm: 2" and hide Tổng and
+  Trung bình rather than showing 0.
+- `a_single_cell_selection_shows_no_aggregates` — a two-number selection shows aggregates, and
+  selecting A1 alone then shows none.
+- `selecting_a_whole_column_sums_only_its_data_within_fifty_milliseconds` — clicking the header
+  of column A, which holds five numbers, shows their sum, and the frames that compute it cost
+  under 50 ms more than an ordinary frame.
+
 ## Asserted as reachability demonstrations
 
 One per binding, found by name by `cargo xtask reachability`: a test called `reaches_<command>`
@@ -296,6 +325,9 @@ which enters the same registry validation and transaction path as `execute`.
 `find_all_formula_search_keeps_failed_parameters_and_retries_from_the_dialog` retains an unmatched
 query, switches to stored-formula search and retries without changing calculated values.
 `reaches_edit_replace` replaces multiple text cells and undoes the whole replacement once.
+`reaches_edit_go_to` opens Go To with Ctrl+G and moves the active cell to the typed address.
+`reaches_edit_go_to_special` opens Go To Special from the Home tab and selects the blank cells of the used range.
+`reaches_edit_paste_special` copies a formula, opens Paste Special from the Home tab, pastes its value only and undoes it in one step.
 `replace_shortcut_can_remove_text_and_escape_cancels_without_changing_the_sheet` exercises Ctrl+H,
 empty replacement, an explicit search range and Escape cancellation.
 `partial_replace_closes_after_a_real_edit_and_preserves_formula_cells_and_one_step_undo` checks
@@ -310,11 +342,77 @@ until expansion is chosen, then moves adjacent values with the sort key.
 `filling_right_continues_the_vietnamese_weekday_list_across_the_week_boundary` exercises the
 translated direction picker and the Saturday/Sunday/Monday sequence.
 
+`ctrl_g_goes_to_a_name_on_another_sheet` opens Go To with Ctrl+G, types a defined name that
+points at another sheet and checks that sheet is activated with exactly B2:B13 selected.
+`f5_goes_to_x200_and_scrolls_the_grid_to_it` opens Go To with F5, goes to X200 and checks the
+active cell and that the grid now draws row 200 and cell X200, which it did not draw before.
+`ctrl_g_to_an_unknown_name_keeps_the_selection_and_reports_it` checks an undefined name is
+refused and leaves the selection where it was.
+`home_go_to_special_blanks_selects_exactly_a3_and_b2` uses the Home Go To Special button and the
+blanks choice and checks only the two empty cells of the selected table become selected.
+
 `reaches_column_format` sets decimal-comma widths, hides several columns, verifies keyboard
 navigation skips them and undoes the hide while retaining the size.
 `reaches_row_format` sets heights, hides rows, skips them by keyboard and combines show/reset
 in one undoable operation. `axis_dialog_errors_keep_parameters_and_escape_preserves_the_workbook`
 checks invalid grouping, retained fields and cancellation after correction.
+
+## Everyday keyboard shortcuts
+
+Independent scenario tests for `add-everyday-keyboard-shortcuts`, written from its approved
+proposal and delta before implementation. Each drives real key events through the shell and
+reads the workbook, the selection or the editing surfaces.
+
+- `ctrl_semicolon_enters_todays_date_in_vietnamese_format` — Ctrl+; puts today's date as
+  dd/mm/yyyy in the cell editor under vi-VN, and Enter stores it as a date value shown that way.
+- `alt_enter_breaks_the_line_inside_the_cell` — Alt+Enter inserts a line break while editing; Enter
+  commits both lines to A1 and moves to A2.
+- `f4_cycles_the_reference_under_the_caret` — two F4 presses with the caret in `B2` of
+  `=SUM(B2:B5)` give `=SUM(B$2:B5)` without committing.
+- `f4_outside_a_reference_changes_nothing` — F4 while editing plain text leaves the draft alone.
+- `ctrl_a_selects_the_data_region_then_the_whole_sheet` — Ctrl+A from B2 selects A1:C4, then the
+  whole sheet.
+- `ctrl_page_down_skips_a_hidden_sheet` — Ctrl+PageDown from "Tháng 1" opens "Tháng 3", skipping
+  the hidden "Tháng 2".
+- `ctrl_page_down_on_the_last_sheet_stays_without_error` — Ctrl+PageDown on the last sheet stays
+  there and reports no failure.
+- `ctrl_9_hides_the_selected_rows_and_one_undo_restores_them` — Ctrl+9 hides rows 3 and 4 only;
+  one undo shows both again.
+- `ctrl_minus_on_a_partial_selection_deletes_nothing_and_explains` — Ctrl+Minus on B2:C3 moves no
+  data, records no history and draws a message naming rows and columns.
+- `alt_equals_sums_the_cells_above` — Alt+= then Enter leaves `=SUM(A1:A3)` showing 6 in A4.
+- `shortcut_table_matches_the_handled_keys` — `docs/keyboard-shortcuts.md` lists every binding
+  of the change and the existing shortcuts, and each binding of the change is driven and must
+  leave its command's effect.
+Autofit is checked by double-clicking header boundaries and through Home > Định dạng. Widths are
+compared with the text measured in the harness fonts plus the cell inset. Heights use the drawn row
+header and the ink of every line.
+`double_clicking_a_cell_still_opens_the_editor` is the control that proves the harness delivers a
+double-click. `double_clicking_a_column_boundary_fits_its_longest_text` fits column B to its
+longest Vietnamese text.
+`double_clicking_a_selected_column_boundary_fits_every_selected_column_to_its_own_text` fits each
+of columns A to C to its own text and undoes all three in one step.
+`double_clicking_an_empty_column_boundary_restores_the_standard_width` returns an empty, widened
+column to the default width.
+`double_clicking_a_column_of_5000_characters_clamps_to_the_maximum_width` stops at the maximum
+column width without an error.
+`double_clicking_a_row_boundary_fits_three_wrapped_lines_with_stacked_diacritics` grows a clipped
+row until every line and stacked mark is visible.
+`reaches_home_autofit_column_width_and_undoes_it_in_one_step` and `reaches_home_autofit_row_height`
+reach both ribbon entries; one undo restores the previous width.
+## Paste special (independent QA scenarios)
+
+Written by the independent testing session from the approved `add-paste-special` proposal and
+delta before implementation; see `openspec/changes/add-paste-special/test-report.md`.
+
+- `paste_special_values_by_keyboard_drops_the_formula` — after copying `=1+1` from A1, Ctrl+Alt+V
+  on C1 opens the dialog, "Giá trị" is chosen and confirmed, and C1 holds the number 2 with no
+  formula.
+- `paste_special_with_nothing_copied_changes_no_cell_and_reports` — with both clipboards empty,
+  Ctrl+Alt+V changes no cell and reports that there is nothing to paste.
+- `paste_special_from_another_applications_text_offers_only_values` — when the host supplies
+  plain text "1\t2" and nothing was copied inside VietCell, the dialog offers "Giá trị", shows
+  "Định dạng" locked with a reason, and does not paste the text straight away.
 
 ## Checked by hand
 No automated test in this repository covers these. A contributor changing the interface is

@@ -329,3 +329,103 @@ mod tests {
         );
     }
 }
+
+/// The block of data around `start`: the smallest rectangle holding `start` whose border has no
+/// filled cell next to it, diagonals included. `None` when `start` is blank and nothing around
+/// it is filled, so there is no data to select.
+pub fn current_region(
+    start: CellAddr,
+    used: Option<UsedRange>,
+    is_occupied: &dyn Fn(CellAddr) -> bool,
+) -> Option<(CellAddr, CellAddr)> {
+    let used = used?;
+    // Every filled cell is inside the used range, so a ring outside it never needs a look.
+    let filled = |row: u32, column: u32| {
+        (used.top..=used.bottom).contains(&row)
+            && (used.left..=used.right).contains(&column)
+            && CellAddr::new(row, column).is_ok_and(is_occupied)
+    };
+    let (mut top, mut bottom, mut left, mut right) =
+        (start.row(), start.row(), start.column(), start.column());
+    loop {
+        let wide_left = left.saturating_sub(1).max(1);
+        let wide_right = (right + 1).min(MAX_COLUMN);
+        let grow_up = top > 1 && (wide_left..=wide_right).any(|c| filled(top - 1, c));
+        let grow_down = bottom < MAX_ROW && (wide_left..=wide_right).any(|c| filled(bottom + 1, c));
+        let tall_top = top.saturating_sub(1).max(1);
+        let tall_bottom = (bottom + 1).min(MAX_ROW);
+        let grow_left = left > 1 && (tall_top..=tall_bottom).any(|r| filled(r, left - 1));
+        let grow_right =
+            right < MAX_COLUMN && (tall_top..=tall_bottom).any(|r| filled(r, right + 1));
+        if !(grow_up || grow_down || grow_left || grow_right) {
+            break;
+        }
+        top -= u32::from(grow_up);
+        bottom += u32::from(grow_down);
+        left -= u32::from(grow_left);
+        right += u32::from(grow_right);
+    }
+    let single = top == bottom && left == right;
+    if single && !filled(top, left) {
+        return None;
+    }
+    Some((
+        CellAddr::new(top, left).ok()?,
+        CellAddr::new(bottom, right).ok()?,
+    ))
+}
+
+#[cfg(test)]
+mod region_tests {
+    use super::*;
+
+    fn addr(row: u32, column: u32) -> CellAddr {
+        match CellAddr::new(row, column) {
+            Ok(a) => a,
+            Err(e) => unreachable!("{e}"),
+        }
+    }
+
+    #[test]
+    fn the_region_grows_to_the_whole_contiguous_block() {
+        let used = UsedRange {
+            top: 1,
+            left: 1,
+            bottom: 4,
+            right: 3,
+        };
+        let filled = |a: CellAddr| a.row() <= 4 && a.column() <= 3;
+        assert_eq!(
+            current_region(addr(2, 2), Some(used), &filled),
+            Some((addr(1, 1), addr(4, 3)))
+        );
+    }
+
+    #[test]
+    fn a_diagonal_neighbour_joins_the_region() {
+        let used = UsedRange {
+            top: 1,
+            left: 1,
+            bottom: 2,
+            right: 2,
+        };
+        let filled = |a: CellAddr| a == addr(1, 1) || a == addr(2, 2);
+        assert_eq!(
+            current_region(addr(1, 1), Some(used), &filled),
+            Some((addr(1, 1), addr(2, 2)))
+        );
+    }
+
+    #[test]
+    fn a_blank_cell_away_from_data_has_no_region() {
+        let used = UsedRange {
+            top: 1,
+            left: 1,
+            bottom: 1,
+            right: 1,
+        };
+        let filled = |a: CellAddr| a == addr(1, 1);
+        assert_eq!(current_region(addr(5, 5), Some(used), &filled), None);
+        assert_eq!(current_region(addr(5, 5), None, &filled), None);
+    }
+}

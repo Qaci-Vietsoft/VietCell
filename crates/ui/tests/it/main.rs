@@ -110,3 +110,18 @@ mod grid_filter_values;
 
 #[cfg(test)]
 mod grid_context_menu;
+
+#[cfg(test)]
+mod goto;
+
+#[cfg(test)]
+mod everyday_shortcuts;
+
+#[cfg(test)]
+mod autofit;
+
+#[cfg(test)]
+mod status_aggregates;
+
+#[cfg(test)]
+mod paste_special;

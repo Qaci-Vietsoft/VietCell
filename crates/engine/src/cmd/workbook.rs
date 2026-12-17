@@ -318,6 +318,7 @@ pub fn registry() -> Result<Registry, RegistryError> {
     super::assist_connect::register(&mut registry)?;
     super::sort::register(&mut registry)?;
     super::find::register(&mut registry)?;
+    super::goto::register(&mut registry)?;
     super::fill::register(&mut registry)?;
     super::remove_duplicates::register(&mut registry)?;
     super::row_col_ops::register(&mut registry)?;

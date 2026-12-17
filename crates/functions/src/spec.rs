@@ -185,6 +185,8 @@ pub fn catalogue() -> Result<Catalogue, SpecError> {
 const _: &[&str] = &[
     t!("Writes a number out in Vietnamese words, for an amount on an invoice"),
     t!("Splits a Vietnamese name into family, middle and given parts"),
+    t!("Converts a date to the Vietnamese lunar calendar"),
+    t!("Converts a Vietnamese lunar date back to a calendar date"),
 ];
 
 #[cfg(test)]

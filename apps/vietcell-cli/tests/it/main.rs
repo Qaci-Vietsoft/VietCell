@@ -7,3 +7,6 @@ mod parity;
 
 #[cfg(test)]
 mod registry;
+
+#[cfg(test)]
+mod goto_automation;

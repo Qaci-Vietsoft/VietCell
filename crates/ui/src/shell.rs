@@ -1317,6 +1317,7 @@ impl Shell {
                 | "data.textToColumns"
                 | "data.subtotal"
                 | "review.protectSheet"
+                | "review.unprotectSheet"
                 | "review.allowEditRanges"
                 | "history.versionSave"
         ) {

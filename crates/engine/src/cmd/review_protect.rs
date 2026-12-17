@@ -588,6 +588,30 @@ fn convert_to_comments(w: &mut dyn Workspace, _: &ValidatedParams) -> Outcome {
     }
 }
 
+/// The hidden name that keeps each protected sheet's password hash, so the password still
+/// applies after the file is saved and opened again.
+const SHEET_PASSWORDS: &str = "_vc_sheetpw";
+
+#[derive(serde::Serialize, serde::Deserialize)]
+struct SheetPassword {
+    sheet: String,
+    hash: String,
+}
+
+/// Excel's legacy 16-bit sheet password hash, as four hex digits.
+fn password_hash(password: &str) -> String {
+    let bytes: Vec<u8> = password.chars().map(|c| (c as u32 & 0xFF) as u8).collect();
+    let mut hash: u16 = 0;
+    for &b in bytes.iter().rev() {
+        hash = ((hash >> 14) & 1) | ((hash << 1) & 0x7FFF);
+        hash ^= u16::from(b);
+    }
+    hash = ((hash >> 14) & 1) | ((hash << 1) & 0x7FFF);
+    hash ^= bytes.len() as u16;
+    hash ^= 0xCE4B;
+    format!("{hash:04X}")
+}
+
 fn protect_sheet(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let Some(selection) = w.selection().cloned() else {
         return Outcome::failed(t!("No workbook is open"));
@@ -609,6 +633,19 @@ fn protect_sheet(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         return Outcome::failed(t!("The sheet is already protected. Unprotect it first."));
     }
     sheet.protect_sheet = true;
+    let name = sheet.name().to_owned();
+    let password = p.text("password").map(|v| v.value().to_owned()).unwrap_or_default();
+    let mut all: Vec<SheetPassword> = super::charts::load_json_name(book, SHEET_PASSWORDS);
+    all.retain(|e| e.sheet != name);
+    if !password.is_empty() {
+        all.push(SheetPassword {
+            sheet: name,
+            hash: password_hash(&password),
+        });
+    }
+    if let Err(o) = super::charts::store_json_name(book, SHEET_PASSWORDS, &all) {
+        return o;
+    }
     Outcome::Done
 }
 
@@ -626,6 +663,20 @@ fn unprotect_sheet(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         Ok(id) => id,
         Err(outcome) => return outcome,
     };
+    let Some(name) = book.sheet(sheet_id).map(|s| s.name().to_owned()) else {
+        return Outcome::failed(t!("No worksheet is available"));
+    };
+    let mut all: Vec<SheetPassword> = super::charts::load_json_name(book, SHEET_PASSWORDS);
+    if let Some(entry) = all.iter().find(|e| e.sheet == name) {
+        let given = p.text("password").map(|v| v.value()).unwrap_or("");
+        if password_hash(given) != entry.hash {
+            return Outcome::failed("Mật khẩu không đúng. Trang vẫn được bảo vệ.");
+        }
+    }
+    all.retain(|e| e.sheet != name);
+    if let Err(o) = super::charts::store_json_name(book, SHEET_PASSWORDS, &all) {
+        return o;
+    }
     let Some(sheet) = book.sheet_mut(sheet_id) else {
         return Outcome::failed(t!("No worksheet is available"));
     };

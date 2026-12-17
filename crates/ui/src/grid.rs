@@ -2015,6 +2015,11 @@ fn draw_sparklines(
             if r.width() <= 2.0 || r.height() <= 2.0 {
                 continue;
             }
+            // A sparkline sits behind whatever the cell holds, as in Excel: over a value it is
+            // drawn faintly so the figure stays readable.
+            let occupied = CellAddr::new(dst.top_row() + i, dst.left_column())
+                .is_ok_and(|a| !view.sheet.cells.get(a).is_blank_value());
+            let tint = |c: egui::Color32| if occupied { c.gamma_multiply(0.3) } else { c };
             let min = vals.iter().copied().fold(f64::INFINITY, f64::min);
             let max = vals.iter().copied().fold(f64::NEG_INFINITY, f64::max);
             let span = (max - min).max(1e-9);
@@ -2032,11 +2037,11 @@ fn draw_sparklines(
                         pos2(r.left() + idx as f32 * bw + 0.5, r.bottom() - bh),
                         pos2(r.left() + (idx as f32 + 1.0) * bw - 0.5, r.bottom()),
                     );
-                    let col = if *v < 0.0 {
+                    let col = tint(if *v < 0.0 {
                         theme::ERROR
                     } else {
                         theme::APP_TINT
-                    };
+                    });
                     painter.rect_filled(bar, 1.0, col);
                 }
             } else {
@@ -2051,10 +2056,10 @@ fn draw_sparklines(
                 if pts.len() >= 2 {
                     painter.add(egui::Shape::line(
                         pts,
-                        Stroke::new(1.5 * zoom, theme::APP_TINT),
+                        Stroke::new(1.5 * zoom, tint(theme::APP_TINT)),
                     ));
                 } else if let Some(p) = pts.first() {
-                    painter.circle_filled(*p, 2.0 * zoom, theme::APP_TINT);
+                    painter.circle_filled(*p, 2.0 * zoom, tint(theme::APP_TINT));
                 }
             }
         }
@@ -2566,14 +2571,15 @@ fn draw_visual_objects(
                     theme::TEXT,
                 );
             }
-            "wordArt" => {
+            "wordArt" | "wordart" => {
                 let label = if obj.text.is_empty() {
                     "WordArt"
                 } else {
                     obj.text.as_str()
                 };
+                // WordArt is display text: it fills the height of its box.
                 let font = FontId::new(
-                    (18.0 * zoom).clamp(11.0, 32.0),
+                    (rect.height() * 0.5).clamp(12.0, 72.0),
                     egui::FontFamily::Name("Semibold".into()),
                 );
                 painter.text(

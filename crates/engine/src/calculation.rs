@@ -141,6 +141,84 @@ fn from_grid(value: &GValue) -> Value {
         GValue::Array(a) => a.data.first().map_or(Value::Blank, from_grid),
     }
 }
+/// `[@Col]` typed in a cell just outside a table (say the next column) names the table whose
+/// rows hold that cell, as if the table were named: `Bang1[@Col]`. The evaluator only reads the
+/// unnamed form inside a table, where it evaluated to #REF!. `None` when nothing changes.
+fn beside_table(
+    sheet: &vietcell_model::sheet::Sheet,
+    at: CellAddr,
+    source: &str,
+) -> Option<String> {
+    if !source.contains("[@") && !source.contains("#This Row") {
+        return None;
+    }
+    if sheet.tables.iter().any(|t| t.contains(at)) {
+        return None;
+    }
+    let table = sheet
+        .tables
+        .iter()
+        .filter(|t| {
+            t.body_range()
+                .is_some_and(|b| (b.top_row()..=b.bottom_row()).contains(&at.row()))
+        })
+        .min_by_key(|t| {
+            let (left, right) = (t.range.left_column(), t.range.right_column());
+            if at.column() > right {
+                at.column() - right
+            } else {
+                left.saturating_sub(at.column())
+            }
+        })?;
+    let expr = gridcraft_formula::parse(source).ok()?;
+    let mut changed = false;
+    let expr = expr.map(&mut |x| match x {
+        gridcraft_formula::Expr::Struct(mut st) if st.table.is_empty() => {
+            st.table = table.name.clone();
+            changed = true;
+            gridcraft_formula::Expr::Struct(st)
+        }
+        other => other,
+    });
+    changed.then(|| format!("={}", gridcraft_formula::print(&expr)))
+}
+
+/// A VietCell table as the evaluator knows it: name, range, header/totals rows and columns.
+fn grid_table(table: &vietcell_model::table::Table) -> gridcraft_model::Table {
+    let corner = |row: u32, column: u32| CellRef::new(row - 1, column - 1);
+    gridcraft_model::Table {
+        id: table.id,
+        name: table.name.clone(),
+        range: gridcraft_core::RangeRef::new(
+            corner(table.range.top_row(), table.range.left_column()),
+            corner(table.range.bottom_row(), table.range.right_column()),
+        ),
+        header_row: table.header_row,
+        totals_row: table.totals_row,
+        columns: table
+            .columns
+            .iter()
+            .map(|column| gridcraft_model::TableColumn {
+                name: column.name.clone(),
+                totals: gridcraft_model::TotalsFn::None,
+                totals_label: column.totals_label.clone(),
+                formula: None,
+                unique_name: None,
+                xml: None,
+            })
+            .collect(),
+        style: String::new(),
+        banded_rows: false,
+        banded_cols: false,
+        first_col: false,
+        last_col: false,
+        filter_button: false,
+        filter: Vec::new(),
+        table_type: None,
+        connection_id: None,
+    }
+}
+
 fn address(c: CellRef) -> Result<CellAddr, String> {
     CellAddr::new(c.row + 1, c.col + 1).map_err(|e| e.to_string())
 }
@@ -285,6 +363,7 @@ pub fn recalculate(
                 if formulas > MAX_FORMULAS {
                     return Err(t!("Calculation exceeds 10000 formula cells").into());
                 }
+                let source = &beside_table(sheet, at, source).unwrap_or_else(|| source.clone());
                 output.formula = Some(Arc::new(Formula::new(source)));
                 if crate::calc_vn::mentions(source) {
                     vn_formulas.push((
@@ -296,6 +375,9 @@ pub fn recalculate(
             }
             target.set_cell(CellRef::new(at.row() - 1, at.column() - 1), output);
         }
+        // The evaluator resolves `Table[Column]` and bare table names from the sheet's own
+        // table list; without it every structured reference evaluated to #REF!.
+        target.tables = sheet.tables.iter().map(grid_table).collect();
         shadow.sheets.push(Arc::new(target));
     }
     shadow.names = book

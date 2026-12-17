@@ -159,7 +159,16 @@ impl Dialog {
                             "visible" => note.visible.to_string(),
                             _ => spec.default.unwrap_or_default().to_owned(),
                         })
-                        .unwrap_or_else(|| spec.default.unwrap_or_default().to_owned()),
+                        .unwrap_or_else(|| {
+                            if key == "author" {
+                                saved_author()
+                            } else {
+                                spec.default.unwrap_or_default().to_owned()
+                            }
+                        }),
+                    "author" if matches!(command, "review.newComment" | "review.replyComment") => {
+                        saved_author()
+                    }
                     "mode" if command == "formula.calculationMode" => if book.manual_calculation {
                         "manual"
                     } else {
@@ -1046,5 +1055,37 @@ impl SortDialog {
                 });
             });
         result
+    }
+}
+
+/// Where the comment author name is remembered: the per-user VietCell settings folder.
+fn author_path() -> Option<std::path::PathBuf> {
+    let nonempty = |key| std::env::var_os(key).filter(|value| !value.is_empty());
+    let base = nonempty("APPDATA")
+        .map(std::path::PathBuf::from)
+        .or_else(|| nonempty("XDG_CONFIG_HOME").map(std::path::PathBuf::from))
+        .or_else(|| nonempty("HOME").map(|home| std::path::Path::new(&home).join(".config")))?;
+    Some(base.join("VietCell").join("comment-author"))
+}
+
+/// The author name last typed for a comment or note, or empty when none was.
+pub fn saved_author() -> String {
+    author_path()
+        .and_then(|path| std::fs::read_to_string(path).ok())
+        .map(|name| name.trim().chars().take(255).collect())
+        .unwrap_or_default()
+}
+
+/// Keep the author name typed for a comment or note for the next one.
+pub fn remember_author(name: &str) {
+    let name = name.trim();
+    if name.is_empty() || name == saved_author() {
+        return;
+    }
+    if let Some(path) = author_path() {
+        if let Some(parent) = path.parent() {
+            let _ = std::fs::create_dir_all(parent);
+        }
+        let _ = std::fs::write(path, name);
     }
 }

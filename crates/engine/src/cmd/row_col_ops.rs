@@ -141,6 +141,11 @@ fn row_insert(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let Some(id) = book.sheet_named(&selection.sheet).map(|s| s.id()) else {
         return Outcome::failed(t!("No worksheet is available"));
     };
+    if let Some(sheet) = book.sheet(id)
+        && let Err(outcome) = super::review_protect::check_structure_op(book, sheet, "insertRows")
+    {
+        return outcome;
+    }
     let Some(sheet) = book.sheet_mut(id) else {
         return Outcome::failed(t!("No worksheet is available"));
     };
@@ -240,6 +245,11 @@ fn row_delete(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let Some(id) = book.sheet_named(&selection.sheet).map(|s| s.id()) else {
         return Outcome::failed(t!("No worksheet is available"));
     };
+    if let Some(sheet) = book.sheet(id)
+        && let Err(outcome) = super::review_protect::check_structure_op(book, sheet, "deleteRows")
+    {
+        return outcome;
+    }
     let Some(sheet) = book.sheet_mut(id) else {
         return Outcome::failed(t!("No worksheet is available"));
     };
@@ -344,6 +354,12 @@ fn column_insert(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let Some(id) = book.sheet_named(&selection.sheet).map(|s| s.id()) else {
         return Outcome::failed(t!("No worksheet is available"));
     };
+    if let Some(sheet) = book.sheet(id)
+        && let Err(outcome) =
+            super::review_protect::check_structure_op(book, sheet, "insertColumns")
+    {
+        return outcome;
+    }
     let Some(sheet) = book.sheet_mut(id) else {
         return Outcome::failed(t!("No worksheet is available"));
     };
@@ -435,6 +451,12 @@ fn column_delete(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let Some(id) = book.sheet_named(&selection.sheet).map(|s| s.id()) else {
         return Outcome::failed(t!("No worksheet is available"));
     };
+    if let Some(sheet) = book.sheet(id)
+        && let Err(outcome) =
+            super::review_protect::check_structure_op(book, sheet, "deleteColumns")
+    {
+        return outcome;
+    }
     let Some(sheet) = book.sheet_mut(id) else {
         return Outcome::failed(t!("No worksheet is available"));
     };

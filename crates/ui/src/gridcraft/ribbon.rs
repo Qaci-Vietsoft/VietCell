@@ -3699,8 +3699,13 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                         }
                     }
                 });
-                let clr_resp =
-                    widgets::small_button(ui, Icon::Eraser, t!("Clear"), t!("Clear"), true);
+                let clr_resp = widgets::small_button(
+                    ui,
+                    Icon::Eraser,
+                    ctx.cat.translate(t!("Clear contents")),
+                    ctx.cat.translate(t!("Clear contents")),
+                    true,
+                );
                 egui::Popup::menu(&clr_resp).show(|ui| {
                     for (label, id) in [
                         ("Xoá tất cả", "home.clear"),
@@ -3712,7 +3717,13 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                         }
                     }
                 });
-                let find_resp = widgets::small_button(ui, Icon::Find, t!("Find"), t!("Find"), true);
+                let find_resp = widgets::small_button(
+                    ui,
+                    Icon::Find,
+                    ctx.cat.translate(t!("Find")),
+                    ctx.cat.translate(t!("Find")),
+                    true,
+                );
                 egui::Popup::menu(&find_resp).show(|ui| {
                     for (label, id) in [
                         ("Tìm kiếm...", "edit.find"),

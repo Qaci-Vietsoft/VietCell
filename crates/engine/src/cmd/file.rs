@@ -97,7 +97,11 @@ pub fn export_book(
     let mut names: Vec<vietcell_io::FileDefinedName> = book
         .names
         .iter()
-        .filter(|n| !n.name.eq_ignore_ascii_case(crate::cf_store::NAME))
+        .filter(|n| {
+            !n.name.eq_ignore_ascii_case(crate::cf_store::NAME)
+                && !n.name.eq_ignore_ascii_case(crate::thread_store::NAME)
+                && !n.name.eq_ignore_ascii_case(crate::table_store::NAME)
+        })
         .map(|n| vietcell_io::FileDefinedName {
             name: n.name.clone(),
             scope: n
@@ -114,6 +118,26 @@ pub fn export_book(
             name: crate::cf_store::NAME.to_owned(),
             scope: None,
             formula: crate::xlsx_formula::text_to_file(&rules),
+            comment: String::new(),
+            hidden: true,
+        });
+    }
+    // Threaded comments too: the file format's own threaded-comment parts are not written.
+    if let Some(threads) = crate::thread_store::encode(book) {
+        names.push(vietcell_io::FileDefinedName {
+            name: crate::thread_store::NAME.to_owned(),
+            scope: None,
+            formula: crate::xlsx_formula::text_to_file(&threads),
+            comment: String::new(),
+            hidden: true,
+        });
+    }
+    // Tables as well: the file format's own table parts are not written yet.
+    if let Some(tables) = crate::table_store::encode(book) {
+        names.push(vietcell_io::FileDefinedName {
+            name: crate::table_store::NAME.to_owned(),
+            scope: None,
+            formula: crate::xlsx_formula::text_to_file(&tables),
             comment: String::new(),
             hidden: true,
         });
@@ -433,6 +457,14 @@ fn import_book(input: FileWorkbook) -> Result<(Workbook, Selection), String> {
         let formula = crate::xlsx_formula::from_file(&n.formula);
         if scope.is_none() && n.name.eq_ignore_ascii_case(crate::cf_store::NAME) {
             crate::cf_store::decode(&mut book, &formula);
+            continue;
+        }
+        if scope.is_none() && n.name.eq_ignore_ascii_case(crate::thread_store::NAME) {
+            crate::thread_store::decode(&mut book, &formula);
+            continue;
+        }
+        if scope.is_none() && n.name.eq_ignore_ascii_case(crate::table_store::NAME) {
+            crate::table_store::decode(&mut book, &formula);
             continue;
         }
         book.names.push(vietcell_model::workbook::DefinedName {

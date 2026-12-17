@@ -125,6 +125,13 @@ fn named(p: &ValidatedParams, key: &str) -> Result<String, Outcome> {
 }
 
 fn add(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
+    // A protected workbook keeps its sheets: no adding, renaming, moving, copying,
+    // deleting or hiding until the protection is removed.
+    if let Some(book) = workbook(w)
+        && let Err(outcome) = super::review_protect::check_workbook_structure(book)
+    {
+        return outcome;
+    }
     let name = named(p, "name");
     let paper = w
         .locale()
@@ -149,6 +156,13 @@ fn add(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
 }
 
 fn rename(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
+    // A protected workbook keeps its sheets: no adding, renaming, moving, copying,
+    // deleting or hiding until the protection is removed.
+    if let Some(book) = workbook(w)
+        && let Err(outcome) = super::review_protect::check_workbook_structure(book)
+    {
+        return outcome;
+    }
     let (sheet, name) = match (named(p, "sheet"), named(p, "name")) {
         (Ok(sheet), Ok(name)) => (sheet, name),
         (Err(outcome), _) | (_, Err(outcome)) => return outcome,
@@ -216,6 +230,13 @@ fn retarget_stored_objects(book: &mut Workbook, old: &str, new: &str) {
 }
 
 fn move_to(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
+    // A protected workbook keeps its sheets: no adding, renaming, moving, copying,
+    // deleting or hiding until the protection is removed.
+    if let Some(book) = workbook(w)
+        && let Err(outcome) = super::review_protect::check_workbook_structure(book)
+    {
+        return outcome;
+    }
     let sheet = named(p, "sheet");
     let position = p.number("position").map(|n| n.value());
     let Some(book) = workbook(w) else {
@@ -243,6 +264,13 @@ fn move_to(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
 }
 
 fn copy(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
+    // A protected workbook keeps its sheets: no adding, renaming, moving, copying,
+    // deleting or hiding until the protection is removed.
+    if let Some(book) = workbook(w)
+        && let Err(outcome) = super::review_protect::check_workbook_structure(book)
+    {
+        return outcome;
+    }
     let (sheet, name) = match (named(p, "sheet"), named(p, "name")) {
         (Ok(sheet), Ok(name)) => (sheet, name),
         (Err(outcome), _) | (_, Err(outcome)) => return outcome,
@@ -287,6 +315,13 @@ fn copy(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
 }
 
 fn delete(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
+    // A protected workbook keeps its sheets: no adding, renaming, moving, copying,
+    // deleting or hiding until the protection is removed.
+    if let Some(book) = workbook(w)
+        && let Err(outcome) = super::review_protect::check_workbook_structure(book)
+    {
+        return outcome;
+    }
     let sheet = named(p, "sheet");
     let Some(book) = workbook(w) else {
         return Outcome::failed(t!("No worksheet is available"));
@@ -306,6 +341,13 @@ fn delete(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
 }
 
 fn visibility(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
+    // A protected workbook keeps its sheets: no adding, renaming, moving, copying,
+    // deleting or hiding until the protection is removed.
+    if let Some(book) = workbook(w)
+        && let Err(outcome) = super::review_protect::check_workbook_structure(book)
+    {
+        return outcome;
+    }
     let sheet = named(p, "sheet");
     let state = p
         .choice("state")

@@ -25,4 +25,6 @@ pub mod calculation;
 pub mod cf_store;
 pub mod print_hook;
 pub mod printing;
+pub mod table_store;
+pub mod thread_store;
 mod xlsx_formula;

@@ -910,6 +910,7 @@ impl Shell {
         .to_owned();
         let mut submit = false;
         let mut close = false;
+        let mut reconnect = false;
         egui::Frame::new()
             .fill(theme::CARD)
             .stroke(egui::Stroke::new(1.5, theme::PRIMARY))
@@ -925,7 +926,7 @@ impl Shell {
                         crate::gridcraft::icons::Icon::Assist,
                         theme::PRIMARY,
                     );
-                    let reserve = if busy { 190.0 } else { 120.0 };
+                    let reserve = if busy { 190.0 } else { 220.0 };
                     let width = (ui.available_width() - reserve).max(120.0);
                     let response = ui.add_enabled(
                         !busy,
@@ -969,6 +970,17 @@ impl Shell {
                         if create.clicked() {
                             submit = true;
                         }
+                        // The key and provider can be changed from here, not only from the
+                        // File menu: once connected, the AI button opens this field instead.
+                        if ui
+                            .button("Đổi khoá API")
+                            .on_hover_text(
+                                "Kết nối trợ lý AI: chọn nhà cung cấp, nhập hoặc đổi khoá API",
+                            )
+                            .clicked()
+                        {
+                            reconnect = true;
+                        }
                         if crate::gridcraft::widgets::icon_button(
                             ui,
                             crate::gridcraft::icons::Icon::Close,
@@ -982,7 +994,9 @@ impl Shell {
                     }
                 });
             });
-        if close {
+        if reconnect {
+            self.invoke_control("assist.connect");
+        } else if close {
             self.set_assist_mode(false);
         } else if submit && !busy {
             self.request_draft_for(self.assist_prompt.trim().to_owned());
@@ -1377,7 +1391,7 @@ impl Shell {
             return;
         }
         if command == "assist.connect" {
-            self.assist_connect = Some(crate::assist::connect::ConnectPanel::default());
+            self.assist_connect = Some(crate::assist::connect::ConnectPanel::new());
             return;
         }
         if command == "data.setLocale" {
@@ -2007,10 +2021,10 @@ impl Shell {
                         ui.horizontal(|ui| {
                             ui.add_space(78.0);
                             ui.label(RichText::new(error).color(theme::ERROR));
-                            if !self.assist_ready
-                                && ui
-                                    .button(t!(&self.catalogue, "Connect the AI assistant"))
-                                    .clicked()
+                            // A wrong or revoked key fails here too, so always offer to reconnect.
+                            if ui
+                                .button(t!(&self.catalogue, "Connect the AI assistant"))
+                                .clicked()
                             {
                                 self.invoke_control("assist.connect");
                             }

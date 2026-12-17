@@ -30,6 +30,14 @@ pub struct ConnectPanel {
 }
 
 impl ConnectPanel {
+    /// A fresh panel with the cursor already in the key field, ready for a paste.
+    pub fn new() -> Self {
+        Self {
+            focus_key_field: true,
+            ..Self::default()
+        }
+    }
+
     /// The provider id `assist.connect`'s `provider` parameter expects.
     fn provider_param(provider: ProviderKind) -> &'static str {
         match provider {
@@ -95,11 +103,24 @@ impl ConnectPanel {
         }
         let key_field_name = t!(cat, "Paste your API key").to_owned();
         ui.label(&key_field_name);
-        let key_response = ui.add(
-            egui::TextEdit::singleline(&mut self.key_input)
-                .password(true)
-                .id(egui::Id::unique("assist-connect-key")),
-        );
+        // An explicit box: the theme draws a frameless text field on the dialog's own colour,
+        // which left the key field invisible.
+        let key_response = egui::Frame::new()
+            .fill(crate::theme::BACKGROUND)
+            .stroke(egui::Stroke::new(1.5, crate::theme::PRIMARY))
+            .corner_radius(5.0)
+            .inner_margin(egui::Margin::symmetric(8, 5))
+            .show(ui, |ui| {
+                ui.add(
+                    egui::TextEdit::singleline(&mut self.key_input)
+                        .password(true)
+                        .frame(egui::Frame::NONE)
+                        .hint_text("sk-…")
+                        .desired_width(f32::INFINITY)
+                        .id(egui::Id::unique("assist-connect-key")),
+                )
+            })
+            .inner;
         key_response.widget_info(|| {
             egui::WidgetInfo::labeled(egui::Role::TextInput, true, &key_field_name)
         });

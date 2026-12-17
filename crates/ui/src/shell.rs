@@ -1213,13 +1213,6 @@ impl Shell {
                 let current = state(&self.session);
                 ui.horizontal(|ui| {
                     ui.set_min_height(34.0);
-                    ui.label(
-                        RichText::new("VietCell")
-                            .size(18.0)
-                            .color(theme::APP_TINT)
-                            .family(egui::FontFamily::Name("Semibold".into())),
-                    );
-                    ui.separator();
                     let name_width = (ui.available_width() - 260.0).clamp(80.0, 320.0);
                     ui.add_sized(
                         [name_width, 26.0],

@@ -48,6 +48,9 @@ const NAMES: [&str; 6] = [
 
 static NEXT: AtomicU64 = AtomicU64::new(0);
 
+/// Names the step a child runs when one scenario spans more than one process.
+const PHASE: &str = "VIETCELL_STATUS_AGGREGATES_PHASE";
+
 /// Run `body` in a child process with its own empty configuration and data directories.
 ///
 /// In the parent this spawns the test binary on exactly `name` and asserts the child ran and
@@ -57,36 +60,60 @@ fn isolated(name: &str, body: impl FnOnce()) {
         body();
         return;
     }
-    let home = fresh_directory();
+    let home = Home::new();
+    run_child(name, &home, None);
+}
+
+/// A temporary directory standing in for the user's profile, removed when dropped (also when
+/// a child's failure unwinds the parent).
+struct Home(PathBuf);
+impl Home {
+    fn new() -> Self {
+        Self(fresh_directory())
+    }
+}
+impl Drop for Home {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+/// Spawn the test binary on exactly `name`, with `home` as its whole user profile and `phase`
+/// (if any) telling it which step to run. Asserts the child ran the test and it passed.
+fn run_child(name: &str, home: &Home, phase: Option<&str>) {
+    let home = &home.0;
     let exe = match std::env::current_exe() {
         Ok(exe) => exe,
         Err(e) => unreachable!("a test binary knows its own path: {e}"),
     };
     let test = format!("status_aggregates::{name}");
-    let output = Command::new(exe)
+    let mut command = Command::new(exe);
+    command
         .args([test.as_str(), "--exact", "--nocapture", "--test-threads=1"])
         .env(CHILD, "1")
         .env("APPDATA", home.join("AppData").join("Roaming"))
         .env("LOCALAPPDATA", home.join("AppData").join("Local"))
         .env("XDG_CONFIG_HOME", home.join("config"))
         .env("XDG_DATA_HOME", home.join("data"))
-        .env("HOME", &home)
-        .env("USERPROFILE", &home)
-        .output();
-    let _ = std::fs::remove_dir_all(&home);
-    let output = match output {
+        .env("HOME", home)
+        .env("USERPROFILE", home);
+    if let Some(phase) = phase {
+        command.env(PHASE, phase);
+    }
+    let output = match command.output() {
         Ok(output) => output,
         Err(e) => unreachable!("the test binary must be runnable: {e}"),
     };
     let stdout = String::from_utf8_lossy(&output.stdout);
     let stderr = String::from_utf8_lossy(&output.stderr);
+    let step = phase.map(|p| format!(" (phase {p})")).unwrap_or_default();
     assert!(
         output.status.success(),
-        "{name} failed in its isolated child process:\n{stdout}{stderr}",
+        "{name}{step} failed in its isolated child process:\n{stdout}{stderr}",
     );
     assert!(
         stdout.contains("1 passed"),
-        "the child must have actually run {name}, not filtered it away:\n{stdout}",
+        "the child must have actually run {name}{step}, not filtered it away:\n{stdout}",
     );
 }
 
@@ -318,35 +345,46 @@ fn toggle_from_status_menu(h: &mut Harness<'static, Shell>, on: &str, entry: &st
 // --- Requirement: Tập tổng hợp trên thanh trạng thái có mặc định và bật thêm được -----------
 
 /// Scenario: Bật thêm Lớn nhất và giữ sau khi mở lại.
+///
+/// "Closed and reopened" is two child processes in turn over one temporary user profile: the
+/// first turns the aggregate on and exits through `on_exit`, the second opens fresh and must still
+/// show it. A choice held only in memory, even process-wide, does not survive that.
 #[test]
 fn enabling_maximum_from_the_status_menu_survives_reopening_the_application() {
-    isolated(
-        "enabling_maximum_from_the_status_menu_survives_reopening_the_application",
-        || {
-            let cells = [("A1", "3"), ("A2", "8")];
-            // First run: turn on "Lớn nhất" from the status bar's right-click menu, then close
-            // the application the way eframe closes it.
-            let mut first = open_as_the_application(&cells);
-            select_down(&mut first, "A1", 2);
-            toggle_from_status_menu(&mut first, "Đếm: 2", "Lớn nhất");
-            let mut shell = first.into_state();
-            eframe::App::on_exit(&mut shell);
-            drop(shell);
-
-            // Second run: a new process-lifetime shell over a new session, nothing carried over
-            // in memory.
-            let mut second = open_as_the_application(&cells);
-            assert_eq!(value_at(&second, "A1"), Value::Number(3.0));
-            assert_eq!(value_at(&second, "A2"), Value::Number(8.0));
-            select_down(&mut second, "A1", 2);
-            let shown = aggregates(&second);
-            assert!(
-                shown.iter().any(|text| text == "Lớn nhất: 8"),
-                "after reopening, the status bar must still show the maximum the person turned \
-                 on, \"Lớn nhất: 8\": {shown:?}",
-            );
-        },
-    );
+    const NAME: &str = "enabling_maximum_from_the_status_menu_survives_reopening_the_application";
+    let cells = [("A1", "3"), ("A2", "8")];
+    if std::env::var_os(CHILD).is_some() {
+        match std::env::var(PHASE).as_deref() {
+            // First launch: turn on "Lớn nhất" from the status bar's right-click menu, then
+            // close the application the way eframe closes it. The process then exits.
+            Ok("enable") => {
+                let mut first = open_as_the_application(&cells);
+                select_down(&mut first, "A1", 2);
+                toggle_from_status_menu(&mut first, "Đếm: 2", "Lớn nhất");
+                let mut shell = first.into_state();
+                eframe::App::on_exit(&mut shell);
+            }
+            // Second launch: a different process sharing only the user profile directory, so
+            // nothing can be carried over in memory.
+            Ok("reopen") => {
+                let mut second = open_as_the_application(&cells);
+                assert_eq!(value_at(&second, "A1"), Value::Number(3.0));
+                assert_eq!(value_at(&second, "A2"), Value::Number(8.0));
+                select_down(&mut second, "A1", 2);
+                let shown = aggregates(&second);
+                assert!(
+                    shown.iter().any(|text| text == "Lớn nhất: 8"),
+                    "after reopening the application, the status bar must still show the \
+                     maximum the person turned on, \"Lớn nhất: 8\": {shown:?}",
+                );
+            }
+            other => unreachable!("{PHASE} must be enable or reopen, not {other:?}"),
+        }
+        return;
+    }
+    let home = Home::new();
+    run_child(NAME, &home, Some("enable"));
+    run_child(NAME, &home, Some("reopen"));
 }
 
 /// Scenario: Tắt Tổng.

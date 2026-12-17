@@ -80,14 +80,16 @@ prose and not a control: there is no widget name to ask for.
 
 Written by an independent testing session from the approved `add-status-bar-aggregates` delta,
 before the feature was implemented. Read from the accessibility tree (a label's text is its
-value). Each test runs in a child process whose configuration and data directories are a fresh
-temporary directory, so a persisted aggregate choice never leaks into another test or into the
-real application's settings.
+value). Each test runs in a child process whose platform configuration and data directories
+(`APPDATA`, `LOCALAPPDATA`, `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `HOME`, `USERPROFILE`) point at a
+fresh temporary directory. Provided the implementation derives its settings location from those
+variables, a persisted aggregate choice does not leak into another test or into the real
+application's settings.
 
 - `enabling_maximum_from_the_status_menu_survives_reopening_the_application` — "Lớn nhất" turned
-  on from the status bar's right-click menu is still on after the shell is closed through
-  `on_exit` and a new one is built over a new session; selecting A1:A2 holding 3 and 8 shows
-  "Lớn nhất: 8".
+  on from the status bar's right-click menu in one process, which then closes the shell through
+  `on_exit`, is still on in a second process sharing only the user profile directory; selecting
+  A1:A2 holding 3 and 8 there shows "Lớn nhất: 8".
 - `turning_sum_off_hides_it_and_keeps_average_and_count` — with "Tổng" turned off, a numeric
   selection shows no "Tổng: ..." but still shows "Trung bình" and "Đếm".
 - `a_mixed_range_under_vi_vn_shows_average_count_and_sum_in_vietnamese_notation` — 1000, 234,5

@@ -31,7 +31,7 @@ Tất cả nằm trong `crates/ui/tests/it/status_aggregates.rs`.
 
 | Scenario (delta) | Test | Kết quả hiện tại | Lý do thất bại |
 |---|---|---|---|
-| Bật thêm Lớn nhất và giữ sau khi mở lại | `enabling_maximum_from_the_status_menu_survives_reopening_the_application` | FAILED (red) | `aggregate label absent: the status bar does not show "Đếm: 2" to right-click; it shows []`. Thanh trạng thái chưa hiện tổng hợp nào nên không có chỗ để mở menu chuột phải. |
+| Bật thêm Lớn nhất và giữ sau khi mở lại | `enabling_maximum_from_the_status_menu_survives_reopening_the_application` | FAILED (red) | Process con đầu tiên (`phase enable`): `aggregate label absent: the status bar does not show "Đếm: 2" to right-click; it shows []`. Thanh trạng thái chưa hiện tổng hợp nào nên không có chỗ để mở menu chuột phải. |
 | Tắt Tổng | `turning_sum_off_hides_it_and_keeps_average_and_count` | FAILED (red) | Như trên: chưa có "Đếm: 2" để nhấp chuột phải. |
 | Vùng có cả số và chữ theo vi-VN | `a_mixed_range_under_vi_vn_shows_average_count_and_sum_in_vietnamese_notation` | FAILED (red) | `aggregate label absent: the status bar must show "Trung bình: 617,25" for A1:A3; it shows []` |
 | (Requirement "Số SHALL được định dạng theo locale đang dùng", ngoài ví dụ vi-VN) | `aggregate_numbers_follow_the_locale_in_use_not_a_fixed_notation` | FAILED (red) | `aggregate label absent: under en-US the status bar must show "Trung bình: 617.25"; it shows []` |
@@ -63,13 +63,18 @@ phạm vi.
    theo tên accessibility hoặc value khớp chính xác. Bấm vào mục là bật/tắt phép đó; sau đó test
    nhấn Escape để đóng menu.
 4. **Lưu lựa chọn và mô phỏng mở lại**: không có sẵn cơ chế cài đặt ứng dụng hay seam khởi động
-   lại trong bộ test UI. Seam gần nhất đã dùng là: dựng shell bằng
-   `Shell::from_session_with_assistant` (constructor mà `apps/vietcell` dùng), bật "Lớn nhất",
-   gọi `eframe::App::on_exit` (đường đóng ứng dụng thật), hủy shell, rồi dựng shell mới trên
-   session mới. Không có gì được mang theo trong bộ nhớ.
+   lại trong bộ test UI. Seam gần nhất đã dùng là hai process con chạy lần lượt, chung một thư
+   mục hồ sơ người dùng tạm (biến `VIETCELL_STATUS_AGGREGATES_PHASE` chọn bước):
+   - Process 1 (`enable`): dựng shell bằng `Shell::from_session_with_assistant` (constructor mà
+     `apps/vietcell` dùng), bật "Lớn nhất", gọi `eframe::App::on_exit` (đường đóng ứng dụng
+     thật), rồi thoát.
+   - Process 2 (`reopen`): mở lại từ đầu, chọn A1:A2 và phải thấy "Lớn nhất: 8".
+
+   Hai process chỉ chung thư mục hồ sơ, nên lựa chọn chỉ giữ trong bộ nhớ (kể cả `static`
+   toàn process) không thể làm test này qua.
    - Mỗi test chạy trong process con. Các biến `APPDATA`, `LOCALAPPDATA`, `XDG_CONFIG_HOME`,
-     `XDG_DATA_HOME`, `HOME`, `USERPROFILE` của process con trỏ vào một thư mục tạm mới. Nhờ vậy
-     lựa chọn đã lưu không lọt sang test khác hay vào cài đặt thật của người chạy test (theo mẫu
+     `XDG_DATA_HOME`, `HOME`, `USERPROFILE` của process con trỏ vào một thư mục tạm mới. Nếu cài
+     đặt lấy thư mục từ các biến này, lựa chọn đã lưu sẽ không lọt sang test khác hay vào cài đặt thật của người chạy test (theo mẫu
      `headless.rs`, vì `set_var` trong process là `unsafe`, workspace cấm).
    - **Giới hạn cần người cài đặt biết**: test giả định cài đặt nằm dưới thư mục cấu hình nền
      tảng, lấy từ các biến môi trường trên (như `vietcell_assist` đang làm). Có ba cách cài đặt

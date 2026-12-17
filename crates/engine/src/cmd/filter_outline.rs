@@ -2283,3 +2283,11 @@ pub fn register(registry: &mut Registry) -> Result<(), RegistryError> {
     }
     Ok(())
 }
+
+/// The sheet's view mode as set by the View tab: "normal", "pageLayout" or
+/// "pageBreakPreview".
+pub fn view_mode(book: &Workbook, sheet: &vietcell_model::sheet::Sheet) -> String {
+    read_stash::<BTreeMap<String, String>>(book, VIEW_MODE_STASH, Some(sheet.id()))
+        .and_then(|modes| modes.get("mode").cloned())
+        .unwrap_or_else(|| "normal".to_owned())
+}

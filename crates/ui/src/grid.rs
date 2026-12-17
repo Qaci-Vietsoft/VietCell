@@ -162,6 +162,12 @@ pub struct View<'a> {
     pub objects: Vec<vietcell_engine::cmd::visual_objects::VisualObject>,
     /// Trace Precedents/Dependents arrows: from a cell or range to the cell that uses it.
     pub arrows: Vec<(RangeAddr, CellAddr)>,
+    /// Printed pages (range, page number) when the sheet is in Page Break Preview or Page
+    /// Layout view; empty in Normal view.
+    pub pages: Vec<(RangeAddr, u32)>,
+    /// Page Break Preview (blue page outlines and page numbers) rather than Page Layout
+    /// (dashed page edges).
+    pub page_break_preview: bool,
 }
 pub fn draw(
     ui: &mut egui::Ui,
@@ -1783,6 +1789,7 @@ pub fn draw(
             draw_sparklines(ui, &view, &cell_rect, clip, zoom);
             draw_charts(ui, &view, &cell_rect, clip, zoom);
             draw_trace_arrows(ui, &view, &cell_rect, clip, zoom);
+            draw_page_breaks(ui, &view, &cell_rect, clip, zoom);
             draw_visual_objects(ui, &view, &cell_rect, clip, zoom);
             if reveal {
                 ui.scroll_to_rect(
@@ -2077,6 +2084,48 @@ fn draw_error_whisker(
         ],
         stroke,
     );
+}
+
+/// Page Break Preview: each printed page outlined in blue with its number across it, as Excel
+/// shows it; Page Layout: the page edges as dashed lines.
+fn draw_page_breaks(
+    ui: &egui::Ui,
+    view: &View<'_>,
+    cell_rect: &dyn Fn(u32, u32) -> Rect,
+    clip: Rect,
+    zoom: f32,
+) {
+    if view.pages.is_empty() {
+        return;
+    }
+    let painter = ui.painter().with_clip_rect(clip);
+    let blue = egui::Color32::from_rgb(0x1F, 0x4E, 0xD8);
+    for (range, number) in &view.pages {
+        let page = cell_rect(range.top_row(), range.left_column())
+            .union(cell_rect(range.bottom_row(), range.right_column()));
+        if !page.intersects(clip) {
+            continue;
+        }
+        if view.page_break_preview {
+            painter.rect_stroke(page, 0.0, Stroke::new(2.5, blue), StrokeKind::Inside);
+            let size = (page.height().min(page.width()) * 0.18).clamp(14.0, 72.0 * zoom.max(0.5));
+            painter.text(
+                page.center(),
+                Align2::CENTER_CENTER,
+                format!("Trang {number}"),
+                FontId::proportional(size),
+                egui::Color32::from_rgba_unmultiplied(0x80, 0x80, 0x80, 70),
+            );
+        } else {
+            let stroke = Stroke::new(1.0, egui::Color32::from_rgb(0x60, 0x60, 0x60));
+            for (a, b) in [
+                (page.right_top(), page.right_bottom()),
+                (page.left_bottom(), page.right_bottom()),
+            ] {
+                painter.extend(egui::Shape::dashed_line(&[a, b], stroke, 6.0, 4.0));
+            }
+        }
+    }
 }
 
 /// The same-sheet cells and ranges a formula refers to, read from its text.

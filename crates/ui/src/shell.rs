@@ -2761,7 +2761,29 @@ fn grid_view(session: &Session) -> Option<grid::View<'_>> {
     let doc = session.active_document()?;
     let book = doc.content().as_any().downcast_ref::<Workbook>()?;
     let sheet = book.sheet_named(&doc.selection().sheet)?;
+    let mode = vietcell_engine::cmd::filter_outline::view_mode(book, sheet);
+    let pages: Vec<(RangeAddr, u32)> = if mode == "normal" {
+        Vec::new()
+    } else {
+        session
+            .locale()
+            .and_then(|locale| {
+                vietcell_engine::printing::paginate(book, sheet, &locale.locale, doc.date_system())
+                    .ok()
+            })
+            .map(|layout| {
+                layout
+                    .pages
+                    .iter()
+                    .filter(|p| !p.notes_only)
+                    .map(|p| (p.range, p.number))
+                    .collect()
+            })
+            .unwrap_or_default()
+    };
     Some(grid::View {
+        pages,
+        page_break_preview: mode == "pageBreakPreview",
         snapshot: doc.content_snapshot(),
         sheet,
         selection: doc.selection(),

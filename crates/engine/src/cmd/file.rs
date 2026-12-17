@@ -244,6 +244,20 @@ fn prepare_ods_names(input: &mut vietcell_io::ReadResult) {
         sheet.name = name;
     }
 }
+/// A workbook as xlsx bytes, the form version snapshots are kept in on disk.
+pub(crate) fn book_to_xlsx(
+    book: &Workbook,
+    system: vietcell_core::serial::DateSystem,
+) -> Result<Vec<u8>, String> {
+    spreadsheet::write(&export_book(book, system)).map_err(|e| e.to_string())
+}
+
+/// A workbook read back from xlsx bytes written by [`book_to_xlsx`].
+pub(crate) fn book_from_xlsx(bytes: &[u8]) -> Result<Workbook, String> {
+    let input = spreadsheet::read(bytes).map_err(|e| e.to_string())?;
+    import_book(input.workbook).map(|(book, _)| book)
+}
+
 fn import_book(input: FileWorkbook) -> Result<(Workbook, Selection), String> {
     if input.sheets.is_empty() || !input.sheets.iter().any(|s| s.state == SheetState::Visible) {
         return Err(t!("No visible worksheet is available").to_owned());

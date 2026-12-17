@@ -296,6 +296,8 @@ which enters the same registry validation and transaction path as `execute`.
 `find_all_formula_search_keeps_failed_parameters_and_retries_from_the_dialog` retains an unmatched
 query, switches to stored-formula search and retries without changing calculated values.
 `reaches_edit_replace` replaces multiple text cells and undoes the whole replacement once.
+`reaches_edit_go_to` opens Go To with Ctrl+G and moves the active cell to the typed address.
+`reaches_edit_go_to_special` opens Go To Special from the Home tab and selects the blank cells of the used range.
 `replace_shortcut_can_remove_text_and_escape_cancels_without_changing_the_sheet` exercises Ctrl+H,
 empty replacement, an explicit search range and Escape cancellation.
 `partial_replace_closes_after_a_real_edit_and_preserves_formula_cells_and_one_step_undo` checks

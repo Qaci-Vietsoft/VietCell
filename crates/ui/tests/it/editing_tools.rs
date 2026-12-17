@@ -307,3 +307,43 @@ fn filling_right_continues_the_vietnamese_weekday_list_across_the_week_boundary(
     assert_eq!(value_at(h.state(), "C1"), Value::text("Thứ Hai"));
     assert_eq!(value_at(h.state(), "D1"), Value::text("Thứ Ba"));
 }
+
+fn selected_areas(h: &Harness<'static, Shell>) -> Vec<String> {
+    h.state()
+        .session()
+        .active_document()
+        .unwrap()
+        .selection()
+        .areas
+        .iter()
+        .map(|a| a.to_a1())
+        .collect()
+}
+
+#[test]
+fn reaches_edit_go_to() {
+    let mut h = harness(&[("A1", "Hà Nội")]);
+    h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::G);
+    h.run();
+    field(&mut h, "edit.goTo", "reference", "C7");
+    apply(&mut h);
+    let selection = h
+        .state()
+        .session()
+        .active_document()
+        .unwrap()
+        .selection()
+        .clone();
+    assert_eq!(selection.active_cell.to_a1(), "C7");
+    assert_eq!(value_at(h.state(), "A1"), Value::text("Hà Nội"));
+}
+
+#[test]
+fn reaches_edit_go_to_special() {
+    let mut h = harness(&[("A1", "Tên"), ("B2", "8")]);
+    open(&mut h, "Go To Special...");
+    apply(&mut h);
+    let mut areas = selected_areas(&h);
+    areas.sort();
+    assert_eq!(areas, ["A2", "B1"]);
+}

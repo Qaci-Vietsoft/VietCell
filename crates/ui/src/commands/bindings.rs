@@ -39,6 +39,16 @@ pub const BINDINGS: &[Binding] = &[
         kind: PathKind::Ribbon,
     },
     Binding {
+        command: "edit.goTo",
+        label: t!("Go To..."),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
+        command: "edit.goToSpecial",
+        label: t!("Go To Special..."),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
         command: "edit.fill",
         label: t!("Fill series"),
         kind: PathKind::Ribbon,

@@ -176,6 +176,13 @@ const HOME: &[Control] = &[
     control!(t!("Editing"), "edit.find", t!("Find"), Find),
     control!(t!("Editing"), "edit.findAll", t!("Find all"), Find),
     control!(t!("Editing"), "edit.replace", t!("Replace"), Find),
+    control!(t!("Editing"), "edit.goTo", t!("Go To..."), Find),
+    control!(
+        t!("Editing"),
+        "edit.goToSpecial",
+        t!("Go To Special..."),
+        Find
+    ),
     control!(t!("Editing"), "edit.fill", t!("Fill series"), FillDown),
 ];
 
@@ -3624,7 +3631,15 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                             ui.close();
                         }
                     }
+                    if ui.button(cat.translate(t!("Go To..."))).clicked() {
+                        *ctx.action = Some(Action::Configure("edit.goTo"));
+                        ui.close();
+                    }
                 });
+                let special = cat.translate(t!("Go To Special..."));
+                if widgets::small_button(ui, Icon::Find, special, special, false).clicked() {
+                    *ctx.action = Some(Action::Configure("edit.goToSpecial"));
+                }
             });
         });
     });

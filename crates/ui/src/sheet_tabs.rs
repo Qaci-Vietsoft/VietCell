@@ -9,7 +9,14 @@ use vietcell_engine::{
     cmd::{CommandOutcome, ParamError, ParamKind, ParamSpec, ParamValues},
 };
 use vietcell_i18n::{Catalogue, t};
-use vietcell_model::{Workbook, sheet::visibility::Visibility};
+use vietcell_core::{
+    addr::{CellAddr, MAX_COLUMN, MAX_ROW, RangeAddr, a1::column_letters},
+    value::Value,
+};
+use vietcell_model::{
+    Workbook,
+    sheet::{Sheet, visibility::Visibility},
+};
 
 pub enum Action {
     Activate(&'static str, String),
@@ -91,6 +98,10 @@ pub struct Dialog {
     function_filter: String,
     focus_pending: bool,
     report: Option<CommandOutcome>,
+    /// The block the dialog was opened on: the selection, or the data region around the
+    /// active cell when only one cell is selected. Column pickers read its header row.
+    block: RangeAddr,
+    sheet: String,
 }
 struct Field {
     spec: ParamSpec,
@@ -111,6 +122,16 @@ impl Dialog {
             .map(|number| t!(cat, "Sheet {number}", number = number).text)
             .find(|name| book.sheet_named(name).is_none())
             .unwrap_or_default();
+        let selection = document.selection();
+        let active = selection.active_cell;
+        let chosen = selection.areas.first().copied().filter(|r| !r.is_single_cell());
+        let block = chosen.unwrap_or_else(|| {
+            if REGION_COMMANDS.contains(&command) {
+                region_around(current, active)
+            } else {
+                RangeAddr::new(active, active)
+            }
+        });
         let fields = spec
             .params
             .iter()
@@ -150,6 +171,10 @@ impl Dialog {
                     "name" if matches!(command, "formula.defineName" | "formula.deleteName") => {
                         String::new()
                     }
+                    "sheet" if command == "analysis.forecastSheet" => (1..)
+                        .map(|n: u32| if n == 1 { "Dự báo".to_owned() } else { format!("Dự báo {n}") })
+                        .find(|name| book.sheet_named(name).is_none())
+                        .unwrap_or_default(),
                     "sheet" => current.name().to_owned(),
                     "name" if command == "sheet.rename" => current.name().to_owned(),
                     "name" => next_name.clone(),
@@ -166,6 +191,11 @@ impl Dialog {
                         .map_or_else(String::new, |[r, g, b]| format!("{r:02X}{g:02X}{b:02X}")),
                     _ => spec.default.unwrap_or_default().to_owned(),
                 };
+                let value = if value.is_empty() {
+                    suggest(command, spec, current, block, active).unwrap_or(value)
+                } else {
+                    value
+                };
                 Field {
                     spec: spec.clone(),
                     value,
@@ -179,6 +209,8 @@ impl Dialog {
             function_filter: String::new(),
             focus_pending: true,
             report: None,
+            block,
+            sheet: selection.sheet.clone(),
         })
     }
     pub(crate) fn report(&mut self, outcome: CommandOutcome) {
@@ -284,6 +316,19 @@ impl Dialog {
             }
             let scroll_fields = self.command == "page.setup";
             let mut picked_preset = None;
+            // Columns offered by the pickers come from the block the user is working on: the
+            // source/range field as it now reads, else the block the dialog was opened on.
+            let picker_block = self
+                .fields
+                .iter()
+                .find(|f| matches!(f.spec.name, "source" | "range"))
+                .and_then(|f| RangeAddr::parse_a1(f.value.trim()).ok())
+                .unwrap_or(self.block);
+            let columns = book
+                .and_then(|b| b.sheet_named(&self.sheet))
+                .map(|sheet| header_columns(sheet, picker_block))
+                .unwrap_or_default();
+            let command = self.command;
             let mut draw_fields = |ui: &mut egui::Ui| {
                 for field in &mut self.fields {
                     let label = ui.label(cat.translate(field.spec.label));
@@ -398,6 +443,11 @@ impl Dialog {
                         if self.focus_pending {
                             response.request_focus();
                             self.focus_pending = false;
+                        }
+                        if let Some(kind) = picker(command, field.spec.name)
+                            && !columns.is_empty()
+                        {
+                            column_picker(ui, command, field, kind, &columns);
                         }
                     }
                     if field.spec.name == "colour" {
@@ -521,5 +571,281 @@ fn choice_label<'a>(cat: &'a Catalogue, command: &str, field: &str, value: &'a s
         ("data.validation", "mode", "warning") => t!(cat, "Warning"),
         ("data.validation", "mode", "info") => t!(cat, "Information"),
         _ => value,
+    }
+}
+
+/// Commands that work on a whole block of data. Opened on a single cell, they start from the
+/// data region around it, as Excel does for PivotTable, Sort, Chart and the like.
+const REGION_COMMANDS: &[&str] = &[
+    "pivot.create",
+    "pivot.recommend",
+    "chart.insert",
+    "data.sort",
+    "data.subtotal",
+    "data.removeDuplicates",
+    "data.advancedFilter",
+    "data.filter",
+    "data.columnStats",
+    "data.cleanupSuggestions",
+    "data.consolidate",
+    "analysis.describe",
+    "analysis.forecastSheet",
+    "home.analyzeData",
+    "sparkline.insert",
+    "table.create",
+    "insert.table",
+    "whatif.dataTable",
+];
+
+/// The contiguous block of non-blank cells around `start`: Excel's current region.
+fn region_around(sheet: &Sheet, start: CellAddr) -> RangeAddr {
+    let has_data = |row: u32, col: u32| -> bool {
+        CellAddr::new(row, col).is_ok_and(|a| *sheet.cells.get(a).cached_value() != Value::Blank)
+    };
+    if !has_data(start.row(), start.column()) {
+        return RangeAddr::new(start, start);
+    }
+    let (mut top, mut bottom, mut left, mut right) =
+        (start.row(), start.row(), start.column(), start.column());
+    loop {
+        let mut grew = false;
+        if top > 1 && (left..=right).any(|c| has_data(top - 1, c)) {
+            top -= 1;
+            grew = true;
+        }
+        if bottom < MAX_ROW && (left..=right).any(|c| has_data(bottom + 1, c)) {
+            bottom += 1;
+            grew = true;
+        }
+        if left > 1 && (top..=bottom).any(|r| has_data(r, left - 1)) {
+            left -= 1;
+            grew = true;
+        }
+        if right < MAX_COLUMN && (top..=bottom).any(|r| has_data(r, right + 1)) {
+            right += 1;
+            grew = true;
+        }
+        if !grew || bottom.saturating_sub(top) > 200_000 {
+            break;
+        }
+    }
+    match (CellAddr::new(top, left), CellAddr::new(bottom, right)) {
+        (Ok(a), Ok(b)) => RangeAddr::new(a, b),
+        _ => RangeAddr::new(start, start),
+    }
+}
+
+/// One column of a block: its letters and the caption in its header row.
+struct HeaderColumn {
+    letters: String,
+    title: String,
+    numeric: bool,
+}
+
+fn header_columns(sheet: &Sheet, block: RangeAddr) -> Vec<HeaderColumn> {
+    let top = block.top_row();
+    (block.left_column()..=block.right_column().min(block.left_column().saturating_add(255)))
+        .filter_map(|col| {
+            let letters = column_letters(col).ok()?;
+            let title = CellAddr::new(top, col)
+                .map(|a| vietcell_model::display::plain(sheet.cells.get(a).cached_value()))
+                .unwrap_or_default()
+                .trim()
+                .to_owned();
+            let numeric = CellAddr::new(top.saturating_add(1), col)
+                .is_ok_and(|a| matches!(sheet.cells.get(a).cached_value(), Value::Number(_)));
+            Some(HeaderColumn {
+                letters,
+                title,
+                numeric,
+            })
+        })
+        .collect()
+}
+
+fn cell_a1(row: u32, col: u32) -> Option<String> {
+    CellAddr::new(row, col).ok().map(|a| RangeAddr::new(a, a).to_a1())
+}
+
+/// A starting value for a field, from what the user selected before opening the dialog.
+fn suggest(
+    command: &str,
+    spec: &ParamSpec,
+    sheet: &Sheet,
+    block: RangeAddr,
+    active: CellAddr,
+) -> Option<String> {
+    if matches!(
+        command,
+        "edit.findAll" | "edit.replace" | "edit.formatPainter" | "page.setup"
+    ) {
+        return None;
+    }
+    let block_a1 = block.to_a1();
+    let below_header = || {
+        CellAddr::new(block.top_row().saturating_add(1), block.left_column())
+            .ok()
+            .zip(CellAddr::new(block.bottom_row(), block.right_column()).ok())
+            .map(|(a, b)| RangeAddr::new(a, b))
+    };
+    let headers = || header_columns(sheet, block);
+    let active_letters = || {
+        let col = if block.contains(active) {
+            active.column()
+        } else {
+            block.left_column()
+        };
+        column_letters(col).ok()
+    };
+    match (command, spec.name) {
+        ("analysis.forecastSheet", "values") => {
+            let column = headers().into_iter().rev().find(|h| h.numeric)?;
+            let first = format!("{}{}", column.letters, block.top_row().saturating_add(1));
+            let last = format!("{}{}", column.letters, block.bottom_row());
+            Some(format!("{first}:{last}"))
+        }
+        ("analysis.forecastSheet", _) => None,
+        ("pivot.create" | "analysis.describe" | "data.consolidate", "destination") => {
+            cell_a1(block.top_row(), block.right_column().saturating_add(2))
+        }
+        ("sparkline.insert", "source") => below_header()
+            .filter(|_| block.row_count() > 1)
+            .map(RangeAddr::to_a1)
+            .or(Some(block_a1)),
+        ("sparkline.insert", "destination") => {
+            let top = if block.row_count() > 1 {
+                block.top_row().saturating_add(1)
+            } else {
+                block.top_row()
+            };
+            let col = block.right_column().saturating_add(1);
+            let a = CellAddr::new(top, col).ok()?;
+            let b = CellAddr::new(block.bottom_row(), col).ok()?;
+            Some(RangeAddr::new(a, b).to_a1())
+        }
+        ("pivot.create", "rows") => headers()
+            .into_iter()
+            .find(|h| !h.numeric && !h.title.is_empty())
+            .map(|h| h.title),
+        ("pivot.create", "values") => headers()
+            .into_iter()
+            .rev()
+            .find(|h| h.numeric && !h.title.is_empty())
+            .map(|h| h.title),
+        ("data.sort", "keys") => active_letters().map(|l| format!("{l}:asc")),
+        ("data.filterBy", "column") => active_letters(),
+        (_, "range" | "source" | "sources" | "cells") => Some(block_a1),
+        (_, "cell" | "targetCell" | "objective") => Some(RangeAddr::new(active, active).to_a1()),
+        _ => None,
+    }
+}
+
+/// How a field picks columns from the block's header row.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Picker {
+    /// Header captions, several separated by commas.
+    Names,
+    /// One header caption.
+    Name,
+    /// Column letters, several separated by commas.
+    Letters,
+    /// One column letter.
+    Letter,
+    /// Sort keys such as `B:asc`.
+    SortKeys,
+}
+
+fn picker(command: &str, field: &str) -> Option<Picker> {
+    Some(match (command, field) {
+        ("pivot.create" | "pivot.update", "rows" | "columns" | "values" | "filters") => {
+            Picker::Names
+        }
+        ("table.totalFunction" | "insert.slicer" | "table.insertSlicer", "column") => Picker::Name,
+        ("data.removeDuplicates" | "data.subtotal", "columns") => Picker::Letters,
+        ("data.subtotal", "groupBy") | ("data.filterBy", "column") => Picker::Letter,
+        ("data.sort", "keys") => Picker::SortKeys,
+        _ => return None,
+    })
+}
+
+/// Add `token` to a comma-separated field, or replace a single-valued one.
+fn put_token(value: &mut String, token: &str, many: bool, same_column: Option<&str>) {
+    if !many {
+        *value = token.to_owned();
+        return;
+    }
+    let mut parts: Vec<String> = value
+        .split(',')
+        .map(str::trim)
+        .filter(|p| !p.is_empty())
+        .filter(|p| same_column.is_none_or(|col| p.split(':').next() != Some(col)))
+        .map(ToOwned::to_owned)
+        .collect();
+    if !parts.iter().any(|p| p == token) {
+        parts.push(token.to_owned());
+    }
+    *value = parts.join(", ");
+}
+
+/// A drop-down of the block's columns that fills a column field, so nobody has to type
+/// header names or column letters.
+fn column_picker(
+    ui: &mut egui::Ui,
+    command: &str,
+    field: &mut Field,
+    kind: Picker,
+    columns: &[HeaderColumn],
+) {
+    let mut chosen: Option<(String, Option<String>)> = None;
+    let caption = |c: &HeaderColumn| {
+        if c.title.is_empty() {
+            format!("Cột {}", c.letters)
+        } else {
+            format!("{} – {}", c.letters, c.title)
+        }
+    };
+    egui::ComboBox::from_id_salt((command, field.spec.name, "column-picker"))
+        .selected_text(match kind {
+            Picker::Names | Picker::Letters | Picker::SortKeys => "+ Thêm cột từ dữ liệu…",
+            Picker::Name | Picker::Letter => "Chọn cột từ dữ liệu…",
+        })
+        .width(260.0)
+        .show_ui(ui, |ui| {
+            for c in columns {
+                match kind {
+                    Picker::SortKeys => {
+                        if ui.selectable_label(false, format!("{}  ↑ A→Z", caption(c))).clicked() {
+                            chosen = Some((format!("{}:asc", c.letters), Some(c.letters.clone())));
+                        }
+                        if ui.selectable_label(false, format!("{}  ↓ Z→A", caption(c))).clicked() {
+                            chosen = Some((format!("{}:desc", c.letters), Some(c.letters.clone())));
+                        }
+                    }
+                    Picker::Names | Picker::Name => {
+                        if !c.title.is_empty() && ui.selectable_label(false, caption(c)).clicked() {
+                            chosen = Some((c.title.clone(), None));
+                        }
+                    }
+                    Picker::Letters | Picker::Letter => {
+                        if ui.selectable_label(false, caption(c)).clicked() {
+                            chosen = Some((c.letters.clone(), None));
+                        }
+                    }
+                }
+            }
+            if matches!(kind, Picker::Names | Picker::Letters | Picker::SortKeys)
+                && !field.value.is_empty()
+                && ui.selectable_label(false, "Xoá lựa chọn").clicked()
+            {
+                chosen = Some((String::new(), None));
+            }
+        });
+    if let Some((token, same_column)) = chosen {
+        if token.is_empty() {
+            field.value.clear();
+        } else {
+            let many = matches!(kind, Picker::Names | Picker::Letters | Picker::SortKeys);
+            put_token(&mut field.value, &token, many, same_column.as_deref());
+        }
     }
 }

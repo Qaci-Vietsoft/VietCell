@@ -2216,30 +2216,40 @@ fn draw_data_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                 .inner;
             egui::Popup::menu(&sort_resp).show(|ui| {
                 if ui.button("Sắp xếp A -> Z").clicked() {
+                    // Excel's quick sort: the whole data region around the active cell
+                    // moves together and its header row stays in place.
                     *ctx.action = Some(Action::RunWith(
                         "data.sort",
-                        ParamValues::new().with(
-                            "keys",
-                            ParamValue::Text(format!(
-                                "{}:asc",
-                                active_row_and_column(ctx.session)
-                                    .map_or_else(|| "A".to_owned(), |(_, c)| c)
-                            )),
-                        ),
+                        ParamValues::new()
+                            .with(
+                                "keys",
+                                ParamValue::Text(format!(
+                                    "{}:asc",
+                                    active_row_and_column(ctx.session)
+                                        .map_or_else(|| "A".to_owned(), |(_, c)| c)
+                                )),
+                            )
+                            .with("expand", ParamValue::Choice("yes".into()))
+                            .with("headerRow", ParamValue::Logical(true)),
                     ));
                     ui.close();
                 }
                 if ui.button("Sắp xếp Z -> A").clicked() {
+                    // Excel's quick sort: the whole data region around the active cell
+                    // moves together and its header row stays in place.
                     *ctx.action = Some(Action::RunWith(
                         "data.sort",
-                        ParamValues::new().with(
-                            "keys",
-                            ParamValue::Text(format!(
-                                "{}:desc",
-                                active_row_and_column(ctx.session)
-                                    .map_or_else(|| "A".to_owned(), |(_, c)| c)
-                            )),
-                        ),
+                        ParamValues::new()
+                            .with(
+                                "keys",
+                                ParamValue::Text(format!(
+                                    "{}:desc",
+                                    active_row_and_column(ctx.session)
+                                        .map_or_else(|| "A".to_owned(), |(_, c)| c)
+                                )),
+                            )
+                            .with("expand", ParamValue::Choice("yes".into()))
+                            .with("headerRow", ParamValue::Logical(true)),
                     ));
                     ui.close();
                 }

@@ -118,6 +118,10 @@ pub(crate) fn set(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let Some(sheet) = book.sheet(sheet_id) else {
         return Outcome::failed(t!("No worksheet is available"));
     };
+    // A locked cell on a protected sheet refuses every write, value or formula alike.
+    if let Err(outcome) = super::review_protect::check_cell_write(book, sheet, cell) {
+        return outcome;
+    }
     let mut validation_warnings = Vec::new();
     if let CellContent::Value(ref value) = content {
         match super::controls::check_cell_write(sheet, cell, value) {

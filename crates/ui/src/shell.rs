@@ -1129,6 +1129,15 @@ impl Shell {
                 | "row.format"
                 | "column.format"
                 | "edit.goToSpecial"
+                // These have only optional parameters, but run on empty defaults they either
+                // fail or do something the user did not choose; open the dialog instead.
+                | "data.validation"
+                | "data.advancedFilter"
+                | "data.textToColumns"
+                | "data.subtotal"
+                | "review.protectSheet"
+                | "review.allowEditRanges"
+                | "history.versionSave"
         ) {
             self.sheet_dialog = sheet_tabs::Dialog::new(command, &self.session, &self.catalogue);
             return;

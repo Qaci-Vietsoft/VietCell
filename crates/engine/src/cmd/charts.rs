@@ -75,6 +75,33 @@ fn document(state: State) -> Enabled {
     }
 }
 
+/// Where a new chart goes when no anchor is given: two columns right of the sheet's data, at
+/// the top of the charted range, below any chart already standing there -- so it covers
+/// neither the figures nor another chart.
+pub(crate) fn free_anchor(sheet: &Sheet, range: RangeAddr, charts: &[ChartDef]) -> String {
+    // A chart card is about 300 x 185 points: five default columns, ten default rows.
+    const ROWS_PER_CHART: u32 = 10;
+    let column = sheet
+        .cells
+        .used_range()
+        .map_or(range.right_column(), |used| used.right.max(range.right_column()))
+        .saturating_add(2)
+        .min(vietcell_core::addr::MAX_COLUMN);
+    let mut row = range.top_row().max(1);
+    let taken: Vec<CellAddr> = charts
+        .iter()
+        .filter(|c| c.sheet == sheet.name())
+        .filter_map(|c| c.anchor.parse::<CellAddr>().ok())
+        .collect();
+    while taken.iter().any(|a| {
+        a.column().abs_diff(column) < 5 && a.row() < row + ROWS_PER_CHART && row < a.row() + ROWS_PER_CHART
+    }) && row < vietcell_core::addr::MAX_ROW - ROWS_PER_CHART
+    {
+        row += ROWS_PER_CHART + 1;
+    }
+    CellAddr::new(row, column).map_or_else(|_| "J1".to_owned(), CellAddr::to_a1)
+}
+
 pub(crate) fn load_json_name<T: for<'de> Deserialize<'de>>(book: &Workbook, key: &str) -> Vec<T> {
     let Some(entry) = book
         .names
@@ -274,7 +301,7 @@ fn chart_insert(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         chart_type: chart_type.to_owned(),
         title,
         anchor: if anchor.trim().is_empty() {
-            selection.active_cell.to_a1()
+            free_anchor(sheet, range, &charts)
         } else {
             anchor
         },

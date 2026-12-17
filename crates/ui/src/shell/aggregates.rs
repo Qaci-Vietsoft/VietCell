@@ -220,10 +220,10 @@ fn clamped(top: u32, left: u32, bottom: u32, right: u32) -> Result<RangeAddr, ()
     Ok(RangeAddr::new(first, second))
 }
 
-/// A number in the locale's notation, General style: at most 15 significant digits, the integer
-/// digits grouped.
+/// A number in the locale's notation as Excel's status bar shows it: at most 10 significant
+/// digits, the integer digits grouped.
 pub fn format_number(n: f64, decimal: char, grouping: char) -> String {
-    let n = format!("{n:.14e}").parse::<f64>().unwrap_or(n);
+    let n = format!("{n:.9e}").parse::<f64>().unwrap_or(n);
     let n = if n == 0.0 { 0.0 } else { n };
     let plain = format!("{n}");
     let (sign, digits) = plain
@@ -317,5 +317,6 @@ mod tests {
         assert_eq!(format_number(0.1 + 0.2, ',', '.'), "0,3");
         assert_eq!(format_number(-0.0, ',', '.'), "0");
         assert_eq!(format_number(999.0, ',', '.'), "999");
+        assert_eq!(format_number(6694.483333333333, ',', '.'), "6.694,483333");
     }
 }

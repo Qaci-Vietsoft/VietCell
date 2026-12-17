@@ -2073,12 +2073,22 @@ fn workbook_statistics(w: &mut dyn Workspace, _: &ValidatedParams) -> Outcome {
             ("cellsWithData", sheet_cells.to_string()),
             ("tables", sheet_tables.to_string()),
             ("formulas", sheet_formulas.to_string()),
-            ("charts", "0".to_owned()),
+            (
+                "charts",
+                super::charts::charts_for_sheet(book, sheet.name()).len().to_string(),
+            ),
             ("comments", sheet_comments.to_string()),
             ("workbookSheets", wb_sheets.to_string()),
             ("workbookCells", wb_cells.to_string()),
             ("workbookTables", wb_tables.to_string()),
-            ("workbookCharts", "0".to_owned()),
+            (
+                "workbookCharts",
+                book.sheets()
+                    .iter()
+                    .map(|s| super::charts::charts_for_sheet(book, s.name()).len())
+                    .sum::<usize>()
+                    .to_string(),
+            ),
             ("names", wb_names.to_string()),
         ],
         warnings: Vec::new(),

@@ -910,6 +910,86 @@ fn workbook_settings(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     }
 }
 
+/// Workbook snapshots taken by Save version, kept for this session: document, version, book.
+/// They are not written into the file, so a version saved before the file was reopened can
+/// be listed but not restored.
+#[allow(clippy::type_complexity)]
+static VERSION_SNAPSHOTS: std::sync::Mutex<Vec<(u64, u64, std::sync::Arc<Workbook>)>> =
+    std::sync::Mutex::new(Vec::new());
+
+/// The versions saved in a workbook, newest last: number, label, author, and whether this
+/// session still holds its snapshot (so it can be restored).
+pub fn version_entries(book: &Workbook, document: Option<u64>) -> Vec<(u64, String, String, bool)> {
+    let held: Vec<u64> = VERSION_SNAPSHOTS.lock().map_or_else(
+        |_| Vec::new(),
+        |all| {
+            all.iter()
+                .filter(|(doc, _, _)| Some(*doc) == document)
+                .map(|(_, id, _)| *id)
+                .collect()
+        },
+    );
+    load_json_name::<VersionEntry>(book, VERSIONS_NAME)
+        .into_iter()
+        .map(|v| (v.id, v.label, v.author, held.contains(&v.id)))
+        .collect()
+}
+
+fn version_restore(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
+    let id = p.number("id").map(|n| n.value()).unwrap_or(0.0);
+    if !(id >= 1.0 && id.fract() == 0.0) {
+        return Outcome::failed("Hãy chọn số phiên bản cần khôi phục");
+    }
+    let id = id as u64;
+    let Some(doc) = w.document_id().map(|d| d.0) else {
+        return Outcome::failed(t!("No workbook is open"));
+    };
+    let snapshot = VERSION_SNAPSHOTS.lock().ok().and_then(|all| {
+        all.iter()
+            .find(|(d, v, _)| *d == doc && *v == id)
+            .map(|(_, _, book)| std::sync::Arc::clone(book))
+    });
+    let Some(snapshot) = snapshot else {
+        let listed = w
+            .content()
+            .and_then(|c| c.as_any().downcast_ref::<Workbook>())
+            .is_some_and(|b| load_json_name::<VersionEntry>(b, VERSIONS_NAME).iter().any(|v| v.id == id));
+        if !listed {
+            return Outcome::failed(format!("Không có phiên bản #{id} trong lịch sử"));
+        }
+        return Outcome::failed(format!(
+            "Không khôi phục được phiên bản #{id}: phiên bản này được lưu trong một phiên làm việc trước, chỉ còn tên trong lịch sử"
+        ));
+    };
+    let selection = w.selection().cloned();
+    let Some(book) = w
+        .command_content_mut()
+        .and_then(|c| c.as_any_mut().downcast_mut::<Workbook>())
+    else {
+        return Outcome::failed(t!("No workbook is open"));
+    };
+    // The history itself is kept as it is now, so later versions stay listed and the user
+    // can go forward again.
+    let versions: Vec<VersionEntry> = load_json_name(book, VERSIONS_NAME);
+    let label = versions
+        .iter()
+        .find(|v| v.id == id)
+        .map_or_else(|| format!("#{id}"), |v| v.label.clone());
+    *book = (*snapshot).clone();
+    if let Err(o) = store_json_name(book, VERSIONS_NAME, &versions) {
+        return o;
+    }
+    let sheet_kept = selection
+        .as_ref()
+        .is_some_and(|s| book.sheet_named(&s.sheet).is_some());
+    if !sheet_kept && let Some(first) = book.sheets().first().map(|s| s.name().to_owned())
+        && let Ok(a1) = CellAddr::new(1, 1)
+    {
+        let _ = w.command_set_selection(crate::session::Selection::new(first, a1));
+    }
+    Outcome::done_with_text(format!("Đã khôi phục phiên bản “{label}”. Bấm Hoàn tác (Ctrl+Z) để quay lại trạng thái trước."), Vec::new())
+}
+
 fn version_save(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let label = p
         .text("label")
@@ -919,6 +999,7 @@ fn version_save(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         .text("author")
         .map(|v| v.value().trim().to_owned())
         .unwrap_or_default();
+    let document = w.document_id().map(|d| d.0);
 
     let Some(book) = w
         .command_content_mut()
@@ -957,6 +1038,18 @@ fn version_save(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     }
     if let Err(o) = store_json_name(book, VERSIONS_NAME, &versions) {
         return o;
+    }
+    let snapshot = std::sync::Arc::new(book.clone());
+    if let Some(doc) = document
+        && let Ok(mut all) = VERSION_SNAPSHOTS.lock()
+    {
+        all.push((doc, next_id, snapshot));
+        let mine = all.iter().filter(|(d, _, _)| *d == doc).count();
+        if mine > MAX_VERSIONS
+            && let Some(oldest) = all.iter().position(|(d, _, _)| *d == doc)
+        {
+            all.remove(oldest);
+        }
     }
     Outcome::Done
 }
@@ -1177,6 +1270,12 @@ const VERSION_SAVE_PARAMS: &[ParamSpec] = &[
     ParamSpec::optional("author", ParamKind::Text, t!("Author"), ""),
 ];
 
+const VERSION_RESTORE_PARAMS: &[ParamSpec] = &[ParamSpec::required(
+    "id",
+    ParamKind::Number,
+    t!("Version number"),
+)];
+
 const SHARE_PARAMS: &[ParamSpec] = &[
     ParamSpec::optional("user", ParamKind::Text, t!("User email or name"), ""),
     ParamSpec::choice(
@@ -1209,7 +1308,7 @@ pub fn register(registry: &mut Registry) -> Result<(), RegistryError> {
         spec::RunFn,
         Undo,
     );
-    let entries: [Entry; 9] = [
+    let entries: [Entry; 10] = [
         (
             "home.analyzeData",
             t!("Analyze data"),
@@ -1258,6 +1357,13 @@ pub fn register(registry: &mut Registry) -> Result<(), RegistryError> {
             &[],
             version_list,
             Undo::ViewOnly,
+        ),
+        (
+            "history.versionRestore",
+            t!("Restore version"),
+            VERSION_RESTORE_PARAMS,
+            version_restore,
+            Undo::Undoable,
         ),
         (
             "collab.share",

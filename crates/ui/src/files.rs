@@ -246,7 +246,7 @@ impl Import {
             ui.label(self.path.file_name().map_or_else(String::new,|n|n.to_string_lossy().into_owned()));
             ui.horizontal(|ui|{
                 let label=ui.label(t!(cat,"Text encoding"));
-                let picker=egui::ComboBox::from_id_salt("import-encoding").selected_text(encoding_label(cat,self.encoding)).show_ui(ui,|ui|{
+                let picker=egui::ComboBox::from_id_salt("import-encoding").height(320.0).selected_text(encoding_label(cat,self.encoding)).show_ui(ui,|ui|{
                     for key in ["auto","utf8","utf16le","utf16be","windows1258","tcvn3","vni"]{changed|=ui.selectable_value(&mut self.encoding,key,encoding_label(cat,key)).changed();}
                 }); choosing_options|=picker.inner.is_some(); picker.response.labelled_by(label.id);
                 let label=ui.label(t!(cat,"Column separator"));

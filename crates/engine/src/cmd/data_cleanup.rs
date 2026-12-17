@@ -785,7 +785,9 @@ fn cleanup_suggestions(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         }
     }
     Outcome::DoneWithText {
-        text: format!("whitespace={whitespace_cells};duplicates={duplicate_rows}"),
+        text: format!(
+            "Gợi ý làm sạch: {whitespace_cells} ô có khoảng trắng thừa, {duplicate_rows} hàng trùng lặp"
+        ),
         warnings: Vec::new(),
     }
 }

@@ -48,8 +48,17 @@ pub struct Shell {
     window_title: String,
     macro_recording: bool,
     macro_steps: Vec<(String, ParamValues)>,
+    /// The active cell when macro recording started; playback moves recorded cells by how far
+    /// the active cell is from it then (relative references).
+    macro_origin: Option<CellAddr>,
     /// The Command Script window's text while it is open.
     script_text: Option<String>,
+    /// Whether the Version history window is open.
+    versions_open: bool,
+    /// Whether the conditional formatting Manage Rules window is open.
+    rules_open: bool,
+    /// The Sort dialog while it is open.
+    sort_dialog: Option<sheet_tabs::SortDialog>,
     /// Per-category consent for the AI assistant, this session. Own `Arc` regardless of which
     /// `FormulaDraftHook` is installed (a fixture in tests, the real one in `Shell::new`), since
     /// the disclosure gate is a UI-level concern that must exist even when no hook does -- the
@@ -150,7 +159,11 @@ impl Shell {
             window_title: String::new(),
             macro_recording: false,
             macro_steps: Vec::new(),
+            macro_origin: None,
             script_text: None,
+            versions_open: false,
+            rules_open: false,
+            sort_dialog: None,
             assist_consent: std::sync::Arc::default(),
             assist_pending_description: None,
             assist_draft: None,
@@ -539,6 +552,7 @@ impl Shell {
             ));
         } else {
             self.macro_steps.clear();
+            self.macro_origin = self.active().map(|(_, cell)| cell);
             self.macro_recording = true;
             self.macro_note(
                 "Đang ghi macro: mọi thao tác ghi được sẽ được lưu. Bấm lại để dừng.".to_owned(),
@@ -634,7 +648,19 @@ impl Shell {
             self.macro_note("Chưa có macro nào được ghi.".to_owned());
             return;
         }
-        let steps = self.macro_steps.clone();
+        // Relative references: replay where the active cell is now, not where recording began.
+        let (rows, columns) = match (self.macro_origin, self.active().map(|(_, cell)| cell)) {
+            (Some(origin), Some(now)) => (
+                i64::from(now.row()) - i64::from(origin.row()),
+                i64::from(now.column()) - i64::from(origin.column()),
+            ),
+            _ => (0, 0),
+        };
+        let steps: Vec<(String, ParamValues)> = self
+            .macro_steps
+            .iter()
+            .map(|(id, params)| (id.clone(), crate::script::moved(params, rows, columns)))
+            .collect();
         let total = steps.len();
         let _ = self
             .session
@@ -1244,6 +1270,14 @@ impl Shell {
             self.macro_play();
             return;
         }
+        if command == "home.manageRules" {
+            self.rules_open = true;
+            return;
+        }
+        if command == "history.versionList" {
+            self.versions_open = true;
+            return;
+        }
         if command == "automation.script" {
             if self.script_text.is_none() {
                 self.script_text = Some(crate::script::EXAMPLE.to_owned());
@@ -1805,6 +1839,16 @@ impl Shell {
                                 self.execute(command, params);
                             }
                         }
+                        ribbon::Action::Configure("data.sort") => {
+                            if self.commit()
+                                && let Some(doc) = self.session.active_document()
+                                && let Some(book) = doc.content().as_any().downcast_ref::<Workbook>()
+                                && let Some(sheet) = book.sheet_named(&doc.selection().sheet)
+                            {
+                                self.sort_dialog =
+                                    Some(sheet_tabs::SortDialog::new(sheet, doc.selection()));
+                            }
+                        }
                         ribbon::Action::Configure(command) => {
                             if self.commit() {
                                 if command == "object.insertImage"
@@ -2045,6 +2089,18 @@ impl Shell {
                         }
                     }
                     Some(grid::Action::RunSimple(command)) => self.invoke_control(command),
+                    Some(grid::Action::SetVisibility { rows, hidden }) => {
+                        if self.commit() {
+                            self.execute(
+                                if rows { "row.format" } else { "column.format" },
+                                ParamValues::new().with(
+                                    "visibility",
+                                    ParamValue::Choice(if hidden { "hidden" } else { "visible" }.to_owned()),
+                                ),
+                            );
+                            self.sync_editor();
+                        }
+                    }
                     Some(grid::Action::InsertRowAt(row)) => {
                         if self.commit() {
                             self.execute(
@@ -2241,6 +2297,130 @@ impl Shell {
                 }
             }
             None => {}
+        }
+        if let Some(mut dialog) = self.sort_dialog.take() {
+            match dialog.show(ui.ctx()) {
+                Some(true) => {
+                    if self.execute(
+                        "data.sort",
+                        ParamValues::new()
+                            .with("keys", ParamValue::Text(dialog.keys()))
+                            .with("range", ParamValue::Text(dialog.range.to_a1()))
+                            .with("headerRow", ParamValue::Logical(dialog.header)),
+                    ) {
+                        self.sync_editor();
+                    }
+                }
+                Some(false) => {}
+                None => self.sort_dialog = Some(dialog),
+            }
+        }
+        if self.rules_open {
+            let rules: Vec<String> = self
+                .active()
+                .map(|(sheet, _)| {
+                    sheet
+                        .cf_rules
+                        .iter()
+                        .map(|(_, rule)| crate::script::rule_label(rule))
+                        .collect()
+                })
+                .unwrap_or_default();
+            let mut open = true;
+            let mut chosen: Option<(&'static str, usize)> = None;
+            egui::Window::new("Quản lý quy tắc định dạng có điều kiện")
+                .collapsible(false)
+                .resizable(false)
+                .default_width(460.0)
+                .show(ui.ctx(), |ui| {
+                    if rules.is_empty() {
+                        ui.label("Trang này chưa có quy tắc nào.");
+                    } else {
+                        ui.label("Quy tắc ở trên được ưu tiên trước.");
+                    }
+                    egui::ScrollArea::vertical().max_height(300.0).show(ui, |ui| {
+                        egui::Grid::new("cf-rules").striped(true).num_columns(4).show(ui, |ui| {
+                            let last = rules.len().saturating_sub(1);
+                            for (index, label) in rules.iter().enumerate() {
+                                ui.label(label);
+                                if ui.add_enabled(index > 0, egui::Button::new("Lên")).clicked() {
+                                    chosen = Some(("moveUp", index));
+                                }
+                                if ui.add_enabled(index < last, egui::Button::new("Xuống")).clicked() {
+                                    chosen = Some(("moveDown", index));
+                                }
+                                if ui.button("Xoá").clicked() {
+                                    chosen = Some(("delete", index));
+                                }
+                                ui.end_row();
+                            }
+                        });
+                    });
+                    ui.add_space(4.0);
+                    if ui.button(t!(&self.catalogue, "Close")).clicked() {
+                        open = false;
+                    }
+                });
+            if let Some((action, index)) = chosen {
+                self.execute(
+                    "home.manageRules",
+                    ParamValues::new()
+                        .with("action", ParamValue::Text(action.to_owned()))
+                        .with("index", ParamValue::Text(index.to_string())),
+                );
+            }
+            self.rules_open = open;
+        }
+        if self.versions_open {
+            let document = self.session.active_id().map(|d| d.0);
+            let entries = self
+                .session
+                .active_document()
+                .and_then(|doc| doc.content().as_any().downcast_ref::<Workbook>())
+                .map(|book| vietcell_engine::cmd::collab_extra::version_entries(book, document))
+                .unwrap_or_default();
+            let mut open = true;
+            let mut restore = None;
+            egui::Window::new(t!(&self.catalogue, "Version history"))
+                .collapsible(false)
+                .resizable(false)
+                .default_width(420.0)
+                .show(ui.ctx(), |ui| {
+                    if entries.is_empty() {
+                        ui.label("Chưa có phiên bản nào. Dùng “Lưu phiên bản” để lưu trạng thái hiện tại.");
+                    }
+                    egui::ScrollArea::vertical().max_height(280.0).show(ui, |ui| {
+                        egui::Grid::new("version-history").striped(true).num_columns(3).show(ui, |ui| {
+                            for (id, label, author, held) in entries.iter().rev() {
+                                ui.label(format!("#{id}"));
+                                ui.label(format!("{label} – {author}"));
+                                if *held {
+                                    if ui.button("Khôi phục").clicked() {
+                                        restore = Some(*id);
+                                    }
+                                } else {
+                                    ui.label("Chỉ còn tên").on_hover_text(
+                                        "Phiên bản này được lưu trong một phiên làm việc trước nên không còn dữ liệu để khôi phục.",
+                                    );
+                                }
+                                ui.end_row();
+                            }
+                        });
+                    });
+                    ui.add_space(4.0);
+                    if ui.button(t!(&self.catalogue, "Close")).clicked() {
+                        open = false;
+                    }
+                });
+            if let Some(id) = restore {
+                if self.execute(
+                    "history.versionRestore",
+                    ParamValues::new().with("id", vietcell_engine::cmd::ParamValue::Number(id as f64)),
+                ) {
+                    self.sync_editor();
+                }
+            }
+            self.versions_open = open;
         }
         if let Some(mut text) = self.script_text.take() {
             let mut open = true;
@@ -2703,7 +2883,29 @@ fn grid_view(session: &Session) -> Option<grid::View<'_>> {
     let doc = session.active_document()?;
     let book = doc.content().as_any().downcast_ref::<Workbook>()?;
     let sheet = book.sheet_named(&doc.selection().sheet)?;
+    let mode = vietcell_engine::cmd::filter_outline::view_mode(book, sheet);
+    let pages: Vec<(RangeAddr, u32)> = if mode == "normal" {
+        Vec::new()
+    } else {
+        session
+            .locale()
+            .and_then(|locale| {
+                vietcell_engine::printing::paginate(book, sheet, &locale.locale, doc.date_system())
+                    .ok()
+            })
+            .map(|layout| {
+                layout
+                    .pages
+                    .iter()
+                    .filter(|p| !p.notes_only)
+                    .map(|p| (p.range, p.number))
+                    .collect()
+            })
+            .unwrap_or_default()
+    };
     Some(grid::View {
+        pages,
+        page_break_preview: mode == "pageBreakPreview",
         snapshot: doc.content_snapshot(),
         sheet,
         selection: doc.selection(),

@@ -828,10 +828,10 @@ fn column_picker(
             for c in columns {
                 match kind {
                     Picker::SortKeys => {
-                        if ui.selectable_label(false, format!("{}  ↑ A→Z", caption(c))).clicked() {
+                        if ui.selectable_label(false, format!("{} – tăng dần (A-Z)", caption(c))).clicked() {
                             chosen = Some((format!("{}:asc", c.letters), Some(c.letters.clone())));
                         }
-                        if ui.selectable_label(false, format!("{}  ↓ Z→A", caption(c))).clicked() {
+                        if ui.selectable_label(false, format!("{} – giảm dần (Z-A)", caption(c))).clicked() {
                             chosen = Some((format!("{}:desc", c.letters), Some(c.letters.clone())));
                         }
                     }
@@ -861,5 +861,126 @@ fn column_picker(
             let many = matches!(kind, Picker::Names | Picker::Letters | Picker::SortKeys);
             put_token(&mut field.value, &token, many, same_column.as_deref());
         }
+    }
+}
+
+/// Excel's Sort dialog: levels of (column, direction) over the data block around the
+/// selection, columns named by their header captions.
+pub struct SortDialog {
+    pub range: RangeAddr,
+    pub header: bool,
+    /// Column letters and captions of the block.
+    pub columns: Vec<(String, String)>,
+    /// Sort levels: index into `columns`, ascending.
+    pub levels: Vec<(usize, bool)>,
+}
+
+impl SortDialog {
+    /// The block the selection names (or the region around the active cell), its header
+    /// captions, and one level on the active cell's column.
+    pub fn new(sheet: &Sheet, selection: &vietcell_engine::session::Selection) -> Self {
+        let active = selection.active_cell;
+        let range = selection
+            .areas
+            .first()
+            .copied()
+            .filter(|r| r.cell_count() > 1)
+            .unwrap_or_else(|| region_around(sheet, active));
+        let columns: Vec<(String, String)> = header_columns(sheet, range)
+            .into_iter()
+            .map(|c| (c.letters, c.title))
+            .collect();
+        let first = (active.column().saturating_sub(range.left_column()) as usize)
+            .min(columns.len().saturating_sub(1));
+        Self {
+            range,
+            header: true,
+            columns,
+            levels: vec![(first, true)],
+        }
+    }
+
+    /// The `keys` parameter of `data.sort`: "B:asc,C:desc".
+    pub fn keys(&self) -> String {
+        self.levels
+            .iter()
+            .filter_map(|(index, ascending)| {
+                let (letters, _) = self.columns.get(*index)?;
+                Some(format!("{letters}:{}", if *ascending { "asc" } else { "desc" }))
+            })
+            .collect::<Vec<_>>()
+            .join(",")
+    }
+
+    fn caption(&self, index: usize) -> String {
+        self.columns.get(index).map_or_else(String::new, |(letters, title)| {
+            if self.header && !title.is_empty() {
+                format!("{letters} – {title}")
+            } else {
+                format!("Cột {letters}")
+            }
+        })
+    }
+
+    /// Draw the dialog; `Some(true)` when the user chose Sort, `Some(false)` on Cancel.
+    pub fn show(&mut self, ctx: &egui::Context) -> Option<bool> {
+        let mut result = None;
+        egui::Window::new("Sắp xếp")
+            .collapsible(false)
+            .resizable(false)
+            .default_width(460.0)
+            .show(ctx, |ui| {
+                ui.label(format!("Vùng dữ liệu: {}", self.range.to_a1()));
+                ui.checkbox(&mut self.header, "Dữ liệu có hàng tiêu đề");
+                ui.add_space(4.0);
+                let mut remove = None;
+                egui::Grid::new("sort-levels").num_columns(4).show(ui, |ui| {
+                    for (at, level) in self.levels.clone().iter().enumerate() {
+                        ui.label(if at == 0 { "Sắp xếp theo" } else { "Rồi theo" });
+                        let mut chosen = level.0;
+                        egui::ComboBox::from_id_salt(("sort-column", at))
+                            .width(200.0)
+                            .height(320.0)
+                            .selected_text(self.caption(chosen))
+                            .show_ui(ui, |ui| {
+                                for index in 0..self.columns.len() {
+                                    ui.selectable_value(&mut chosen, index, self.caption(index));
+                                }
+                            });
+                        let mut ascending = level.1;
+                        egui::ComboBox::from_id_salt(("sort-order", at))
+                            .width(130.0)
+                            .selected_text(if ascending { "Tăng dần" } else { "Giảm dần" })
+                            .show_ui(ui, |ui| {
+                                ui.selectable_value(&mut ascending, true, "Tăng dần (A-Z, nhỏ đến lớn)");
+                                ui.selectable_value(&mut ascending, false, "Giảm dần (Z-A, lớn đến nhỏ)");
+                            });
+                        if let Some(slot) = self.levels.get_mut(at) {
+                            *slot = (chosen, ascending);
+                        }
+                        if self.levels.len() > 1 && ui.button("Xoá").clicked() {
+                            remove = Some(at);
+                        }
+                        ui.end_row();
+                    }
+                });
+                if let Some(at) = remove {
+                    self.levels.remove(at);
+                }
+                if self.levels.len() < 8 && ui.button("Thêm mức").clicked() {
+                    let next = self.levels.last().map_or(0, |l| (l.0 + 1) % self.columns.len().max(1));
+                    self.levels.push((next, true));
+                }
+                ui.add_space(6.0);
+                ui.horizontal(|ui| {
+                    if ui.button("Sắp xếp").clicked() {
+                        result = Some(true);
+                    }
+                    if ui.button("Huỷ").clicked() {
+                        result = Some(false);
+                    }
+                });
+            });
+        result
     }
 }

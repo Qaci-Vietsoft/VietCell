@@ -174,6 +174,8 @@ mod tests {
             sparklines: Vec::new(),
             objects: Vec::new(),
             arrows: Vec::new(),
+            pages: Vec::new(),
+            page_break_preview: false,
         };
         let geometry = Geometry::new(&view);
         assert_eq!(geometry.rows.start(1), 65.0);

@@ -98,7 +98,21 @@ fn words(line: &str) -> Option<Vec<String>> {
 
 #[cfg(test)]
 mod tests {
-    use super::words;
+    use super::{moved, words};
+    use vietcell_engine::cmd::{ParamValue, ParamValues};
+
+    #[test]
+    fn recorded_addresses_follow_the_active_cell() {
+        let params = ParamValues::new()
+            .with("cell", ParamValue::Cell("M2".parse().unwrap()))
+            .with("range", ParamValue::Text("M2:N3".to_owned()))
+            .with("text", ParamValue::Text("B2".to_owned()));
+        let out = moved(&params, 3, -10);
+        assert_eq!(out.get("cell"), Some(&ParamValue::Cell("C5".parse().unwrap())));
+        assert_eq!(out.get("range"), Some(&ParamValue::Text("C5:D6".to_owned())));
+        // Text typed into a cell is not an address to move.
+        assert_eq!(out.get("text"), Some(&ParamValue::Text("B2".to_owned())));
+    }
 
     #[test]
     fn quoted_values_stay_together() {
@@ -108,4 +122,92 @@ mod tests {
         );
         assert!(words("cell.set text=\"open").is_none());
     }
+}
+
+/// Parameter names whose text is a cell or range address, and so moves with a macro.
+const ADDRESS_NAMES: &[&str] = &["cell", "range", "target", "source", "anchor", "destination", "at"];
+
+/// A recorded command's parameters with every cell and range moved by `rows` and `columns`.
+/// An address that would leave the grid is left where it was.
+pub fn moved(params: &ParamValues, rows: i64, columns: i64) -> ParamValues {
+    if rows == 0 && columns == 0 {
+        return params.clone();
+    }
+    let move_cell = |c: CellAddr| c.offset(rows, columns).unwrap_or(c);
+    let move_range = |r: RangeAddr| match (r.first().offset(rows, columns), r.second().offset(rows, columns)) {
+        (Ok(a), Ok(b)) => RangeAddr::new(a, b),
+        _ => r,
+    };
+    let mut out = params.clone();
+    for name in params.names() {
+        let Some(value) = params.get(name) else { continue };
+        let changed = match value {
+            ParamValue::Cell(c) => Some(ParamValue::Cell(move_cell(*c))),
+            ParamValue::Range(r) => Some(ParamValue::Range(move_range(*r))),
+            ParamValue::Text(text) if ADDRESS_NAMES.contains(&name) => {
+                if let Ok(r) = text.parse::<RangeAddr>() {
+                    Some(ParamValue::Text(move_range(r).to_a1()))
+                } else if let Ok(c) = text.parse::<CellAddr>() {
+                    Some(ParamValue::Text(move_cell(c).to_a1()))
+                } else {
+                    None
+                }
+            }
+            _ => None,
+        };
+        if let Some(changed) = changed {
+            out = out.with(name, changed);
+        }
+    }
+    out
+}
+
+/// A conditional formatting rule in words, for the Manage Rules list: what it tests and where.
+pub fn rule_label(rule: &vietcell_model::cf::Rule) -> String {
+    use vietcell_model::cf::{
+        RuleKind,
+        kinds::{Compare, Kind},
+    };
+    let value = |v: &vietcell_core::value::Value| vietcell_model::display::plain(v);
+    let what = match &rule.kind {
+        RuleKind::Condition(kind) => match kind {
+            Kind::Comparison { op, first, second } => {
+                let op_text = match op {
+                    Compare::Greater => "lớn hơn",
+                    Compare::GreaterOrEqual => "lớn hơn hoặc bằng",
+                    Compare::Less => "nhỏ hơn",
+                    Compare::LessOrEqual => "nhỏ hơn hoặc bằng",
+                    Compare::Equal => "bằng",
+                    Compare::NotEqual => "khác",
+                    Compare::Between => "trong khoảng",
+                    Compare::NotBetween => "ngoài khoảng",
+                };
+                match second {
+                    Some(s) => format!("Giá trị {op_text} {} và {}", value(first), value(s)),
+                    None => format!("Giá trị {op_text} {}", value(first)),
+                }
+            }
+            Kind::Text { needle, .. } => format!("Văn bản có “{needle}”"),
+            Kind::Blank { blank: true } => "Ô trống".to_owned(),
+            Kind::Blank { blank: false } => "Ô không trống".to_owned(),
+            Kind::Error { error: true } => "Ô lỗi".to_owned(),
+            Kind::Error { error: false } => "Ô không lỗi".to_owned(),
+            Kind::DatePeriod(_) => "Ngày trong khoảng thời gian".to_owned(),
+            Kind::Rank { from_top, count, percent } => format!(
+                "{} {count}{}",
+                if *from_top { "Lớn nhất" } else { "Nhỏ nhất" },
+                if *percent { "%" } else { "" }
+            ),
+            Kind::Average { above: true, .. } => "Trên trung bình".to_owned(),
+            Kind::Average { above: false, .. } => "Dưới trung bình".to_owned(),
+            Kind::Duplicate { duplicate: true } => "Giá trị trùng lặp".to_owned(),
+            Kind::Duplicate { duplicate: false } => "Giá trị duy nhất".to_owned(),
+            Kind::Formula { source } => format!("Công thức: ={source}"),
+        },
+        RuleKind::DataBar(_) => "Thanh dữ liệu".to_owned(),
+        RuleKind::ColorScale(_) => "Thang màu".to_owned(),
+        RuleKind::IconSet(_) => "Bộ biểu tượng".to_owned(),
+    };
+    let ranges: Vec<String> = rule.ranges.iter().map(|r| r.to_a1()).collect();
+    format!("{what} — {}", ranges.join(", "))
 }

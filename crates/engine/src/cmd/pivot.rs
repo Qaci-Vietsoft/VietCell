@@ -1758,6 +1758,12 @@ fn pivot_insert_chart(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
 
     let mut charts: Vec<ChartDef> = load_json_name(book, CHARTS_NAME);
     let chart_id = next_chart_id(&charts);
+    let default_anchor = book.sheet_named(&pivot.dest_sheet).map_or_else(
+        || "J1".to_owned(),
+        |sheet| {
+            crate::cmd::charts::free_anchor(sheet, RangeAddr::new(dest_cell, end_cell), &charts)
+        },
+    );
     charts.push(ChartDef {
         id: chart_id,
         sheet: pivot.dest_sheet.clone(),
@@ -1765,7 +1771,7 @@ fn pivot_insert_chart(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         chart_type,
         title,
         anchor: if anchor.trim().is_empty() {
-            "J1".to_owned()
+            default_anchor
         } else {
             anchor
         },

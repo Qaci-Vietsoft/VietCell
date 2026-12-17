@@ -94,20 +94,32 @@ pub fn export_book(
     book: &Workbook,
     date_system: vietcell_core::serial::DateSystem,
 ) -> FileWorkbook {
+    let mut names: Vec<vietcell_io::FileDefinedName> = book
+        .names
+        .iter()
+        .filter(|n| !n.name.eq_ignore_ascii_case(crate::cf_store::NAME))
+        .map(|n| vietcell_io::FileDefinedName {
+            name: n.name.clone(),
+            scope: n
+                .scope
+                .and_then(|id| book.sheets().iter().position(|s| s.id() == id)),
+            formula: crate::xlsx_formula::text_to_file(&n.formula),
+            comment: n.comment.clone(),
+            hidden: n.hidden,
+        })
+        .collect();
+    // Conditional formatting rules travel in a hidden name, as charts and pictures do.
+    if let Some(rules) = crate::cf_store::encode(book) {
+        names.push(vietcell_io::FileDefinedName {
+            name: crate::cf_store::NAME.to_owned(),
+            scope: None,
+            formula: crate::xlsx_formula::text_to_file(&rules),
+            comment: String::new(),
+            hidden: true,
+        });
+    }
     FileWorkbook {
-        names: book
-            .names
-            .iter()
-            .map(|n| vietcell_io::FileDefinedName {
-                name: n.name.clone(),
-                scope: n
-                    .scope
-                    .and_then(|id| book.sheets().iter().position(|s| s.id() == id)),
-                formula: crate::xlsx_formula::text_to_file(&n.formula),
-                comment: n.comment.clone(),
-                hidden: n.hidden,
-            })
-            .collect(),
+        names,
         manual_calculation: book.manual_calculation,
         date_system,
         theme: book.theme.clone(),
@@ -396,10 +408,15 @@ fn import_book(input: FileWorkbook) -> Result<(Workbook, Selection), String> {
                     .ok_or(t!("The defined name scope is invalid"))
             })
             .transpose()?;
+        let formula = crate::xlsx_formula::from_file(&n.formula);
+        if scope.is_none() && n.name.eq_ignore_ascii_case(crate::cf_store::NAME) {
+            crate::cf_store::decode(&mut book, &formula);
+            continue;
+        }
         book.names.push(vietcell_model::workbook::DefinedName {
             name: n.name,
             scope,
-            formula: crate::xlsx_formula::from_file(&n.formula),
+            formula,
             comment: n.comment,
             hidden: n.hidden,
         });
@@ -659,10 +676,31 @@ fn open(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     if input.format == "ods" {
         prepare_ods_names(&mut input);
     }
-    let (book, selection) = match import_book(input.workbook) {
+    let (mut book, selection) = match import_book(input.workbook) {
         Ok(r) => r,
         Err(e) => return failure(e),
     };
+    // A file written by a tool that stores formulas without their results (scripts, some
+    // converters) would show empty cells until the user recalculated; compute them on open.
+    // Text files are excluded: their formulas are only calculated on an explicit command.
+    let spreadsheet = detection.format != vietcell_io::sniff::Format::Delimited;
+    let missing_results = spreadsheet && book.sheets().iter().any(|sheet| {
+        sheet.cells.iter().any(|(_, cell)| {
+            matches!(
+                &cell.content,
+                CellContent::Formula { cached: vietcell_core::value::Value::Blank, .. }
+            )
+        })
+    });
+    if missing_results {
+        let before = book.clone();
+        if crate::calculation::recalculate(&before, &mut book, system, true).is_ok() {
+            input.warnings.retain(|w| {
+                w.detail_key
+                    != "Imported formulas initially show their saved results. Recalculate to refresh them."
+            });
+        }
+    }
     if let Err(e) = w.command_open_document(Arc::new(book), selection, system) {
         return failure(e);
     }

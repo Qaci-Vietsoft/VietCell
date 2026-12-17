@@ -12,6 +12,7 @@ pub mod gridcraft;
 pub mod paste_special;
 pub mod print;
 pub mod recovery;
+pub mod script;
 pub mod sheet_tabs;
 pub mod shell;
 pub mod theme;

@@ -50,6 +50,8 @@ pub struct Shell {
     macro_steps: Vec<(String, ParamValues)>,
     /// The Command Script window's text while it is open.
     script_text: Option<String>,
+    /// Whether the Version history window is open.
+    versions_open: bool,
     /// Per-category consent for the AI assistant, this session. Own `Arc` regardless of which
     /// `FormulaDraftHook` is installed (a fixture in tests, the real one in `Shell::new`), since
     /// the disclosure gate is a UI-level concern that must exist even when no hook does -- the
@@ -151,6 +153,7 @@ impl Shell {
             macro_recording: false,
             macro_steps: Vec::new(),
             script_text: None,
+            versions_open: false,
             assist_consent: std::sync::Arc::default(),
             assist_pending_description: None,
             assist_draft: None,
@@ -1244,6 +1247,10 @@ impl Shell {
             self.macro_play();
             return;
         }
+        if command == "history.versionList" {
+            self.versions_open = true;
+            return;
+        }
         if command == "automation.script" {
             if self.script_text.is_none() {
                 self.script_text = Some(crate::script::EXAMPLE.to_owned());
@@ -2241,6 +2248,57 @@ impl Shell {
                 }
             }
             None => {}
+        }
+        if self.versions_open {
+            let document = self.session.active_id().map(|d| d.0);
+            let entries = self
+                .session
+                .active_document()
+                .and_then(|doc| doc.content().as_any().downcast_ref::<Workbook>())
+                .map(|book| vietcell_engine::cmd::collab_extra::version_entries(book, document))
+                .unwrap_or_default();
+            let mut open = true;
+            let mut restore = None;
+            egui::Window::new(t!(&self.catalogue, "Version history"))
+                .collapsible(false)
+                .resizable(false)
+                .default_width(420.0)
+                .show(ui.ctx(), |ui| {
+                    if entries.is_empty() {
+                        ui.label("Chưa có phiên bản nào. Dùng “Lưu phiên bản” để lưu trạng thái hiện tại.");
+                    }
+                    egui::ScrollArea::vertical().max_height(280.0).show(ui, |ui| {
+                        egui::Grid::new("version-history").striped(true).num_columns(3).show(ui, |ui| {
+                            for (id, label, author, held) in entries.iter().rev() {
+                                ui.label(format!("#{id}"));
+                                ui.label(format!("{label} – {author}"));
+                                if *held {
+                                    if ui.button("Khôi phục").clicked() {
+                                        restore = Some(*id);
+                                    }
+                                } else {
+                                    ui.label("Chỉ còn tên").on_hover_text(
+                                        "Phiên bản này được lưu trong một phiên làm việc trước nên không còn dữ liệu để khôi phục.",
+                                    );
+                                }
+                                ui.end_row();
+                            }
+                        });
+                    });
+                    ui.add_space(4.0);
+                    if ui.button(t!(&self.catalogue, "Close")).clicked() {
+                        open = false;
+                    }
+                });
+            if let Some(id) = restore {
+                if self.execute(
+                    "history.versionRestore",
+                    ParamValues::new().with("id", vietcell_engine::cmd::ParamValue::Number(id as f64)),
+                ) {
+                    self.sync_editor();
+                }
+            }
+            self.versions_open = open;
         }
         if let Some(mut text) = self.script_text.take() {
             let mut open = true;

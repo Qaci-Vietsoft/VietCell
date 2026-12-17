@@ -1377,3 +1377,6 @@
 "Paste options" = "Tùy chọn dán"
 "This cell is protected and cannot be edited." = "Ô này đã được khoá vì trang đang được bảo vệ; hãy bỏ bảo vệ trang để sửa."
 "Operation is not allowed on a protected sheet." = "Không thể thực hiện thao tác này trên trang đang được bảo vệ."
+"Sheet {sheet}: end {endOfSheet}, cells {cellsWithData}, tables {tables}, formulas {formulas}, charts {charts}, comments {comments}. Workbook: sheets {workbookSheets}, cells {workbookCells}, tables {workbookTables}, charts {workbookCharts}, names {names}." = "Trang {sheet}: ô cuối {endOfSheet}, ô có dữ liệu {cellsWithData}, bảng {tables}, công thức {formulas}, biểu đồ {charts}, chú thích {comments}. Sổ tính: {workbookSheets} trang, {workbookCells} ô có dữ liệu, {workbookTables} bảng, {workbookCharts} biểu đồ, {names} tên vùng."
+"Restore version" = "Khôi phục phiên bản"
+"Version number" = "Số phiên bản"

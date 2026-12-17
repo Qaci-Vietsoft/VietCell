@@ -659,10 +659,31 @@ fn open(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     if input.format == "ods" {
         prepare_ods_names(&mut input);
     }
-    let (book, selection) = match import_book(input.workbook) {
+    let (mut book, selection) = match import_book(input.workbook) {
         Ok(r) => r,
         Err(e) => return failure(e),
     };
+    // A file written by a tool that stores formulas without their results (scripts, some
+    // converters) would show empty cells until the user recalculated; compute them on open.
+    // Text files are excluded: their formulas are only calculated on an explicit command.
+    let spreadsheet = detection.format != vietcell_io::sniff::Format::Delimited;
+    let missing_results = spreadsheet && book.sheets().iter().any(|sheet| {
+        sheet.cells.iter().any(|(_, cell)| {
+            matches!(
+                &cell.content,
+                CellContent::Formula { cached: vietcell_core::value::Value::Blank, .. }
+            )
+        })
+    });
+    if missing_results {
+        let before = book.clone();
+        if crate::calculation::recalculate(&before, &mut book, system, true).is_ok() {
+            input.warnings.retain(|w| {
+                w.detail_key
+                    != "Imported formulas initially show their saved results. Recalculate to refresh them."
+            });
+        }
+    }
     if let Err(e) = w.command_open_document(Arc::new(book), selection, system) {
         return failure(e);
     }

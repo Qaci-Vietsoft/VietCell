@@ -76,6 +76,33 @@ prose and not a control: there is no widget name to ask for.
   declined by the registry rather than silently accepted, so the path is exercised end to end and
   not only through a constructed outcome.
 
+## Asserted on the status bar's selection aggregates
+
+Written by an independent testing session from the approved `add-status-bar-aggregates` delta,
+before the feature was implemented. Read from the accessibility tree (a label's text is its
+value). Each test runs in a child process whose configuration and data directories are a fresh
+temporary directory, so a persisted aggregate choice never leaks into another test or into the
+real application's settings.
+
+- `enabling_maximum_from_the_status_menu_survives_reopening_the_application` — "Lớn nhất" turned
+  on from the status bar's right-click menu is still on after the shell is closed through
+  `on_exit` and a new one is built over a new session; selecting A1:A2 holding 3 and 8 shows
+  "Lớn nhất: 8".
+- `turning_sum_off_hides_it_and_keeps_average_and_count` — with "Tổng" turned off, a numeric
+  selection shows no "Tổng: ..." but still shows "Trung bình" and "Đếm".
+- `a_mixed_range_under_vi_vn_shows_average_count_and_sum_in_vietnamese_notation` — 1000, 234,5
+  and "ghi chú" under vi-VN show "Trung bình: 617,25", "Đếm: 3" and "Tổng: 1.234,5": Đếm counts
+  every non-empty cell, the others only numbers.
+- `aggregate_numbers_follow_the_locale_in_use_not_a_fixed_notation` — the same data under en-US
+  shows "Tổng: 1,234.5", so the vi-VN notation is the locale's and not hard-coded.
+- `a_text_only_range_shows_only_the_count` — two text cells show "Đếm: 2" and hide Tổng and
+  Trung bình rather than showing 0.
+- `a_single_cell_selection_shows_no_aggregates` — a two-number selection shows aggregates, and
+  selecting A1 alone then shows none.
+- `selecting_a_whole_column_sums_only_its_data_within_fifty_milliseconds` — clicking the header
+  of column A, which holds five numbers, shows their sum, and the frames that compute it cost
+  under 50 ms more than an ordinary frame.
+
 ## Asserted as reachability demonstrations
 
 One per binding, found by name by `cargo xtask reachability`: a test called `reaches_<command>`

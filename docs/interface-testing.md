@@ -316,6 +316,34 @@ navigation skips them and undoes the hide while retaining the size.
 in one undoable operation. `axis_dialog_errors_keep_parameters_and_escape_preserves_the_workbook`
 checks invalid grouping, retained fields and cancellation after correction.
 
+## Everyday keyboard shortcuts
+
+Independent scenario tests for `add-everyday-keyboard-shortcuts`, written from its approved
+proposal and delta before implementation. Each drives real key events through the shell and
+reads the workbook, the selection or the editing surfaces.
+
+- `ctrl_semicolon_enters_todays_date_in_vietnamese_format` — Ctrl+; puts today's date as
+  dd/mm/yyyy in the cell editor under vi-VN, and Enter stores it as a date value shown that way.
+- `alt_enter_breaks_the_line_inside_the_cell` — Alt+Enter inserts a line break while editing; Enter
+  commits both lines to A1 and moves to A2.
+- `f4_cycles_the_reference_under_the_caret` — two F4 presses with the caret in `B2` of
+  `=SUM(B2:B5)` give `=SUM(B$2:B5)` without committing.
+- `f4_outside_a_reference_changes_nothing` — F4 while editing plain text leaves the draft alone.
+- `ctrl_a_selects_the_data_region_then_the_whole_sheet` — Ctrl+A from B2 selects A1:C4, then the
+  whole sheet.
+- `ctrl_page_down_skips_a_hidden_sheet` — Ctrl+PageDown from "Tháng 1" opens "Tháng 3", skipping
+  the hidden "Tháng 2".
+- `ctrl_page_down_on_the_last_sheet_stays_without_error` — Ctrl+PageDown on the last sheet stays
+  there and reports no failure.
+- `ctrl_9_hides_the_selected_rows_and_one_undo_restores_them` — Ctrl+9 hides rows 3 and 4 only;
+  one undo shows both again.
+- `ctrl_minus_on_a_partial_selection_deletes_nothing_and_explains` — Ctrl+Minus on B2:C3 moves no
+  data, records no history and draws a message naming rows and columns.
+- `alt_equals_sums_the_cells_above` — Alt+= then Enter leaves `=SUM(A1:A3)` showing 6 in A4.
+- `shortcut_table_matches_the_handled_keys` — `docs/keyboard-shortcuts.md` lists every binding
+  of the change and the existing shortcuts, and each binding of the change is driven and must
+  leave its command's effect.
+
 ## Checked by hand
 No automated test in this repository covers these. A contributor changing the interface is
 responsible for them.

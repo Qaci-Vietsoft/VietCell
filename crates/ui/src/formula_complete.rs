@@ -148,7 +148,7 @@ pub fn suggestions(query: &CompletionQuery<'_>) -> Vec<Suggestion> {
             if info.signature.is_empty() {
                 suggestion
             } else {
-                suggestion.description(info.signature)
+                suggestion.description(info.shown_signature())
             }
         })
         .collect()

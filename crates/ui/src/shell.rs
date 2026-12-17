@@ -1704,6 +1704,9 @@ impl Shell {
             ui.ctx().options_mut(|o| o.zoom_with_keyboard = false);
         }
         self.recovery_logic(ui.ctx());
+        vietcell_engine::function_help_vi::set_vietnamese(
+            self.catalogue.language().as_str().starts_with("vi"),
+        );
         self.keyboard(ui);
         egui::Panel::top("title-and-commands")
             .frame(
@@ -2861,7 +2864,14 @@ fn argument_hint(
     let text = if function.signature.is_empty() {
         format!("{}(…)", function.name)
     } else {
-        function.signature.to_owned()
+        function.shown_signature().to_owned()
+    };
+    let text = if vietcell_engine::function_help_vi::vietnamese()
+        && !function.description_vi.is_empty()
+    {
+        format!("{text}\n{}", function.description_vi)
+    } else {
+        text
     };
     egui::Area::new(Id::unique("formula-argument-hint"))
         .order(egui::Order::Tooltip)

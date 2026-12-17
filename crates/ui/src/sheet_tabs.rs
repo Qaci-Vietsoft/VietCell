@@ -308,7 +308,14 @@ impl Dialog {
                                     {
                                         field.value = format!("{}()", function.name);
                                     }
-                                    ui.label(function.signature);
+                                    ui.vertical(|ui| {
+                                        ui.label(function.shown_signature());
+                                        if vietcell_engine::function_help_vi::vietnamese()
+                                            && !function.description_vi.is_empty()
+                                        {
+                                            ui.weak(&function.description_vi);
+                                        }
+                                    });
                                 });
                             }
                         });

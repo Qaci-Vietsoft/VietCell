@@ -2069,6 +2069,18 @@ impl Shell {
                         }
                     }
                     Some(grid::Action::RunSimple(command)) => self.invoke_control(command),
+                    Some(grid::Action::SetVisibility { rows, hidden }) => {
+                        if self.commit() {
+                            self.execute(
+                                if rows { "row.format" } else { "column.format" },
+                                ParamValues::new().with(
+                                    "visibility",
+                                    ParamValue::Choice(if hidden { "hidden" } else { "visible" }.to_owned()),
+                                ),
+                            );
+                            self.sync_editor();
+                        }
+                    }
                     Some(grid::Action::InsertRowAt(row)) => {
                         if self.commit() {
                             self.execute(

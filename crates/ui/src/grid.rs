@@ -110,6 +110,11 @@ pub enum Action {
     RunSimple(&'static str),
     InsertRowAt(u32),
     DeleteRowAt(u32),
+    /// A row or column header's menu hid or showed the selected rows (`rows`) or columns.
+    SetVisibility {
+        rows: bool,
+        hidden: bool,
+    },
     InsertColumnAt(u32),
     DeleteColumnAt(u32),
     Edit(CellAddr),
@@ -1410,6 +1415,14 @@ pub fn draw(
                             Action::SelectColumn(col)
                         });
                     }
+                    // Excel's column-header menu: a right-click selects the column unless it
+                    // is already part of the selection.
+                    if header_resp.secondary_clicked() && !selected {
+                        action = Some(Action::SelectColumn(col));
+                    }
+                    egui::Popup::context_menu(&header_resp).show(|ui| {
+                        header_menu(ui, &mut action, false, col);
+                    });
                 }
                 // Frozen rows keep their numbers in place; scrolled ones pass under them.
                 let frozen_row_list: Vec<u32> = (1..=frozen_rows)
@@ -1482,6 +1495,12 @@ pub fn draw(
                             Action::SelectRow(row)
                         });
                     }
+                    if header_resp.secondary_clicked() && !selected {
+                        action = Some(Action::SelectRow(row));
+                    }
+                    egui::Popup::context_menu(&header_resp).show(|ui| {
+                        header_menu(ui, &mut action, true, row);
+                    });
                 }
                 let col_strip_left = left + header_w;
                 let col_strip_right = origin.x + viewport.right();
@@ -2089,6 +2108,36 @@ fn draw_error_whisker(
         ],
         stroke,
     );
+}
+
+/// The menu a right-click on a row number (`rows`) or column letter opens, as in Excel.
+fn header_menu(ui: &mut egui::Ui, action: &mut Option<Action>, rows: bool, index: u32) {
+    let mut pick = |ui: &mut egui::Ui, label: &str, chosen: Action| {
+        if ui.button(label).clicked() {
+            *action = Some(chosen);
+            ui.close();
+        }
+    };
+    pick(ui, "Cắt", Action::RunSimple("edit.cut"));
+    pick(ui, "Sao chép", Action::RunSimple("edit.copy"));
+    pick(ui, "Dán", Action::RunSimple("edit.paste"));
+    ui.separator();
+    if rows {
+        pick(ui, "Chèn hàng", Action::InsertRowAt(index));
+        pick(ui, "Xoá hàng", Action::DeleteRowAt(index));
+    } else {
+        pick(ui, "Chèn cột", Action::InsertColumnAt(index));
+        pick(ui, "Xoá cột", Action::DeleteColumnAt(index));
+    }
+    pick(ui, "Xoá nội dung", Action::RunSimple("home.clear"));
+    ui.separator();
+    if rows {
+        pick(ui, "Chiều cao hàng...", Action::RunSimple("row.format"));
+    } else {
+        pick(ui, "Độ rộng cột...", Action::RunSimple("column.format"));
+    }
+    pick(ui, "Ẩn", Action::SetVisibility { rows, hidden: true });
+    pick(ui, "Bỏ ẩn", Action::SetVisibility { rows, hidden: false });
 }
 
 /// Page Break Preview: each printed page outlined in blue with its number across it, as Excel

@@ -1,4 +1,5 @@
 ﻿Change,Requirement,Scenario,Tầng,Test/lệnh,Commit,OS,Kết quả,Người/agent,Bằng chứng,Mã lỗi
+add-everyday-keyboard-shortcuts,Phím tắt hằng ngày,tất cả scenario trong file,UI,cargo test -p vietcell-ui --test it everyday_shortcuts:: keyboard_shortcuts::,22d9f29,Windows 11,Đạt 23/23,agent triển khai (tạm thời; chưa phải QA độc lập),test-report.md của change; log cargo test cục bộ,
 add-autofit-rows-columns,AutoFit cột/hàng,tất cả scenario trong file,engine,cargo test -p vietcell-engine --test autofit_scenarios,3aee6cc,Windows 11,Đạt 4/4,agent triển khai (tạm thời; chưa phải QA độc lập),test-report.md của change; log cargo test cục bộ,
 add-autofit-rows-columns,AutoFit cột/hàng (giao diện),tất cả scenario trong file,UI,cargo test -p vietcell-ui --test it autofit::,3aee6cc,Windows 11,Đạt 8/8,agent triển khai (tạm thời; chưa phải QA độc lập),test-report.md của change; log cargo test cục bộ,
 add-status-bar-aggregates,Thanh trạng thái tổng hợp vùng chọn,tất cả scenario trong file,UI,cargo test -p vietcell-ui --test it status_aggregates::,72b998e,Windows 11,Đạt 7/7,agent triển khai (tạm thời; chưa phải QA độc lập),test-report.md của change; log cargo test cục bộ,

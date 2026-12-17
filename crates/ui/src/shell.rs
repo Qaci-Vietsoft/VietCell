@@ -48,6 +48,9 @@ pub struct Shell {
     window_title: String,
     macro_recording: bool,
     macro_steps: Vec<(String, ParamValues)>,
+    /// The active cell when macro recording started; playback moves recorded cells by how far
+    /// the active cell is from it then (relative references).
+    macro_origin: Option<CellAddr>,
     /// The Command Script window's text while it is open.
     script_text: Option<String>,
     /// Whether the Version history window is open.
@@ -152,6 +155,7 @@ impl Shell {
             window_title: String::new(),
             macro_recording: false,
             macro_steps: Vec::new(),
+            macro_origin: None,
             script_text: None,
             versions_open: false,
             assist_consent: std::sync::Arc::default(),
@@ -542,6 +546,7 @@ impl Shell {
             ));
         } else {
             self.macro_steps.clear();
+            self.macro_origin = self.active().map(|(_, cell)| cell);
             self.macro_recording = true;
             self.macro_note(
                 "Đang ghi macro: mọi thao tác ghi được sẽ được lưu. Bấm lại để dừng.".to_owned(),
@@ -637,7 +642,19 @@ impl Shell {
             self.macro_note("Chưa có macro nào được ghi.".to_owned());
             return;
         }
-        let steps = self.macro_steps.clone();
+        // Relative references: replay where the active cell is now, not where recording began.
+        let (rows, columns) = match (self.macro_origin, self.active().map(|(_, cell)| cell)) {
+            (Some(origin), Some(now)) => (
+                i64::from(now.row()) - i64::from(origin.row()),
+                i64::from(now.column()) - i64::from(origin.column()),
+            ),
+            _ => (0, 0),
+        };
+        let steps: Vec<(String, ParamValues)> = self
+            .macro_steps
+            .iter()
+            .map(|(id, params)| (id.clone(), crate::script::moved(params, rows, columns)))
+            .collect();
         let total = steps.len();
         let _ = self
             .session

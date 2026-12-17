@@ -98,7 +98,21 @@ fn words(line: &str) -> Option<Vec<String>> {
 
 #[cfg(test)]
 mod tests {
-    use super::words;
+    use super::{moved, words};
+    use vietcell_engine::cmd::{ParamValue, ParamValues};
+
+    #[test]
+    fn recorded_addresses_follow_the_active_cell() {
+        let params = ParamValues::new()
+            .with("cell", ParamValue::Cell("M2".parse().unwrap()))
+            .with("range", ParamValue::Text("M2:N3".to_owned()))
+            .with("text", ParamValue::Text("B2".to_owned()));
+        let out = moved(&params, 3, -10);
+        assert_eq!(out.get("cell"), Some(&ParamValue::Cell("C5".parse().unwrap())));
+        assert_eq!(out.get("range"), Some(&ParamValue::Text("C5:D6".to_owned())));
+        // Text typed into a cell is not an address to move.
+        assert_eq!(out.get("text"), Some(&ParamValue::Text("B2".to_owned())));
+    }
 
     #[test]
     fn quoted_values_stay_together() {
@@ -108,4 +122,42 @@ mod tests {
         );
         assert!(words("cell.set text=\"open").is_none());
     }
+}
+
+/// Parameter names whose text is a cell or range address, and so moves with a macro.
+const ADDRESS_NAMES: &[&str] = &["cell", "range", "target", "source", "anchor", "destination", "at"];
+
+/// A recorded command's parameters with every cell and range moved by `rows` and `columns`.
+/// An address that would leave the grid is left where it was.
+pub fn moved(params: &ParamValues, rows: i64, columns: i64) -> ParamValues {
+    if rows == 0 && columns == 0 {
+        return params.clone();
+    }
+    let move_cell = |c: CellAddr| c.offset(rows, columns).unwrap_or(c);
+    let move_range = |r: RangeAddr| match (r.first().offset(rows, columns), r.second().offset(rows, columns)) {
+        (Ok(a), Ok(b)) => RangeAddr::new(a, b),
+        _ => r,
+    };
+    let mut out = params.clone();
+    for name in params.names() {
+        let Some(value) = params.get(name) else { continue };
+        let changed = match value {
+            ParamValue::Cell(c) => Some(ParamValue::Cell(move_cell(*c))),
+            ParamValue::Range(r) => Some(ParamValue::Range(move_range(*r))),
+            ParamValue::Text(text) if ADDRESS_NAMES.contains(&name) => {
+                if let Ok(r) = text.parse::<RangeAddr>() {
+                    Some(ParamValue::Text(move_range(r).to_a1()))
+                } else if let Ok(c) = text.parse::<CellAddr>() {
+                    Some(ParamValue::Text(move_cell(c).to_a1()))
+                } else {
+                    None
+                }
+            }
+            _ => None,
+        };
+        if let Some(changed) = changed {
+            out = out.with(name, changed);
+        }
+    }
+    out
 }

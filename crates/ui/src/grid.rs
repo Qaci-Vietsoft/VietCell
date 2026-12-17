@@ -2598,6 +2598,9 @@ fn draw_charts(
                 ("Biểu đồ đường", "line"),
                 ("Biểu đồ vùng", "area"),
                 ("Biểu đồ tròn", "pie"),
+                ("Biểu đồ vành khuyên", "doughnut"),
+                ("Biểu đồ radar", "radar"),
+                ("Biểu đồ thác nước", "waterfall"),
             ] {
                 if ui.button(label).clicked() {
                     action = Some(Action::ChartType {
@@ -2700,7 +2703,10 @@ fn draw_charts(
             }
         };
         let label_font = FontId::proportional((7.5 * zoom).clamp(6.0, 10.0));
-        let has_value_axis = !matches!(chart.chart_type.as_str(), "pie" | "doughnut");
+        let has_value_axis = !matches!(
+            chart.chart_type.as_str(),
+            "pie" | "doughnut" | "radar" | "waterfall" | "bar"
+        );
         // The horizontal inset makes room for axis value labels; pie and doughnut charts draw no
         // such labels, so giving them the same inset would just leave an empty left gutter.
         let x_inset = if has_value_axis { 10.0 * zoom } else { 0.0 };
@@ -2860,6 +2866,108 @@ fn draw_charts(
             }
             for p in pts {
                 painter.circle_filled(p, 3.0 * zoom, theme::PRIMARY);
+            }
+        } else if chart.chart_type == "bar" {
+            // Horizontal bars, one per category, from the left edge.
+            painter.line_segment(
+                [plot.left_top(), plot.left_bottom()],
+                Stroke::new(1.0, theme::BORDER),
+            );
+            let count = vals.len().max(1) as f32;
+            let slot = plot.height() / count;
+            let x_of = |v: f64| plot.left() + (((v - min_v) / span) as f32) * plot.width();
+            let base_x = x_of(0.0_f64.clamp(min_v, max_v));
+            for (idx, v) in vals.iter().enumerate() {
+                let bar = Rect::from_min_max(
+                    pos2(x_of(*v).min(base_x), plot.top() + idx as f32 * slot + 2.0 * zoom),
+                    pos2(x_of(*v).max(base_x), plot.top() + (idx as f32 + 1.0) * slot - 2.0 * zoom),
+                );
+                let col = palette.get(idx % palette.len()).copied().unwrap_or(theme::APP_TINT);
+                painter.rect_filled(bar, 2.0, col);
+                if let Some(name) = categories.as_ref().and_then(|names| names.get(idx)) {
+                    painter.text(
+                        pos2(bar.right() + 3.0 * zoom, bar.center().y),
+                        Align2::LEFT_CENTER,
+                        short(name, 60.0 * zoom),
+                        label_font.clone(),
+                        theme::MUTED_TEXT,
+                    );
+                }
+            }
+        } else if chart.chart_type == "radar" {
+            let centre = plot.center();
+            let radius = plot.width().min(plot.height()) / 2.0;
+            let n = vals.len().max(3);
+            let top = vals.iter().copied().fold(f64::MIN, f64::max).max(1e-9);
+            let point = |i: usize, share: f32| {
+                let t = -std::f32::consts::FRAC_PI_2 + i as f32 / n as f32 * std::f32::consts::TAU;
+                centre + vec2(t.cos(), t.sin()) * radius * share
+            };
+            for ring in [0.5_f32, 1.0] {
+                let pts: Vec<_> = (0..n).map(|i| point(i, ring)).collect();
+                painter.add(egui::Shape::closed_line(pts, Stroke::new(0.8, theme::BORDER)));
+            }
+            for i in 0..n {
+                painter.line_segment([centre, point(i, 1.0)], Stroke::new(0.6, theme::BORDER));
+            }
+            let pts: Vec<_> = vals
+                .iter()
+                .enumerate()
+                .map(|(i, v)| point(i, (v.max(0.0) / top) as f32))
+                .collect();
+            painter.add(egui::Shape::closed_line(pts.clone(), Stroke::new(2.0, theme::APP_TINT)));
+            for p in pts {
+                painter.circle_filled(p, 2.5 * zoom, theme::APP_TINT);
+            }
+            if let Some(names) = categories.as_ref() {
+                for (i, name) in names.iter().enumerate() {
+                    painter.text(
+                        point(i, 1.12),
+                        Align2::CENTER_CENTER,
+                        short(name, 50.0 * zoom),
+                        label_font.clone(),
+                        theme::MUTED_TEXT,
+                    );
+                }
+            }
+        } else if chart.chart_type == "waterfall" {
+            // Each bar floats from the running total before it: rises green, falls red.
+            let mut running = 0.0_f64;
+            let mut steps = Vec::with_capacity(vals.len());
+            for v in &vals {
+                steps.push((running, running + v));
+                running += v;
+            }
+            let low = steps.iter().map(|s| s.0.min(s.1)).fold(0.0_f64, f64::min);
+            let high = steps.iter().map(|s| s.0.max(s.1)).fold(0.0_f64, f64::max).max(low + 1e-9);
+            let wy = |v: f64| plot.bottom() - (((v - low) / (high - low)) as f32) * plot.height();
+            painter.line_segment(
+                [pos2(plot.left(), wy(0.0)), pos2(plot.right(), wy(0.0))],
+                Stroke::new(1.0, theme::BORDER),
+            );
+            let slot = plot.width() / vals.len().max(1) as f32;
+            for (idx, (from, to)) in steps.iter().enumerate() {
+                let bar = Rect::from_min_max(
+                    pos2(plot.left() + idx as f32 * slot + 3.0 * zoom, wy(*from).min(wy(*to))),
+                    pos2(plot.left() + (idx as f32 + 1.0) * slot - 3.0 * zoom, wy(*from).max(wy(*to))),
+                );
+                let col = if to >= from { theme::SUCCESS } else { theme::ERROR };
+                painter.rect_filled(bar, 1.0, col);
+                if idx + 1 < steps.len() {
+                    painter.line_segment(
+                        [pos2(bar.right(), wy(*to)), pos2(bar.right() + 6.0 * zoom, wy(*to))],
+                        Stroke::new(0.8, theme::MUTED_TEXT),
+                    );
+                }
+                if let Some(name) = categories.as_ref().and_then(|names| names.get(idx)) {
+                    painter.text(
+                        pos2(bar.center().x, plot.bottom() + 2.0 * zoom),
+                        Align2::CENTER_TOP,
+                        short(name, slot),
+                        label_font.clone(),
+                        theme::MUTED_TEXT,
+                    );
+                }
             }
         } else {
             painter.line_segment(

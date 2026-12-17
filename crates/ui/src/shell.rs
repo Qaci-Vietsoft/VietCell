@@ -1214,11 +1214,17 @@ impl Shell {
                 ui.horizontal(|ui| {
                     ui.set_min_height(34.0);
                     let name_width = (ui.available_width() - 260.0).clamp(80.0, 320.0);
-                    ui.add_sized(
-                        [name_width, 26.0],
-                        egui::Label::new(RichText::new(&filename).size(13.0)).truncate(),
-                    )
-                    .on_hover_text(&filename);
+                    // Left-aligned, so the file name starts the row now that no wordmark does.
+                    ui.allocate_ui_with_layout(
+                        egui::vec2(name_width, 26.0),
+                        egui::Layout::left_to_right(egui::Align::Center),
+                        |ui| {
+                            ui.add(
+                                egui::Label::new(RichText::new(&filename).size(13.0)).truncate(),
+                            )
+                            .on_hover_text(&filename);
+                        },
+                    );
                     if modified {
                         let (dot, response) =
                             ui.allocate_exact_size(egui::vec2(8.0, 16.0), egui::Sense::hover());

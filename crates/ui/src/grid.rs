@@ -165,6 +165,7 @@ pub fn draw(
     let conventions = borrowed.as_ref().map(|b| b.conventions());
     let sheet = view.sheet;
     let active = view.selection.active_cell;
+    let lone_cell = matches!(view.selection.areas.as_slice(), [only] if only.is_single_cell());
     let mut action = None;
     state.cells_read = 0;
     let zoom = f32::from(sheet.view_zoom.clamp(10, 400)) / 100.0;
@@ -360,7 +361,10 @@ pub fn draw(
                             painter.rect_filled(rect, 0.0, theme::TABLE_STRIPE);
                         }
                     }
-                    let selected = view.selection.areas.iter().any(|r| r.contains(address));
+                    // A lone selected cell is shown by its border only, however the click
+                    // recorded it (no area, or a one-cell area).
+                    let selected =
+                        !lone_cell && view.selection.areas.iter().any(|r| r.contains(address));
                     if selected {
                         painter.rect_filled(rect, 0.0, theme::SELECTION_FILL);
                     }

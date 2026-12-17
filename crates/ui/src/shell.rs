@@ -1,3 +1,4 @@
+pub mod aggregates;
 pub mod history;
 pub mod status;
 use crate::{
@@ -28,6 +29,8 @@ pub struct Shell {
     bound_message: bool,
     confirm_close: bool,
     sheet_dialog: Option<sheet_tabs::Dialog>,
+    /// Which selection aggregates the status bar shows.
+    aggregates: aggregates::Choice,
     /// The open Paste Special dialog, if any.
     paste_special: Option<crate::paste_special::Dialog>,
     ribbon: ribbon::RibbonState,
@@ -91,6 +94,7 @@ impl Shell {
         let (session, consent) = crate::assist::wire_real_hook(session);
         let mut shell = Self::from_session(session, Catalogue::vietnamese()?);
         shell.assist_consent = consent;
+        shell.aggregates = aggregates::Choice::persisted();
         shell.refresh_assist_ready();
         Ok(shell)
     }
@@ -104,6 +108,7 @@ impl Shell {
         let (session, consent) = crate::assist::wire_real_hook(session);
         let mut shell = Self::from_session(session, catalogue);
         shell.assist_consent = consent;
+        shell.aggregates = aggregates::Choice::persisted();
         shell.refresh_assist_ready();
         shell
     }
@@ -126,6 +131,7 @@ impl Shell {
             bound_message: false,
             confirm_close: false,
             sheet_dialog: None,
+            aggregates: aggregates::Choice::default(),
             paste_special: None,
             ribbon: ribbon::RibbonState::default(),
             file_picker: Box::new(crate::files::NativePicker),
@@ -764,9 +770,13 @@ impl Shell {
         if !self.commit() {
             return;
         }
+        // The clicked cell is also the selected range, so a click leaves exactly one area, the
+        // same shape a drag or Shift+click leaves.
         if self.execute(
             "selection.set",
-            ParamValues::new().with("cell", ParamValue::Cell(cell)),
+            ParamValues::new()
+                .with("cell", ParamValue::Cell(cell))
+                .with("range", ParamValue::Text(format!("{cell}:{cell}"))),
         ) {
             self.sync_editor();
             self.grid.reveal = true;
@@ -1464,7 +1474,12 @@ impl Shell {
                     }
                     ui.separator();
                 }
-                status::draw(ui, self.last.as_ref(), self.bound_message, &self.catalogue);
+                ui.horizontal(|ui| {
+                    status::draw(ui, self.last.as_ref(), self.bound_message, &self.catalogue);
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        aggregates::draw(ui, &self.session, &mut self.aggregates, &self.catalogue);
+                    });
+                });
             });
         egui::CentralPanel::default()
             .frame(egui::Frame::NONE.fill(theme::CARD))
@@ -2116,6 +2131,7 @@ impl eframe::App for Shell {
         self.recovery_logic(ctx);
     }
     fn on_exit(&mut self) {
+        self.aggregates.save();
         self.record_recovery(true);
     }
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {

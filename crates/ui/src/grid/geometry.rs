@@ -168,6 +168,7 @@ mod tests {
             styles: &book.styles,
             theme: &book.theme,
             date_system: DateSystem::Y1900,
+            show_formulas: false,
             locale: Some(&locale),
             charts: Vec::new(),
             sparklines: Vec::new(),

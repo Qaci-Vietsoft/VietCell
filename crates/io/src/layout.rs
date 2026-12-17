@@ -161,6 +161,9 @@ pub(crate) fn read(
                             });
                         }
                     }
+                    "sheetProtection" => {
+                        result.protected = enabled(&a, "sheet");
+                    }
                     "mergeCell" => {
                         let area = a
                             .get("ref")
@@ -367,6 +370,9 @@ fn split_areas(text: &str) -> Vec<&str> {
 }
 pub(crate) fn write(out: &mut rust_xlsxwriter::Worksheet, sheet: &FileSheet) -> Result<(), Error> {
     let layout = &sheet.layout;
+    if layout.protected {
+        out.protect();
+    }
     if layout.merges.len() > 100_000 {
         return Err(Error::Limit("100000 merged areas per sheet"));
     }

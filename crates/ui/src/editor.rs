@@ -53,10 +53,64 @@ impl Editor {
 }
 pub const BAR_ID: &str = "formula-bar";
 pub const CELL_ID: &str = "cell-editor";
+fn text_needs_apostrophe(text: &str) -> bool {
+    let trimmed = text.trim();
+    if trimmed.is_empty() {
+        return text != trimmed;
+    }
+    let first = trimmed.chars().next().unwrap_or(' ');
+    if matches!(first, '=' | '+' | '-' | '\'' | '@') {
+        return true;
+    }
+    let upper = trimmed.to_uppercase();
+    if matches!(upper.as_str(), "TRUE" | "FALSE" | "ĐÚNG" | "SAI") || upper.starts_with('#') {
+        return true;
+    }
+    // Digits with separators could be read as a number, a date or a time.
+    trimmed.chars().any(|c| c.is_ascii_digit())
+        && trimmed
+            .chars()
+            .all(|c| c.is_ascii_digit() || " .,/:%-+eE$₫()".contains(c))
+}
+
+/// The pattern the formula bar shows a number in when the cell's format makes it a date or a
+/// time, or `None` for an ordinary number.
+pub fn date_entry_pattern(code: &str, serial: f64) -> Option<&'static str> {
+    let mut plain = String::new();
+    let mut quoted = false;
+    let mut bracket = false;
+    for c in code.chars() {
+        match c {
+            '"' => quoted = !quoted,
+            '[' if !quoted => bracket = true,
+            ']' if !quoted => bracket = false,
+            _ if !quoted && !bracket => plain.push(c.to_ascii_lowercase()),
+            _ => {}
+        }
+    }
+    if plain.trim() == "general" || !serial.is_finite() || serial < 0.0 {
+        return None;
+    }
+    let date = plain.contains('d') || plain.contains('y');
+    let time = plain.contains('h') || plain.contains('s');
+    match (date, time) {
+        (true, true) => Some("dd/mm/yyyy hh:mm:ss"),
+        (true, false) if serial.fract() != 0.0 => Some("dd/mm/yyyy hh:mm:ss"),
+        (true, false) => Some("dd/mm/yyyy"),
+        (false, true) => Some("hh:mm:ss"),
+        _ => None,
+    }
+}
+
 pub fn value_text(value: &Value) -> String {
     match value {
         Value::Blank => String::new(),
-        Value::Number(n) => n.to_string().replace('.', ","),
+        // 15 significant digits, as Excel keeps: 4.4 + 7.2 reads 11,6, not 11,600000000000001.
+        Value::Number(n) => format!("{n:.14e}")
+            .parse::<f64>()
+            .unwrap_or(*n)
+            .to_string()
+            .replace('.', ","),
         Value::Text(s) => s.clone(),
         Value::Logical(b) => if *b { "TRUE" } else { "FALSE" }.to_owned(),
         Value::Error(e) => e.to_string(),
@@ -65,7 +119,10 @@ pub fn value_text(value: &Value) -> String {
 pub fn input_text(cell: &Cell) -> String {
     match &cell.content {
         CellContent::Formula { source, .. } => format!("={source}"),
-        CellContent::Value(Value::Text(s)) => format!("'{s}"),
+        // The apostrophe only where the text would otherwise be read back as something else
+        // (a number, date, formula or logical); plain words show as typed, as in Excel.
+        CellContent::Value(Value::Text(s)) if text_needs_apostrophe(s) => format!("'{s}"),
+        CellContent::Value(Value::Text(s)) => s.clone(),
         CellContent::Value(v) => value_text(v),
         CellContent::Spill { value, .. } => value_text(value),
     }

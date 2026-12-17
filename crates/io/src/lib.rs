@@ -55,6 +55,8 @@ pub struct FileLayout {
     pub default_column_width: f32,
     /// Merged areas, each at least two cells and none overlapping another.
     pub merges: Vec<vietcell_core::addr::RangeAddr>,
+    /// The sheet is protected (`<sheetProtection sheet="1"/>`): locked cells refuse edits.
+    pub protected: bool,
 }
 impl Default for FileLayout {
     fn default() -> Self {
@@ -65,6 +67,7 @@ impl Default for FileLayout {
             default_row_height: 20.0,
             default_column_width: 64.0,
             merges: Vec::new(),
+            protected: false,
         }
     }
 }

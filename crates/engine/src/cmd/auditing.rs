@@ -75,6 +75,18 @@ thread_local! {
     };
 }
 
+/// Whether Show Formulas is on for a sheet of a document, for the grid to draw formulas in
+/// place of their results.
+pub fn formulas_shown(document: u64, sheet: SheetId) -> bool {
+    AUDITING_STATE.with(|state| {
+        state
+            .borrow()
+            .get(&document)
+            .and_then(|doc| doc.show_formulas.get(&sheet).copied())
+            .unwrap_or(false)
+    })
+}
+
 fn doc_key(w: &dyn Workspace) -> u64 {
     w.document_id().map_or(0, |id| id.0)
 }

@@ -12,6 +12,9 @@ pub fn draw(ui: &mut egui::Ui, outcome: Option<&CommandOutcome>, bound: bool, ca
     }
     if let Some(outcome) = outcome {
         let mut formatted = outcome.format(cat);
+        if let Some(readable) = vietcell_engine::cmd::data_cleanup::readable_summary(&formatted.text) {
+            formatted.text = readable;
+        }
         // "Default applied: name = value" is a note for scripts; in the window it only puts
         // parameter names in front of the person after almost every click.
         let marker = t!(cat, "Default applied: {name} = {value}", name = "\u{1}", value = "").text;

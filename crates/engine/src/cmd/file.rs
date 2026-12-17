@@ -138,6 +138,7 @@ fn export_sheet(s: &vietcell_model::sheet::Sheet) -> FileSheet {
     FileSheet {
         layout: vietcell_io::FileLayout {
             merges: s.merges.areas().collect(),
+            protected: s.protect_sheet,
             print: s.print.clone(),
             default_row_height: s.lines.default_row_height,
             default_column_width: s.lines.default_col_width,
@@ -249,6 +250,7 @@ fn import_book(input: FileWorkbook) -> Result<(Workbook, Selection), String> {
         let out = book.sheet_mut(id).ok_or(t!("No worksheet is available"))?;
         out.tab_colour = sheet.tab_colour;
         out.print = sheet.layout.print.clone();
+        out.protect_sheet = sheet.layout.protected;
         for area in &sheet.layout.merges {
             // An overlapping or single-cell area in a damaged file is dropped, not fatal.
             out.merges.insert_from_file(*area);

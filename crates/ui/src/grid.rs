@@ -152,6 +152,8 @@ pub struct View<'a> {
     pub styles: &'a StyleTable,
     pub theme: &'a Theme,
     pub date_system: DateSystem,
+    /// Show Formulas is on: formula cells show their formula instead of the result.
+    pub show_formulas: bool,
     /// The active locale, or `None` when none could be loaded. Carried rather than reached
     /// for, so the grid shows what the session decided instead of deciding again.
     pub locale: Option<&'a vietcell_i18n::Locale>,
@@ -395,7 +397,16 @@ pub fn draw(
                         }
                         None => base_style,
                     };
-                    let painter = ui.painter().with_clip_rect(rect.intersect(clip));
+                    // Scrolled cells stay out of the frozen panes: without this a row scrolled
+                    // up under the frozen header row painted its text through it.
+                    let mut cell_clip = clip;
+                    if row > frozen_rows {
+                        cell_clip.min.y = cell_clip.min.y.max(clip.min.y + frozen_h);
+                    }
+                    if col > frozen_cols {
+                        cell_clip.min.x = cell_clip.min.x.max(clip.min.x + frozen_w);
+                    }
+                    let painter = ui.painter().with_clip_rect(rect.intersect(cell_clip));
                     if style.fill.pattern != PatternType::None
                         && let Some(rgb) = style.fill.fg.resolve(view.theme)
                     {
@@ -429,7 +440,19 @@ pub fn draw(
                         );
                     }
                     let is_checkbox = style.num_fmt.as_str() == "checkbox";
+                    let formula_text = match &cell.content {
+                        vietcell_model::cells::CellContent::Formula { source, .. }
+                            if view.show_formulas =>
+                        {
+                            Some(vietcell_engine::calculation::display_formula(
+                                source,
+                                view.locale.is_none_or(|l| l.decimal_separator == ','),
+                            ))
+                        }
+                        _ => None,
+                    };
                     let text = match &conventions {
+                        _ if formula_text.is_some() => formula_text.clone().unwrap_or_default(),
                         Some(conventions) => vietcell_model::display::value(
                             cell.cached_value(),
                             style.num_fmt.as_str(),
@@ -471,6 +494,7 @@ pub fn draw(
                         geometry
                             .cells
                             .get(&address)
+                            .filter(|_| formula_text.is_none())
                             .map_or_else(|| text.clone(), |c| c.lines.join("\n")),
                         egui::TextFormat {
                             font_id: font,
@@ -1277,16 +1301,18 @@ pub fn draw(
                     0.0,
                     theme::MUTED,
                 );
-                for col in geometry
-                    .columns
-                    .visible(first_col - 1, last_col - 1)
-                    .map(|i| i + 1)
-                {
+                // Frozen columns keep their letters in place; scrolled ones pass under them.
+                let frozen_col_list: Vec<u32> = (1..=frozen_cols)
+                    .filter(|&c| !sheet.lines.cols.get(c).hidden.is_hidden())
+                    .collect();
+                for col in frozen_col_list.into_iter().chain(
+                    geometry
+                        .columns
+                        .visible(first_col - 1, last_col - 1)
+                        .map(|i| i + 1),
+                ) {
                     let rect = Rect::from_min_size(
-                        pos2(
-                            origin.x + header_w + geometry.columns.start(col - 1) as f32 * zoom,
-                            top,
-                        ),
+                        pos2(cell_rect(1, col).left(), top),
                         vec2(
                             (geometry.columns.start(col) - geometry.columns.start(col - 1)) as f32
                                 * zoom,
@@ -1308,7 +1334,7 @@ pub fn draw(
                         .take_while(|c| c.is_ascii_alphabetic())
                         .collect();
                     let header_painter = painter.with_clip_rect(Rect::from_min_max(
-                        pos2(left + header_w, top),
+                        pos2(left + header_w + if col > frozen_cols { frozen_w } else { 0.0 }, top),
                         pos2(origin.x + viewport.right(), top + header_h),
                     ));
                     if selected {
@@ -1354,11 +1380,16 @@ pub fn draw(
                         });
                     }
                 }
-                for row in geometry
-                    .rows
-                    .visible(first_row - 1, last_row - 1)
-                    .map(|i| i + 1)
-                {
+                // Frozen rows keep their numbers in place; scrolled ones pass under them.
+                let frozen_row_list: Vec<u32> = (1..=frozen_rows)
+                    .filter(|&r| !sheet.lines.rows.get(r).hidden.is_hidden())
+                    .collect();
+                for row in frozen_row_list.into_iter().chain(
+                    geometry
+                        .rows
+                        .visible(first_row - 1, last_row - 1)
+                        .map(|i| i + 1),
+                ) {
                     let rect = cell_rect(row, 1);
                     let selected = row == active.row()
                         || view
@@ -1367,7 +1398,7 @@ pub fn draw(
                             .iter()
                             .any(|r| row >= r.top_row() && row <= r.bottom_row());
                     let header_painter = painter.with_clip_rect(Rect::from_min_max(
-                        pos2(left, top + header_h),
+                        pos2(left, top + header_h + if row > frozen_rows { frozen_h } else { 0.0 }),
                         pos2(left + header_w, origin.y + viewport.bottom()),
                     ));
                     if selected {

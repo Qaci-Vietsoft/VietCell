@@ -35,7 +35,14 @@ fn draft(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         .locale()
         .is_some_and(|selection| selection.locale.language().to_string().starts_with("vi"));
     let names = workbook_names(w);
-    let sheet = sheet_layout(w);
+    let sheet = match (
+        w.selection().cloned(),
+        w.content()
+            .and_then(|c| c.as_any().downcast_ref::<vietcell_model::Workbook>()),
+    ) {
+        (Some(selection), Some(book)) => sheet_layout(book, &selection),
+        _ => String::new(),
+    };
 
     let request = DraftRequest {
         description,
@@ -53,40 +60,76 @@ fn draft(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         Err(e) => return Outcome::failed(e.to_string()),
     };
 
-    match validate(&raw, &names) {
-        Ok(canonical) => {
-            let displayed = crate::calculation::display_formula(&canonical, vietnamese);
-            Outcome::done_with_text(
-                displayed,
-                vec![outcome::Warning::plain(
-                    "Unverified model output; review before accepting",
-                )],
-            )
-        }
-        Err(reason) => Outcome::failed(format!(
-            "{} ({reason})",
-            t!("No usable formula was drafted")
-        )),
+    match finish_draft(&raw, &names, vietnamese) {
+        Ok(displayed) => Outcome::done_with_text(
+            displayed,
+            vec![outcome::Warning::plain(
+                "Unverified model output; review before accepting",
+            )],
+        ),
+        Err(reason) => Outcome::failed(reason),
     }
+}
+
+/// A draft request ready to send off the interface thread: the hook to call, the request, and
+/// what [`finish_draft`] needs to check the answer. Built from the session as it is now, so
+/// the request describes the cell and sheet the user is looking at.
+#[derive(Clone, Debug)]
+pub struct PreparedDraft {
+    pub hook: std::sync::Arc<dyn crate::assist_hook::FormulaDraftHook>,
+    pub request: DraftRequest,
+    pub names: Vec<String>,
+}
+
+/// Compose the same request `assist.formula.draft` sends, without sending it, so a client can
+/// make the (slow, network) call on a background thread and keep its interface responsive.
+/// `None` when no hook is installed or no workbook is open.
+pub fn prepare_draft(session: &crate::Session, description: &str) -> Option<PreparedDraft> {
+    let hook = session.assist_hook_arc()?;
+    let document = session.active_document()?;
+    let book = document
+        .content()
+        .as_any()
+        .downcast_ref::<vietcell_model::Workbook>()?;
+    let vietnamese = session
+        .locale()
+        .is_some_and(|selection| selection.locale.language().to_string().starts_with("vi"));
+    let names = names_of(book);
+    Some(PreparedDraft {
+        hook,
+        request: DraftRequest {
+            description: description.to_owned(),
+            vietnamese,
+            functions: crate::calculation::functions()
+                .iter()
+                .map(|f| (f.name.to_owned(), f.signature.to_owned()))
+                .collect(),
+            names: names.clone(),
+            sheet: sheet_layout(book, document.selection()),
+        },
+        names,
+    })
+}
+
+/// Check a model's raw answer exactly as `assist.formula.draft` does and render it for the
+/// user's locale, or say in plain words why it cannot be offered.
+///
+/// # Errors
+/// The reason the answer is not one usable formula.
+pub fn finish_draft(raw: &str, names: &[String], vietnamese: bool) -> Result<String, String> {
+    validate(raw, names)
+        .map(|canonical| crate::calculation::display_formula(&canonical, vietnamese))
+        .map_err(|reason| format!("{} ({reason})", t!("No usable formula was drafted")))
 }
 
 /// The names a draft may refer to: the workbook's visible defined names and its tables.
 /// The target cell and the sheet's table layout, in words, for the model: which column holds
 /// what (from the header row) and which rows hold data. Header titles are structure, the same
 /// category the consent disclosure names; no data cell's value is included.
-fn sheet_layout(w: &mut dyn Workspace) -> String {
+fn sheet_layout(book: &vietcell_model::Workbook, selection: &crate::session::Selection) -> String {
     use vietcell_core::addr::a1::column_letters;
     use vietcell_core::value::Value;
     use vietcell_model::cells::CellContent;
-    let Some(selection) = w.selection().cloned() else {
-        return String::new();
-    };
-    let Some(book) = w
-        .content()
-        .and_then(|c| c.as_any().downcast_ref::<vietcell_model::Workbook>())
-    else {
-        return String::new();
-    };
     let Some(sheet) = book.sheet_named(&selection.sheet) else {
         return String::new();
     };
@@ -183,12 +226,13 @@ fn sheet_layout(w: &mut dyn Workspace) -> String {
 }
 
 fn workbook_names(w: &mut dyn Workspace) -> Vec<String> {
-    let Some(book) = w
-        .command_content_mut()
+    w.command_content_mut()
         .and_then(|c| c.as_any_mut().downcast_mut::<vietcell_model::Workbook>())
-    else {
-        return Vec::new();
-    };
+        .map(|book| names_of(book))
+        .unwrap_or_default()
+}
+
+fn names_of(book: &vietcell_model::Workbook) -> Vec<String> {
     let mut names: Vec<String> = book
         .names
         .iter()

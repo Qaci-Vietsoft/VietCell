@@ -53,6 +53,14 @@ pub struct Config {
     /// enterprise endpoint speaking the same shape.
     endpoint: String,
     model: String,
+    /// Whether the formula bar's description field asks for a draft by itself once the person
+    /// stops typing (after the session's consent is given), rather than only on Enter.
+    #[serde(default = "default_auto_suggest")]
+    auto_suggest: bool,
+}
+
+const fn default_auto_suggest() -> bool {
+    true
 }
 
 impl Default for Config {
@@ -65,6 +73,7 @@ impl Default for Config {
             provider: Provider::OpenAiCompatible,
             endpoint: "https://api.openai.com/v1/chat/completions".to_owned(),
             model: "gpt-4o-mini".to_owned(),
+            auto_suggest: true,
         }
     }
 }
@@ -81,6 +90,12 @@ impl Config {
     }
     pub fn model(&self) -> &str {
         &self.model
+    }
+    pub fn auto_suggest(&self) -> bool {
+        self.auto_suggest
+    }
+    pub fn set_auto_suggest(&mut self, on: bool) {
+        self.auto_suggest = on;
     }
 
     /// Turn the assistant on or off. Takes effect immediately; it is read fresh before every

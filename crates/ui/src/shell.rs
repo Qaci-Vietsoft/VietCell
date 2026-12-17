@@ -90,6 +90,32 @@ pub struct Shell {
     assist_queued: Option<AssistQueued>,
     /// Why the last draft request failed, shown beside the description field.
     assist_error: Option<String>,
+    /// Ask for a suggestion by itself when typing in the description field pauses.
+    assist_auto: bool,
+    /// When the description last changed (egui time), for the pause before an automatic ask.
+    assist_typed_at: Option<f64>,
+    /// The description the last automatic request was for, so the same text is not asked twice.
+    assist_last_sent: String,
+    /// A suggestion being fetched on a background thread, so typing never freezes.
+    assist_job: Option<AssistJob>,
+    /// The latest automatic suggestion, shown under the formula bar.
+    assist_suggestion: Option<AssistSuggestion>,
+}
+
+/// An automatic draft request running on a background thread.
+struct AssistJob {
+    description: String,
+    cell: CellAddr,
+    names: Vec<String>,
+    vietnamese: bool,
+    rx: std::sync::mpsc::Receiver<Result<String, String>>,
+}
+
+/// What an automatic request came back with, for the description it was asked for.
+struct AssistSuggestion {
+    description: String,
+    cell: CellAddr,
+    result: Result<String, String>,
 }
 
 /// A draft request queued for the next frame; see `Shell::assist_queued`.
@@ -127,6 +153,7 @@ impl Shell {
     }
     /// Read whether the real assistant is connected, from the configuration on disk.
     fn refresh_assist_ready(&mut self) {
+        self.assist_auto = crate::assist::auto_suggest();
         let configured = crate::assist::configured();
         self.assist_ready = configured.is_some();
         if let Some(provider) = configured {
@@ -180,6 +207,11 @@ impl Shell {
             assist_focus_prompt: false,
             assist_queued: None,
             assist_error: None,
+            assist_auto: false,
+            assist_typed_at: None,
+            assist_last_sent: String::new(),
+            assist_job: None,
+            assist_suggestion: None,
         };
         shell.assist_ready = shell.session.has_assist_hook();
         shell.sync_editor();
@@ -815,6 +847,9 @@ impl Shell {
     }
     /// Run the request on the frame after this one, once "working" has been drawn.
     fn queue_draft(&mut self, description: String) {
+        // An explicit ask covers this text; the pause timer must not ask again.
+        self.assist_last_sent = description.clone();
+        self.assist_typed_at = None;
         self.assist_queued = Some(AssistQueued {
             description,
             shown: false,
@@ -839,28 +874,10 @@ impl Shell {
                 });
             }
             _ => {
-                // The engine joins a reason onto its headline ("No usable formula was drafted
-                // (reason: NAME)"), which the catalogue cannot look up whole; translate the
-                // known pieces so a Vietnamese user does not get an English sentence.
-                const PIECES: [&str; 7] = [
-                    "No usable formula was drafted",
-                    "The drafted formula calls a function VietCell does not have",
-                    "The drafted formula refers outside the grid",
-                    "The drafted formula uses a name this workbook does not define",
-                    "The answer was more than one formula",
-                    "Invalid formula at position",
-                    "The AI assistant is not configured",
-                ];
-                let catalogue = &self.catalogue;
-                let translate = |text: String| {
-                    PIECES.iter().fold(text, |acc, piece| {
-                        acc.replace(piece, catalogue.translate(piece))
-                    })
-                };
                 self.assist_error = Some(
                     self.last
                         .as_ref()
-                        .map(|outcome| translate(outcome.format(&self.catalogue).text))
+                        .map(|outcome| self.assist_reason(outcome.format(&self.catalogue).text))
                         .filter(|text| !text.trim().is_empty())
                         .unwrap_or_else(|| {
                             t!(&self.catalogue, "The assistant returned no formula").to_owned()
@@ -868,6 +885,200 @@ impl Shell {
                 );
             }
         }
+    }
+    /// An assistant failure in the interface language. The engine joins a reason onto its
+    /// headline ("No usable formula was drafted (reason: NAME)"), which the catalogue cannot
+    /// look up whole, so the known pieces are translated one by one.
+    fn assist_reason(&self, text: String) -> String {
+        const PIECES: [&str; 7] = [
+            "No usable formula was drafted",
+            "The drafted formula calls a function VietCell does not have",
+            "The drafted formula refers outside the grid",
+            "The drafted formula uses a name this workbook does not define",
+            "The answer was more than one formula",
+            "Invalid formula at position",
+            "The AI assistant is not configured",
+        ];
+        let text = PIECES.iter().fold(text, |acc, piece| {
+            acc.replace(piece, self.catalogue.translate(piece))
+        });
+        text.replace("the AI provider reported:", "nhà cung cấp AI báo lỗi:")
+            .replace(
+                "the AI assistant is not configured",
+                "trợ lý AI chưa được kết nối",
+            )
+    }
+    /// Ask for a suggestion on a background thread, so the interface stays responsive while
+    /// the provider answers. Used when typing pauses; the result shows under the formula bar.
+    fn start_auto_draft(&mut self, description: String) {
+        let Some((_, cell)) = self.active() else {
+            return;
+        };
+        let Some(prepared) = cmd::assist_formula::prepare_draft(&self.session, &description) else {
+            return;
+        };
+        let (tx, rx) = std::sync::mpsc::channel();
+        let hook = std::sync::Arc::clone(&prepared.hook);
+        let request = prepared.request.clone();
+        std::thread::spawn(move || {
+            let _ = tx.send(hook.draft(&request).map_err(|e| e.to_string()));
+        });
+        self.assist_last_sent = description.clone();
+        self.assist_job = Some(AssistJob {
+            description,
+            cell,
+            names: prepared.names,
+            vietnamese: prepared.request.vietnamese,
+            rx,
+        });
+    }
+    /// Collect a finished background suggestion, checked exactly as an explicit draft is.
+    fn poll_auto_draft(&mut self, ctx: &egui::Context) {
+        let Some(job) = self.assist_job.take() else {
+            return;
+        };
+        match job.rx.try_recv() {
+            Ok(answer) => {
+                let result = answer
+                    .and_then(|raw| {
+                        cmd::assist_formula::finish_draft(&raw, &job.names, job.vietnamese)
+                    })
+                    .map_err(|reason| self.assist_reason(reason));
+                self.assist_suggestion = Some(AssistSuggestion {
+                    description: job.description,
+                    cell: job.cell,
+                    result,
+                });
+                ctx.request_repaint();
+            }
+            Err(std::sync::mpsc::TryRecvError::Empty) => {
+                self.assist_job = Some(job);
+                ctx.request_repaint_after(std::time::Duration::from_millis(80));
+            }
+            Err(std::sync::mpsc::TryRecvError::Disconnected) => {}
+        }
+    }
+    /// Enter the suggested formula in the cell it was asked for: the ordinary cell-entry
+    /// command, so it is reported and undone like any typed formula.
+    fn accept_suggestion(&mut self) {
+        let Some(suggestion) = self.assist_suggestion.take() else {
+            return;
+        };
+        let Ok(formula) = suggestion.result else {
+            return;
+        };
+        if self.execute(
+            "cell.set",
+            ParamValues::new()
+                .with("cell", ParamValue::Cell(suggestion.cell))
+                .with("text", ParamValue::Text(formula)),
+        ) {
+            self.assist_prompt.clear();
+            self.assist_last_sent.clear();
+            self.set_assist_mode(false);
+        }
+        self.sync_editor();
+    }
+    /// The line under the formula bar while describing: "suggesting…", the suggested formula
+    /// with Insert (Tab) and Edit, or why nothing usable came back.
+    fn suggestion_row(&mut self, ui: &mut egui::Ui) {
+        let working = self
+            .assist_job
+            .as_ref()
+            .is_some_and(|job| job.description == self.assist_prompt.trim());
+        let suggestion = self
+            .current_suggestion()
+            .map(|s| (s.cell, s.result.clone()));
+        if !working && suggestion.is_none() {
+            return;
+        }
+        let mut insert = false;
+        let mut edit = None;
+        ui.horizontal(|ui| {
+            ui.add_space(78.0);
+            egui::Frame::new()
+                .fill(theme::CARD)
+                .stroke(egui::Stroke::new(1.0, theme::BORDER))
+                .corner_radius(6.0)
+                .inner_margin(egui::Margin::symmetric(10, 4))
+                .show(ui, |ui| {
+                    ui.horizontal(|ui| {
+                        let (mark, _) =
+                            ui.allocate_exact_size(egui::vec2(16.0, 16.0), egui::Sense::hover());
+                        crate::gridcraft::icons::paint(
+                            ui.painter(),
+                            mark,
+                            crate::gridcraft::icons::Icon::Assist,
+                            theme::PRIMARY,
+                        );
+                        match &suggestion {
+                            _ if working => {
+                                ui.label(
+                                    RichText::new("Đang gợi ý công thức…").color(theme::MUTED_TEXT),
+                                );
+                            }
+                            Some((cell, Ok(formula))) => {
+                                ui.label(
+                                    RichText::new(format!("Gợi ý cho {cell}:"))
+                                        .color(theme::MUTED_TEXT),
+                                );
+                                ui.label(
+                                    RichText::new(formula)
+                                        .monospace()
+                                        .size(14.0)
+                                        .color(theme::TEXT)
+                                        .strong(),
+                                );
+                                if ui
+                                    .add(
+                                        egui::Button::new(
+                                            RichText::new("Chèn  (Tab)")
+                                                .color(theme::ON_TINT)
+                                                .strong(),
+                                        )
+                                        .fill(theme::PRIMARY),
+                                    )
+                                    .clicked()
+                                {
+                                    insert = true;
+                                }
+                                if ui.button("Sửa trước khi chèn").clicked() {
+                                    edit = Some(formula.clone());
+                                }
+                                ui.label(
+                                    RichText::new("Kết quả AI, hãy xem lại trước khi chèn")
+                                        .small()
+                                        .color(theme::WARNING),
+                                );
+                            }
+                            Some((_, Err(reason))) => {
+                                ui.label(RichText::new(reason).color(theme::ERROR));
+                            }
+                            None => {}
+                        }
+                    });
+                });
+        });
+        if insert {
+            self.accept_suggestion();
+        } else if let Some(formula) = edit {
+            // The ordinary editor, uncommitted, exactly like the draft popup's Edit.
+            self.assist_suggestion = None;
+            self.assist_prompt.clear();
+            self.assist_last_sent.clear();
+            self.set_assist_mode(false);
+            self.editor.draft = formula;
+            self.editor.caret = Some(self.editor.draft.len());
+            self.editor.surface = Some(Surface::Bar);
+            self.editor.dirty = true;
+            self.editor.request_focus = true;
+        }
+    }
+    /// The current suggestion, if it answers the description now in the field.
+    fn current_suggestion(&self) -> Option<&AssistSuggestion> {
+        self.assist_suggestion
+            .as_ref()
+            .filter(|s| s.description == self.assist_prompt.trim())
     }
     /// Switch the formula bar into its description mode, or back out of it.
     fn set_assist_mode(&mut self, on: bool) {
@@ -911,6 +1122,10 @@ impl Shell {
         let mut submit = false;
         let mut close = false;
         let mut reconnect = false;
+        let mut accept = false;
+        let mut auto_changed = None;
+        let now = ui.input(|i| i.time);
+        let has_suggestion = self.current_suggestion().is_some_and(|s| s.result.is_ok());
         egui::Frame::new()
             .fill(theme::CARD)
             .stroke(egui::Stroke::new(1.5, theme::PRIMARY))
@@ -926,7 +1141,7 @@ impl Shell {
                         crate::gridcraft::icons::Icon::Assist,
                         theme::PRIMARY,
                     );
-                    let reserve = if busy { 190.0 } else { 220.0 };
+                    let reserve = if busy { 190.0 } else { 320.0 };
                     let width = (ui.available_width() - reserve).max(120.0);
                     let response = ui.add_enabled(
                         !busy,
@@ -935,8 +1150,25 @@ impl Shell {
                             .frame(egui::Frame::NONE)
                             .desired_width(width)
                             .min_size(egui::vec2(width, 26.0))
+                            // Keep Tab in the field while a suggestion is shown: it accepts it.
+                            .event_filter(egui::EventFilter {
+                                tab: has_suggestion,
+                                horizontal_arrows: true,
+                                vertical_arrows: false,
+                                escape: false,
+                            })
                             .id(Id::unique(ASSIST_PROMPT_ID)),
                     );
+                    if response.changed() {
+                        self.assist_prompt.retain(|c| c != '\t');
+                        self.assist_typed_at = Some(now);
+                    }
+                    if has_suggestion
+                        && response.has_focus()
+                        && ui.input(|i| i.key_pressed(Key::Tab) && i.modifiers.is_none())
+                    {
+                        accept = true;
+                    }
                     response.widget_info(|| egui::WidgetInfo {
                         label: Some(name.clone()),
                         ..egui::WidgetInfo::text_edit(!busy, "", &self.assist_prompt, &name)
@@ -970,6 +1202,18 @@ impl Shell {
                         if create.clicked() {
                             submit = true;
                         }
+                        let mut auto = self.assist_auto;
+                        if ui
+                            .checkbox(&mut auto, "Tự gợi ý")
+                            .on_hover_text(
+                                "Khi bạn ngừng gõ khoảng 1 giây, mô tả được gửi tới trợ lý AI \
+                                 và gợi ý hiện ngay dưới thanh công thức. Chỉ gửi sau khi bạn \
+                                 đã đồng ý gửi tới AI trong phiên này.",
+                            )
+                            .changed()
+                        {
+                            auto_changed = Some(auto);
+                        }
                         // The key and provider can be changed from here, not only from the
                         // File menu: once connected, the AI button opens this field instead.
                         if ui
@@ -994,10 +1238,57 @@ impl Shell {
                     }
                 });
             });
+        if let Some(on) = auto_changed {
+            self.assist_auto = on;
+            crate::assist::set_auto_suggest(on);
+        }
+        if accept {
+            self.accept_suggestion();
+            return;
+        }
+        // Typing paused: ask in the background, once per description, after consent is given.
+        let text = self.assist_prompt.trim().to_owned();
+        if self.assist_auto
+            && !busy
+            && self.assist_job.is_none()
+            && text.chars().count() >= 4
+            && text != self.assist_last_sent
+            && let Some(at) = self.assist_typed_at
+        {
+            let wait = 0.8 - (now - at);
+            if wait > 0.0 {
+                ui.ctx()
+                    .request_repaint_after(std::time::Duration::from_secs_f64(wait));
+            } else {
+                let consented = !self
+                    .assist_consent
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner())
+                    .needs_disclosure(vietcell_assist::consent::DataCategory::Structure);
+                if consented {
+                    self.assist_typed_at = None;
+                    self.start_auto_draft(text.clone());
+                }
+            }
+        }
         if reconnect {
             self.invoke_control("assist.connect");
         } else if close {
             self.set_assist_mode(false);
+        } else if submit
+            && !busy
+            && let Some(Ok(formula)) = self.current_suggestion().map(|s| s.result.clone())
+        {
+            // Enter on a description already answered opens that answer at once.
+            let cell = self.assist_suggestion.as_ref().map(|s| s.cell);
+            if let Some(cell) = cell {
+                self.assist_draft = Some(crate::assist::draft::DraftPopup {
+                    cell,
+                    description: text,
+                    formula,
+                    overwrites: !self.editor.draft.trim().is_empty(),
+                });
+            }
         } else if submit && !busy {
             self.request_draft_for(self.assist_prompt.trim().to_owned());
         }
@@ -2015,6 +2306,10 @@ impl Shell {
                             self.formula_field(ui);
                         }
                     });
+                    self.poll_auto_draft(ui.ctx());
+                    if self.assist_mode && self.assist_error.is_none() {
+                        self.suggestion_row(ui);
+                    }
                     if self.assist_mode
                         && let Some(error) = self.assist_error.clone()
                     {
@@ -2790,7 +3085,7 @@ impl Shell {
             let mut close = false;
             let mut start = false;
             let modal = egui::Modal::new(Id::unique("assist-connect")).show(ui.ctx(), |ui| {
-                ui.set_width(360.0);
+                ui.set_width(440.0);
                 if let Some((provider, api_key)) = panel.show(ui, &self.catalogue) {
                     let ok = self.execute(
                         "assist.connect",
@@ -2830,7 +3125,17 @@ impl Shell {
                     {
                         start = true;
                     }
-                    if ui.button(t!(&self.catalogue, "Close")).clicked() {
+                    let close_label = t!(&self.catalogue, "Close");
+                    let close_button = ui.add(
+                        egui::Button::new(RichText::new(close_label).color(theme::TEXT))
+                            .fill(theme::CARD)
+                            .stroke(egui::Stroke::new(1.0, theme::BORDER))
+                            .min_size(egui::vec2(80.0, 30.0)),
+                    );
+                    close_button.widget_info(|| {
+                        egui::WidgetInfo::labeled(egui::Role::Button, true, close_label)
+                    });
+                    if close_button.clicked() {
                         close = true;
                     }
                 });

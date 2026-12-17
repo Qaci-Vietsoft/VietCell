@@ -48,3 +48,20 @@ pub fn wire_real_hook(session: Session) -> (Session, Arc<Mutex<Consent>>) {
         .with_assist_connect_hook(Arc::new(connect_hook));
     (session, consent)
 }
+
+/// Whether suggestions run by themselves when typing pauses, as saved on disk (on when
+/// nothing has been saved).
+pub fn auto_suggest() -> bool {
+    vietcell_assist::Config::fallback_path()
+        .map(|path| vietcell_assist::Config::load_from(&path).auto_suggest())
+        .unwrap_or(true)
+}
+
+/// Save the auto-suggest choice, keeping the rest of the configuration as it is.
+pub fn set_auto_suggest(on: bool) {
+    if let Some(path) = vietcell_assist::Config::fallback_path() {
+        let mut config = vietcell_assist::Config::load_from(&path);
+        config.set_auto_suggest(on);
+        let _ = config.save_to(&path);
+    }
+}

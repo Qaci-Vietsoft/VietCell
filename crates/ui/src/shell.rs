@@ -756,6 +756,56 @@ impl Shell {
             self.request_draft();
         }
     }
+    /// The selected areas as `column.format` / `row.format` read them, or the active cell.
+    fn selected_lines_range(&self) -> String {
+        let Some(document) = self.session.active_document() else {
+            return String::new();
+        };
+        let selection = document.selection();
+        if selection.areas.is_empty() {
+            return selection.active_cell.to_a1();
+        }
+        selection
+            .areas
+            .iter()
+            .map(|area| area.to_string())
+            .collect::<Vec<_>>()
+            .join(",")
+    }
+    /// Fit the rows or columns of `range` to their content, measured with the grid's fonts, as
+    /// one undoable command.
+    fn autofit(&mut self, ctx: &egui::Context, rows: bool, range: String) {
+        if !self.commit() {
+            return;
+        }
+        let mut lines = std::collections::BTreeSet::new();
+        for piece in range.split(',') {
+            if let Ok(area) = piece.trim().parse::<vietcell_core::addr::RangeAddr>() {
+                let (start, end) = if rows {
+                    (area.top_row(), area.bottom_row())
+                } else {
+                    (area.left_column(), area.right_column())
+                };
+                if u64::from(end - start) + lines.len() as u64
+                    >= vietcell_engine::cmd::axis_format::MAX_FORMATTED_LINES
+                {
+                    // The command refuses this many lines and says so; measuring them first
+                    // would only stall the interface.
+                    break;
+                }
+                lines.extend(start..=end);
+            }
+        }
+        let lines: Vec<u32> = lines.into_iter().collect();
+        let fitted = crate::autofit::measure(ctx, &self.session, rows, &lines);
+        self.execute(
+            if rows { "row.format" } else { "column.format" },
+            ParamValues::new()
+                .with("range", ParamValue::Text(range))
+                .with("autofit", ParamValue::Logical(true))
+                .with("fitted", ParamValue::Text(fitted)),
+        );
+    }
     fn select(&mut self, cell: CellAddr) {
         self.grid.anchor = None;
         if !self.commit() {
@@ -1303,6 +1353,10 @@ impl Shell {
                 {
                     match action {
                         ribbon::Action::Run(command) => self.invoke_control(command),
+                        ribbon::Action::Autofit(rows) => {
+                            let range = self.selected_lines_range();
+                            self.autofit(ui.ctx(), rows, range);
+                        }
                         ribbon::Action::RunWith(command, params) => {
                             if self.commit() {
                                 self.execute(command, params);
@@ -1624,6 +1678,9 @@ impl Shell {
                         self.editor.insert_or_replace_ref(&range.to_a1());
                     }
                     Some(grid::Action::RequestDraft) => self.request_draft(),
+                    Some(grid::Action::Autofit { rows, range }) => {
+                        self.autofit(ui.ctx(), rows, range);
+                    }
                     Some(grid::Action::ResizeColumns { range, size }) => {
                         if self.commit() {
                             let pixels = if size <= 0.5 {

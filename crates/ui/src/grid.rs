@@ -127,6 +127,12 @@ pub enum Action {
         range: String,
         size: f32,
     },
+    /// Fit rows (`rows`) or columns to their content: the double-clicked line, or every
+    /// selected whole line when it is one of them.
+    Autofit {
+        rows: bool,
+        range: String,
+    },
     Fill {
         range: RangeAddr,
         direction: &'static str,
@@ -1370,8 +1376,14 @@ pub fn draw(
                     let div_resp = ui.interact(
                         div_rect,
                         Id::unique(("grid-col-resize", col)),
-                        Sense::drag(),
+                        Sense::click_and_drag(),
                     );
+                    if div_resp.double_clicked() {
+                        action = Some(Action::Autofit {
+                            rows: false,
+                            range: column_resize_range(&view.selection.areas, col),
+                        });
+                    }
                     if div_resp.hovered() || div_resp.dragged() {
                         ui.ctx().set_cursor_icon(CursorIcon::ResizeHorizontal);
                     }
@@ -1402,8 +1414,14 @@ pub fn draw(
                     let div_resp = ui.interact(
                         div_rect,
                         Id::unique(("grid-row-resize", row)),
-                        Sense::drag(),
+                        Sense::click_and_drag(),
                     );
+                    if div_resp.double_clicked() {
+                        action = Some(Action::Autofit {
+                            rows: true,
+                            range: row_resize_range(&view.selection.areas, row),
+                        });
+                    }
                     if div_resp.hovered() || div_resp.dragged() {
                         ui.ctx().set_cursor_icon(CursorIcon::ResizeVertical);
                     }

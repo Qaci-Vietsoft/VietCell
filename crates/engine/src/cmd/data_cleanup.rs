@@ -862,6 +862,64 @@ fn column_stats(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     }
 }
 
+/// A one-object JSON summary (Column Stats and similar) as a line a person reads, with
+/// Vietnamese labels and numbers in vi-VN form, or `None` when `text` is not such an object.
+pub fn readable_summary(text: &str) -> Option<String> {
+    let trimmed = text.trim();
+    if !trimmed.starts_with('{') {
+        return None;
+    }
+    let serde_json::Value::Object(map) = serde_json::from_str::<serde_json::Value>(trimmed).ok()?
+    else {
+        return None;
+    };
+    let label = |key: &str| match key {
+        "total" => "Tổng số ô",
+        "nonEmpty" => "Ô có dữ liệu",
+        "numeric" => "Ô số",
+        "unique" => "Giá trị khác nhau",
+        "sum" => "Tổng",
+        "mean" => "Trung bình",
+        "min" => "Nhỏ nhất",
+        "max" => "Lớn nhất",
+        "count" => "Số lượng",
+        "blank" | "blanks" => "Ô trống",
+        "median" => "Trung vị",
+        _ => "",
+    };
+    let number = |n: f64| {
+        let n = format!("{n:.9e}").parse::<f64>().unwrap_or(n);
+        let text = format!("{n}");
+        let (int, frac) = text.split_once('.').unwrap_or((&text, ""));
+        let (sign, digits) = int.strip_prefix('-').map_or(("", int), |d| ("-", d));
+        let mut grouped = String::new();
+        for (i, c) in digits.chars().enumerate() {
+            if i > 0 && (digits.len() - i) % 3 == 0 {
+                grouped.push('.');
+            }
+            grouped.push(c);
+        }
+        if frac.is_empty() { format!("{sign}{grouped}") } else { format!("{sign}{grouped},{frac}") }
+    };
+    let parts: Vec<String> = map
+        .iter()
+        .map(|(key, value)| {
+            let name = match label(key) {
+                "" => key.as_str(),
+                known => known,
+            };
+            let shown = match value {
+                serde_json::Value::Number(n) => n.as_f64().map_or_else(|| n.to_string(), number),
+                serde_json::Value::Null => "–".to_owned(),
+                serde_json::Value::String(s) => s.clone(),
+                other => other.to_string(),
+            };
+            format!("{name}: {shown}")
+        })
+        .collect();
+    Some(parts.join(" · "))
+}
+
 /// Register Text to Columns, Flash Fill, and Data Cleanup commands.
 pub fn register(registry: &mut Registry) -> Result<(), RegistryError> {
     type Entry = (

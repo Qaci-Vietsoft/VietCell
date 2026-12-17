@@ -327,6 +327,24 @@ impl Shell {
                 _ => editor::input_text(sheet.cells.get(cell)),
             }
         });
+        // A date shows as a date, as Excel's formula bar shows it, not as its serial number.
+        if let Some(view) = grid_view(&self.session)
+            && let Some((_, cell)) = self.active()
+            && let vietcell_model::cells::CellContent::Value(Value::Number(n)) =
+                &view.sheet.cells.get(cell).content
+            && let Some(locale) = view.locale
+        {
+            let code = view.styles.get(view.sheet.cells.get(cell).style).num_fmt.as_str().to_owned();
+            if let Some(pattern) = editor::date_entry_pattern(&code, *n) {
+                let borrowed = vietcell_model::display::Borrowed::new(locale);
+                self.editor.draft = vietcell_model::display::value(
+                    &Value::Number(*n),
+                    pattern,
+                    view.date_system,
+                    &borrowed.conventions(),
+                );
+            }
+        }
         self.editor.dirty = false;
         self.editor.surface = None;
         self.editor.request_focus = false;

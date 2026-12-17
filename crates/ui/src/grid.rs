@@ -395,7 +395,16 @@ pub fn draw(
                         }
                         None => base_style,
                     };
-                    let painter = ui.painter().with_clip_rect(rect.intersect(clip));
+                    // Scrolled cells stay out of the frozen panes: without this a row scrolled
+                    // up under the frozen header row painted its text through it.
+                    let mut cell_clip = clip;
+                    if row > frozen_rows {
+                        cell_clip.min.y = cell_clip.min.y.max(clip.min.y + frozen_h);
+                    }
+                    if col > frozen_cols {
+                        cell_clip.min.x = cell_clip.min.x.max(clip.min.x + frozen_w);
+                    }
+                    let painter = ui.painter().with_clip_rect(rect.intersect(cell_clip));
                     if style.fill.pattern != PatternType::None
                         && let Some(rgb) = style.fill.fg.resolve(view.theme)
                     {

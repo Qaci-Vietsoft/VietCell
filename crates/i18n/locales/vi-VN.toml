@@ -1375,3 +1375,5 @@
 "Command panicked: {id}" = "Lệnh bị lỗi nghiêm trọng: {id}"
 "Select whole rows or whole columns to insert or delete them" = "Hãy chọn trọn hàng hoặc trọn cột để chèn hoặc xóa"
 "Paste options" = "Tùy chọn dán"
+"This cell is protected and cannot be edited." = "Ô này đã được khoá vì trang đang được bảo vệ; hãy bỏ bảo vệ trang để sửa."
+"Operation is not allowed on a protected sheet." = "Không thể thực hiện thao tác này trên trang đang được bảo vệ."

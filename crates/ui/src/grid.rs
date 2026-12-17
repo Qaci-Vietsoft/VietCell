@@ -1110,12 +1110,28 @@ pub fn draw(
             // Excel and Google Sheets draw automatically on any table -- drawn as a small
             // vector triangle rather than a text glyph, since the interface font has no
             // guaranteed coverage for a Unicode arrow/triangle character.
-            for table in &sheet.tables {
-                if !table.header_row {
-                    continue;
-                }
-                let header_row_num = table.range.top_row();
-                for col in table.range.left_column()..=table.range.right_column() {
+            // The same arrows on an AutoFilter range of a plain sheet (Data > Filter), drawn
+            // dark on a light button since its header row is not tinted.
+            let filter_blocks: Vec<(RangeAddr, Option<RangeAddr>, bool)> = sheet
+                .tables
+                .iter()
+                .filter(|t| t.header_row)
+                .map(|t| (t.range, t.body_range(), true))
+                .chain(sheet.autofilter.iter().map(|af| {
+                    let body = (af.range.bottom_row() > af.range.top_row())
+                        .then(|| {
+                            CellAddr::new(af.range.top_row() + 1, af.range.left_column())
+                                .ok()
+                                .zip(CellAddr::new(af.range.bottom_row(), af.range.right_column()).ok())
+                                .map(|(a, b)| RangeAddr::new(a, b))
+                        })
+                        .flatten();
+                    (af.range, body, false)
+                }))
+                .collect();
+            for (block_range, block_body, tinted) in filter_blocks {
+                let header_row_num = block_range.top_row();
+                for col in block_range.left_column()..=block_range.right_column() {
                     let Ok(address) = CellAddr::new(header_row_num, col) else {
                         continue;
                     };
@@ -1151,17 +1167,26 @@ pub fn draw(
                             t!(cat, "Filter column {column}", column = &column_letter).text,
                         )
                     });
-                    ui.painter().with_clip_rect(rect.intersect(clip)).add(
-                        egui::Shape::convex_polygon(
-                            vec![
-                                triangle_rect.left_top(),
-                                triangle_rect.right_top(),
-                                pos2(triangle_rect.center().x, triangle_rect.bottom()),
-                            ],
-                            theme::ON_TINT,
-                            Stroke::NONE,
-                        ),
-                    );
+                    let arrow_painter = ui.painter().with_clip_rect(rect.intersect(clip));
+                    if !tinted {
+                        let button = triangle_rect.expand(3.0);
+                        arrow_painter.rect_filled(button, 2.0, theme::CARD);
+                        arrow_painter.rect_stroke(
+                            button,
+                            2.0,
+                            Stroke::new(1.0, theme::BORDER),
+                            StrokeKind::Inside,
+                        );
+                    }
+                    arrow_painter.add(egui::Shape::convex_polygon(
+                        vec![
+                            triangle_rect.left_top(),
+                            triangle_rect.right_top(),
+                            pos2(triangle_rect.center().x, triangle_rect.bottom()),
+                        ],
+                        if tinted { theme::ON_TINT } else { theme::TEXT },
+                        Stroke::NONE,
+                    ));
                     // Only an explicit action (button, `ui.close()`) or a click outside the menu
                     // closes it -- the default (close on any click) would dismiss the checkbox
                     // list the moment a checkbox is ticked, before the user can confirm.
@@ -1170,7 +1195,7 @@ pub fn draw(
                         .show(|ui| {
                             if ui.button("Sắp xếp A -> Z").clicked() {
                                 action = Some(Action::SortColumn {
-                                    range: table.range,
+                                    range: block_range,
                                     column: col,
                                     ascending: true,
                                 });
@@ -1178,7 +1203,7 @@ pub fn draw(
                             }
                             if ui.button("Sắp xếp Z -> A").clicked() {
                                 action = Some(Action::SortColumn {
-                                    range: table.range,
+                                    range: block_range,
                                     column: col,
                                     ascending: false,
                                 });
@@ -1196,7 +1221,7 @@ pub fn draw(
                             // and a blank-rows entry. A value containing a comma can't round-trip
                             // through `data.filterBy`'s comma-joined `values` param, so it is left
                             // out of the list rather than silently corrupting the filter.
-                            let Some(body) = table.body_range() else {
+                            let Some(body) = block_body else {
                                 return;
                             };
                             let mut distinct: Vec<String> = Vec::new();

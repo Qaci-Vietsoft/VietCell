@@ -113,7 +113,14 @@ pub fn matching(text: &str, word: &str, word_start: usize) -> Vec<&'static Funct
     if !first.is_ascii_alphabetic() || !word.chars().all(is_name_char) {
         return Vec::new();
     }
-    if looks_like_cell_reference(word) {
+    let upper = word.to_ascii_uppercase();
+    // A cell reference such as `A1` closes the popup -- unless a function's name genuinely
+    // starts that way: `LOG1` is a valid cell, and also the start of `LOG10`.
+    if looks_like_cell_reference(word)
+        && !functions()
+            .iter()
+            .any(|info| info.name.starts_with(upper.as_str()))
+    {
         return Vec::new();
     }
     let before = word_start
@@ -122,7 +129,6 @@ pub fn matching(text: &str, word: &str, word_start: usize) -> Vec<&'static Funct
     if !before.is_some_and(starts_a_term) {
         return Vec::new();
     }
-    let upper = word.to_ascii_uppercase();
     let mut found: Vec<&'static FunctionInfo> = functions()
         .iter()
         .filter(|info| info.name.starts_with(upper.as_str()))
@@ -252,5 +258,80 @@ mod tests {
             Some("LEN"),
             "a parenthesis inside a string literal is text, not syntax"
         );
+    }
+
+    /// QA-AC-001: typing a function's full name offers that function first, for every
+    /// function in the registry -- the completion list never hides a function that exists.
+    #[test]
+    fn qa_ac_every_registry_function_is_offered_when_its_full_name_is_typed() {
+        let mut hidden = Vec::new();
+        for info in functions() {
+            let text = format!("={}", info.name.to_ascii_lowercase());
+            if names(&text).first() != Some(&info.name) {
+                hidden.push(info.name);
+            }
+        }
+        assert!(
+            hidden.is_empty(),
+            "never offered when typed in full: {hidden:?}"
+        );
+    }
+
+    /// QA-AC-002: every suggestion starts with the typed prefix, the list is bounded, and it is
+    /// ordered exact match first.
+    #[test]
+    fn qa_ac_suggestions_match_the_prefix_and_are_bounded() {
+        for prefix in [
+            "s", "su", "SUMI", "v", "vl", "x", "co", "da", "i", "if", "n", "st", "STDEV.",
+        ] {
+            for lead in ["=", "=1+", "=IF(A1>0;", "=SUM(A1,"] {
+                let text = format!("{lead}{prefix}");
+                let found = names(&text);
+                assert!(
+                    found.len() <= MAX_SUGGESTIONS,
+                    "{text}: {} suggestions",
+                    found.len()
+                );
+                let upper = prefix.to_ascii_uppercase();
+                for name in &found {
+                    assert!(
+                        name.starts_with(upper.as_str()),
+                        "{text}: {name} does not match"
+                    );
+                }
+            }
+        }
+        assert_eq!(
+            names("=if").first(),
+            Some(&"IF"),
+            "the exact name comes first"
+        );
+    }
+
+    /// QA-AC-003: arbitrary text, including out-of-range cursor positions and non-ASCII, never
+    /// panics the completion or the argument hint.
+    #[test]
+    fn qa_ac_completion_never_panics_on_arbitrary_input() {
+        let pieces = [
+            "=", "(", ")", "\"", ";", ",", "SUM", "tổng", "Đ", "😀", "A1", "..", "_", " ", "VN.",
+            "\u{200B}", "e\u{301}", "IF(", "))))", "((((",
+        ];
+        let mut state: u64 = 0x9E37_79B9_7F4A_7C15;
+        for _ in 0..5_000 {
+            let mut text = String::new();
+            for _ in 0..(state % 9) {
+                state ^= state << 13;
+                state ^= state >> 7;
+                state ^= state << 17;
+                text.push_str(pieces[(state % pieces.len() as u64) as usize]);
+            }
+            let len = text.chars().count();
+            for start in [0, len / 2, len, len + 5] {
+                let word: String = text.chars().skip(start).collect();
+                let _ = matching(&text, &word, start);
+            }
+            let _ = names(&text);
+            let _ = enclosing_function(&text);
+        }
     }
 }

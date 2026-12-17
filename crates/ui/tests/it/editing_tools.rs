@@ -347,3 +347,21 @@ fn reaches_edit_go_to_special() {
     areas.sort();
     assert_eq!(areas, ["A2", "B1"]);
 }
+
+#[test]
+fn reaches_edit_paste_special() {
+    let mut h = harness(&[("A1", "=1+1")]);
+    h.get_by_role_and_label(egui::Role::Cell, "Ô A1").click();
+    h.run();
+    open(&mut h, "Copy");
+    h.get_by_role_and_label(egui::Role::Cell, "Ô B1").click();
+    h.run();
+    open(&mut h, "Paste Special...");
+    h.get_by_role_and_label(egui::Role::RadioButton, &label("Paste values"))
+        .click();
+    h.run();
+    apply(&mut h);
+    assert_eq!(value_at(h.state(), "B1"), Value::Number(2.0));
+    undo(&mut h);
+    assert_eq!(value_at(h.state(), "B1"), Value::Blank);
+}

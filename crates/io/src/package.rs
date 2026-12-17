@@ -153,11 +153,7 @@ pub(crate) fn inspect_xml(mut archive: BoundedArchive<'_>) -> Result<PackageInfo
                     }
                     if matches!(
                         tag.local_name().as_ref(),
-                        "conditionalFormatting"
-                            | "dataValidations"
-                            | "mergeCells"
-                            | "drawing"
-                            | "tableParts"
+                        "conditionalFormatting" | "dataValidations" | "drawing" | "tableParts"
                     ) {
                         info.has_unmodelled_parts = true;
                     }

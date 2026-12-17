@@ -6,8 +6,8 @@ does, and where the edges are.
 
 ## The extension namespace
 
-Every extension function is named with the prefix `VN.` — `VN.WORDS`, and later `VN.NAME` and
-`VN.LUNAR`. The prefix is a leading dot segment. Published function names use dots *inside* a
+Every extension function is named with the prefix `VN.` — `VN.WORDS`, `VN.NAME`, `VN.LUNAR`
+and `VN.SOLAR`. The prefix is a leading dot segment. Published function names use dots *inside* a
 name (`NORM.DIST`) and never as a leading namespace, so nothing a parity function is called can
 begin with `VN.`, and a reader can tell from the name alone which kind of function they are
 looking at.
@@ -31,10 +31,13 @@ recalculate that cell elsewhere. The intended behaviour is that saving such a wo
 the formula **and** the last value VietCell computed, so another application shows the number
 rather than an empty cell, and that the save reports which cells are affected.
 
-> **Status: not implemented yet.** The save-time warning and the cached-value write are task 1.4
-> of `vietnamese-language-features` and have not been built. Until they are, saving a workbook
-> that uses an extension function reports nothing special. Do not rely on the behaviour
-> described in the paragraph above; it describes where this is going, not where it is.
+The cached value is written: a saved cell holds both `VN.WORDS(...)` and the reading VietCell
+last computed, and reopening the file in VietCell recalculates it
+(`crates/engine/tests/qa_localization.rs`, `qa_l10n_vn_functions_survive_save_and_reopen`).
+
+> **Status: not implemented yet.** The save-time report naming the affected cells (part of task
+> 1.4 of `vietnamese-language-features`) has not been built. Saving a workbook that uses an
+> extension function reports nothing special yet.
 
 ## `VN.WORDS` — an amount in Vietnamese words
 
@@ -174,7 +177,36 @@ in `crates/functions/tests/documentation.rs` and the round-trip test in `join.rs
   requirement and the rule table, both checkable in this repository; a citation of a grammar or
   of the ministry circular that governs invoice wording needs someone who can hold the document
   open, and task 2.5 stays open until then.
-- The function is not callable from a formula yet. It is declared in the registry and
-  implemented and tested as a library function; wiring extensions into the evaluator is separate
-  work.
-- `VN.LUNAR` is not implemented.
+- The functions are resolved around the pinned evaluator, not inside it (the evaluator has no
+  extension point for host functions): after an ordinary pass, each `VN.` call's arguments are
+  evaluated in its cell, the call is replaced by its result in the evaluator's copy of the
+  formula only, and the workbook is recalculated so dependents see it
+  (`crates/engine/src/calc_vn.rs`). The cell's own formula text is never changed. The limit of
+  this: a `VN.` call whose argument is a LET or LAMBDA parameter cannot be evaluated outside
+  that scope and gives an error.
+
+## `VN.LUNAR` and `VN.SOLAR` — the Vietnamese lunar calendar
+
+```
+VN.LUNAR(date, [part])
+VN.SOLAR(day, month, year, [leap])
+```
+
+`VN.LUNAR` gives the lunar date written `d/m/yyyy`, with a leap month written `d/m nhuận/yyyy`
+(23/05/2020 is `1/4 nhuận/2020`). `part` returns one piece instead: `ngày`/`day` (1),
+`tháng`/`month` (2), `năm`/`year` (3), or `nhuận`/`leap` (4, TRUE or FALSE). `VN.SOLAR` goes
+back: the date of a lunar day, with `leap` choosing the leap month of that number; a leap month
+in a year that has none, or a day 30 in a 29-day month, is an error.
+
+The conversion is Hồ Ngọc Đức's published astronomical algorithm (new moons and solar terms by
+the Jean Meeus series), reckoned in **UTC+7** whatever the machine's timezone — which is why
+Vietnam's Tết in 1985 fell on 21 January, a month before China's. Valid for the Gregorian years
+1900 to 2199; outside that the function returns an error rather than an extrapolated date.
+Reference cases (`crates/functions/src/vn/lunar.rs`): Tết in selected years from 1900 to 2026, the leap months of 2020 (4th), 2023 (2nd) and 2025 (6th), and a day-by-day round
+trip from 1960 to 2040.
+
+`AMLICH`, the name some Vietnamese spreadsheet add-ins use, is not registered: an extension
+must carry the `VN.` prefix (see the namespace section above).
+
+`VN.NAME(full_name, [part])` takes `họ`/`family` (1), `đệm`/`middle` (2) or `tên`/`given` (3),
+and returns the given name when `part` is left out.

@@ -5,7 +5,7 @@ M1,dod-2,SSO và gói ký số,pending,Chủ nền tảng,,,docs/windows-release
 M1,dod-3,Test đạt và coverage >=70%,partial,PIC/QA,,,docs/mvp-validation.md
 M1,dod-4,Thư viện và giấy phép hợp lệ,partial,PIC/reviewer,,,ATTRIBUTION.md
 M1,dod-5,3 người dùng thử; không lỗi chặn,pending,PIC/PM,,,
-M1,dod-6,Hướng dẫn Việt và release notes bản candidate,partial,PIC,,,docs/windows-release.md
+M1,dod-6,Hướng dẫn Việt và release notes bản candidate,partial,PIC,,,docs/windows-release.md; docs/huong-dan-su-dung/README.md
 M1,dod-7,Repo/source build được,partial,PIC,,,README.md
 M1,dod-8,Change đã nghiệm thu/archive; spec hợp lệ,partial,PIC/reviewer,,,openspec/changes/foundation-core-and-command-model/verification.md
 M1,dod-9,QA release và hết lỗi Chặn/Cao,pending,QA/reviewer,,,

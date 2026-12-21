@@ -29,6 +29,7 @@ ribbon. Windows preview downloads and packaging instructions are described in
 
 | File | What it is |
 |---|---|
+| [`docs/huong-dan-su-dung/`](docs/huong-dan-su-dung/README.md) | Hướng dẫn sử dụng VietCell bằng tiếng Việt, có ảnh chụp màn hình |
 | [`ROADMAP.md`](ROADMAP.md) | The 17 changes, their dependency order, and implementation order |
 | [`docs/vietsoft-integration.md`](docs/vietsoft-integration.md) | How VietCell fits the supplied VietSoft design and launcher references; verified facts and missing integration contracts |
 | [`docs/commands.md`](docs/commands.md), [`docs/history.md`](docs/history.md) | Implemented command/session APIs, history budgets and outstanding panic semantics |

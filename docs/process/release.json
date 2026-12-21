@@ -38,7 +38,8 @@
       "reviewer": null,
       "reviewed_at": null,
       "evidence": [
-        "docs/windows-release.md"
+        "docs/windows-release.md",
+        "docs/huong-dan-su-dung/README.md"
       ]
     },
     {
@@ -80,7 +81,8 @@
       "reviewer": null,
       "reviewed_at": null,
       "evidence": [
-        "docs/windows-release.md"
+        "docs/windows-release.md",
+        "docs/huong-dan-su-dung/README.md"
       ]
     },
     {

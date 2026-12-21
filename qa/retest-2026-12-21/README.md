@@ -108,7 +108,7 @@ QA-OPEN vẫn để mở, chỉ ghi thêm quan sát.
 | RT-CALC-12 | Trung bình | Số chuyển thành văn bản dùng dấu en-US: ="x"&1,5 ra x1.5; FIXED, DOLLAR, TEXT sai | `locale-and-number-formats` |
 | RT-CALC-17 | Trung bình | Tên vùng không kèm tên trang dùng ở trang khác ra #CALC!; XLSX lưu không kèm tên trang | `workbook-model-and-editing` |
 | RT-CALC-22 | Trung bình | Mã định dạng #,##0 [$₫-42A] bị từ chối | `locale-and-number-formats` |
-| RT-CI-03 | Trung bình | Kiểm tra reachability đỏ: automation.script và history.versionRestore không có đường từ giao diện và không ghi lý do | `runnable-shell-and-feature-reachability` |
+| RT-CI-03 | Trung bình | Kiểm tra reachability đỏ với automation.script và history.versionRestore. Giao diện có đường gọi (crates/ui/src/shell.rs:1867 mở cửa sổ Kịch bản lệnh; shell.rs:3152 nút khôi phục trong Lịch sử phiên bản) nhưng xtask không nhận ra và không có lý do miễn | `runnable-shell-and-feature-reachability` |
 | RT-CI-04 | Trung bình | i18n-report đỏ: 10 chuỗi thiếu bản vi-VN, 330 chuỗi giao diện viết cứng ngoài t!, 24 mục catalogue thừa | `locale-and-number-formats` |
 | RT-EDIT-09 | Trung bình | Dán sai kích thước (3×1 vào 2×1) vẫn ghi | `add-paste-special` |
 | RT-EDIT-10 | Trung bình | Dán tạo #REF! không cảnh báo | `add-paste-special` |
@@ -191,7 +191,7 @@ QA-OPEN vẫn để mở, chỉ ghi thêm quan sát.
 `history.versionSave` ghi vào `%LOCALAPPDATA%\VietCell\versions` thật. Biến `VIETCELL_RECOVERY_DIR`
 không cách ly được kho này, nên các lượt chạy giao diện, quét lệnh và agent đã tạo 7 thư mục phiên bản lúc 12:08–12:36
 ngày 21/12/2026. Agent tệp đã xoá 2 thư mục do chính nó tạo. Ngoài ra còn 1 tệp `.lock` lúc 11:43 trong
-kho khôi phục. Các mục này chưa được xoá, chờ người dùng quyết định. Kiểm thử sau nên đặt thêm
+kho khôi phục. Ngày 21/12/2026, sau khi kiểm tra nội dung là dữ liệu kiểm thử (tên giả), agent đã xoá 7 thư mục và tệp `.lock` này. Kiểm thử sau nên đặt thêm
 `LOCALAPPDATA`/`APPDATA` vào thư mục tạm.
 
 ## Cách chạy lại

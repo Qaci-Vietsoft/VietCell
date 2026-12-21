@@ -1,0 +1,2 @@
+file.open path=csv/tcvn3.csv encoding=tcvn3
+file.exportCsv path=out_tcvn3_tcvn3.csv delimiter=comma

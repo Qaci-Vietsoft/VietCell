@@ -1,0 +1,16 @@
+cell.set cell=A1 text=1
+cell.set cell=B1 text=2
+chart.insert range=A1:B1 type=column anchor="khong phai o"
+object.insertIcon name=khongco anchor=XFE1
+object.insertWordArt text=x style=khongco
+chart.update id=chart1 errorBar=-5
+sparkline.insert source=Y1:Z1 destination=C1
+sparkline.clear range=H1:H5
+data.hideDetail rows=5:6
+collab.share
+data.columnStats range=Z1:Z3
+cell.set cell=A1 text="An"
+cell.set cell=A2 text="AN"
+data.removeDuplicates range=A1:A2
+home.analyzeData source=B1:B1
+chart.insert range=A1:B1 type=histogram

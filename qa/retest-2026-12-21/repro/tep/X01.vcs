@@ -1,0 +1,29 @@
+file.new
+sheet.rename sheet="Trang 1" name="Bảng lương"
+cell.set cell=A1 text="Họ và tên"
+cell.set cell=A2 text="Nguyễn Thị Ánh Tuyết"
+cell.set cell=B1 text=1,5
+cell.set cell=B2 text=2,25
+cell.set cell=B3 text=3
+cell.set cell=B4 text="=SUM(B1:B3;2)"
+cell.set cell=C1 text=21/12/2026
+cell.set cell=C2 text=0912345678
+cell.set cell=C3 text="'0912345678"
+selection.set cell=D1 range=D1:E2
+home.mergeCells
+cell.set cell=D1 text="ô gộp"
+formula.defineName name=TổngLương definition="='Bảng lương'!$B$1:$B$3"
+cell.set cell=B5 text="=SUM(TổngLương)"
+sheet.add name="Ẩn"
+cell.set cell=A1 text="bí mật"
+sheet.visibility sheet="Ẩn" state=hidden
+sheet.activate sheet="Bảng lương"
+selection.set cell=A1 range=A1
+home.bold
+view.freezePanes
+file.saveAs path=x01.xlsx
+file.exportCsv path=x01_before.csv
+file.open path=x01.xlsx
+formulas.listNames
+file.exportCsv path=x01_after.csv
+file.saveAs path=x01b.xlsx

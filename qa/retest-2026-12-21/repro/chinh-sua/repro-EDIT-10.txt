@@ -1,0 +1,6 @@
+cell.set cell=A2 text="=A1+1"
+selection.set cell=A2 range=A2
+edit.copy
+selection.set cell=C1 range=C1
+edit.paste
+file.saveAs path=cb6.xlsx

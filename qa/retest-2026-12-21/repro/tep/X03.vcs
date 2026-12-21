@@ -1,0 +1,4 @@
+file.open path=x03.xlsx
+cell.set cell=A3 text="sửa"
+file.save allowConversion=true
+file.exportCsv path=x03_edit.csv

@@ -1,0 +1,9 @@
+file.new
+cell.set cell=A1 text="Nội dung"
+cell.set cell=A60 text="trang hai"
+page.setHeaderFooter headerLeft="&A" headerCenter="Trang &P/&N" headerRight="&F" footerLeft="Ngày &D lúc &T" footerCenter="A&&B" footerRight="&Z"
+page.setup firstPage=5
+file.saveAs path=p07.xlsx
+file.exportPdf path=p07.pdf timestamp="31/12/2026 19:30"
+file.exportPdf path=p07_iso.pdf timestamp=2026-12-31T19:30:00
+file.exportPdf path=p07_nots.pdf

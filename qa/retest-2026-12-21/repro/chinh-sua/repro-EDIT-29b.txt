@@ -1,0 +1,3 @@
+file.open path=f29.xlsx
+data.clearFilter
+file.saveAs path=f29r.xlsx

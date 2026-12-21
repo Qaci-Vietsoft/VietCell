@@ -1,0 +1,23 @@
+shot:g01-start
+click:158,583
+type:8,5
+keys:{ENTER}
+type:7
+keys:{ENTER}
+type:=SUM(A1:A2)
+keys:{ENTER}
+type:Nguyễn Văn An
+keys:{ENTER}
+keys:^;
+keys:{ENTER}
+keys:{UP}{UP}{UP}{UP}{UP}
+keys:^b
+keys:{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}
+type:=VN.WORDS(1500000;"đồng";TRUE)
+keys:{ENTER}
+type:=VN.LUNAR(DATE(2024;2;10))
+keys:{ENTER}
+shot:g02-typed
+keys:^s
+wait:1500
+shot:g03-saved

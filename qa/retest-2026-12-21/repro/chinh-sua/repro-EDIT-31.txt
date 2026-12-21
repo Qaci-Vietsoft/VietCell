@@ -1,0 +1,5 @@
+selection.set cell=B2 range=B2
+view.freezePanes
+view.zoom zoom=150
+view.gridlines on=false
+file.saveAs path=fz.xlsx

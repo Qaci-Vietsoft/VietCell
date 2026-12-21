@@ -1,0 +1,7 @@
+cell.set cell=A1 text=a
+cell.set cell=B1 text=b
+cell.set cell=A2 text=c
+selection.set cell=A1 range=A1:B2
+home.mergeCells
+home.unmergeCells
+file.exportCsv path=mg.csv

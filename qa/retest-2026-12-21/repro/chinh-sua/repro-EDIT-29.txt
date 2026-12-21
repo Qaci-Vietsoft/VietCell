@@ -1,0 +1,7 @@
+cell.set cell=A1 text=Tỉnh
+cell.set cell=A2 text="Hà Nội"
+cell.set cell=A3 text="Huế"
+cell.set cell=A4 text="Hà Nội"
+data.filter range=A1:A4
+data.filterBy column=A values="Hà Nội"
+file.saveAs path=f29.xlsx

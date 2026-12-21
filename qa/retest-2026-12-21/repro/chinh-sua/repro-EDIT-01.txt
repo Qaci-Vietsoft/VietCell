@@ -1,0 +1,3 @@
+cell.set cell=A1 text=a
+cell.set cell=XFD1048576 text=b
+file.saveAs path=corner.xlsx

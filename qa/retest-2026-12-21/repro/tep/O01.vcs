@@ -1,0 +1,5 @@
+file.open path=t1.ods
+cell.set cell=D1 text="=ISFORMULA(B3)&\"|\"&ISNUMBER(C2)&\"|\"&ISLOGICAL(C3)"
+file.exportCsv path=o01.csv delimiter=comma
+file.exportOds path=o01_export.ods
+file.saveAs path=o01.xlsx

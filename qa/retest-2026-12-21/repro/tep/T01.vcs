@@ -1,0 +1,14 @@
+file.fromTemplate template=bogus
+document.close decision=bogus
+file.exportCsv path=x.csv encoding=bogus
+file.exportCsv path=x.csv delimiter=bogus
+page.printArea mode=bogus
+pageLayout.breaks action=bogus
+page.setup preset=bogus
+page.setup orientation=bogus
+page.setup pageOrder=bogus
+page.setup errors=bogus
+page.setup notes=bogus
+print.submit printer=NoSuchPrinterQA duplex=bogus
+file.open path=x.csv encoding=bogus
+file.open path=x.csv delimiter=bogus

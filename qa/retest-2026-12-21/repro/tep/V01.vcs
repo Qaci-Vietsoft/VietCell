@@ -1,0 +1,13 @@
+file.new
+history.versionList
+cell.set cell=A1 text="bản 1"
+history.versionSave label="Mốc đầu" author="Nguyễn Văn A"
+cell.set cell=A1 text="bản 2"
+cell.set cell=B1 text=2
+history.versionSave
+history.versionList
+history.versionRestore id=1
+file.exportCsv path=v01.csv
+history.undo
+file.exportCsv path=v01_undo.csv
+history.versionList

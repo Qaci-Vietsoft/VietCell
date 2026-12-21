@@ -1,0 +1,9 @@
+file.new
+workbook.settings locale=en-US
+cell.set cell=A1 text=1234.5
+cell.set cell=A2 text=1.5
+cell.set cell=A3 text=12/21/2026
+cell.set cell=A4 text=1,5
+cell.set cell=A5 text=8
+cell.set cell=B1 text="=ISNUMBER(A1)&\"|\"&ISNUMBER(A2)&\"|\"&ISNUMBER(A3)&\"|\"&ISNUMBER(A4)&\"|\"&ISNUMBER(A5)&\"|\"&(A5/2)"
+file.exportCsv path=l02.csv

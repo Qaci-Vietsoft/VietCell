@@ -1,0 +1,7 @@
+cell.set cell=C5 text=1
+cell.set cell=D5 text=2
+object.insertShape kind=rectangle anchor=D5 width=50 height=20
+chart.insert range=C5:D6 type=column anchor=F5
+sparkline.insert source=C5:D5 destination=E5
+row.insert at=1 count=2
+file.saveAs path=R01.xlsx

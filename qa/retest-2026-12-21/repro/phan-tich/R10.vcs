@@ -1,0 +1,16 @@
+cell.set cell=A1 text="Nhóm"
+cell.set cell=B1 text="Giá trị"
+cell.set cell=C1 text="Ghi chú"
+cell.set cell=A2 text="X"
+cell.set cell=B2 text=5
+cell.set cell=C2 text="a"
+cell.set cell=A3 text="X"
+cell.set cell=B3 text="=1/0"
+cell.set cell=C3 text="b"
+cell.set cell=A4 text="Y"
+cell.set cell=C4 text="c"
+pivot.create source=A1:C4 destination=E1 rows=Nhóm values="Giá trị"
+pivot.create source=A1:C4 destination=E10 rows=Nhóm values="Ghi chú"
+pivot.create source=A1:C4 destination=E20 rows=Nhóm columns="Ghi chú" values="Giá trị:average"
+pivot.create source=A1:C4 destination=E30 rows=Nhóm values="Giá trị" filters="Không có trường"
+file.exportCsv path=R10.csv

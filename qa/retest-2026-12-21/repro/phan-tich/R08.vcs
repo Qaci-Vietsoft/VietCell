@@ -1,0 +1,6 @@
+cell.set cell=A1 text=5
+cell.set cell=A2 text=7
+cell.set cell=A3 text=9
+cell.set cell=C2 text="Quan trọng"
+analysis.describe range=A1:A3 destination=C1
+file.exportCsv path=R08.csv

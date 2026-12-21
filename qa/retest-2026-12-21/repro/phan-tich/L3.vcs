@@ -1,0 +1,2 @@
+cell.set cell=A1 text=1
+data.removeDuplicates range=A1:A2 columns=1

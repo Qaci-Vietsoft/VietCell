@@ -1,0 +1,8 @@
+cell.set cell=A1 text="Nguyễn Văn An"
+cell.set cell=A2 text="Trần Thị Bích"
+cell.set cell=A3 text="Lê Đức"
+cell.set cell=A4 text="Phạm Ánh Dương"
+cell.set cell=B1 text="An"
+cell.set cell=B2 text="Bích"
+edit.flashFill range=B1:B4
+file.exportCsv path=ff1.csv

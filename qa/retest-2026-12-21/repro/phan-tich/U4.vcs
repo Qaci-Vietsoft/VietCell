@@ -1,0 +1,4 @@
+cell.set cell=D5 text=1
+object.insertShape kind=rectangle anchor=D5 width=50 height=20
+row.delete at=4 count=4
+file.saveAs path=U4.xlsx

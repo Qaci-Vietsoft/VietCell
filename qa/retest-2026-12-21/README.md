@@ -6,7 +6,7 @@ Các mức lỗi chỉ là đề xuất; PIC/PM phân loại lại. Không sửa
 - **Build kiểm thử:** `vietcell.exe` và `vietcell-cli.exe` profile release, dựng từ `a4e1566`.
   `main` hiện tại `af191d0` chỉ thêm tài liệu, mã nguồn giống hệt.
 - **Máy:** Windows 11, màn hình 2880×1800, vi-VN.
-- **Sổ lỗi:** 99 lỗi `RT-*` trong [`docs/process/defects.csv`](../../docs/process/defects.csv);
+- **Sổ lỗi:** 98 lỗi `RT-*` trong [`docs/process/defects.csv`](../../docs/process/defects.csv);
   7 dòng kết quả trong [`docs/process/tests.csv`](../../docs/process/tests.csv).
 
 ## Tóm tắt
@@ -19,9 +19,9 @@ Các mức lỗi chỉ là đề xuất; PIC/PM phân loại lại. Không sửa
 | [Công thức, ngôn ngữ](cong-thuc.md) | Agent hộp đen từ `calc`, `core`, `localization` | 466 | 409 | 51 | 4 / 4 | 22 + 3 gộp |
 | [Chỉnh sửa, định dạng, rà soát](chinh-sua.md) | Agent hộp đen từ `engine`, `model` | 68 | 31 | 35 | 2 | 27 + 7 gộp |
 | [Phân tích, đối tượng, tự động hoá](phan-tich.md) | Agent hộp đen từ `analysis`, `automation`, `render` | 79 | ~45 | 36 | 3 + NOT RUN | 29 + 6 gộp |
-| [Giao diện](gui/) | Bàn phím/chuột thật, một phần checklist | 8 bước | 7 | 1 | phần còn lại NOT RUN | 2 |
+| [Giao diện](gui/) | Bàn phím/chuột thật, một phần checklist | 8 bước | 8 | 0 | phần còn lại NOT RUN | 1 |
 
-**99 lỗi sau khi gộp trùng: 1 Chặn, 27 Cao, 44 Trung bình, 27 Thấp.** Không thấy panic hay treo
+**98 lỗi sau khi gộp trùng: 1 Chặn, 27 Cao, 43 Trung bình, 27 Thấp.** Không thấy panic hay treo
 trong toàn bộ kiểm thử CLI. Riêng RT-ANA-16 gần như treo (475 giây).
 
 Mỗi lỗi của agent đã được agent tái hiện 2 lần. Người điều phối tự chạy lại thêm 12 lỗi nặng và
@@ -72,7 +72,7 @@ QA-OPEN vẫn để mở, chỉ ghi thêm quan sát.
 | RT-CI-01 | Cao | ci-gate trên main đỏ: clippy -D warnings lỗi ở vietcell-engine (cf_store.rs:419, cmd/sheet.rs:197, printing/drawings.rs nhiều dòng) | `runnable-shell-and-feature-reachability` |
 | RT-CI-02 | Cao | Bộ test giao diện vietcell-ui --test it: 59 ca đỏ (mốc QA trước 36); phần lớn không tìm thấy nút theo nhãn, một số do lệnh từ chối vùng cả cột | `ui-shell-and-accessibility` |
 | RT-EDIT-03 | Cao | Không chuẩn hoá NFC khi nhập: NFC và NFD của cùng chữ khác nhau (EXACT=FALSE) | `locale-and-number-formats` |
-| RT-EDIT-04 | Cao | Tìm/thay thế mặc định bỏ qua dấu: thay Ma→Bo đổi cả Má, Mà (spec mặc định phân biệt dấu) | `workbook-model-and-editing` |
+| RT-EDIT-04 | Cao | Tìm/thay thế mặc định bỏ qua dấu (ignoreAccents = true): thay Ma→Bo đổi cả Má, Mà; spec engine/editing-operations: tìm bỏ qua dấu phải là tùy chọn bật thêm | `workbook-model-and-editing` |
 | RT-EDIT-06 | Cao | Dán giá trị và edit.fill bỏ qua ràng buộc dữ liệu kiểu chặn | `add-checkbox-and-dropdown` |
 | RT-EDIT-07 | Cao | Cắt xoá nguồn ngay; dán xong công thức tham chiếu vẫn trỏ ô cũ | `add-paste-special` |
 | RT-EDIT-15 | Cao | Bỏ bảo vệ sổ tính với mật khẩu sai vẫn thành công | `add-threaded-comments-and-sheet-protection` |
@@ -96,7 +96,7 @@ QA-OPEN vẫn để mở, chỉ ghi thêm quan sát.
 | RT-ANA-16 | Trung bình | Tổng phụ trên 10 000 dòng chưa sắp xếp mất 475 giây | `add-auto-filter-and-outline` |
 | RT-ANA-17 | Trung bình | automate.stopAction được nhận như một dòng trong kịch bản | `automation-cli-mcp-and-sandbox` |
 | RT-ANA-18 | Trung bình | Macro và kịch bản lệnh không chạy được ngoài giao diện (spec yêu cầu chạy headless) | `automation-cli-mcp-and-sandbox` |
-| RT-ANA-19 | Trung bình | Slicer, Timeline trả unsupported nhưng hướng dẫn sử dụng §5.11 nói thẻ Thiết kế bảng thêm được slicer | `update-vietsoft-workflow` |
+| RT-ANA-19 | Trung bình | Hướng dẫn sử dụng §5.11 nói thẻ Thiết kế bảng thêm được slicer, nhưng Slicer/Timeline trả unsupported; sửa tài liệu ở PR riêng | `add-vietnamese-user-guide` |
 | RT-ANA-20 | Trung bình | Thiếu biểu đồ bubble, stock, histogram, box, treemap; lệnh báo failed thay vì unsupported | `add-charts-and-sparklines` |
 | RT-ANA-21 | Trung bình | Lệnh tạo đối tượng không trả id; không có lệnh liệt kê/đọc đối tượng | `charts-and-visual-objects` |
 | RT-ANA-22 | Trung bình | Hợp nhất ép chữ thành 0, không báo ô bị bỏ qua | `pivot-tables-and-analysis` |
@@ -126,7 +126,6 @@ QA-OPEN vẫn để mở, chỉ ghi thêm quan sát.
 | RT-EDIT-29 | Trung bình | Bộ lọc không được lưu; mở lại clearFilter báo done nhưng hàng vẫn ẩn | `add-auto-filter-and-outline` |
 | RT-FILE-06 | Trung bình | importCsv nhập ngày thành số sê-ri, mất định dạng ngày | `file-formats-print-and-export` |
 | RT-FILE-14 | Trung bình | setHeaderFooter nhận đầu trang > 255 ký tự, sau đó không lưu được XLSX | `file-formats-print-and-export` |
-| RT-GUI-01 | Trung bình | Mở lại XLSX do chính VietCell lưu vẫn báo "Chỉ nhập giá trị ô và định dạng cơ bản" và khi lưu bắt xác nhận "Lưu bản đã chuyển đổi" | `file-formats-print-and-export` |
 | RT-X-05 | Trung bình | Thông báo lỗi lẫn tiếng Anh (địa chỉ ô, Zip, tên trang, lỗi hệ điều hành, "Invalid formula at position N", khôi phục). Gộp CALC-13, FILE-03/04/05/09, EDIT-33, ANA-26, quét lệnh | `foundation-core-and-command-model` |
 | RT-X-06 | Trung bình | CLI --json: lỗi tham số in văn bản thường ra stderr, dừng cả kịch bản và không in kết quả các dòng trước; cảnh báo vẫn exit 0, không hỗ trợ exit 1 (trái spec mã thoát). Gộp FILE-09, ANA-27 | `automation-cli-mcp-and-sandbox` |
 | RT-X-07 | Trung bình | Bảng, bình luận luồng, biểu đồ, pivot, sparkline, đối tượng, phiên bản, mật khẩu bảo vệ chỉ lưu thành JSON trong tên ẩn _vc_*; Excel không thấy; listNames hiện _vc_versions. Gộp FILE-08, ANA-09 | `file-formats-print-and-export` |
@@ -174,10 +173,14 @@ QA-OPEN vẫn để mở, chỉ ghi thêm quan sát.
 
 ## NOT RUN và giới hạn
 
+- **Không ghi thành lỗi:** mở lại XLSX do VietCell lưu vẫn báo "Chỉ nhập giá trị ô và định dạng cơ bản"
+  và bắt xác nhận chuyển đổi khi lưu ([ảnh](gui/luu-xac-nhan-chuyen-doi.png)). `docs/demo-progress.md`
+  mô tả đây là hành vi có chủ đích; phần dữ liệu mất thật đã nằm ở RT-X-04 và RT-X-07.
+
 - **AI thật** (`assist.*`, M-50..M-54): không dùng API key.
 - **In ra máy in thật** (`print.submit`), **chia sẻ** (`collab.share`): không chạy.
-- **Giao diện:** checklist `qa/MANUAL_TEST_CHECKLIST.md` chỉ chạy M-01, M-30, M-31 và một phần
-  M-20. Kiểm thử GUI tự động dừng khi cửa sổ VietCell mất focus; các bước sau đó NOT RUN, gồm
+- **Giao diện:** checklist `qa/MANUAL_TEST_CHECKLIST.md` chỉ chạy M-31 và một phần M-20, M-30
+  (lưới chỉ hiện đầu chuỗi VN.WORDS; toàn văn kiểm bằng CLI). M-01 không chạy vì luôn mở kèm tệp. Kiểm thử GUI tự động dừng khi cửa sổ VietCell mất focus; các bước sau đó NOT RUN, gồm
   giao diện tối, đổi cỡ cửa sổ, gợi ý hàm và hộp thoại Chèn hàm.
 - **Không mở bằng Excel/LibreOffice**, nên khả năng tương thích (RT-X-07) mới dựa trên đọc XML.
 - **XLSB:** không có tệp mẫu. **TCVN3/VNI:** mẫu tự dựng, chưa đối chiếu toàn bộ bảng mã.
@@ -186,7 +189,7 @@ QA-OPEN vẫn để mở, chỉ ghi thêm quan sát.
 ## Ảnh hưởng ngoài thư mục kiểm thử
 
 `history.versionSave` ghi vào `%LOCALAPPDATA%\VietCell\versions` thật. Biến `VIETCELL_RECOVERY_DIR`
-không cách ly được kho này, nên lượt quét lệnh và các agent đã tạo 7 thư mục phiên bản lúc 12:08–12:36
+không cách ly được kho này, nên các lượt chạy giao diện, quét lệnh và agent đã tạo 7 thư mục phiên bản lúc 12:08–12:36
 ngày 21/12/2026. Agent tệp đã xoá 2 thư mục do chính nó tạo. Ngoài ra còn 1 tệp `.lock` lúc 11:43 trong
 kho khôi phục. Các mục này chưa được xoá, chờ người dùng quyết định. Kiểm thử sau nên đặt thêm
 `LOCALAPPDATA`/`APPDATA` vào thư mục tạm.

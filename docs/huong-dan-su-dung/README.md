@@ -13,6 +13,9 @@ Bạn không cần biết lập trình.
 > khung, nhóm/phân cấp, bộ lọc, hình ảnh. Bảng, biểu đồ, PivotTable, bình luận chỉ VietCell đọc
 > lại được; Excel không thấy. Hãy giữ một bản sao tệp gốc (xem [mục 9.1](#91-định-dạng-tệp)).
 
+> 📄 **Bản PDF để gửi người dùng:** [HuongDanSuDung-VietCell.pdf](HuongDanSuDung-VietCell.pdf).
+> Tạo lại sau khi sửa hướng dẫn: `python docs/huong-dan-su-dung/xuat-pdf.py`.
+
 ## Mục lục
 
 1. [Cài đặt và mở VietCell](#1-cài-đặt-và-mở-vietcell)

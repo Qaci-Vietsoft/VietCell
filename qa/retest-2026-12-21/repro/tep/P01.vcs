@@ -1,0 +1,5 @@
+file.new
+print.preview
+cell.set cell=A1 text="Báo cáo quý"
+print.preview
+file.exportPdf path=p_empty_ok.pdf

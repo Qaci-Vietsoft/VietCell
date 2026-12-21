@@ -1,0 +1,2 @@
+file.open path=csv/utf8.csv encoding=windows1258
+file.exportCsv path=out_override.csv delimiter=comma

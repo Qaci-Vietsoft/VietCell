@@ -1,0 +1,3 @@
+file.open path=csv/cp1258.csv
+cell.set cell=F2 text="=ISTEXT(D2)&\"|\"&ISTEXT(E2)&\"|\"&ISNUMBER(B2)&\"|\"&ISNUMBER(C2)&\"|\"&LEN(A1)&\"|\"&CODE(A1)"
+file.exportCsv path=out_cp1258.csv delimiter=comma

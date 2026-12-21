@@ -1,0 +1,3 @@
+cell.set cell=A1 text="Nguyễn Thị Minh Khai"
+cell.set cell=A2 text="Hôm nay trời đẹp"
+review.spelling range=A1:A2

@@ -1,0 +1,5 @@
+cell.set cell=A1 text="Nguyễn Thị Ánh"
+cell.set cell=A2 text="Nguyễn Thị Ánh"
+cell.set cell=B1 text="=EXACT(A1;A2)"
+cell.set cell=B2 text="=LEN(A2)"
+file.exportCsv path=nfc3.csv

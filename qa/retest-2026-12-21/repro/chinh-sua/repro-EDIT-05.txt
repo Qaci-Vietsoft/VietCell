@@ -1,0 +1,3 @@
+data.validation range=A1:A3 kind=list items="Đạt,Chưa đạt"
+data.validation range=B1:B3 kind=integer min=0 max=10
+file.saveAs path=dv5.xlsx

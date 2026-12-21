@@ -1,0 +1,8 @@
+file.new
+cell.set cell=A1 text="Báo cáo quý — Cộng hoà xã hội chủ nghĩa Việt Nam"
+cell.set cell=A2 text="Nguyễn Thị Ánh Tuyết, Đặng Hữu Phước"
+cell.set cell=B2 text=1234,5
+cell.set cell=Z200 text="góc"
+print.preview
+file.exportPdf path=p2a.pdf
+file.exportPdf path=p2b.pdf

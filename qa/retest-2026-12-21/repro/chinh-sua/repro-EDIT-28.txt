@@ -1,0 +1,2 @@
+review.translate text="Xin chào" from=vi to=en
+review.translate text="Xin chào" from=vi to=xx

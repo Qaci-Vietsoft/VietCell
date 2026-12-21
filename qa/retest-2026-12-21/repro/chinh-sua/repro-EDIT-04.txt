@@ -1,0 +1,7 @@
+cell.set cell=A1 text=Má
+cell.set cell=A2 text=Mà
+cell.set cell=A3 text=Ma
+edit.find query=Ma
+edit.findAll query=Ma
+edit.replace query=Ma replacement=Bo
+file.exportCsv path=acc.csv

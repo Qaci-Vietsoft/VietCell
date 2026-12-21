@@ -1,0 +1,4 @@
+file.new
+cell.set cell=A1 text=1
+cell.set cell=XFD1048576 text=2
+file.saveAs path=x04.xlsx

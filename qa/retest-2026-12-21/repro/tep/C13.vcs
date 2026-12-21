@@ -1,0 +1,2 @@
+file.open path=out_quote.csv
+file.exportCsv path=out_quote2.csv delimiter=comma

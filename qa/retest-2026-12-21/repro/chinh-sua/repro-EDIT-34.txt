@@ -1,0 +1,3 @@
+cell.set cell=A1 text=1
+selection.set cell=B1 range=B:B
+home.bold

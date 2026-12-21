@@ -1,0 +1,4 @@
+data.validation range=A3:A5 kind=integer min=0 max=10
+row.insert at=1
+cell.set cell=A3 text=50
+cell.set cell=A6 text=50

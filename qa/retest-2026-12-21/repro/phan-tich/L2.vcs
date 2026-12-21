@@ -1,0 +1,2 @@
+cell.set cell=A1 text=1
+selection.set cell=A1 range="A1:A2;C1:C2"

@@ -1,0 +1,2 @@
+file.open path=csv/vni.csv encoding=auto
+file.exportCsv path=out_vni_auto.csv delimiter=comma

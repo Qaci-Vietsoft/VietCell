@@ -1,0 +1,3 @@
+file.open path=csv/f.csv interpretFormulas=true
+formula.recalculate
+file.exportCsv path=out_f.csv delimiter=comma

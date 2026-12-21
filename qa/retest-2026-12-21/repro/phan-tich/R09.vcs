@@ -1,0 +1,9 @@
+cell.set cell=A1 text=2
+cell.set cell=A3 text="=A1*10"
+cell.set cell=D2 text="=A3"
+cell.set cell=C3 text=1
+cell.set cell=C4 text=5
+whatif.dataTable range=C2:D4 columnInput=A1
+cell.set cell=A3 text="=A1*100"
+file.exportCsv path=R09.csv
+file.saveAs path=R09.xlsx

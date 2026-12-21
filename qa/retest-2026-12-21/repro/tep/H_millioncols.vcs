@@ -1,0 +1,2 @@
+file.open path=csv/millioncols.csv
+file.exportCsv path=o_millioncols.csv delimiter=comma

@@ -1,0 +1,5 @@
+cell.set cell=A1 text=50
+cell.set cell=B1 text=x
+data.validation range=A2:A3 kind=integer min=0 max=10
+edit.fill direction=down range=A1:A3 formats=false
+file.exportCsv path=dv6b.csv

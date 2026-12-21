@@ -1,0 +1,4 @@
+cell.set cell=A1 text=x
+view.zoom zoom=150
+history.undo
+file.exportCsv path=z32.csv

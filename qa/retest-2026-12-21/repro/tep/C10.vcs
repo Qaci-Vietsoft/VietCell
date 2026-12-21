@@ -1,0 +1,2 @@
+file.open path=csv/badutf8.csv encoding=utf8
+file.exportCsv path=out_bad.csv delimiter=comma

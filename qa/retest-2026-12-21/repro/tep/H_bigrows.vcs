@@ -1,0 +1,2 @@
+file.open path=csv/bigrows.csv
+file.exportCsv path=o_bigrows.csv delimiter=comma

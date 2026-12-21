@@ -1,0 +1,15 @@
+file.new
+cell.set cell=A1 text=a
+cell.set cell=AD120 text=b
+page.setup fit="1;0"
+print.preview
+page.setup fit="1;1"
+print.preview
+page.setup fit="0;0"
+print.preview
+page.setup fit=""
+page.setup rowBreaks=10 columnBreaks=C
+print.preview
+page.setup rowBreaks="" columnBreaks=""
+page.setup scale=200
+print.preview

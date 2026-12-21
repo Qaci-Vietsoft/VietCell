@@ -1,0 +1,2 @@
+file.open path=csv/unterminated.csv
+file.exportCsv path=o_unterminated.csv delimiter=comma

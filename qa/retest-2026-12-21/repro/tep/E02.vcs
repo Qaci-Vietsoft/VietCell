@@ -1,0 +1,5 @@
+file.new
+cell.set cell=A1 text="Việt"
+cell.set cell=B3 text="中文"
+cell.set cell=C4 text="😀"
+file.exportCsv path=e_ref.csv encoding=windows1258

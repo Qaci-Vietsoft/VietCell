@@ -1,0 +1,4 @@
+file.open path=csv/quote.csv
+cell.set cell=E1 text="=LEN(B2)&\"|\"&ISTEXT(A3)&\"|\"&ISTEXT(B3)&\"|\"&C2"
+file.exportCsv path=out_quote.csv delimiter=comma
+file.exportCsv path=out_quote_sc.csv

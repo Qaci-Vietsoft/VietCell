@@ -1,0 +1,8 @@
+cell.set cell=A1 text=5
+cell.set cell=C1 text="=A1*10"
+selection.set cell=A1 range=A1
+edit.cut
+file.exportCsv path=cut1.csv
+selection.set cell=E5 range=E5
+edit.paste
+file.saveAs path=cut2.xlsx

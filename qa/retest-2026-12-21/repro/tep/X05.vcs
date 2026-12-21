@@ -1,0 +1,3 @@
+file.new
+cell.set cell=XFD1048576 text="cuối"
+file.saveAs path=x05.xlsx

@@ -1,0 +1,5 @@
+cell.set cell=A1 text=a
+selection.set cell=A1 range=A1
+home.bold
+home.newCellStyle name="Kiểu Việt" source=A1
+file.saveAs path=ns18.xlsx

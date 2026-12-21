@@ -1,0 +1,13 @@
+file.new
+cell.set cell=A1 text=a
+cell.set cell=A2 text=b
+cell.set cell=A3 text=c
+cell.set cell=C1 text=d
+cell.set cell=E5 text=e
+row.format range=2:2 visibility=hidden
+column.format range=C:C visibility=hidden
+page.setup areas="E5:E5;A1:C3"
+print.preview
+file.exportPdf path=p06.pdf
+page.setup areas="Z50:Z60"
+print.preview

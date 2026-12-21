@@ -1,0 +1,3 @@
+cell.set cell=D1 text=3
+cell.set cell=D2 text="=D1*D1+1"
+whatif.goalSeek targetCell=D2 targetValue=0 changingCell=E1

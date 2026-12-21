@@ -1,0 +1,9 @@
+file.new
+cell.set cell=A1 text="giữ nguyên"
+file.importCsv path=csv/utf8.csv
+file.exportCsv path=i01_active.csv delimiter=comma
+history.undo
+file.exportCsv path=i01_undo.csv delimiter=comma
+file.importCsv path=csv/pipe.txt delimiter="|" sheet="Nhập ống"
+file.exportCsv path=i01_pipe.csv delimiter=comma
+file.importCsv path=csv/tcvn3.csv encoding=tcvn3 sheet="Nhập ống"

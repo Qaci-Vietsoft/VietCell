@@ -1,0 +1,13 @@
+file.new
+cell.set cell=A1 text="Cộng hoà xã hội chủ nghĩa Việt Nam"
+cell.set cell=B1 text="Độc lập - Tự do - Hạnh phúc"
+cell.set cell=A2 text="Tiếng Việt, \"trích\""
+cell.set cell=B2 text=1234,5
+file.exportCsv path=e_bom.csv bom=true
+file.exportCsv path=e_u16le.csv encoding=utf16le bom=true
+file.exportCsv path=e_u16be.csv encoding=utf16be
+file.exportCsv path=e_1258.csv encoding=windows1258
+file.exportCsv path=e_tcvn3.csv encoding=tcvn3
+file.exportCsv path=e_vni.csv encoding=vni
+file.exportCsv path=e_tab.tsv delimiter=tab
+file.exportCsv path=e_1258bom.csv encoding=windows1258 bom=true

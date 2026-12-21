@@ -1,0 +1,7 @@
+file.open path=t1.xls
+formula.recalculate
+cell.set cell=C1 text="=ISFORMULA(B4)&\"|\"&ISFORMULA(B5)"
+file.exportCsv path=f01.csv delimiter=comma
+file.save
+file.saveAs path=t1_as.xls
+file.saveAs path=t1_conv.xlsx

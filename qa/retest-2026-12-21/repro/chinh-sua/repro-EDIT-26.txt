@@ -1,0 +1,10 @@
+cell.set cell=A1 text="Họ và tên"
+cell.set cell=B1 text="Số lượng"
+cell.set cell=A2 text=An
+cell.set cell=B2 text=3
+cell.set cell=A3 text=Bình
+cell.set cell=B3 text=5
+insert.table range=A1:B3 name=BangHang
+cell.set cell=E1 text="=SUM(BangHang[Số lượng])"
+row.delete at=2 count=2
+file.exportCsv path=t26.csv

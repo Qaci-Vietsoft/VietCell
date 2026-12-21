@@ -1,0 +1,15 @@
+cell.set cell=A1 text="Nhóm"
+cell.set cell=B1 text="Giá trị"
+cell.set cell=A2 text="X"
+cell.set cell=B2 text=5
+cell.set cell=A3 text="Y"
+cell.set cell=B3 text=2
+pivot.create source=A1:B3 destination=D1 rows=Nhóm values="Giá trị"
+history.undo
+file.exportCsv path=U1a.csv
+data.consolidate sources="A2:B3" destination=D10 function=sum
+history.undo
+file.exportCsv path=U1b.csv
+analysis.forecastSheet values=B2:B3 periods=2 sheet="Dự báo"
+history.undo
+sheet.activate sheet="Dự báo"

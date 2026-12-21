@@ -1,0 +1,2 @@
+cell.set cell=A1 text=x
+automate.stopAction

@@ -1,0 +1,3 @@
+file.open path=csv/utf8.csv columnTypes=auto|number|date-mdy
+cell.set cell=F2 text="=ISTEXT(B2)&\"|\"&ISTEXT(C2)&\"|\"&ISNUMBER(C2)&\"|\"&ISNUMBER(E2)&\"|\"&MONTH(C3)"
+file.exportCsv path=out_c15.csv delimiter=comma

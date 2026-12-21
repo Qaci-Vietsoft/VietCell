@@ -1,0 +1,8 @@
+cell.set cell=A1 text=1
+cell.set cell=A2 text=2
+cell.set cell=A3 text=3
+selection.set cell=A1 range=A1:A3
+edit.copy
+selection.set cell=C1 range=C1:C2
+edit.paste
+file.exportCsv path=cb5.csv

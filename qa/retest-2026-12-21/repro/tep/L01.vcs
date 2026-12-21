@@ -1,0 +1,7 @@
+file.new
+data.setLocale locale=en-US
+cell.set cell=A1 text=1234.5
+cell.set cell=A2 text="=SUM(A1,1)"
+cell.set cell=A3 text=12/21/2026
+file.exportCsv path=l01_en.csv
+file.saveAs path=l01_en.xlsx

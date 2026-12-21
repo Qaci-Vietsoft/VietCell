@@ -1,0 +1,259 @@
+﻿command,verdict,seconds,message
+analysis.describe,OK,0.3,Đã hoàn tất
+analysis.forecastSheet,REJECTED,0.2,Không thực hiện được: Định dạng vùng dữ liệu không hợp lệ
+assist.connect,NOT RUN,,needs network/API key
+assist.formula.draft,NOT RUN,,needs AI provider
+automate.stopAction,OK,0.1,"Đã hoàn tất, có cảnh báo"
+automation.script,REJECTED,0.2,Không thực hiện được: Macro chỉ ghi và phát lại được trong giao diện đồ họa
+cell.set,OK,0.2,Đã hoàn tất
+cell.toggleCheckbox,REJECTED,0.2,Không thực hiện được: Ô đang chọn không phải là ô chọn
+chart.delete,REJECTED,0.1,Không thực hiện được: Không tìm thấy biểu đồ
+chart.insert,OK,0.1,Đã hoàn tất
+chart.update,REJECTED,0.3,Không thực hiện được: Không tìm thấy biểu đồ
+collab.lockRange,OK,0.1,Đã hoàn tất
+collab.share,NOT RUN,,may contact network
+column.delete,OK,0.3,Đã xoá 1 cột
+column.format,REJECTED,0.1,Không thực hiện được: Chọn thay đổi kích thước hoặc trạng thái ẩn hiện trước khi áp dụng
+column.insert,OK,0.2,Đã chèn 1 cột
+data.advancedFilter,OK,0.2,Đã hoàn tất
+data.cleanupSuggestions,OK,0.2,"Gợi ý làm sạch: 0 ô có khoảng trắng thừa, 0 hàng trùng lặp"
+data.clearFilter,OK,0.4,Đã hoàn tất
+data.columnStats,OK,0.2,"{""max"":46363.0,""mean"":23184.020833333332,""min"":5.5,""nonEmpty"":28,""numeric"":12,""sum"":278208.25,""total"":28,""unique"":25}"
+data.consolidate,REJECTED,0.3,Không thực hiện được: Vùng nguồn chồng lên vùng đích
+data.filter,OK,0.3,Đã hoàn tất
+data.filterBy,OK,0.2,Đã hoàn tất
+data.filterView,OK,0.2,Chưa có chế độ lọc đã lưu.
+data.flashFill,REJECTED,0.2,Không thực hiện được: Điền nhanh cần một cột nguồn ở bên trái.
+data.group,OK,0.3,Đã hoàn tất
+data.hideDetail,OK,0.2,Đã hoàn tất
+data.outlineSettings,OK,0.3,Đã hoàn tất
+data.reapply,OK,0.4,Đã hoàn tất
+data.relationship,REJECTED,0.1,Không thực hiện được: Dùng cú pháp Bảng[Cột] cho các cột của bảng
+data.removeDuplicates,OK,0.3,0/7
+data.setLocale,OK,0.2,Đã hoàn tất
+data.showDetail,OK,0.2,Đã hoàn tất
+data.showLevels,REJECTED,0.2,Không thực hiện được: Vui lòng chỉ định cấp phân cấp cho hàng hoặc cột (từ 1 đến 8).
+data.sort,OK,0.1,"Đã hoàn tất, có cảnh báo"
+data.subtotal,OK,0.3,Đã hoàn tất
+data.textToColumns,OK,0.1,Đã hoàn tất
+data.trimWhitespace,OK,0.4,0
+data.ungroup,REJECTED,0.2,Không thực hiện được: Không tìm thấy nhóm phân cấp phù hợp để bỏ nhóm.
+data.validation,REJECTED,0.2,Không thực hiện được: Hãy nhập ít nhất một mục trong danh sách
+document.close,REJECTED,0.3,Không thực hiện được: Cần chọn rõ bỏ các thay đổi chưa lưu hoặc huỷ đóng tài liệu
+edit.copy,OK,0.1,Đã hoàn tất
+edit.cut,OK,0.2,Đã hoàn tất
+edit.fill,REJECTED,0.1,Không thực hiện được: Khối này không có gì để điền theo
+edit.find,OK,0.2,Đã hoàn tất
+edit.findAll,OK,0.1,3 A2 A3 A7
+edit.flashFill,REJECTED,0.1,Không thực hiện được: Điền nhanh cần một cột nguồn ở bên trái.
+edit.formatPainter,CRASH,0.5,source cần địa chỉ ô: `:` cannot appear at position 2 of an address
+edit.goTo,OK,0.1,Đã hoàn tất
+edit.goToSpecial,REJECTED,0.3,Không thực hiện được: Không tìm thấy ô nào
+edit.paste,REJECTED,0.4,Không thực hiện được: Hãy sao chép ô trước khi dán
+edit.pasteSpecial,REJECTED,0.1,Không thực hiện được: Chưa có nội dung để dán; hãy sao chép ô trước
+edit.replace,OK,0.6,3
+file.exportCsv,OK,0.1,Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.
+file.exportOds,OK,0.2,"Đã hoàn tất, có cảnh báo"
+file.exportPdf,OK,0.1,"Đã xuất PDF: 1 trang, 58874 byte; tỷ lệ 100.00%
+1: A1:F7"
+file.formats,OK,0.2,"Đọc: xlsx, xls, xlsb, ods, csv, tsv. Lưu: xlsx. Xuất: ods, csv, tsv, pdf. XLS và XLSB chỉ hỗ trợ nhập; phạm vi dữ liệu được giữ sẽ được thông báo khi mở."
+file.fromTemplate,OK,0.2,Đã hoàn tất
+file.importCsv,OK,0.1,"Đã nhập CSV (UTF-8) gồm 7 dòng, 6 cột"
+file.new,OK,0.2,Đã hoàn tất
+file.open,OK,0.1,"Đã hoàn tất, có cảnh báo"
+file.recoveryDefer,REJECTED,0.2,Không thực hiện được: Thao tác khôi phục thất bại: invalid recovery record identifier
+file.recoveryList,OK,0.1,[]
+file.recoveryRecord,OK,0.3,Đã ghi bản khôi phục mà không thay đổi tệp sổ làm việc
+file.recoveryRestore,REJECTED,0.1,Không thực hiện được: Thao tác khôi phục thất bại: invalid recovery record identifier
+file.save,REJECTED,0.1,Không thực hiện được: Hãy chọn tên tệp trước khi lưu
+file.saveAs,OK,0.4,Đã hoàn tất
+formula.calculationMode,OK,0.1,Đã hoàn tất
+formula.defineName,OK,0.3,Đã hoàn tất
+formula.deleteName,REJECTED,0.4,Không thực hiện được: Không tìm thấy tên vùng trong phạm vi này
+formula.insertFunction,OK,0.2,Đã hoàn tất
+formula.recalculate,OK,0.1,Đã hoàn tất
+formulas.calculateSheet,OK,0.4,Đã hoàn tất
+formulas.calculationOptions,OK,0.1,"Chế độ tính: Tự động, Tính lặp: Tắt (tối đa 100 lần, sai số 0.001)"
+formulas.defineLambda,OK,0.3,Đã hoàn tất
+formulas.errorChecking,OK,0.3,Không tìm thấy lỗi.
+formulas.evalLet,OK,0.1,TRUE
+formulas.evaluateFormula,REJECTED,0.3,Không thực hiện được: Ô không chứa công thức.
+formulas.listNames,OK,0.1,Chưa có tên định nghĩa hoặc hàm LAMBDA nào.
+formulas.removeArrows,OK,0.4,Đã hoàn tất
+formulas.selectDependents,OK,0.5,Ô không có ô phụ thuộc.
+formulas.selectPrecedents,OK,0.2,Ô không có ô tiền lệ.
+formulas.showFormulas,OK,0.1,"Đã bật hiển thị công thức:
+E2: =B2*2"
+formulas.traceDependents,OK,0.1,Ô không có ô phụ thuộc.
+formulas.traceError,OK,0.1,Ô không có lỗi.
+formulas.tracePrecedents,OK,0.5,Ô không có ô tiền lệ.
+formulas.vnFunction,OK,0.1,"DOCSO(số): Đọc số tiền bằng tiếng Việt
+BODAU(văn_bản): Loại bỏ dấu tiếng Việt
+TACHTEN(họ_tên): Tách tên từ họ và tên tiếng Việt
+TACHHO(họ_tên): Tách họ từ họ và tên tiếng Việt
+THUETNCN(thu_nhập_tính_thuế): Tính thuế TNCN 7 bậc Việt Nam"
+formulas.watchWindow,OK,0.2,Cửa sổ theo dõi trống.
+history.groupBegin,OK,0.2,Đã hoàn tất
+history.groupEnd,REJECTED,0.1,Không thực hiện được: Không có nhóm hoàn tác đang mở
+history.groupRollback,REJECTED,0.3,Không thực hiện được: Không có nhóm hoàn tác đang mở
+history.redo,REJECTED,0.5,Không thực hiện được: Không có thao tác để làm lại hoặc một nhóm hoàn tác đang mở
+history.undo,OK,0.3,Đã hoàn tất
+history.versionList,OK,0.0,Chưa có phiên bản nào được lưu
+history.versionRestore,REJECTED,0.2,Không thực hiện được: Không có phiên bản #1 trong lịch sử
+history.versionSave,OK,0.1,Đã hoàn tất
+home.alignBottom,OK,0.4,Đã hoàn tất
+home.alignCenter,OK,0.2,Đã hoàn tất
+home.alignLeft,OK,0.2,Đã hoàn tất
+home.alignMiddle,OK,0.5,Đã hoàn tất
+home.alignRight,OK,0.1,Đã hoàn tất
+home.alignTop,OK,0.6,Đã hoàn tất
+home.analyzeData,OK,0.1,"Thống kê: Điểm: Tổng 45.25, TB 7.54, Nhỏ nhất 5.5, Lớn nhất 9.25 · Ngày: Tổng 278163, TB 46360.50, Nhỏ nhất 46358, Lớn nhất 46363. Gợi ý biểu đồ: Biểu đồ đường so sánh (Điểm, Ngày). Gợi ý PivotTable: Hàng = Họ tên, Giá trị = Điểm:sum."
+home.autoSum,OK,0.2,Đã hoàn tất
+home.bold,OK,0.5,Đã hoàn tất
+home.borders,OK,0.1,Đã hoàn tất
+home.cellStyle,REJECTED,0.3,"Không thực hiện được: Không tìm thấy kiểu ô ""TenThu""."
+home.clear,OK,0.1,Đã hoàn tất
+home.clearFormat,OK,0.1,Đã hoàn tất
+home.clearRules,OK,0.4,Đã hoàn tất
+home.conditionalFormat,REJECTED,0.3,Không thực hiện được: Giá trị so sánh của quy tắc không được để trống.
+home.currency,OK,0.1,Đã hoàn tất
+home.decimalDecrease,OK,0.3,Đã hoàn tất
+home.decimalIncrease,OK,0.2,Đã hoàn tất
+home.decreaseFontSize,OK,0.2,Đã hoàn tất
+home.decreaseIndent,OK,0.1,Đã hoàn tất
+home.doubleUnderline,OK,0.1,Đã hoàn tất
+home.fillColor,OK,0.3,Đã hoàn tất
+home.fillDown,OK,0.2,Đã hoàn tất
+home.fillRight,OK,0.1,Đã hoàn tất
+home.fontColor,OK,0.2,Đã hoàn tất
+home.fontName,OK,0.2,Đã hoàn tất
+home.fontSize,OK,0.2,Đã hoàn tất
+home.formatAsTable,OK,0.1,Đã hoàn tất
+home.increaseFontSize,OK,0.1,Đã hoàn tất
+home.increaseIndent,OK,0.1,Đã hoàn tất
+home.italic,OK,0.2,Đã hoàn tất
+home.manageRules,OK,0.1,
+home.mergeAcross,OK,0.1,Đã hoàn tất
+home.mergeCells,OK,0.2,Đã hoàn tất
+home.mergeCenter,OK,0.1,Đã hoàn tất
+home.newCellStyle,OK,0.2,Đã hoàn tất
+home.numberFormat,OK,0.1,Đã hoàn tất
+home.orientation,OK,0.1,Đã hoàn tất
+home.percent,OK,0.2,Đã hoàn tất
+home.shrinkToFit,OK,0.2,Đã hoàn tất
+home.strikethrough,OK,0.1,Đã hoàn tất
+home.underline,OK,0.2,Đã hoàn tất
+home.unmergeCells,OK,0.1,Đã hoàn tất
+home.wrapText,OK,0.2,Đã hoàn tất
+insert.checkbox,OK,0.2,Đã hoàn tất
+insert.equation,OK,0.4,Đã hoàn tất
+insert.hyperlink,OK,0.1,Đã hoàn tất
+insert.note,OK,0.3,Đã hoàn tất
+insert.removeHyperlink,OK,0.1,Đã hoàn tất
+insert.removeNote,OK,0.2,Đã hoàn tất
+insert.slicer,REJECTED,0.2,Chưa hỗ trợ: Mô hình trang tính chưa hỗ trợ đối tượng bộ lọc dữ liệu và dòng thời gian
+insert.symbol,OK,0.3,Đã hoàn tất
+insert.table,OK,0.1,Đã hoàn tất
+insert.timeline,REJECTED,0.2,Chưa hỗ trợ: Mô hình trang tính chưa hỗ trợ đối tượng bộ lọc dữ liệu và dòng thời gian
+macro.play,REJECTED,0.1,Không thực hiện được: Macro chỉ ghi và phát lại được trong giao diện đồ họa
+macro.record,REJECTED,0.1,Không thực hiện được: Macro chỉ ghi và phát lại được trong giao diện đồ họa
+object.delete,REJECTED,0.2,Không thực hiện được: Không tìm thấy đối tượng
+object.insertIcon,OK,0.1,Đã hoàn tất
+object.insertImage,OK,0.2,Đã hoàn tất
+object.insertShape,REJECTED,0.1,Không thực hiện được: Loại hình khối không được hỗ trợ
+object.insertSmartChip,REJECTED,0.2,Không thực hiện được: Loại thẻ thông minh không được hỗ trợ
+object.insertTextBox,OK,0.1,Đã hoàn tất
+object.insertWordArt,OK,0.4,Đã hoàn tất
+object.update,REJECTED,0.1,Không thực hiện được: Không tìm thấy đối tượng
+page.clearBackground,OK,0.2,Đã hoàn tất
+page.printArea,OK,0.1,Đã hoàn tất
+page.setBackground,OK,0.4,Đã hoàn tất
+page.setHeaderFooter,OK,0.1,Đã hoàn tất
+page.setup,OK,0.3,Đã hoàn tất
+pageLayout.breaks,OK,0.1,Đã hoàn tất
+pageLayout.theme,OK,0.2,Đã áp dụng chủ đề: TenThu
+pivot.create,REJECTED,0.1,Không thực hiện được: Không tìm thấy trường giá trị trong dữ liệu nguồn
+pivot.delete,REJECTED,0.5,Không thực hiện được: Không tìm thấy PivotTable
+pivot.insertChart,REJECTED,0.2,Không thực hiện được: Không tìm thấy PivotTable
+pivot.recommend,OK,0.2,"Gợi ý PivotTable: Hàng = Họ tên, Giá trị = Điểm:sum. Giải thích: ""Họ tên"" là cột dạng văn bản nên phù hợp làm nhãn phân loại theo hàng; ""Điểm"" là cột số duy nhất tìm thấy, nên được tổng hợp bằng SUM."
+pivot.refresh,REJECTED,0.1,Không thực hiện được: Không tìm thấy PivotTable
+pivot.update,REJECTED,0.5,Không thực hiện được: Không tìm thấy PivotTable
+print.preview,OK,0.3,"Xem trước bản in: 1 trang; tỷ lệ 100.00%
+1: A1:F7"
+print.printers,OK,3.3,"Máy in hệ thống: Microsoft Print to PDF *
+OneNote (Desktop)
+OneNote (Desktop) - Protected"
+print.submit,NOT RUN,,would print on a real printer
+review.addToDictionary,OK,0.1,"Đã thêm ""Nguyễn"" vào từ điển người dùng"
+review.allowEditRanges,OK,0.0,Vùng được phép sửa: -
+review.changeSpelling,REJECTED,0.1,"Không thực hiện được: Không tìm thấy ""A1"""
+review.checkAccessibility,OK,0.3,Vấn đề tiếp cận (1): tên trang tính mặc định (Trang 1)
+review.convertToComments,OK,0.3,Đã chuyển 0 ghi chú thành bình luận
+review.deleteComment,REJECTED,0.1,Không thực hiện được: Ô không có bình luận.
+review.lockCell,OK,0.3,Đã hoàn tất
+review.newComment,OK,0.3,Đã hoàn tất
+review.nextComment,REJECTED,0.1,Không thực hiện được: Sổ tính này chưa có bình luận nào.
+review.previousComment,REJECTED,0.2,Không thực hiện được: Sổ tính này chưa có bình luận nào.
+review.protectSheet,OK,0.1,Đã hoàn tất
+review.protectWorkbook,OK,0.0,Đã hoàn tất
+review.replyComment,REJECTED,0.1,Không thực hiện được: Ô không có bình luận.
+review.resolveComment,REJECTED,0.3,Không thực hiện được: Ô không có bình luận.
+review.showComments,OK,0.1,Đã hoàn tất
+review.spelling,OK,0.2,Không tìm thấy lỗi chính tả
+review.translate,REJECTED,0.1,Không thực hiện được: Cần nhập văn bản hoặc vùng dữ liệu để dịch
+review.unprotectSheet,OK,0.1,Đã hoàn tất
+review.workbookStatistics,OK,0.2,"Trang Trang 1: ô cuối F7, ô có dữ liệu 30, bảng 0, công thức 1, biểu đồ 0, chú thích 0. Sổ tính: 1 trang, 30 ô có dữ liệu, 0 bảng, 0 biểu đồ, 0 tên vùng."
+row.delete,REJECTED,0.3,Không thực hiện được: Số hàng phải là số nguyên từ 1 đến 1048576
+row.format,REJECTED,0.1,Không thực hiện được: Chọn thay đổi kích thước hoặc trạng thái ẩn hiện trước khi áp dụng
+row.insert,REJECTED,0.2,Không thực hiện được: Số hàng phải là số nguyên từ 1 đến 1048576
+selection.set,OK,0.1,Đã hoàn tất
+sheet.activate,OK,0.2,Đã hoàn tất
+sheet.add,OK,0.3,Đã hoàn tất
+sheet.copy,OK,0.3,Đã hoàn tất
+sheet.delete,REJECTED,0.1,Không thực hiện được: Cần giữ ít nhất một trang tính hiển thị
+sheet.move,OK,0.1,Đã hoàn tất
+sheet.rename,OK,0.1,Đã hoàn tất
+sheet.tabColour,OK,0.3,Đã hoàn tất
+sheet.visibility,REJECTED,0.5,Không thực hiện được: Cần giữ ít nhất một trang tính hiển thị
+slicer.clear,REJECTED,0.1,Chưa hỗ trợ: Mô hình trang tính chưa hỗ trợ đối tượng bộ lọc dữ liệu và dòng thời gian
+slicer.delete,REJECTED,0.3,Chưa hỗ trợ: Mô hình trang tính chưa hỗ trợ đối tượng bộ lọc dữ liệu và dòng thời gian
+slicer.selectAll,REJECTED,0.5,Chưa hỗ trợ: Mô hình trang tính chưa hỗ trợ đối tượng bộ lọc dữ liệu và dòng thời gian
+slicer.toggle,REJECTED,0.1,Chưa hỗ trợ: Mô hình trang tính chưa hỗ trợ đối tượng bộ lọc dữ liệu và dòng thời gian
+solver.run,REJECTED,0.1,Không thực hiện được: Hàm mục tiêu không bị chặn
+sparkline.clear,OK,0.5,Đã hoàn tất
+sparkline.insert,REJECTED,0.2,Không thực hiện được: Vùng đích không khớp với số dòng của vùng dữ liệu
+table.bandedColumns,REJECTED,0.1,"Không thực hiện được: Hãy chọn một ô trong bảng, hoặc nhập tên bảng."
+table.bandedRows,REJECTED,0.4,"Không thực hiện được: Hãy chọn một ô trong bảng, hoặc nhập tên bảng."
+table.convertToRange,REJECTED,0.2,"Không thực hiện được: Hãy chọn một ô trong bảng, hoặc nhập tên bảng."
+table.firstColumn,REJECTED,0.1,"Không thực hiện được: Hãy chọn một ô trong bảng, hoặc nhập tên bảng."
+table.headerRow,REJECTED,0.3,"Không thực hiện được: Hãy chọn một ô trong bảng, hoặc nhập tên bảng."
+table.insertSlicer,REJECTED,0.1,Chưa hỗ trợ: Mô hình trang tính chưa hỗ trợ đối tượng bộ lọc dữ liệu và dòng thời gian
+table.lastColumn,REJECTED,0.3,"Không thực hiện được: Hãy chọn một ô trong bảng, hoặc nhập tên bảng."
+table.rename,REJECTED,0.2,"Không thực hiện được: Hãy chọn một ô trong bảng, hoặc nhập tên bảng."
+table.resize,REJECTED,0.1,"Không thực hiện được: Hãy chọn một ô trong bảng, hoặc nhập tên bảng."
+table.style,REJECTED,0.5,"Không thực hiện được: Hãy chọn một ô trong bảng, hoặc nhập tên bảng."
+table.totalFunction,REJECTED,0.3,"Không thực hiện được: Hãy chọn một ô trong bảng, hoặc nhập tên bảng."
+table.totalRow,REJECTED,0.1,"Không thực hiện được: Hãy chọn một ô trong bảng, hoặc nhập tên bảng."
+timeline.clear,REJECTED,0.2,Chưa hỗ trợ: Mô hình trang tính chưa hỗ trợ đối tượng bộ lọc dữ liệu và dòng thời gian
+timeline.delete,REJECTED,0.3,Chưa hỗ trợ: Mô hình trang tính chưa hỗ trợ đối tượng bộ lọc dữ liệu và dòng thời gian
+timeline.setRange,REJECTED,0.1,Chưa hỗ trợ: Mô hình trang tính chưa hỗ trợ đối tượng bộ lọc dữ liệu và dòng thời gian
+view.customViews,OK,0.2,Chưa có chế độ xem tùy chỉnh nào.
+view.freezeFirstColumn,OK,0.2,Đã hoàn tất
+view.freezePanes,OK,0.0,Đã hoàn tất
+view.freezeTopRow,OK,0.3,Đã hoàn tất
+view.gridlines,OK,0.2,Đã hoàn tất
+view.headings,OK,0.1,Đã hoàn tất
+view.normal,OK,0.3,Đã hoàn tất
+view.pageBreakPreview,OK,0.1,Đã hoàn tất
+view.pageLayout,OK,0.2,Đã hoàn tất
+view.sheetView,OK,0.4,Đã hoàn tất
+view.split,OK,0.4,Đã hoàn tất
+view.unfreezePanes,OK,0.3,Đã hoàn tất
+view.zoom,OK,0.1,Đã hoàn tất
+view.zoom100,OK,0.4,Đã hoàn tất
+whatif.dataTable,REJECTED,0.1,Không thực hiện được: Hãy chỉ định ít nhất một ô đầu vào cho bảng dữ liệu
+whatif.goalSeek,OK,0.1,Dò tìm mục tiêu đã hội tụ về 9 sau 2 lần lặp
+whatif.scenarioApply,REJECTED,0.1,Không thực hiện được: Không tìm thấy kịch bản
+whatif.scenarioDelete,REJECTED,0.1,Không thực hiện được: Không tìm thấy kịch bản
+whatif.scenarioSave,OK,0.1,Đã hoàn tất
+workbook.settings,OK,0.4,Vùng: vi-VN. Múi giờ: Asia/Ho_Chi_Minh. Tính lại: auto.

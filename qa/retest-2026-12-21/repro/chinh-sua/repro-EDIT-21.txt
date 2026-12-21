@@ -1,0 +1,6 @@
+cell.set cell=A1048576 text=cuối
+cell.set cell=XFD1 text=phải
+row.insert at=5
+column.insert at=B
+edit.findAll query=cuối ignoreAccents=false
+edit.findAll query=phải ignoreAccents=false

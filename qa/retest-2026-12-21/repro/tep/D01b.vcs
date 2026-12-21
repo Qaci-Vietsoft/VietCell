@@ -1,0 +1,6 @@
+file.new
+cell.set cell=A1 text=1
+cell.set cell=A1 text=2
+selection.set cell=B2 range=B2:C3
+history.undo
+file.exportCsv path=d01.csv

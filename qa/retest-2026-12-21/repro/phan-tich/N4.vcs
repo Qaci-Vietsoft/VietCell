@@ -1,0 +1,14 @@
+cell.set cell=A1 text="Tỉnh"
+cell.set cell=B1 text="Loại"
+cell.set cell=C1 text="Doanh thu"
+cell.set cell=D1 text="Ngày"
+cell.set cell=A2 text="Huế"
+cell.set cell=B2 text="Cá"
+cell.set cell=C2 text=98
+cell.set cell=D2 text=03/05/2026
+cell.set cell=A3 text="Hà Nội"
+cell.set cell=B3 text="Thịt"
+cell.set cell=C3 text=98
+cell.set cell=D3 text=15/08/2026
+pivot.create source=A1:D3 destination=G1 rows=Loại values="Doanh thu" filters="Tỉnh=Huế"
+file.exportCsv path=N4.csv

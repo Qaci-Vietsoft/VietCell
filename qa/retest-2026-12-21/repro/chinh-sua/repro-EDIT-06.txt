@@ -1,0 +1,8 @@
+cell.set cell=C1 text=50
+cell.set cell=C2 text=3
+data.validation range=A1:A3 kind=integer min=0 max=10
+selection.set cell=C1 range=C1:C2
+edit.copy
+selection.set cell=A1 range=A1
+edit.pasteSpecial what=values
+file.exportCsv path=dv3.csv

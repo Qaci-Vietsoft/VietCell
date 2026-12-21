@@ -1,0 +1,7 @@
+file.open path=x01.xlsx
+file.save
+file.saveAs path=x02c.xlsx
+cell.set cell=A3 text="sửa"
+file.save
+file.save allowConversion=true
+file.exportCsv path=x02_edit.csv

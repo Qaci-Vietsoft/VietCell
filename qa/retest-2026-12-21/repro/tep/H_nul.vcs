@@ -1,0 +1,2 @@
+file.open path=csv/nul.csv
+file.exportCsv path=o_nul.csv delimiter=comma

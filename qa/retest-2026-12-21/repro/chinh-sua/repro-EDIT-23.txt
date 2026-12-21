@@ -1,0 +1,6 @@
+cell.set cell=A1 text="Số lượng"
+cell.set cell=B1 text="Số lượng"
+cell.set cell=A2 text=1
+cell.set cell=B2 text=2
+insert.table range=A1:B2 name=Bang
+file.exportCsv path=t23.csv

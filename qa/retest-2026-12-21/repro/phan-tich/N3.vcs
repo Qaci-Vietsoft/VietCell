@@ -1,0 +1,4 @@
+cell.set cell=A1 text=2
+cell.set cell=C2 text=5
+whatif.dataTable range=C2:D5 columnInput=A1
+file.exportCsv path=N3.csv

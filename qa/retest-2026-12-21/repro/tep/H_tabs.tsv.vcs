@@ -1,0 +1,2 @@
+file.open path=csv/tabs.tsv
+file.exportCsv path=o_tabs.tsv.csv delimiter=comma

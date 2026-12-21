@@ -1,0 +1,10 @@
+file.new
+cell.set cell=A1 text=a
+cell.set cell=AD120 text=b
+print.preview
+page.setup rowBreaks=10 columnBreaks=3
+print.preview
+page.setup scale=50
+print.preview
+page.setup pageOrder=overThenDown
+print.preview

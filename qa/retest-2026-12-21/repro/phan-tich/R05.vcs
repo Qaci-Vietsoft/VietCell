@@ -1,0 +1,5 @@
+cell.set cell=A1 text=1
+cell.set cell=B1 text=2
+object.insertImage path=anh.png anchor=B2 width=80 height=60
+chart.insert range=A1:B2 type=column anchor=D2
+file.saveAs path=R05.xlsx

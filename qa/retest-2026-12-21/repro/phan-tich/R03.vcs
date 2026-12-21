@@ -1,0 +1,9 @@
+cell.set cell=A1 text=1
+cell.set cell=A2 text=2
+whatif.scenarioSave name="Kịch bản" cells=A1:A2 values="10;20"
+row.insert at=1
+whatif.scenarioApply name="Kịch bản"
+file.exportCsv path=R03a.csv
+row.delete at=2 count=2
+whatif.scenarioApply name="Kịch bản"
+file.exportCsv path=R03b.csv

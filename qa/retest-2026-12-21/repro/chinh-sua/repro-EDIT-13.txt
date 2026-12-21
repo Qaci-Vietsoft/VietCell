@@ -1,0 +1,12 @@
+cell.set cell=A1 text=10
+cell.set cell=A2 text=20
+cell.set cell=B1 text=khoá
+review.protectSheet password=abc
+edit.paste text=777
+edit.replace query=khoá replacement=mở ignoreAccents=false
+selection.set cell=A1 range=A1:A2
+home.fillDown
+home.bold
+selection.set cell=B1 range=B1
+home.clear
+file.exportCsv path=p13.csv

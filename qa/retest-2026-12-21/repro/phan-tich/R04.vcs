@@ -1,0 +1,6 @@
+cell.set cell=A1 text=1
+cell.set cell=A2 text=2
+cell.set cell=A3 text=3
+data.group rows=2:3
+data.hideDetail rows=2:3
+file.saveAs path=R04.xlsx

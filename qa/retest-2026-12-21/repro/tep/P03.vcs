@@ -1,0 +1,8 @@
+file.new
+cell.set cell=A1 text="Tiêu đề"
+cell.set cell=A100 text=x
+page.setup orientation=landscape paper=A3 areas="A1:A20" titleRows=1:1 firstPage=5
+print.preview
+page.setup scale=50
+print.preview
+file.saveAs path=p03.xlsx

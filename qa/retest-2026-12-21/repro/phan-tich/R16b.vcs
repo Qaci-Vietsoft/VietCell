@@ -1,0 +1,2 @@
+file.importCsv path=big.csv delimiter=;
+data.subtotal range=A1:D10001 groupBy=A function=sum columns=C header=true

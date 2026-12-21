@@ -1,0 +1,6 @@
+cell.set cell=A1 text="Nguyễn Văn An"
+cell.set cell=B1 text="An"
+cell.set cell=A2 text="Trần Thị Bình"
+cell.set cell=B2 text="Bình"
+cell.set cell=A3 text="Võ"
+data.flashFill range=B1:B3

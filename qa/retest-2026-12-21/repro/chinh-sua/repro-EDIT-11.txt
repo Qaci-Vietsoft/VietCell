@@ -1,0 +1,10 @@
+cell.set cell=A1 text=5
+selection.set cell=A1 range=A1
+insert.note text="Ghi chú"
+review.newComment cell=A1 text="Luồng" author=Lan
+edit.copy
+selection.set cell=C3 range=C3
+edit.paste
+review.nextComment
+review.nextComment
+file.saveAs path=cpn.xlsx

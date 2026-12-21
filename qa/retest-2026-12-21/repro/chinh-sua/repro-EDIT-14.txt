@@ -1,0 +1,5 @@
+cell.set cell=A1 text=10
+cell.set cell=A2 text="Hà"
+selection.set cell=A1 range=A1:A3
+insert.checkbox
+file.exportCsv path=cbx.csv

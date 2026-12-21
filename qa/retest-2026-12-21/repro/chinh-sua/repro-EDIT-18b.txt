@@ -1,0 +1,3 @@
+file.open path=ns18.xlsx
+selection.set cell=C1 range=C1
+home.cellStyle name="Kiểu Việt"

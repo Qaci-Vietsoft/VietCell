@@ -1,0 +1,11 @@
+cell.set cell=A1 text=1
+cell.set cell=A2 text=2
+cell.set cell=A3 text=3
+data.group rows=2:3
+data.ungroup rows=2:3
+history.undo
+data.hideDetail rows=2:3
+file.saveAs path=U3.xlsx
+collab.lockRange range=A1:B5 owner="Bình" mode=lock
+history.undo
+file.saveAs path=U3b.xlsx

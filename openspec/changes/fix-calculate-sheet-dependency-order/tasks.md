@@ -7,12 +7,12 @@
 
 ## 2. Cài đặt
 
-- [ ] 2.1 `calculate_sheet` tính trang đang chọn bằng `Calc::recalc_all` trên bản sao đã bỏ công thức
+- [x] 2.1 `calculate_sheet` tính trang đang chọn bằng `Calc::recalc_all` trên bản sao đã bỏ công thức
       của trang khác.
 
 ## 3. Kiểm chứng
 
-- [ ] 3.1 Scenario test đạt; `cargo test -p vietcell-engine` không có test mới đỏ; clippy, fmt sạch.
-- [ ] 3.2 Chạy lại tái hiện RT-CALC-05 bằng CLI.
+- [x] 3.1 Scenario test đạt; `cargo test -p vietcell-engine` không có test mới đỏ; clippy, fmt sạch.
+- [x] 3.2 Chạy lại tái hiện RT-CALC-05 bằng CLI.
 - [ ] 3.3 Agent kiểm thử độc lập chạy trên bản build của nhánh, ghi `test-report.md`.
 - [ ] 3.4 Cập nhật `defects.csv` (RT-CALC-05), `changes.csv`, `tests.csv`, `daily.csv`.

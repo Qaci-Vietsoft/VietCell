@@ -7,8 +7,8 @@
 
 ## 2. Cài đặt
 
-- [ ] 2.1 `local_now_serial()` và bật `clock`/`wasmbind` cho chrono trong engine.
-- [ ] 2.2 Đặt `fixed_now` ở `calculation.rs` và `whatif_solver.rs`.
+- [x] 2.1 `local_now_serial()` và bật `clock`/`wasmbind` cho chrono trong engine.
+- [x] 2.2 Đặt `fixed_now` ở `calculation.rs` và `whatif_solver.rs`.
 
 ## 3. Kiểm chứng
 

@@ -1,0 +1,3 @@
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: author = ","Đã dùng mặc định: sheet = "]}
+{"status":"failed","text":"Không thực hiện được: Không thể chèn: ô B1048575 có dữ liệu sẽ bị đẩy ra ngoài trang tính. Hãy xoá hoặc di chuyển dữ liệu đó trước.","success":false,"warnings":[]}
+exit=1

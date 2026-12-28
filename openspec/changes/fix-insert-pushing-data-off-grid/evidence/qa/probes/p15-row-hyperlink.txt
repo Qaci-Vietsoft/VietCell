@@ -1,0 +1,4 @@
+# EXPECT: ô có liên kết ở hàng cuối -> failed, nêu H1048576
+selection.set cell=H1048576
+insert.hyperlink url=https://example.com
+row.insert at=5

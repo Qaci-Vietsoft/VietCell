@@ -1,0 +1,6 @@
+# EXPECT: sau khi đặt dữ liệu, findAll tìm thấy cả hai ô (đối chứng dữ liệu tồn tại trước lệnh); rồi row.insert failed
+cell.set cell=A1048576 text=cuối
+cell.set cell=XFD1 text=phải
+edit.findAll query=cuối
+edit.findAll query=phải
+row.insert at=5

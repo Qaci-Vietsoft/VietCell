@@ -1,0 +1,3 @@
+# EXPECT: công thức ở hàng cuối -> row.insert failed, nêu A1048576
+cell.set cell=A1048576 text==1+1
+row.insert at=5

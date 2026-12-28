@@ -1,0 +1,94 @@
+===== multi-cf_mixed_multi.txt
+cell.set cell=A1 text=10
+cell.set cell=C1 text=5
+review.lockCell range=C1:C3 locked=false
+review.protectSheet
+home.conditionalFormat kind=greaterThan value=5 fill=FF0000 range=C1:C2,A1:A2
+----- output
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = "]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = ","Đã dùng mặc định: password = ","Đã dùng mặc định: selectLockedCells = true","Đã dùng mặc định: selectUnlockedCells = true","Đã dùng mặc định: formatCells = false","Đã dùng mặc định: formatColumns = false","Đã dùng mặc định: formatRows = false","Đã dùng mặc định: insertColumns = false","Đã dùng mặc định: insertRows = false","Đã dùng mặc định: deleteColumns = false","Đã dùng mặc định: deleteRows = false","Đã dùng mặc định: sort = false","Đã dùng mặc định: autofilter = false"]}
+{"status":"failed","text":"Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.","success":false,"warnings":["Đã dùng mặc định: formula = ","Đã dùng mặc định: second = ","Đã dùng mặc định: operator = ","Đã dùng mặc định: stops = ","Đã dùng mặc định: fontColor = ","Đã dùng mặc định: preset = ","Đã dùng mặc định: bold = false","Đã dùng mặc định: italic = false","Đã dùng mặc định: strike = false","Đã dùng mặc định: underline = ","Đã dùng mặc định: stopIfTrue = false","Đã dùng mặc định: color = ","Đã dùng mặc định: iconSet = ","Đã dùng mặc định: bottom = false","Đã dùng mặc định: percent = false","Đã dùng mặc định: below = false","Đã dùng mặc định: inclusive = false","Đã dùng mặc định: period = ","Đã dùng mặc định: reverse = false","Đã dùng mặc định: showValue = true"]}
+
+===== multi-cf_unlocked_multi.txt
+cell.set cell=A1 text=10
+cell.set cell=C1 text=5
+review.lockCell range=A1:A3 locked=false
+review.lockCell range=C1:C3 locked=false
+review.protectSheet
+home.conditionalFormat kind=greaterThan value=5 fill=FF0000 range=A1:A2,C1:C2
+----- output
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = "]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = "]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = ","Đã dùng mặc định: password = ","Đã dùng mặc định: selectLockedCells = true","Đã dùng mặc định: selectUnlockedCells = true","Đã dùng mặc định: formatCells = false","Đã dùng mặc định: formatColumns = false","Đã dùng mặc định: formatRows = false","Đã dùng mặc định: insertColumns = false","Đã dùng mặc định: insertRows = false","Đã dùng mặc định: deleteColumns = false","Đã dùng mặc định: deleteRows = false","Đã dùng mặc định: sort = false","Đã dùng mặc định: autofilter = false"]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: formula = ","Đã dùng mặc định: second = ","Đã dùng mặc định: operator = ","Đã dùng mặc định: stops = ","Đã dùng mặc định: fontColor = ","Đã dùng mặc định: preset = ","Đã dùng mặc định: bold = false","Đã dùng mặc định: italic = false","Đã dùng mặc định: strike = false","Đã dùng mặc định: underline = ","Đã dùng mặc định: stopIfTrue = false","Đã dùng mặc định: color = ","Đã dùng mặc định: iconSet = ","Đã dùng mặc định: bottom = false","Đã dùng mặc định: percent = false","Đã dùng mặc định: below = false","Đã dùng mặc định: inclusive = false","Đã dùng mặc định: period = ","Đã dùng mặc định: reverse = false","Đã dùng mặc định: showValue = true"]}
+
+===== multi-cf_unprot_multi.txt
+cell.set cell=A1 text=10
+cell.set cell=C1 text=5
+home.conditionalFormat kind=greaterThan value=5 fill=FF0000 range=A1:A2,C1:C2
+----- output
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: formula = ","Đã dùng mặc định: second = ","Đã dùng mặc định: operator = ","Đã dùng mặc định: stops = ","Đã dùng mặc định: fontColor = ","Đã dùng mặc định: preset = ","Đã dùng mặc định: bold = false","Đã dùng mặc định: italic = false","Đã dùng mặc định: strike = false","Đã dùng mặc định: underline = ","Đã dùng mặc định: stopIfTrue = false","Đã dùng mặc định: color = ","Đã dùng mặc định: iconSet = ","Đã dùng mặc định: bottom = false","Đã dùng mặc định: percent = false","Đã dùng mặc định: below = false","Đã dùng mặc định: inclusive = false","Đã dùng mặc định: period = ","Đã dùng mặc định: reverse = false","Đã dùng mặc định: showValue = true"]}
+
+===== multi-clearRules_multi.txt
+cell.set cell=A1 text=10
+cell.set cell=C1 text=5
+review.lockCell range=C1:C3 locked=false
+review.protectSheet
+home.clearRules scope=range range=C1:C2,A1:A2
+----- output
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = "]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = ","Đã dùng mặc định: password = ","Đã dùng mặc định: selectLockedCells = true","Đã dùng mặc định: selectUnlockedCells = true","Đã dùng mặc định: formatCells = false","Đã dùng mặc định: formatColumns = false","Đã dùng mặc định: formatRows = false","Đã dùng mặc định: insertColumns = false","Đã dùng mặc định: insertRows = false","Đã dùng mặc định: deleteColumns = false","Đã dùng mặc định: deleteRows = false","Đã dùng mặc định: sort = false","Đã dùng mặc định: autofilter = false"]}
+{"status":"failed","text":"Tham số scope có lựa chọn không hợp lệ: range","success":false,"warnings":[]}
+
+===== multi-lock_multi.txt
+cell.set cell=A1 text=10
+cell.set cell=C1 text=5
+review.lockCell range=A1:A2,C1:C2 locked=false
+----- output
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = "]}
+
+===== multi-replace_multi.txt
+cell.set cell=A1 text=10
+cell.set cell=C1 text=5
+review.lockCell range=C1:C3 locked=false
+review.protectSheet
+edit.replace query=5 replacement=6 range=C1:C2,A1:A2
+----- output
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = "]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = ","Đã dùng mặc định: password = ","Đã dùng mặc định: selectLockedCells = true","Đã dùng mặc định: selectUnlockedCells = true","Đã dùng mặc định: formatCells = false","Đã dùng mặc định: formatColumns = false","Đã dùng mặc định: formatRows = false","Đã dùng mặc định: insertColumns = false","Đã dùng mặc định: insertRows = false","Đã dùng mặc định: deleteColumns = false","Đã dùng mặc định: deleteRows = false","Đã dùng mặc định: sort = false","Đã dùng mặc định: autofilter = false"]}
+{"status":"failed","text":"Không thực hiện được: `,` cannot appear at position 2 of an address","success":false,"warnings":["Đã dùng mặc định: ignoreAccents = true"]}
+
+===== multi-val_mixed_multi.txt
+cell.set cell=A1 text=10
+cell.set cell=C1 text=5
+review.lockCell range=C1:C3 locked=false
+review.protectSheet
+data.validation range=C1:C2,A1:A2 kind=integer min=0 max=100 mode=stop
+----- output
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = "]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = ","Đã dùng mặc định: password = ","Đã dùng mặc định: selectLockedCells = true","Đã dùng mặc định: selectUnlockedCells = true","Đã dùng mặc định: formatCells = false","Đã dùng mặc định: formatColumns = false","Đã dùng mặc định: formatRows = false","Đã dùng mặc định: insertColumns = false","Đã dùng mặc định: insertRows = false","Đã dùng mặc định: deleteColumns = false","Đã dùng mặc định: deleteRows = false","Đã dùng mặc định: sort = false","Đã dùng mặc định: autofilter = false"]}
+{"status":"failed","text":"Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.","success":false,"warnings":["Đã dùng mặc định: items = ","Đã dùng mặc định: formula = "]}
+
+===== multi-val_unprot_multi.txt
+cell.set cell=A1 text=10
+cell.set cell=C1 text=5
+data.validation range=A1:A2,C1:C2 kind=integer min=0 max=100 mode=stop
+----- output
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: items = ","Đã dùng mặc định: formula = "]}
+

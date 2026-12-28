@@ -1,0 +1,230 @@
+===== noop-bold_default_numfmt.txt
+cell.set cell=A1 text=10
+cell.set cell=A2 text=20
+cell.set cell=A3 text=30
+review.protectSheet
+selection.set cell=A1 range=A1
+home.numberFormat code=General
+----- output
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = ","Đã dùng mặc định: password = ","Đã dùng mặc định: selectLockedCells = true","Đã dùng mặc định: selectUnlockedCells = true","Đã dùng mặc định: formatCells = false","Đã dùng mặc định: formatColumns = false","Đã dùng mặc định: formatRows = false","Đã dùng mặc định: insertColumns = false","Đã dùng mặc định: insertRows = false","Đã dùng mặc định: deleteColumns = false","Đã dùng mặc định: deleteRows = false","Đã dùng mặc định: sort = false","Đã dùng mặc định: autofilter = false"]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+
+===== noop-cf_same.txt
+cell.set cell=A1 text=10
+cell.set cell=A2 text=20
+cell.set cell=A3 text=30
+home.conditionalFormat kind=greaterThan value=5 fill=FF0000 range=A1
+review.protectSheet
+home.conditionalFormat kind=greaterThan value=5 fill=FF0000 range=A1
+----- output
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: formula = ","Đã dùng mặc định: second = ","Đã dùng mặc định: operator = ","Đã dùng mặc định: stops = ","Đã dùng mặc định: fontColor = ","Đã dùng mặc định: preset = ","Đã dùng mặc định: bold = false","Đã dùng mặc định: italic = false","Đã dùng mặc định: strike = false","Đã dùng mặc định: underline = ","Đã dùng mặc định: stopIfTrue = false","Đã dùng mặc định: color = ","Đã dùng mặc định: iconSet = ","Đã dùng mặc định: bottom = false","Đã dùng mặc định: percent = false","Đã dùng mặc định: below = false","Đã dùng mặc định: inclusive = false","Đã dùng mặc định: period = ","Đã dùng mặc định: reverse = false","Đã dùng mặc định: showValue = true"]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = ","Đã dùng mặc định: password = ","Đã dùng mặc định: selectLockedCells = true","Đã dùng mặc định: selectUnlockedCells = true","Đã dùng mặc định: formatCells = false","Đã dùng mặc định: formatColumns = false","Đã dùng mặc định: formatRows = false","Đã dùng mặc định: insertColumns = false","Đã dùng mặc định: insertRows = false","Đã dùng mặc định: deleteColumns = false","Đã dùng mặc định: deleteRows = false","Đã dùng mặc định: sort = false","Đã dùng mặc định: autofilter = false"]}
+{"status":"failed","text":"Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.","success":false,"warnings":["Đã dùng mặc định: formula = ","Đã dùng mặc định: second = ","Đã dùng mặc định: operator = ","Đã dùng mặc định: stops = ","Đã dùng mặc định: fontColor = ","Đã dùng mặc định: preset = ","Đã dùng mặc định: bold = false","Đã dùng mặc định: italic = false","Đã dùng mặc định: strike = false","Đã dùng mặc định: underline = ","Đã dùng mặc định: stopIfTrue = false","Đã dùng mặc định: color = ","Đã dùng mặc định: iconSet = ","Đã dùng mặc định: bottom = false","Đã dùng mặc định: percent = false","Đã dùng mặc định: below = false","Đã dùng mặc định: inclusive = false","Đã dùng mặc định: period = ","Đã dùng mặc định: reverse = false","Đã dùng mặc định: showValue = true"]}
+
+===== noop-checkbox_already.txt
+cell.set cell=A1 text=10
+cell.set cell=A2 text=20
+cell.set cell=A3 text=30
+insert.checkbox range=E1
+review.protectSheet
+selection.set cell=E1 range=E1
+insert.checkbox range=E1
+----- output
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = ","Đã dùng mặc định: password = ","Đã dùng mặc định: selectLockedCells = true","Đã dùng mặc định: selectUnlockedCells = true","Đã dùng mặc định: formatCells = false","Đã dùng mặc định: formatColumns = false","Đã dùng mặc định: formatRows = false","Đã dùng mặc định: insertColumns = false","Đã dùng mặc định: insertRows = false","Đã dùng mặc định: deleteColumns = false","Đã dùng mặc định: deleteRows = false","Đã dùng mặc định: sort = false","Đã dùng mặc định: autofilter = false"]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+
+===== noop-clearFormat_default.txt
+cell.set cell=A1 text=10
+cell.set cell=A2 text=20
+cell.set cell=A3 text=30
+review.protectSheet
+selection.set cell=A1 range=A1
+home.clearFormat
+----- output
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = ","Đã dùng mặc định: password = ","Đã dùng mặc định: selectLockedCells = true","Đã dùng mặc định: selectUnlockedCells = true","Đã dùng mặc định: formatCells = false","Đã dùng mặc định: formatColumns = false","Đã dùng mặc định: formatRows = false","Đã dùng mặc định: insertColumns = false","Đã dùng mặc định: insertRows = false","Đã dùng mặc định: deleteColumns = false","Đã dùng mặc định: deleteRows = false","Đã dùng mặc định: sort = false","Đã dùng mặc định: autofilter = false"]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+
+===== noop-clear_empty.txt
+review.protectSheet
+selection.set cell=D1 range=D1
+home.clear
+----- output
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = ","Đã dùng mặc định: password = ","Đã dùng mặc định: selectLockedCells = true","Đã dùng mặc định: selectUnlockedCells = true","Đã dùng mặc định: formatCells = false","Đã dùng mặc định: formatColumns = false","Đã dùng mặc định: formatRows = false","Đã dùng mặc định: insertColumns = false","Đã dùng mặc định: insertRows = false","Đã dùng mặc định: deleteColumns = false","Đã dùng mặc định: deleteRows = false","Đã dùng mặc định: sort = false","Đã dùng mặc định: autofilter = false"]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+
+===== noop-cut_empty.txt
+review.protectSheet
+selection.set cell=D1 range=D1
+edit.cut
+----- output
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = ","Đã dùng mặc định: password = ","Đã dùng mặc định: selectLockedCells = true","Đã dùng mặc định: selectUnlockedCells = true","Đã dùng mặc định: formatCells = false","Đã dùng mặc định: formatColumns = false","Đã dùng mặc định: formatRows = false","Đã dùng mặc định: insertColumns = false","Đã dùng mặc định: insertRows = false","Đã dùng mặc định: deleteColumns = false","Đã dùng mặc định: deleteRows = false","Đã dùng mặc định: sort = false","Đã dùng mặc định: autofilter = false"]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+
+===== noop-fill_down_same.txt
+cell.set cell=A1 text=10
+cell.set cell=A2 text=10
+review.protectSheet
+selection.set cell=A1 range=A1:A2
+home.fillDown
+----- output
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = ","Đã dùng mặc định: password = ","Đã dùng mặc định: selectLockedCells = true","Đã dùng mặc định: selectUnlockedCells = true","Đã dùng mặc định: formatCells = false","Đã dùng mặc định: formatColumns = false","Đã dùng mặc định: formatRows = false","Đã dùng mặc định: insertColumns = false","Đã dùng mặc định: insertRows = false","Đã dùng mặc định: deleteColumns = false","Đã dùng mặc định: deleteRows = false","Đã dùng mặc định: sort = false","Đã dùng mặc định: autofilter = false"]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"failed","text":"Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.","success":false,"warnings":[]}
+
+===== noop-hyperlink_same.txt
+cell.set cell=A1 text=10
+cell.set cell=A2 text=20
+cell.set cell=A3 text=30
+selection.set cell=A1 range=A1
+insert.hyperlink url=https://example.com
+review.protectSheet
+insert.hyperlink url=https://example.com
+----- output
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: label = "]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = ","Đã dùng mặc định: password = ","Đã dùng mặc định: selectLockedCells = true","Đã dùng mặc định: selectUnlockedCells = true","Đã dùng mặc định: formatCells = false","Đã dùng mặc định: formatColumns = false","Đã dùng mặc định: formatRows = false","Đã dùng mặc định: insertColumns = false","Đã dùng mặc định: insertRows = false","Đã dùng mặc định: deleteColumns = false","Đã dùng mặc định: deleteRows = false","Đã dùng mặc định: sort = false","Đã dùng mặc định: autofilter = false"]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: label = "]}
+
+===== noop-merge_already.txt
+cell.set cell=A1 text=10
+cell.set cell=A2 text=20
+cell.set cell=A3 text=30
+selection.set cell=A1 range=A1:B1
+home.mergeCells
+review.protectSheet
+home.mergeCells
+----- output
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = ","Đã dùng mặc định: password = ","Đã dùng mặc định: selectLockedCells = true","Đã dùng mặc định: selectUnlockedCells = true","Đã dùng mặc định: formatCells = false","Đã dùng mặc định: formatColumns = false","Đã dùng mặc định: formatRows = false","Đã dùng mặc định: insertColumns = false","Đã dùng mặc định: insertRows = false","Đã dùng mặc định: deleteColumns = false","Đã dùng mặc định: deleteRows = false","Đã dùng mặc định: sort = false","Đã dùng mặc định: autofilter = false"]}
+{"status":"done-with-warnings","text":"Đã hoàn tất, có cảnh báo","success":true,"warnings":["Đã hấp thụ vùng ô gộp sẵn có: A1:B1"]}
+
+===== noop-note_same.txt
+cell.set cell=A1 text=10
+cell.set cell=A2 text=20
+cell.set cell=A3 text=30
+selection.set cell=A1 range=A1
+insert.note text=ghi
+review.protectSheet
+insert.note text=ghi
+----- output
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: author = ","Đã dùng mặc định: width = ","Đã dùng mặc định: height = ","Đã dùng mặc định: columnOffset = ","Đã dùng mặc định: rowOffset = ","Đã dùng mặc định: visible = false"]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = ","Đã dùng mặc định: password = ","Đã dùng mặc định: selectLockedCells = true","Đã dùng mặc định: selectUnlockedCells = true","Đã dùng mặc định: formatCells = false","Đã dùng mặc định: formatColumns = false","Đã dùng mặc định: formatRows = false","Đã dùng mặc định: insertColumns = false","Đã dùng mặc định: insertRows = false","Đã dùng mặc định: deleteColumns = false","Đã dùng mặc định: deleteRows = false","Đã dùng mặc định: sort = false","Đã dùng mặc định: autofilter = false"]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: author = ","Đã dùng mặc định: width = ","Đã dùng mặc định: height = ","Đã dùng mặc định: columnOffset = ","Đã dùng mặc định: rowOffset = ","Đã dùng mặc định: visible = false"]}
+
+===== noop-numberFormat_same.txt
+cell.set cell=A1 text=10
+cell.set cell=A2 text=20
+cell.set cell=A3 text=30
+selection.set cell=A1 range=A1
+home.numberFormat code=0.0
+review.protectSheet
+home.numberFormat code=0.0
+----- output
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = ","Đã dùng mặc định: password = ","Đã dùng mặc định: selectLockedCells = true","Đã dùng mặc định: selectUnlockedCells = true","Đã dùng mặc định: formatCells = false","Đã dùng mặc định: formatColumns = false","Đã dùng mặc định: formatRows = false","Đã dùng mặc định: insertColumns = false","Đã dùng mặc định: insertRows = false","Đã dùng mặc định: deleteColumns = false","Đã dùng mặc định: deleteRows = false","Đã dùng mặc định: sort = false","Đã dùng mặc định: autofilter = false"]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+
+===== noop-replace_same.txt
+cell.set cell=A1 text=10
+cell.set cell=A2 text=20
+cell.set cell=A3 text=30
+cell.set cell=B1 text=khoá
+review.protectSheet
+edit.replace query=khoá replacement=khoá ignoreAccents=false
+----- output
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = ","Đã dùng mặc định: password = ","Đã dùng mặc định: selectLockedCells = true","Đã dùng mặc định: selectUnlockedCells = true","Đã dùng mặc định: formatCells = false","Đã dùng mặc định: formatColumns = false","Đã dùng mặc định: formatRows = false","Đã dùng mặc định: insertColumns = false","Đã dùng mặc định: insertRows = false","Đã dùng mặc định: deleteColumns = false","Đã dùng mặc định: deleteRows = false","Đã dùng mặc định: sort = false","Đã dùng mặc định: autofilter = false"]}
+{"status":"failed","text":"Không thực hiện được: Không có ô nào khớp khoá","success":false,"warnings":["Đã dùng mặc định: range = "]}
+
+===== noop-sort_already_sorted.txt
+cell.set cell=A1 text=10
+cell.set cell=A2 text=20
+cell.set cell=A3 text=30
+review.protectSheet
+selection.set cell=A1 range=A1:A3
+data.sort keys=A range=A1:A3 expand=no
+----- output
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = ","Đã dùng mặc định: password = ","Đã dùng mặc định: selectLockedCells = true","Đã dùng mặc định: selectUnlockedCells = true","Đã dùng mặc định: formatCells = false","Đã dùng mặc định: formatColumns = false","Đã dùng mặc định: formatRows = false","Đã dùng mặc định: insertColumns = false","Đã dùng mặc định: insertRows = false","Đã dùng mặc định: deleteColumns = false","Đã dùng mặc định: deleteRows = false","Đã dùng mặc định: sort = false","Đã dùng mặc định: autofilter = false"]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done-with-warnings","text":"Đã hoàn tất, có cảnh báo","success":true,"warnings":["Đã sắp xếp theo thứ tự chữ cái của ngôn ngữ này: vi-VN","Đã dùng mặc định: headerRow = false"]}
+
+===== noop-table_on_empty.txt
+review.protectSheet
+selection.set cell=D1 range=D1:E2
+insert.table range=D1:E2
+----- output
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = ","Đã dùng mặc định: password = ","Đã dùng mặc định: selectLockedCells = true","Đã dùng mặc định: selectUnlockedCells = true","Đã dùng mặc định: formatCells = false","Đã dùng mặc định: formatColumns = false","Đã dùng mặc định: formatRows = false","Đã dùng mặc định: insertColumns = false","Đã dùng mặc định: insertRows = false","Đã dùng mặc định: deleteColumns = false","Đã dùng mặc định: deleteRows = false","Đã dùng mặc định: sort = false","Đã dùng mặc định: autofilter = false"]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"failed","text":"Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.","success":false,"warnings":["Đã dùng mặc định: header = true","Đã dùng mặc định: style = TableStyleMedium2","Đã dùng mặc định: name = "]}
+
+===== noop-ttc_no_delim.txt
+cell.set cell=A1 text=10
+cell.set cell=A2 text=20
+cell.set cell=A3 text=30
+review.protectSheet
+selection.set cell=A1 range=A1
+data.textToColumns range=A1 mode=delimited delimiter=, overwrite=true
+----- output
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = ","Đã dùng mặc định: password = ","Đã dùng mặc định: selectLockedCells = true","Đã dùng mặc định: selectUnlockedCells = true","Đã dùng mặc định: formatCells = false","Đã dùng mặc định: formatColumns = false","Đã dùng mặc định: formatRows = false","Đã dùng mặc định: insertColumns = false","Đã dùng mặc định: insertRows = false","Đã dùng mặc định: deleteColumns = false","Đã dùng mặc định: deleteRows = false","Đã dùng mặc định: sort = false","Đã dùng mặc định: autofilter = false"]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: consecutive = false","Đã dùng mặc định: qualifier = \"","Đã dùng mặc định: breaks = ","Đã dùng mặc định: destination = ","Đã dùng mặc định: keepText = false","Đã dùng mặc định: columnTypes = "]}
+
+===== noop-validation_same.txt
+cell.set cell=A1 text=10
+cell.set cell=A2 text=20
+cell.set cell=A3 text=30
+data.validation range=A1 kind=integer min=0 max=100 mode=stop
+review.protectSheet
+data.validation range=A1 kind=integer min=0 max=100 mode=stop
+----- output
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: items = ","Đã dùng mặc định: formula = "]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = ","Đã dùng mặc định: password = ","Đã dùng mặc định: selectLockedCells = true","Đã dùng mặc định: selectUnlockedCells = true","Đã dùng mặc định: formatCells = false","Đã dùng mặc định: formatColumns = false","Đã dùng mặc định: formatRows = false","Đã dùng mặc định: insertColumns = false","Đã dùng mặc định: insertRows = false","Đã dùng mặc định: deleteColumns = false","Đã dùng mặc định: deleteRows = false","Đã dùng mặc định: sort = false","Đã dùng mặc định: autofilter = false"]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: items = ","Đã dùng mặc định: formula = "]}
+

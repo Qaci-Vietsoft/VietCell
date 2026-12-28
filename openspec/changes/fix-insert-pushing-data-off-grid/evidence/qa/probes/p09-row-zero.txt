@@ -1,0 +1,3 @@
+# EXPECT: giá trị 0 ở hàng cuối là nội dung -> failed, nêu C1048576
+cell.set cell=C1048576 text=0
+row.insert at=5

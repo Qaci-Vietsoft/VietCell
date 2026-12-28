@@ -1,0 +1,29 @@
+ĐẠT	sai_mat_khau	1:OK Đã hoàn tất | 2:FAIL Không thực hiện được: Mật khẩu không đúng. Sổ tính vẫn được bảo vệ.
+ĐẠT	mat_khau_rong	1:OK Đã hoàn tất | 2:FAIL Không thực hiện được: Mật khẩu không đúng. Sổ tính vẫn được bảo vệ.
+ĐẠT	thieu_mat_khau	1:OK Đã hoàn tất | 2:FAIL Không thực hiện được: Mật khẩu không đúng. Sổ tính vẫn được bảo vệ.
+ĐẠT	sai_hoa_thuong	1:OK Đã hoàn tất | 2:FAIL Không thực hiện được: Mật khẩu không đúng. Sổ tính vẫn được bảo vệ.
+ĐẠT	van_chan_them_trang	1:OK Đã hoàn tất | 2:FAIL Không thực hiện được: Cấu trúc sổ làm việc đang được bảo vệ.
+ĐẠT	dung_mat_khau	1:OK Đã hoàn tất | 2:OK Đã hoàn tất | 3:OK Đã hoàn tất
+ĐẠT	khong_mat_khau	1:OK Đã hoàn tất | 2:FAIL Không thực hiện được: Cấu trúc sổ làm việc đang được bảo vệ.
+ĐẠT	khong_mat_khau_tat	1:OK Đã hoàn tất | 2:OK Đã hoàn tất | 3:OK Đã hoàn tất
+QUAN-SÁT	khong_mat_khau_tat_kem_mk	1:OK Đã hoàn tất | 2:OK Đã hoàn tất | 3:OK Đã hoàn tất
+QUAN-SÁT	bat_lai_doi_mk	1:OK Đã hoàn tất | 2:OK Đã hoàn tất | 3:FAIL Không thực hiện được: Mật khẩu không đúng. Sổ tính vẫn được bảo vệ.
+QUAN-SÁT	bat_lai_khong_mk	1:OK Đã hoàn tất | 2:OK Đã hoàn tất | 3:FAIL Không thực hiện được: Mật khẩu không đúng. Sổ tính vẫn được bảo vệ.
+QUAN-SÁT	bat_lai_cung_mk_van_tat_duoc	1:OK Đã hoàn tất | 2:OK Đã hoàn tất | 3:OK Đã hoàn tất
+QUAN-SÁT	khong_tham_so_on	1:OK Đã hoàn tất | 2:FAIL Không thực hiện được: Mật khẩu không đúng. Sổ tính vẫn được bảo vệ.
+QUAN-SÁT	khong_tham_so_on_kem_mk	1:OK Đã hoàn tất | 2:OK Đã hoàn tất | 3:OK Đã hoàn tất
+ĐẠT	doi_ten_trang_bi_chan	1:OK Đã hoàn tất | 2:FAIL Không thực hiện được: Cấu trúc sổ làm việc đang được bảo vệ.
+ĐẠT	xoa_trang_bi_chan	1:OK Đã hoàn tất | 2:OK Đã hoàn tất | 3:FAIL Không thực hiện được: Cấu trúc sổ làm việc đang được bảo vệ.
+ĐẠT	mat_khau_co_dau_cach	1:OK Đã hoàn tất | 2:OK Đã hoàn tất | 3:OK Đã hoàn tất
+ĐẠT	mat_khau_tieng_viet	1:OK Đã hoàn tất | 2:FAIL Không thực hiện được: Mật khẩu không đúng. Sổ tính vẫn được bảo vệ.
+ĐẠT	mat_khau_tieng_viet_dung	1:OK Đã hoàn tất | 2:OK Đã hoàn tất | 3:OK Đã hoàn tất
+QUAN-SÁT	luu_mo_lai	1:OK Đã hoàn tất | 2:OK Đã hoàn tất | 3:OK Đã chuyển đến sổ đang mở: wb.xlsx | 4:FAIL Không thực hiện được: Cấu trúc sổ làm việc đang được bảo vệ.
+QUAN-SÁT	hoan_tac_sau_tat	1:OK Đã hoàn tất | 2:OK Đã hoàn tất | 3:OK Đã hoàn tất | 4:FAIL Không thực hiện được: Cấu trúc sổ làm việc đang được bảo vệ.
+QUAN-SÁT	version_restore_giu_bao_ve	1:OK Đã hoàn tất | 2:OK Đã hoàn tất | 3:OK Đã hoàn tất | 4:OK Đã hoàn tất | 5:OK Đã khôi phục phiên bản “v1”. Bấm Hoàn tác (Ctrl+Z) để quay lại trạng thái trước. | 6:OK Đã hoàn tất
+QUAN-SÁT	undo_sau_bao_ve	1:OK Đã hoàn tất | 2:OK Đã hoàn tất | 3:OK Đã hoàn tất | 4:OK Đã hoàn tất
+QUAN-SÁT	pivot_dich_trong	1:OK Đã hoàn tất | 2:OK Đã hoàn tất | 3:OK Đã hoàn tất | 4:OK Đã hoàn tất | 5:OK Đã hoàn tất | 6:FAIL Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+QUAN-SÁT	manageRules_delete0	1:OK Đã hoàn tất | 2:OK Đã hoàn tất | 3:OK Đã hoàn tất | 4:OK Đã hoàn tất | 5:FAIL Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+QUAN-SÁT	importCsv_ghi_de_o_khoa	1:OK Đã hoàn tất | 2:OK Đã hoàn tất | 3:OK Đã nhập CSV (UTF-8) gồm 1 dòng, 2 cột | 4:OK Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.
+QUAN-SÁT	importCsv_mac_dinh	1:OK Đã hoàn tất | 2:OK Đã hoàn tất | 3:OK Đã nhập CSV (UTF-8) gồm 1 dòng, 2 cột | 4:OK Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.
+QUAN-SÁT	sparkline_o_khoa	1:OK Đã hoàn tất | 2:OK Đã hoàn tất | 3:OK Đã hoàn tất | 4:OK Đã hoàn tất | 5:OK Đã hoàn tất | 6:OK Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.
+QUAN-SÁT	rowFormat_an_hang_khoa	1:OK Đã hoàn tất | 2:OK Đã hoàn tất | 3:OK Đã định dạng 1 hàng

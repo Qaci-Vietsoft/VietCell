@@ -1,0 +1,10 @@
+# EXPECT: chèn được phép (A1048576 chỉ đậm) rồi lưu .xlsx; mở lại ở p70-save-reopen-b
+# Ghi chú: dùng một cột (A) vì lưu .xlsx có giới hạn sẵn có 2.000.000 ô cho hình chữ nhật dữ liệu (xem p73)
+cell.set cell=A5 text=năm
+cell.set cell=A1048575 text="gần cuối"
+selection.set cell=A1048576
+home.bold
+row.insert at=2
+edit.findAll query=năm
+edit.findAll query="gần cuối"
+file.saveAs path=OUTDIR/p70.xlsx

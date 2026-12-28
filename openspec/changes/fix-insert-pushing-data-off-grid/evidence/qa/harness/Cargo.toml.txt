@@ -1,0 +1,13 @@
+[package]
+name = "qa-edit21-harness"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+vietcell-engine = { path = "C:/Users/VUHUY/Desktop/vietcell-app/plan/wt-fix-insert-pushing-data-off-grid/crates/engine" }
+vietcell-core = { path = "C:/Users/VUHUY/Desktop/vietcell-app/plan/wt-fix-insert-pushing-data-off-grid/crates/core" }
+vietcell-model = { path = "C:/Users/VUHUY/Desktop/vietcell-app/plan/wt-fix-insert-pushing-data-off-grid/crates/model" }
+vietcell-i18n = { path = "C:/Users/VUHUY/Desktop/vietcell-app/plan/wt-fix-insert-pushing-data-off-grid/crates/i18n" }

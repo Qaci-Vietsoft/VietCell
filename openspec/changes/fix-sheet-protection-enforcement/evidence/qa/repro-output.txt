@@ -1,0 +1,28 @@
+===== repro-EDIT-13.txt
+cell.set cell=A1 text=10
+cell.set cell=A2 text=20
+cell.set cell=B1 text=khoá
+review.protectSheet password=abc
+edit.paste text=777
+edit.replace query=khoá replacement=mở ignoreAccents=false
+selection.set cell=A1 range=A1:A2
+home.fillDown
+home.bold
+selection.set cell=B1 range=B1
+home.clear
+file.exportCsv path=p13.csv
+----- output
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = ","Đã dùng mặc định: selectLockedCells = true","Đã dùng mặc định: selectUnlockedCells = true","Đã dùng mặc định: formatCells = false","Đã dùng mặc định: formatColumns = false","Đã dùng mặc định: formatRows = false","Đã dùng mặc định: insertColumns = false","Đã dùng mặc định: insertRows = false","Đã dùng mặc định: deleteColumns = false","Đã dùng mặc định: deleteRows = false","Đã dùng mặc định: sort = false","Đã dùng mặc định: autofilter = false"]}
+{"status":"failed","text":"Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.","success":false,"warnings":["Đã dùng mặc định: useInternal = false"]}
+exit=1
+===== repro-EDIT-15.txt
+review.protectWorkbook on=true password=xyz
+review.protectWorkbook on=false password=sai
+sheet.add name=Mới
+----- output
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"failed","text":"Không thực hiện được: Mật khẩu không đúng. Sổ tính vẫn được bảo vệ.","success":false,"warnings":[]}
+exit=1

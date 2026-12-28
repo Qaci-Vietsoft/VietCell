@@ -1,0 +1,4 @@
+# EXPECT: ghi chú ở XFC2, column.insert at=C count=2 -> failed, nêu XFC2
+selection.set cell=XFC2
+insert.note text="ghi chú"
+column.insert at=C count=2

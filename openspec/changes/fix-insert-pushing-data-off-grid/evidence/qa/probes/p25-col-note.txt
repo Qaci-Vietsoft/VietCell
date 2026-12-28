@@ -1,0 +1,4 @@
+# EXPECT: ghi chú ở cột cuối -> failed, nêu XFD10
+selection.set cell=XFD10
+insert.note text="ghi chú phải"
+column.insert at=C

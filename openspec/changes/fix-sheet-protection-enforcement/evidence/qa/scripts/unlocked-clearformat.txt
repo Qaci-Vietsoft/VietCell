@@ -1,0 +1,6 @@
+cell.set cell=A2 text=20
+review.lockCell range=A2 locked=false
+review.protectSheet
+selection.set cell=A2 range=A2
+home.clearFormat
+cell.set cell=A2 text=22

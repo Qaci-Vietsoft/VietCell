@@ -1,0 +1,4 @@
+# EXPECT: mở lại p72.xlsx, XFD1 còn; chèn cột -> failed, nêu XFD1
+file.open path=OUTDIR/p72.xlsx
+edit.findAll query=phải
+column.insert at=A

@@ -1,0 +1,3 @@
+# EXPECT: A1048576 có nội dung, row.insert at=1048570 count=10 -> failed, nêu A1048576
+cell.set cell=A1048576 text=cuối
+row.insert at=1048570 count=10

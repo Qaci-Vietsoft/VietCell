@@ -1,0 +1,4 @@
+# EXPECT: liên kết ở C1048575, row.insert at=5 count=2 -> failed, nêu C1048575
+selection.set cell=C1048575
+insert.hyperlink url=https://example.com
+row.insert at=5 count=2

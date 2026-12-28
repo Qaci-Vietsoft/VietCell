@@ -1,0 +1,3 @@
+# EXPECT: row.insert at=1048576 failed, nêu A1048576
+cell.set cell=A1048576 text=cuối
+row.insert at=1048576

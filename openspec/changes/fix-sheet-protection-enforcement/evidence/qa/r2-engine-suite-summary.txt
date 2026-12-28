@@ -1,0 +1,113 @@
+     Running unittests src\lib.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/700909153c1aeff4\out\vietcell_engine-700909153c1aeff4.exe)
+test result: ok. 76 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.58s
+     Running tests\analyze_data_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/438debe9dd6c77be\out\analyze_data_scenarios-438debe9dd6c77be.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests\assist_connect.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/bd22e0bfa819473f\out\assist_connect-bd22e0bfa819473f.exe)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests\assist_formula.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/bc3af657a421688f\out\assist_formula-bc3af657a421688f.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests\auditing_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/ee340086f7546ebe\out\auditing_scenarios-ee340086f7546ebe.exe)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+     Running tests\autofit_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/49395fd9082b9238\out\autofit_scenarios-49395fd9082b9238.exe)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+     Running tests\axis_format.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/f4e94926b5fef4e4\out\axis_format-f4e94926b5fef4e4.exe)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+     Running tests\cf_styles_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/75253e90f085e518\out\cf_styles_scenarios-75253e90f085e518.exe)
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+     Running tests\charts_sparklines_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/f51334ca9ac11ce0\out\charts_sparklines_scenarios-f51334ca9ac11ce0.exe)
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+     Running tests\clipboard.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/63f4b57c014862b8\out\clipboard-63f4b57c014862b8.exe)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+     Running tests\command_contract.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/b470ed94bb53d4a1\out\command_contract-b470ed94bb53d4a1.exe)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+     Running tests\comments_protection_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/166318362a0a5059\out\comments_protection_scenarios-166318362a0a5059.exe)
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+     Running tests\files.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/3c64fd94513053be\out\files-3c64fd94513053be.exe)
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.03s
+     Running tests\fill.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/af7b1467cf50f334\out\fill-af7b1467cf50f334.exe)
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests\filter_outline_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/9c44f2161d646079\out\filter_outline_scenarios-9c44f2161d646079.exe)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+     Running tests\find_replace.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/825fe9b1e5a74331\out\find_replace-825fe9b1e5a74331.exe)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+     Running tests\flash_fill_t2c_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/dd7c3782b1fa7844\out\flash_fill_t2c_scenarios-dd7c3782b1fa7844.exe)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests\forecast_sheet_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/d25e933bbf9bc81a\out\forecast_sheet_scenarios-d25e933bbf9bc81a.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+     Running tests\formulas.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/bea094fbcd6314e9\out\formulas-bea094fbcd6314e9.exe)
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.66s
+     Running tests\goto_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/68e9a501ae463b1e\out\goto_scenarios-68e9a501ae463b1e.exe)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+     Running tests\home.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/2c23ae522287f00a\out\home-2c23ae522287f00a.exe)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.67s
+     Running tests\insert.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/3ac7a52ab53feab6\out\insert-3ac7a52ab53feab6.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+     Running tests\it\main.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/a4c79a75a9055855\out\it-a4c79a75a9055855.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s
+     Running tests\locale_command.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/69e824c600a163ee\out\locale_command-69e824c600a163ee.exe)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests\merge_borders_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/2f0f3106c9e6dc50\out\merge_borders_scenarios-2f0f3106c9e6dc50.exe)
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+     Running tests\paste_special_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/86952e5b1579ffce\out\paste_special_scenarios-86952e5b1579ffce.exe)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+     Running tests\paste_special_variants.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/1b48fec3a70b49e5\out\paste_special_variants-1b48fec3a70b49e5.exe)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+     Running tests\pivot_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/ee0ad391d0af6a9f\out\pivot_scenarios-ee0ad391d0af6a9f.exe)
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests\printing.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/eb210a129af95ee5\out\printing-eb210a129af95ee5.exe)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+     Running tests\protection_enforcement_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/1338be480af3f0ca\out\protection_enforcement_scenarios-1338be480af3f0ca.exe)
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+     Running tests\protection_registry_walk.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/a5306257e36eebdc\out\protection_registry_walk-a5306257e36eebdc.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+     Running tests\qa_assist.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/58ec1fe971f2fad2\out\qa_assist-58ec1fe971f2fad2.exe)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests\qa_differential.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/1fd1212cb576261f\out\qa_differential-1fd1212cb576261f.exe)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+     Running tests\qa_fuzz.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/41e10a26114ece47\out\qa_fuzz-41e10a26114ece47.exe)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.00s
+     Running tests\qa_localization.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/4c02e2dc198af22c\out\qa_localization-4c02e2dc198af22c.exe)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests\qa_properties.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/e27d8800088d7ad8\out\qa_properties-e27d8800088d7ad8.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.90s
+     Running tests\qa_roundtrip.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/124128a22623c082\out\qa_roundtrip-124128a22623c082.exe)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests\recovery.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/0f4e76ee4d8b249b\out\recovery-0f4e76ee4d8b249b.exe)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.19s
+     Running tests\remove_duplicates.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/db3deef1a050470d\out\remove_duplicates-db3deef1a050470d.exe)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests\row_col_insert_delete.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/e5022b561f3c6a05\out\row_col_insert_delete-e5022b561f3c6a05.exe)
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests\row_col_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/c37ff3fe99f98861\out\row_col_scenarios-c37ff3fe99f98861.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests\row_tools.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/31d733551c50e401\out\row_tools-31d733551c50e401.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests\session_contract.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/ae8d69f57000ced0\out\session_contract-ae8d69f57000ced0.exe)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\sheet_commands.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/02c3413fbe89bd06\out\sheet_commands-02c3413fbe89bd06.exe)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\sheet_selection.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/2af5b6ac46cad8c2\out\sheet_selection-2af5b6ac46cad8c2.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests\sort.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/b584d4045f888c79\out\sort-b584d4045f888c79.exe)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests\spelling_a11y_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/9639456063692709\out\spelling_a11y_scenarios-9639456063692709.exe)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests\storage_budget.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/8bb85b30f82ca0ce\out\storage_budget-8bb85b30f82ca0ce.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\tables_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/fef2caabc27ccda2\out\tables_scenarios-fef2caabc27ccda2.exe)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests\text_export.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/ed244ef94d505178\out\text_export-ed244ef94d505178.exe)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests\validation_bounded_kinds.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/9c7e39ca350e6b50\out\validation_bounded_kinds-9c7e39ca350e6b50.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests\validation_error_style_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/cd219b8f8200595c\out\validation_error_style_scenarios-cd219b8f8200595c.exe)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests\visual_objects_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/0b023b8705fe1323\out\visual_objects_scenarios-0b023b8705fe1323.exe)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+     Running tests\whatif_solver_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/464110156748db7e\out\whatif_solver_scenarios-464110156748db7e.exe)
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests\workbook_commands.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/a5d0bda0d58e6f7e\out\workbook_commands-a5d0bda0d58e6f7e.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\workbook_settings_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\vietcell-engine/a97c23231f99b401\out\workbook_settings_scenarios-a97c23231f99b401.exe)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s

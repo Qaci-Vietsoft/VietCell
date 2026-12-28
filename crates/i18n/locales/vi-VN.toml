@@ -1386,6 +1386,8 @@
 "Paste options" = "Tùy chọn dán"
 "This cell is protected and cannot be edited." = "Ô đang được bảo vệ, không thể chỉnh sửa."
 "Operation is not allowed on a protected sheet." = "Thao tác không được phép trên trang tính đã bảo vệ."
+"Protected cells were left unchanged" = "Các ô đang được bảo vệ được giữ nguyên"
+"The password is incorrect. The workbook is still protected." = "Mật khẩu không đúng. Sổ tính vẫn được bảo vệ."
 "Sheet {sheet}: end {endOfSheet}, cells {cellsWithData}, tables {tables}, formulas {formulas}, charts {charts}, comments {comments}. Workbook: sheets {workbookSheets}, cells {workbookCells}, tables {workbookTables}, charts {workbookCharts}, names {names}." = "Trang {sheet}: ô cuối {endOfSheet}, ô có dữ liệu {cellsWithData}, bảng {tables}, công thức {formulas}, biểu đồ {charts}, chú thích {comments}. Sổ tính: {workbookSheets} trang, {workbookCells} ô có dữ liệu, {workbookTables} bảng, {workbookCharts} biểu đồ, {names} tên vùng."
 "Restore version" = "Khôi phục phiên bản"
 "Version number" = "Số phiên bản"
@@ -1421,3 +1423,4 @@
 "Integer and binary constraints must apply to variable cells" = "Ràng buộc số nguyên và nhị phân chỉ áp dụng cho ô biến"
 "Both sides of a constraint must have the same size or a single-cell right side" = "Hai vế của ràng buộc phải cùng kích thước, hoặc vế phải là một ô"
 "The one-side key column must contain unique values" = "Cột khoá bên một phải có giá trị duy nhất"
+"Cannot insert: cell {cell} holds data that would be pushed off the worksheet. Clear or move that data first." = "Không thể chèn: ô {cell} có dữ liệu sẽ bị đẩy ra ngoài trang tính. Hãy xoá hoặc di chuyển dữ liệu đó trước."

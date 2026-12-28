@@ -1,0 +1,4 @@
+# EXPECT: dòng cuối (row.insert at=5) failed, nêu A1048576 (tái hiện RT-EDIT-21, phần hàng)
+cell.set cell=A1048576 text=cuối
+cell.set cell=XFD1 text=phải
+row.insert at=5

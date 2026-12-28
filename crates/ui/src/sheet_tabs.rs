@@ -474,8 +474,13 @@ impl Dialog {
                             .show(ui);
                         // A field filled in from the selection is selected whole when it takes
                         // focus, as Excel's range boxes are, so typing replaces the suggestion
-                        // instead of being appended to it.
-                        if output.response.gained_focus() && !field.value.is_empty() {
+                        // instead of being appended to it. The field focused as the dialog opens
+                        // is requested below, after `gained_focus` has been read for this frame,
+                        // and already has focus on the next one, so it is selected here too.
+                        let initial_focus = self.focus_pending;
+                        if (output.response.gained_focus() || initial_focus)
+                            && !field.value.is_empty()
+                        {
                             let end = field.value.chars().count();
                             output.state.cursor.set_char_range(Some(
                                 egui::text::CCursorRange::two(

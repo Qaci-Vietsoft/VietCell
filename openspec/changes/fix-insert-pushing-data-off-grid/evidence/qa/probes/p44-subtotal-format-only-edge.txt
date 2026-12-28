@@ -1,0 +1,11 @@
+# EXPECT: hàng cuối chỉ có định dạng -> tổng phụ done
+cell.set cell=A1 text=Vùng
+cell.set cell=B1 text=Số
+cell.set cell=A2 text=Bắc
+cell.set cell=B2 text=1
+cell.set cell=A3 text=Nam
+cell.set cell=B3 text=3
+selection.set cell=A1048576
+home.bold
+data.subtotal range=A1:B3 groupBy=A function=sum columns=B
+edit.findAll query=Tổng

@@ -270,10 +270,13 @@ Ngắt trang; Tiêu đề in (lặp lại hàng tiêu đề ở mỗi trang); Th
 | **Ghi chú / Bình luận** | Bình luận, Sửa ghi chú, Bình luận trước/tiếp theo, Trả lời, Đánh dấu đã xử lý, Xoá, Hiện bình luận, Chuyển ghi chú thành bình luận. |
 | **Bảo vệ** | Bảo vệ trang, Bỏ bảo vệ trang tính, Bảo vệ sổ tính, Cho phép sửa vùng, Khoá ô. |
 
-> ⚠️ **Đừng dựa vào tính năng Bảo vệ để giữ an toàn dữ liệu ở bản hiện tại.** Trang được bảo vệ
-> chỉ chặn việc gõ trực tiếp, chèn/xoá hàng cột và bình luận. Dán, thay thế, điền, xoá, sắp xếp,
-> định dạng vẫn sửa được ô bị khoá. **Bỏ bảo vệ sổ tính** chấp nhận cả mật khẩu sai, và bảo vệ
-> sổ tính không được ghi vào tệp.
+> Trang được bảo vệ từ chối mọi thao tác sửa ô bị khoá: gõ, dán, thay thế, điền, xoá, cắt, sắp
+> xếp, gộp ô, định dạng, liên kết, ghi chú, ràng buộc dữ liệu, định dạng có điều kiện, tạo bảng.
+> Lệnh nào chạm vào ô khoá thì không làm gì cả. Riêng **Dán** vẫn ghi vào các ô không khoá và báo
+> ô khoá nào bị bỏ qua. Bảo vệ sổ tính có mật khẩu chỉ tắt được khi nhập đúng mật khẩu.
+>
+> ⚠️ Bảo vệ chỉ để tránh sửa nhầm, **không phải tính năng bảo mật**. Bảo vệ sổ tính chưa được ghi
+> vào tệp: mở lại tệp phải bật lại.
 
 ### 5.9. Hiển thị
 
@@ -536,7 +539,7 @@ Có thể dán nội dung kịch bản đó vào cửa sổ **Tự động hoá 
 - `NOW()`, `TODAY()` tính theo giờ UTC (xem [mục 6.4](#64-tính-tự-động-và-thủ-công)).
 - Tên vùng, biểu đồ, hình, PivotTable chưa tự cập nhật khi chèn/xoá hàng, cột. PivotTable nên
   được tạo lại thay vì **Làm mới** sau khi đổi cấu trúc dữ liệu nguồn.
-- Bảo vệ trang tính và sổ tính chưa đáng tin cậy (xem [mục 5.8](#58-kiểm-tra)).
+- Bảo vệ sổ tính chưa được ghi vào tệp (xem [mục 5.8](#58-kiểm-tra)).
 - **Thay thế** mặc định bỏ qua dấu (xem [mục 5.2](#52-trang-chủ)).
 - Chèn hàng/cột khi hàng/cột cuối cùng của lưới có dữ liệu làm mất dữ liệu đó mà không báo.
 - Một số thông báo lỗi còn tiếng Anh.

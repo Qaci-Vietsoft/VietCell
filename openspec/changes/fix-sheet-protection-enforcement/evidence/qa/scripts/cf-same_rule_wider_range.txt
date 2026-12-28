@@ -1,0 +1,4 @@
+cell.set cell=A1 text=10
+home.conditionalFormat kind=greaterThan value=5 fill=FF0000 range=A1
+review.protectSheet
+home.conditionalFormat kind=greaterThan value=5 fill=FF0000 range=A1:A5

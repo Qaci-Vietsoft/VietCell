@@ -1,0 +1,14 @@
+# EXPECT: row.insert at=10 count=3 done; B1048573 -> B1048576; A5 (trên điểm chèn) giữ; A20 -> A23; undo -> vị trí cũ; redo -> vị trí mới
+cell.set cell=A5 text=trên
+cell.set cell=A20 text=dưới
+cell.set cell=B1048573 text="sát dải"
+row.insert at=10 count=3
+edit.findAll query="sát dải"
+edit.findAll query=trên
+edit.findAll query=dưới
+history.undo
+edit.findAll query="sát dải"
+edit.findAll query=dưới
+history.redo
+edit.findAll query="sát dải"
+edit.findAll query=dưới

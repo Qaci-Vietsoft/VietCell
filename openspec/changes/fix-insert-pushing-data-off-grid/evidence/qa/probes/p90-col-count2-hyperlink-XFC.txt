@@ -1,0 +1,4 @@
+# EXPECT: liên kết ở XFC4, column.insert at=C count=2 -> failed, nêu XFC4
+selection.set cell=XFC4
+insert.hyperlink url=https://example.com
+column.insert at=C count=2

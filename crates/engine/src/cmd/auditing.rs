@@ -1242,12 +1242,17 @@ fn define_lambda(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     if body_raw.is_empty() {
         return Outcome::failed(t!("Invalid formula at position"));
     }
-    let lambda_src = if params_raw.is_empty() {
-        format!("LAMBDA({body_raw})")
-    } else {
-        format!("LAMBDA({params_raw},{body_raw})")
-    };
     let vi = w.locale().is_none_or(|l| l.tag() == "vi-VN");
+    // The parameter list may be separated by the locale's list separator, by commas or by
+    // spaces; the pieces are joined with the separator the formula is parsed with, which under
+    // vi-VN is the semicolon (a comma there is the decimal mark).
+    let separator = if vi { ";" } else { "," };
+    let mut parts: Vec<&str> = params_raw
+        .split(|c: char| c == ';' || c == ',' || c.is_whitespace())
+        .filter(|p| !p.is_empty())
+        .collect();
+    parts.push(body_raw);
+    let lambda_src = format!("LAMBDA({})", parts.join(separator));
     let canonical = match crate::calculation::parse_entry(&lambda_src, vi) {
         Ok(c) => c,
         Err(e) => return Outcome::failed(e),

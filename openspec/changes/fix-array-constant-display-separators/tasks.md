@@ -7,7 +7,7 @@
 
 ## 2. Cài đặt
 
-- [ ] 2.1 `display_formula` đổi dấu theo độ sâu ngoặc nhọn.
+- [x] 2.1 `display_formula` đổi dấu theo độ sâu ngoặc nhọn.
 
 ## 3. Kiểm chứng
 

@@ -1,0 +1,18 @@
+rc=0 b06_eval_whatif.txt
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done-with-text", "text": "=NOW()\n46384,7601693519", "success": true}
+{"status": "done-with-text", "text": "=TODAY()\n46384", "success": true}
+{"status": "done-with-text", "text": "=HOUR(NOW())\n=HOUR(46384,7601693519)\n18", "success": true}
+{"status": "done-with-text", "text": "18", "success": true}
+{"status": "done-with-text", "text": "46384", "success": true}
+{"status": "done-with-text", "text": "Đã thêm theo dõi: 'Trang 1'!A3", "success": true}
+{"status": "done-with-text", "text": "'Trang 1'!A3: 1 (=HOUR(NOW()))", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done-with-text", "text": "Dò tìm mục tiêu đã hội tụ về 9 sau 3 lần lặp", "success": true}
+{"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 4"]}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 4", "Không mang theo tên đã định nghĩa: _sc_scenarios"]}

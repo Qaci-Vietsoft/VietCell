@@ -1,0 +1,11 @@
+rc=0 b15_solver_tz.txt
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done-with-text", "text": "Trạng thái bộ giải: tối ưu (Simplex LP, 3 lần tính)", "success": true}
+{"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 1"]}
+{"status": "done-with-text", "text": "Vùng: vi-VN. Múi giờ: America/New_York. Tính lại: auto.", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 3", "Không mang theo tên đã định nghĩa: _vc_settings"]}
+{"status": "done-with-text", "text": "Vùng: vi-VN. Múi giờ: America/New_York. Tính lại: auto.", "success": true}

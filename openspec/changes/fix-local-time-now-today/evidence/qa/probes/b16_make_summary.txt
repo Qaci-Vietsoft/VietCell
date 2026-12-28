@@ -1,0 +1,6 @@
+rc=0 b16_make.txt
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}

@@ -1,0 +1,17 @@
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done-with-text","text":"=NOW()\n46384,715046713","success":true,"warnings":[]}
+{"status":"done-with-text","text":"=TODAY()\n46384","success":true,"warnings":[]}
+{"status":"done-with-text","text":"=HOUR(NOW())\n=HOUR(46384,715046713)\n17","success":true,"warnings":[]}
+{"status":"done-with-text","text":"17","success":true,"warnings":[]}
+{"status":"done-with-text","text":"46384","success":true,"warnings":[]}
+{"status":"done-with-text","text":"Đã thêm theo dõi: 'Trang 1'!A3","success":true,"warnings":["Đã dùng mặc định: sheet = "]}
+{"status":"done-with-text","text":"'Trang 1'!A3: 0 (=HOUR(NOW()))","success":true,"warnings":["Đã dùng mặc định: action = list","Đã dùng mặc định: sheet = ","Đã dùng mặc định: cell = "]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done-with-text","text":"Dò tìm mục tiêu đã hội tụ về 10 sau 3 lần lặp","success":true,"warnings":[]}
+{"status":"done-with-text","text":"Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.","success":true,"warnings":["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 4","Đã dùng mặc định: encoding = utf8","Đã dùng mặc định: delimiter = locale","Đã dùng mặc định: bom = false"]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: comment = ","Đã dùng mặc định: replace = false"]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done-with-text","text":"Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.","success":true,"warnings":["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 4","Không mang theo tên đã định nghĩa: _sc_scenarios","Đã dùng mặc định: encoding = utf8","Đã dùng mặc định: delimiter = locale","Đã dùng mặc định: bom = false"]}

@@ -1,0 +1,4 @@
+# EXPECT (chéo trục): XFD1 có nội dung, row.insert at=1 -> done; XFD1 -> XFD2
+cell.set cell=XFD1 text=phải
+row.insert at=1
+edit.findAll query=phải

@@ -1,0 +1,119 @@
+ĐẠT	unlocked:bold	9/9 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30
+ĐẠT	unlocked:clearFormat	9/9 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30
+ĐẠT	unlocked:clearFormat_default_noop	9/9 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30
+ĐẠT	unlocked:numberFormat	9/9 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10,00;khoá / 20,00 / 30,00
+ĐẠT	unlocked:fillColor	9/9 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30
+ĐẠT	unlocked:borders	9/9 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30
+ĐẠT	unlocked:fillDown	9/9 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 10 / 10
+ĐẠT	unlocked:fill_series	8/8 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30 / 40
+ĐẠT	unlocked:clear	9/9 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	khoá
+ĐẠT	unlocked:cut_paste	11/11 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	khoá;10 / 20 / 30
+ĐẠT	unlocked:copy_paste	11/11 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá;10 / 20;20 / 30;30
+ĐẠT	unlocked:paste_text	9/9 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá;1;2 / 20 / 30
+ĐẠT	unlocked:pasteSpecial_formats	12/12 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30
+ĐẠT	unlocked:replace	8/8 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;mở / 20 / 30
+ĐẠT	unlocked:sort	8/8 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	30;khoá / 20 / 10
+ĐẠT	unlocked:merge	9/9 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10 / 20 / 30
+ĐẠT	unlocked:merge_unmerge	10/10 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10 / 20 / 30
+ĐẠT	unlocked:textToColumns	9/9 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá;a;b / 20 / 30
+ĐẠT	unlocked:cf	8/8 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30
+ĐẠT	unlocked:cf_twice	9/9 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30
+ĐẠT	unlocked:validation	8/8 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30
+ĐẠT	unlocked:hyperlink	9/9 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30
+ĐẠT	unlocked:note	9/9 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30
+ĐẠT	unlocked:checkbox	9/9 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá;TRUE / 20;FALSE / 30
+ĐẠT	unlocked:table	8/8 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30
+ĐẠT	unlocked:formatAsTable	8/8 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30
+ĐẠT	unlocked:autoSum	9/9 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30 / 60
+ĐẠT	unlocked:flashFill	11/11 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá;Nguyen An;An / 20;Tran Binh;Binh / 30
+ĐẠT	unlocked:trimWhitespace	9/9 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá;a b / 20 / 30
+ĐẠT	unlocked:removeDuplicates	9/9 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30
+ĐẠT	unlocked:formatPainter	11/11 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30
+ĐẠT	unlocked:cellStyle	9/9 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30
+ĐẠT	unlocked:importCsv_unlocked_target	8/8 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	99;98 / 20 / 30
+ĐẠT	unprot:bold	7/7 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30
+ĐẠT	unprot:clearFormat	7/7 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30
+ĐẠT	unprot:clearFormat_default_noop	7/7 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30
+ĐẠT	unprot:numberFormat	7/7 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10,00;khoá / 20,00 / 30,00
+ĐẠT	unprot:fillColor	7/7 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30
+ĐẠT	unprot:borders	7/7 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30
+ĐẠT	unprot:fillDown	7/7 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 10 / 10
+ĐẠT	unprot:fill_series	6/6 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30 / 40
+ĐẠT	unprot:clear	7/7 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	khoá
+ĐẠT	unprot:cut_paste	9/9 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	khoá;10 / 20 / 30
+ĐẠT	unprot:copy_paste	9/9 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá;10 / 20;20 / 30;30
+ĐẠT	unprot:paste_text	7/7 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá;1;2 / 20 / 30
+ĐẠT	unprot:pasteSpecial_formats	10/10 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30
+ĐẠT	unprot:replace	6/6 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;mở / 20 / 30
+ĐẠT	unprot:sort	6/6 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	30;khoá / 20 / 10
+ĐẠT	unprot:merge	7/7 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10 / 20 / 30
+ĐẠT	unprot:merge_unmerge	8/8 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10 / 20 / 30
+ĐẠT	unprot:textToColumns	7/7 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá;a;b / 20 / 30
+ĐẠT	unprot:cf	6/6 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30
+ĐẠT	unprot:cf_twice	7/7 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30
+ĐẠT	unprot:validation	6/6 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30
+ĐẠT	unprot:hyperlink	7/7 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30
+ĐẠT	unprot:note	7/7 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30
+ĐẠT	unprot:checkbox	7/7 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá;TRUE / 20;FALSE / 30
+ĐẠT	unprot:table	6/6 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30
+ĐẠT	unprot:formatAsTable	6/6 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30
+ĐẠT	unprot:autoSum	7/7 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30 / 60
+ĐẠT	unprot:flashFill	9/9 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá;Nguyen An;An / 20;Tran Binh;Binh / 30
+ĐẠT	unprot:trimWhitespace	7/7 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá;a b / 20 / 30
+ĐẠT	unprot:removeDuplicates	7/7 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30
+ĐẠT	unprot:formatPainter	9/9 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30
+ĐẠT	unprot:cellStyle	7/7 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30
+ĐẠT	unprot:importCsv_unlocked_target	6/6 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	99;98 / 20 / 30
+ĐẠT	unprot:cf_same_rule_twice	7/7 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30
+ĐẠT	unprot:numberFormat_same	8/8 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10,0;khoá / 20 / 30
+ĐẠT	unprot:sort_sorted	6/6 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30
+ĐẠT	unprot:clear_empty	7/7 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30
+ĐẠT	unprot:importCsv	6/6 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	99;98 / 20 / 30
+ĐẠT	unprot:importCsv_default	6/6 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	99;98 / 20 / 30
+ĐẠT	unprot:importCsv_newSheet	6/6 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10;khoá / 20 / 30
+ĐẠT	csv:protected_locked	6/6 dòng; cuối: [failed] Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	csv:protected_default_sheet	6/6 dòng; cuối: [failed] Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	csv:protected_newSheet	8/8 dòng; cuối: [done-with-text] Đã xuất trang Nhap; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	99;98
+ĐẠT	csv:protected_partly_unlocked	7/7 dòng; cuối: [failed] Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+QUAN-SÁT	csv:protected_only_unlocked_cell	8/8 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	77;khoá / 20 / 30
+ĐẠT	csv:other_sheet_protected_target_unprotected	9/9 dòng; cuối: [done-with-text] Đã xuất trang S2; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	99;98
+QUAN-SÁT	csv:workbook_protected_newSheet	6/6 dòng; cuối: [done-with-text] Đã nhập CSV (UTF-8) gồm 1 dòng, 2 cột	
+LỖI	multi:locked_and_unlocked_bold	7/8 dòng; cuối: [failed] Không thực hiện được: `,` cannot appear at position 2 of an address	
+LỖI	multi:all_unlocked_bold	8/10 dòng; cuối: [failed] Không thực hiện được: `,` cannot appear at position 2 of an address	
+LỖI	multi:all_unlocked_clear	8/10 dòng; cuối: [failed] Không thực hiện được: `,` cannot appear at position 2 of an address	
+LỖI	multi:locked_and_unlocked_clear	7/8 dòng; cuối: [failed] Không thực hiện được: `,` cannot appear at position 2 of an address	
+LỖI	multi:locked_second_area_fillColor	7/8 dòng; cuối: [failed] Không thực hiện được: `,` cannot appear at position 2 of an address	
+LỖI	multi:unprotected_bold	5/7 dòng; cuối: [failed] Không thực hiện được: `,` cannot appear at position 2 of an address	
+ĐẠT	sheet:protect_S1_edit_S2	13/13 dòng; cuối: [done-with-text] Đã xuất trang S2; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	5 / 5 / 5
+ĐẠT	sheet:protect_S2_edit_S1	12/12 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	khoá
+ĐẠT	sheet:protect_S2_then_activate_S2_edit	8/8 dòng; cuối: [failed] Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	sheet:protect_S2_cf_on_S1_range	10/10 dòng; cuối: [done] Đã hoàn tất	
+ĐẠT	sheet:formula_ref_locked_other_sheet	9/9 dòng; cuối: [done-with-text] Đã xuất trang S2; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	20
+ĐẠT	sheet:copy_from_protected_paste_unprotected	12/12 dòng; cuối: [done-with-text] Đã xuất trang S2; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	10 / 20 / 30
+ĐẠT	sheet:copy_unprotected_paste_protected_locked	13/13 dòng; cuối: [failed] Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	sheet:cut_from_unprotected_to_protected_locked	13/13 dòng; cuối: [failed] Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	paste:partial_row	8/8 dòng; cuối: [partial] Chỉ hoàn tất một phần: 1. Chưa hoàn tất: A1	
+ĐẠT	paste:all_locked	7/7 dòng; cuối: [failed] Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	paste:all_unlocked	9/9 dòng; cuối: [done-with-text] Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.	7;8 / 20 / 30
+QUAN-SÁT	paste:internal_partial	12/12 dòng; cuối: [partial] Chỉ hoàn tất một phần: 1. Chưa hoàn tất: A1	
+QUAN-SÁT	paste:pasteSpecial_partial	8/8 dòng; cuối: [failed] Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+LỖI	r1:clearFormat_spec_fixture	7/7 dòng; cuối: [done] Đã hoàn tất	
+ĐẠT	r1:cf_same_rule	4/4 dòng; cuối: [failed] Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	r1:mixed_clearFormat	8/8 dòng; cuối: [failed] Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	r1:mixed_numfmt_same	10/10 dòng; cuối: [failed] Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	r1:mixed_alignBottom	10/10 dòng; cuối: [failed] Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+QUAN-SÁT	r1:unlocked_clearFormat_relock	9/9 dòng; cuối: [failed] Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+QUAN-SÁT	r1:unlocked_formatPainter_relock	11/11 dòng; cuối: [failed] Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+QUAN-SÁT	r1:unlocked_cellStyle_relock	9/9 dòng; cuối: [failed] Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+QUAN-SÁT	r1:unlocked_pasteFormats_relock	12/12 dòng; cuối: [failed] Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+QUAN-SÁT	r1:rowFormat_default	6/6 dòng; cuối: [done-with-text] Đã định dạng 1 hàng	
+QUAN-SÁT	r1:rowHide_default	6/6 dòng; cuối: [done-with-text] Đã định dạng 1 hàng	
+QUAN-SÁT	r1:columnFormat_default	6/6 dòng; cuối: [done-with-text] Đã định dạng 1 cột	
+QUAN-SÁT	r1:filter_default	6/6 dòng; cuối: [done] Đã hoàn tất	
+QUAN-SÁT	r1:group_default	6/6 dòng; cuối: [done] Đã hoàn tất	
+QUAN-SÁT	r1:versionRestore	9/9 dòng; cuối: [done] Đã hoàn tất	
+QUAN-SÁT	r1:undo_protectSheet_pw	7/7 dòng; cuối: [done] Đã hoàn tất	
+QUAN-SÁT	r1:undo_protectWorkbook_pw	3/3 dòng; cuối: [done] Đã hoàn tất	
+QUAN-SÁT	r1:sparkline	5/5 dòng; cuối: [done] Đã hoàn tất	
+QUAN-SÁT	r1:reprotect_workbook_newpw	3/3 dòng; cuối: [failed] Không thực hiện được: Mật khẩu không đúng. Sổ tính vẫn được bảo vệ.	
+TỔNG: 118 {'ĐẠT': 93, 'LỖI': 7, 'QUAN-SÁT': 18, 'KHÔNG-KẾT-LUẬN': 0}

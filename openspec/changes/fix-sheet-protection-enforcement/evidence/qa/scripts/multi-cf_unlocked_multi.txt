@@ -1,0 +1,6 @@
+cell.set cell=A1 text=10
+cell.set cell=C1 text=5
+review.lockCell range=A1:A3 locked=false
+review.lockCell range=C1:C3 locked=false
+review.protectSheet
+home.conditionalFormat kind=greaterThan value=5 fill=FF0000 range=A1:A2,C1:C2

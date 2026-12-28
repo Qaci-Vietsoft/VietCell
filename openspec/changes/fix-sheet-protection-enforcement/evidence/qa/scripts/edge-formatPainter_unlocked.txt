@@ -1,0 +1,9 @@
+cell.set cell=A1 text=10
+cell.set cell=A2 text=20
+review.lockCell range=A2 locked=false
+selection.set cell=D5 range=D5
+home.bold
+review.protectSheet
+selection.set cell=A2 range=A2
+edit.formatPainter source=D5
+cell.set cell=A2 text=22

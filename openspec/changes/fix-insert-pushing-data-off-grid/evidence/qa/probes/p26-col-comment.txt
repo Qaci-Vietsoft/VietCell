@@ -1,0 +1,3 @@
+# EXPECT: bình luận ở cột cuối -> failed, nêu XFD3
+review.newComment cell=XFD3 text="bình luận phải"
+column.insert at=C

@@ -1,0 +1,3 @@
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"failed","text":"Không thực hiện được: Không thể chèn: ô D1048576 có dữ liệu sẽ bị đẩy ra ngoài trang tính. Hãy xoá hoặc di chuyển dữ liệu đó trước.","success":false,"warnings":["Đã dùng mặc định: count = 1"]}
+exit=1

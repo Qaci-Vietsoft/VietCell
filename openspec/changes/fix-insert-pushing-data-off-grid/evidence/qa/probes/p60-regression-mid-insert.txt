@@ -1,0 +1,13 @@
+# EXPECT: chèn hàng/cột thường giữa trang -> done; tham chiếu công thức dịch; xuất CSV đúng
+cell.set cell=A1 text=1
+cell.set cell=A2 text=2
+cell.set cell=A3 text==A1+A2
+cell.set cell=B1 text==SUM(A1:A3)
+row.insert at=2
+column.insert at=A
+edit.findAll query=B1+B3 searchFormulas=true
+edit.findAll query=SUM(B1:B4) searchFormulas=true
+file.exportCsv path=OUTDIR/p60.csv
+history.undo
+history.undo
+file.exportCsv path=OUTDIR/p60-undo.csv

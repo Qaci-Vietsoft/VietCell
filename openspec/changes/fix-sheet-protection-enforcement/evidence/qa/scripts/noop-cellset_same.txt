@@ -1,0 +1,3 @@
+cell.set cell=A1 text=10
+review.protectSheet
+cell.set cell=A1 text=10

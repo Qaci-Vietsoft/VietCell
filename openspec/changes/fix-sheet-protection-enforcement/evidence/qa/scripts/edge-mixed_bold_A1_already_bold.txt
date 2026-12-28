@@ -1,0 +1,8 @@
+cell.set cell=A1 text=10
+cell.set cell=A2 text=20
+review.lockCell range=A2 locked=false
+selection.set cell=A1 range=A1
+home.bold
+review.protectSheet
+selection.set cell=A1 range=A1:A2
+home.bold

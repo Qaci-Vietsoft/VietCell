@@ -1,0 +1,3 @@
+# EXPECT: công thức trả về chuỗi rỗng (="") vẫn là nội dung -> failed, nêu D1048576
+cell.set cell=D1048576 text='=""'
+row.insert at=5

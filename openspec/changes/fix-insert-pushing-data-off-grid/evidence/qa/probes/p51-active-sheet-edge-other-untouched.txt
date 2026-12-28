@@ -1,0 +1,7 @@
+# EXPECT: Trang 1 có A1048576, Khác có B5; chèn trên Trang 1 failed nêu A1048576 (Khác kiểm tra trước lệnh)
+sheet.add name=Khác
+sheet.activate sheet=Khác
+cell.set cell=B5 text=khác
+sheet.activate sheet="Trang 1"
+cell.set cell=A1048576 text=cuối
+row.insert at=2

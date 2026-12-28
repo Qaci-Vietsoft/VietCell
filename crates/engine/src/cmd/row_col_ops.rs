@@ -12,6 +12,39 @@ use vietcell_model::{
     cells::{CellContent, shift_cells_down, shift_cells_left, shift_cells_right, shift_cells_up},
 };
 
+/// The first cell, in row-then-column order, that holds content an insert would push past the
+/// grid's edge: a value or formula, a note, a comment thread or a hyperlink in `band`.
+/// Formatting alone does not count, and spilled results are recomputed rather than moved.
+pub(crate) fn content_pushed_off(
+    sheet: &vietcell_model::sheet::Sheet,
+    band: impl Fn(CellAddr) -> bool,
+) -> Option<CellAddr> {
+    let cells = sheet.cells.iter().filter_map(|(at, cell)| {
+        let content = match &cell.content {
+            CellContent::Value(v) => !matches!(v, vietcell_core::value::Value::Blank),
+            CellContent::Formula { .. } => true,
+            CellContent::Spill { .. } => false,
+        };
+        content.then_some(at)
+    });
+    cells
+        .chain(sheet.notes.keys().copied())
+        .chain(sheet.threads.keys().copied())
+        .chain(sheet.hyperlinks.keys().copied())
+        .filter(|at| band(*at))
+        .min_by_key(|at| (at.row(), at.column()))
+}
+
+/// The refusal an insert gives when it would push `cell` off the worksheet.
+pub(crate) fn pushed_off_refusal(cell: CellAddr) -> Outcome {
+    Outcome::failed_with(
+        t!(
+            "Cannot insert: cell {cell} holds data that would be pushed off the worksheet. Clear or move that data first."
+        ),
+        [("cell", cell.to_string())],
+    )
+}
+
 /// Rewrite all formula references across every sheet in `book` after a structural edit on `target_sheet`.
 fn rewrite_formulas(
     book: &mut Workbook,
@@ -149,6 +182,15 @@ fn row_insert(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let Some(sheet) = book.sheet_mut(id) else {
         return Outcome::failed(t!("No worksheet is available"));
     };
+
+    // Refuse rather than drop content that the shift would push past the last row.
+    let first_lost = MAX_ROW
+        .saturating_sub(count)
+        .saturating_add(1)
+        .max(start_row);
+    if let Some(cell) = content_pushed_off(sheet, |at| at.row() >= first_lost) {
+        return pushed_off_refusal(cell);
+    }
 
     // Check for array formula intersection.
     if let (Ok(tl), Ok(br)) = (
@@ -363,6 +405,15 @@ fn column_insert(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let Some(sheet) = book.sheet_mut(id) else {
         return Outcome::failed(t!("No worksheet is available"));
     };
+
+    // Refuse rather than drop content that the shift would push past the last column.
+    let first_lost = MAX_COLUMN
+        .saturating_sub(count)
+        .saturating_add(1)
+        .max(start_col);
+    if let Some(cell) = content_pushed_off(sheet, |at| at.column() >= first_lost) {
+        return pushed_off_refusal(cell);
+    }
 
     // Check for array formula intersection.
     if let (Ok(tl), Ok(br)) = (

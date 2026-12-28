@@ -46,7 +46,7 @@ pub(crate) fn pushed_off_refusal(cell: CellAddr) -> Outcome {
 }
 
 /// Rewrite all formula references across every sheet in `book` after a structural edit on `target_sheet`.
-fn rewrite_formulas(
+pub(super) fn rewrite_formulas(
     book: &mut Workbook,
     target_sheet: &str,
     edit: &FormulaEdit,

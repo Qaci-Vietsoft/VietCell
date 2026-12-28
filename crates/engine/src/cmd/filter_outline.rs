@@ -1695,6 +1695,20 @@ fn cmd_subtotal(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         return Outcome::failed("Bảng dữ liệu vượt quá số dòng tối đa.");
     }
 
+    // Every row from the first subtotal down shifts by up to `inserted + 1`; refuse rather than
+    // drop content those shifts would push past the last row.
+    if let Some(first_insert) = groups.first().map(|(_, g1, _)| g1 + 1) {
+        let first_lost = MAX_ROW
+            .saturating_sub(inserted + 1)
+            .saturating_add(1)
+            .max(first_insert);
+        if let Some(cell) =
+            super::row_col_ops::content_pushed_off(sheet, |at| at.row() >= first_lost)
+        {
+            return super::row_col_ops::pushed_off_refusal(cell);
+        }
+    }
+
     // Insert subtotal rows bottom-up so earlier indices remain valid.
     for (_, g1, _) in groups.iter().rev() {
         let insert_at = g1 + 1;

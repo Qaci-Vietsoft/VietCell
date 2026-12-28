@@ -1,0 +1,5 @@
+cell.set cell=A1 text=10
+cell.set cell=C1 text=5
+review.lockCell range=C1:C3 locked=false
+review.protectSheet
+data.validation range=C1:C2,A1:A2 kind=integer min=0 max=100 mode=stop

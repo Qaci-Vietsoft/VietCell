@@ -1,0 +1,10 @@
+# EXPECT: hàng cuối chỉ có định dạng (đậm) -> row.insert done; A10 -> A11; A1048575 -> A1048576
+cell.set cell=A10 text="nội dung"
+cell.set cell=B1048575 text="gần cuối"
+selection.set cell=A1048576
+home.bold
+selection.set cell=C1048576
+home.fillColor colour=#FFFF00
+row.insert at=5
+edit.findAll query="nội dung"
+edit.findAll query="gần cuối"

@@ -1,0 +1,4 @@
+# EXPECT (ghi nhận): biên trống, row.insert at=1048576 count=5 (vượt số hàng còn lại); A1 giữ nguyên
+cell.set cell=A1 text=đầu
+row.insert at=1048576 count=5
+edit.findAll query=đầu

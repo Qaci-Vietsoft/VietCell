@@ -1,0 +1,6 @@
+cell.set cell=A1 text=10
+cell.set cell=A2 text=20
+cell.set cell=A3 text=30
+review.protectSheet
+selection.set cell=A1 range=A1
+home.clearFormat

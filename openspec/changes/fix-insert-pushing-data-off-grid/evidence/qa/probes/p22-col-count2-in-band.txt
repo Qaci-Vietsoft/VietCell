@@ -1,0 +1,3 @@
+# EXPECT: column.insert at=M count=2 failed, nêu XFC5
+cell.set cell=XFC5 text="trong dải"
+column.insert at=M count=2

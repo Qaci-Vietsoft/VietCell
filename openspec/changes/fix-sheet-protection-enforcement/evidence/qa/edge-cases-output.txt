@@ -1,0 +1,184 @@
+===== edge-cellStyle_unlocked.txt
+cell.set cell=A1 text=10
+cell.set cell=A2 text=20
+review.lockCell range=A2 locked=false
+review.protectSheet
+selection.set cell=A2 range=A2
+home.cellStyle name=Good
+cell.set cell=A2 text=22
+----- output
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = "]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = ","Đã dùng mặc định: password = ","Đã dùng mặc định: selectLockedCells = true","Đã dùng mặc định: selectUnlockedCells = true","Đã dùng mặc định: formatCells = false","Đã dùng mặc định: formatColumns = false","Đã dùng mặc định: formatRows = false","Đã dùng mặc định: insertColumns = false","Đã dùng mặc định: insertRows = false","Đã dùng mặc định: deleteColumns = false","Đã dùng mặc định: deleteRows = false","Đã dùng mặc định: sort = false","Đã dùng mặc định: autofilter = false"]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: range = "]}
+{"status":"failed","text":"Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.","success":false,"warnings":[]}
+
+===== edge-formatPainter_unlocked.txt
+cell.set cell=A1 text=10
+cell.set cell=A2 text=20
+review.lockCell range=A2 locked=false
+selection.set cell=D5 range=D5
+home.bold
+review.protectSheet
+selection.set cell=A2 range=A2
+edit.formatPainter source=D5
+cell.set cell=A2 text=22
+----- output
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = "]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = ","Đã dùng mặc định: password = ","Đã dùng mặc định: selectLockedCells = true","Đã dùng mặc định: selectUnlockedCells = true","Đã dùng mặc định: formatCells = false","Đã dùng mặc định: formatColumns = false","Đã dùng mặc định: formatRows = false","Đã dùng mặc định: insertColumns = false","Đã dùng mặc định: insertRows = false","Đã dùng mặc định: deleteColumns = false","Đã dùng mặc định: deleteRows = false","Đã dùng mặc định: sort = false","Đã dùng mặc định: autofilter = false"]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"failed","text":"Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.","success":false,"warnings":[]}
+
+===== edge-mixed_alignBottom_A1_default.txt
+cell.set cell=A1 text=10
+cell.set cell=A2 text=20
+review.lockCell range=A2 locked=false
+selection.set cell=A2 range=A2
+home.alignTop
+review.protectSheet
+selection.set cell=A1 range=A1:A2
+home.alignBottom
+----- output
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = "]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = ","Đã dùng mặc định: password = ","Đã dùng mặc định: selectLockedCells = true","Đã dùng mặc định: selectUnlockedCells = true","Đã dùng mặc định: formatCells = false","Đã dùng mặc định: formatColumns = false","Đã dùng mặc định: formatRows = false","Đã dùng mặc định: insertColumns = false","Đã dùng mặc định: insertRows = false","Đã dùng mặc định: deleteColumns = false","Đã dùng mặc định: deleteRows = false","Đã dùng mặc định: sort = false","Đã dùng mặc định: autofilter = false"]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+
+===== edge-mixed_bold_A1_already_bold.txt
+cell.set cell=A1 text=10
+cell.set cell=A2 text=20
+review.lockCell range=A2 locked=false
+selection.set cell=A1 range=A1
+home.bold
+review.protectSheet
+selection.set cell=A1 range=A1:A2
+home.bold
+----- output
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = "]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = ","Đã dùng mặc định: password = ","Đã dùng mặc định: selectLockedCells = true","Đã dùng mặc định: selectUnlockedCells = true","Đã dùng mặc định: formatCells = false","Đã dùng mặc định: formatColumns = false","Đã dùng mặc định: formatRows = false","Đã dùng mặc định: insertColumns = false","Đã dùng mặc định: insertRows = false","Đã dùng mặc định: deleteColumns = false","Đã dùng mặc định: deleteRows = false","Đã dùng mặc định: sort = false","Đã dùng mặc định: autofilter = false"]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"failed","text":"Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.","success":false,"warnings":[]}
+
+===== edge-mixed_cellStyle_Normal.txt
+cell.set cell=A1 text=10
+cell.set cell=A2 text=20
+review.lockCell range=A2 locked=false
+review.protectSheet
+selection.set cell=A1 range=A1:A2
+home.cellStyle name=Normal
+cell.set cell=A2 text=22
+----- output
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = "]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = ","Đã dùng mặc định: password = ","Đã dùng mặc định: selectLockedCells = true","Đã dùng mặc định: selectUnlockedCells = true","Đã dùng mặc định: formatCells = false","Đã dùng mặc định: formatColumns = false","Đã dùng mặc định: formatRows = false","Đã dùng mặc định: insertColumns = false","Đã dùng mặc định: insertRows = false","Đã dùng mặc định: deleteColumns = false","Đã dùng mặc định: deleteRows = false","Đã dùng mặc định: sort = false","Đã dùng mặc định: autofilter = false"]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: range = "]}
+{"status":"failed","text":"Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.","success":false,"warnings":[]}
+
+===== edge-mixed_fill_A1_same_value.txt
+cell.set cell=A1 text=10
+cell.set cell=A2 text=10
+review.lockCell range=A2 locked=false
+review.protectSheet
+selection.set cell=A1 range=A1:A2
+home.fillDown
+----- output
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = "]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = ","Đã dùng mặc định: password = ","Đã dùng mặc định: selectLockedCells = true","Đã dùng mặc định: selectUnlockedCells = true","Đã dùng mặc định: formatCells = false","Đã dùng mặc định: formatColumns = false","Đã dùng mặc định: formatRows = false","Đã dùng mặc định: insertColumns = false","Đã dùng mặc định: insertRows = false","Đã dùng mặc định: deleteColumns = false","Đã dùng mặc định: deleteRows = false","Đã dùng mặc định: sort = false","Đã dùng mặc định: autofilter = false"]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"failed","text":"Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.","success":false,"warnings":[]}
+
+===== edge-mixed_numfmt_A1_same.txt
+cell.set cell=A1 text=10
+cell.set cell=A2 text=20
+review.lockCell range=A2 locked=false
+selection.set cell=A1 range=A1
+home.numberFormat code=0.0
+review.protectSheet
+selection.set cell=A1 range=A1:A2
+home.numberFormat code=0.0
+----- output
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = "]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = ","Đã dùng mặc định: password = ","Đã dùng mặc định: selectLockedCells = true","Đã dùng mặc định: selectUnlockedCells = true","Đã dùng mặc định: formatCells = false","Đã dùng mặc định: formatColumns = false","Đã dùng mặc định: formatRows = false","Đã dùng mặc định: insertColumns = false","Đã dùng mặc định: insertRows = false","Đã dùng mặc định: deleteColumns = false","Đã dùng mặc định: deleteRows = false","Đã dùng mặc định: sort = false","Đã dùng mặc định: autofilter = false"]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+
+===== edge-pasteFormats_unlocked.txt
+cell.set cell=A1 text=10
+cell.set cell=A2 text=20
+review.lockCell range=A2 locked=false
+selection.set cell=D5 range=D5
+home.bold
+edit.copy
+review.protectSheet
+selection.set cell=A2 range=A2
+edit.pasteSpecial what=formats
+cell.set cell=A2 text=22
+----- output
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = "]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = ","Đã dùng mặc định: password = ","Đã dùng mặc định: selectLockedCells = true","Đã dùng mặc định: selectUnlockedCells = true","Đã dùng mặc định: formatCells = false","Đã dùng mặc định: formatColumns = false","Đã dùng mặc định: formatRows = false","Đã dùng mặc định: insertColumns = false","Đã dùng mặc định: insertRows = false","Đã dùng mặc định: deleteColumns = false","Đã dùng mặc định: deleteRows = false","Đã dùng mặc định: sort = false","Đã dùng mặc định: autofilter = false"]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: operation = none","Đã dùng mặc định: transpose = false","Đã dùng mặc định: skipBlanks = false","Đã dùng mặc định: text = "]}
+{"status":"failed","text":"Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.","success":false,"warnings":[]}
+
+===== mixed-clearformat.txt
+cell.set cell=A1 text=10
+cell.set cell=A2 text=20
+review.lockCell range=A2 locked=false
+review.protectSheet
+cell.set cell=A2 text=21
+selection.set cell=A1 range=A1:A2
+home.clearFormat
+cell.set cell=A2 text=22
+----- output
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = "]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = ","Đã dùng mặc định: password = ","Đã dùng mặc định: selectLockedCells = true","Đã dùng mặc định: selectUnlockedCells = true","Đã dùng mặc định: formatCells = false","Đã dùng mặc định: formatColumns = false","Đã dùng mặc định: formatRows = false","Đã dùng mặc định: insertColumns = false","Đã dùng mặc định: insertRows = false","Đã dùng mặc định: deleteColumns = false","Đã dùng mặc định: deleteRows = false","Đã dùng mặc định: sort = false","Đã dùng mặc định: autofilter = false"]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"failed","text":"Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.","success":false,"warnings":[]}
+
+===== unlocked-clearformat.txt
+cell.set cell=A2 text=20
+review.lockCell range=A2 locked=false
+review.protectSheet
+selection.set cell=A2 range=A2
+home.clearFormat
+cell.set cell=A2 text=22
+----- output
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = "]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: sheet = ","Đã dùng mặc định: password = ","Đã dùng mặc định: selectLockedCells = true","Đã dùng mặc định: selectUnlockedCells = true","Đã dùng mặc định: formatCells = false","Đã dùng mặc định: formatColumns = false","Đã dùng mặc định: formatRows = false","Đã dùng mặc định: insertColumns = false","Đã dùng mặc định: insertRows = false","Đã dùng mặc định: deleteColumns = false","Đã dùng mặc định: deleteRows = false","Đã dùng mặc định: sort = false","Đã dùng mặc định: autofilter = false"]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"failed","text":"Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.","success":false,"warnings":[]}
+

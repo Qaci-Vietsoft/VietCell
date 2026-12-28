@@ -1,0 +1,3 @@
+# EXPECT: column.insert at=A failed, nêu XFD5
+cell.set cell=XFD5 text=phải
+column.insert at=A

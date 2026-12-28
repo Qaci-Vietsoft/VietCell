@@ -1,0 +1,13 @@
+# EXPECT: column.insert at=M count=2 done; XFB5 -> XFD5; C1 giữ; Z1 -> AB1; undo/redo đúng
+cell.set cell=C1 text=trái
+cell.set cell=Z1 text="phải giữa"
+cell.set cell=XFB5 text="sát dải"
+column.insert at=M count=2
+edit.findAll query="sát dải"
+edit.findAll query=trái
+edit.findAll query="phải giữa"
+history.undo
+edit.findAll query="sát dải"
+edit.findAll query="phải giữa"
+history.redo
+edit.findAll query="sát dải"

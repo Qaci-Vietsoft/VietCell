@@ -1,0 +1,6 @@
+cell.set cell=A1 text=10
+cell.set cell=A2 text=10
+review.lockCell range=A2 locked=false
+review.protectSheet
+selection.set cell=A1 range=A1:A2
+home.fillDown

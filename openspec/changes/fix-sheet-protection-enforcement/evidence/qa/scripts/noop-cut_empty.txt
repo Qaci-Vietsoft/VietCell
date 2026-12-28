@@ -1,0 +1,3 @@
+review.protectSheet
+selection.set cell=D1 range=D1
+edit.cut

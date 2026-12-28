@@ -1,0 +1,447 @@
+==============================================================================
+CASE 20-find-lands-1   exit=0
+--- script / outcome (one JSON outcome per script line; script stops at the first failed line)
+> file.new
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A1 text="Má"  [U+00E1  NFC]
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A2 text="Mà"  [U+00E0  NFC]
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A3 text="Ma"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: range = "]}
+> edit.find query=Ma
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: ignoreAccents = false"]}
+> home.clear
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.exportCsv path="<work>/20-find-lands-1.csv"
+  < {"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Đã dùng mặc định: encoding = utf8", "Đã dùng mặc định: delimiter = locale", "Đã dùng mặc định: bom = false"]}
+--- exported 20-find-lands-1.csv
+    "Má"  [U+00E1  NFC]
+    "Mà"  [U+00E0  NFC]
+==============================================================================
+CASE 20-find-lands-2   exit=0
+--- script / outcome (one JSON outcome per script line; script stops at the first failed line)
+> file.new
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A1 text="Má"  [U+00E1  NFC]
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A2 text="Mà"  [U+00E0  NFC]
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A3 text="Ma"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: range = "]}
+> edit.find query=Ma
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: ignoreAccents = false"]}
+> edit.find query=Ma
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: ignoreAccents = false"]}
+> home.clear
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.exportCsv path="<work>/20-find-lands-2.csv"
+  < {"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Đã dùng mặc định: encoding = utf8", "Đã dùng mặc định: delimiter = locale", "Đã dùng mặc định: bom = false"]}
+--- exported 20-find-lands-2.csv
+    "Má"  [U+00E1  NFC]
+    "Mà"  [U+00E0  NFC]
+==============================================================================
+CASE 20-find-lands-3   exit=0
+--- script / outcome (one JSON outcome per script line; script stops at the first failed line)
+> file.new
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A1 text="Má"  [U+00E1  NFC]
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A2 text="Mà"  [U+00E0  NFC]
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A3 text="Ma"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: range = "]}
+> edit.find query=Ma
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: ignoreAccents = false"]}
+> edit.find query=Ma
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: ignoreAccents = false"]}
+> edit.find query=Ma
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: ignoreAccents = false"]}
+> home.clear
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.exportCsv path="<work>/20-find-lands-3.csv"
+  < {"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Đã dùng mặc định: encoding = utf8", "Đã dùng mặc định: delimiter = locale", "Đã dùng mặc định: bom = false"]}
+--- exported 20-find-lands-3.csv
+    "Má"  [U+00E1  NFC]
+    "Mà"  [U+00E0  NFC]
+==============================================================================
+CASE 20-find-lands-4   exit=0
+--- script / outcome (one JSON outcome per script line; script stops at the first failed line)
+> file.new
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A1 text="Má"  [U+00E1  NFC]
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A2 text="Mà"  [U+00E0  NFC]
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A3 text="Ma"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: range = "]}
+> edit.find query=Ma
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: ignoreAccents = false"]}
+> edit.find query=Ma
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: ignoreAccents = false"]}
+> edit.find query=Ma
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: ignoreAccents = false"]}
+> edit.find query=Ma
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: ignoreAccents = false"]}
+> home.clear
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.exportCsv path="<work>/20-find-lands-4.csv"
+  < {"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Đã dùng mặc định: encoding = utf8", "Đã dùng mặc định: delimiter = locale", "Đã dùng mặc định: bom = false"]}
+--- exported 20-find-lands-4.csv
+    "Má"  [U+00E1  NFC]
+    "Mà"  [U+00E0  NFC]
+==============================================================================
+CASE 21-find-lands-opt-in-1   exit=0
+--- script / outcome (one JSON outcome per script line; script stops at the first failed line)
+> file.new
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A1 text="Má"  [U+00E1  NFC]
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A2 text="Mà"  [U+00E0  NFC]
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A3 text="Ma"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A3
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: range = "]}
+> edit.find query=Ma ignoreAccents=true
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> home.clear
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.exportCsv path="<work>/21-find-lands-opt-in-1.csv"
+  < {"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Đã dùng mặc định: encoding = utf8", "Đã dùng mặc định: delimiter = locale", "Đã dùng mặc định: bom = false"]}
+--- exported 21-find-lands-opt-in-1.csv
+    ""
+    "Mà"  [U+00E0  NFC]
+    "Ma"
+==============================================================================
+CASE 21-find-lands-opt-in-2   exit=0
+--- script / outcome (one JSON outcome per script line; script stops at the first failed line)
+> file.new
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A1 text="Má"  [U+00E1  NFC]
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A2 text="Mà"  [U+00E0  NFC]
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A3 text="Ma"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A3
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: range = "]}
+> edit.find query=Ma ignoreAccents=true
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.find query=Ma ignoreAccents=true
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> home.clear
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.exportCsv path="<work>/21-find-lands-opt-in-2.csv"
+  < {"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Đã dùng mặc định: encoding = utf8", "Đã dùng mặc định: delimiter = locale", "Đã dùng mặc định: bom = false"]}
+--- exported 21-find-lands-opt-in-2.csv
+    "Má"  [U+00E1  NFC]
+    ""
+    "Ma"
+==============================================================================
+CASE 22-nomatch-find   exit=1
+--- script / outcome (one JSON outcome per script line; script stops at the first failed line)
+> file.new
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A1 text="Má"  [U+00E1  NFC]
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A2 text="Mà"  [U+00E0  NFC]
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.exportCsv path="<work>/22-nomatch-find.csv"
+  < {"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Đã dùng mặc định: encoding = utf8", "Đã dùng mặc định: delimiter = locale", "Đã dùng mặc định: bom = false"]}
+> edit.find query=Ma
+  < {"status": "failed", "text": "Không thực hiện được: Không tìm thấy ô phù hợp", "success": false, "warnings": ["Đã dùng mặc định: ignoreAccents = false"]}
+--- exported 22-nomatch-find.csv
+    "Má"  [U+00E1  NFC]
+    "Mà"  [U+00E0  NFC]
+==============================================================================
+CASE 22-nomatch-replace   exit=1
+--- script / outcome (one JSON outcome per script line; script stops at the first failed line)
+> file.new
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A1 text="Má"  [U+00E1  NFC]
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A2 text="Mà"  [U+00E0  NFC]
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.exportCsv path="<work>/22-nomatch-replace.csv"
+  < {"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Đã dùng mặc định: encoding = utf8", "Đã dùng mặc định: delimiter = locale", "Đã dùng mặc định: bom = false"]}
+> edit.replace query=Ma replacement=Bo
+  < {"status": "failed", "text": "Không thực hiện được: Không có ô nào khớp Ma", "success": false, "warnings": ["Đã dùng mặc định: range = ", "Đã dùng mặc định: ignoreAccents = false"]}
+--- exported 22-nomatch-replace.csv
+    "Má"  [U+00E1  NFC]
+    "Mà"  [U+00E0  NFC]
+==============================================================================
+CASE 23-nfd-cell-default-replace   exit=0
+--- script / outcome (one JSON outcome per script line; script stops at the first failed line)
+> file.new
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A1 text="Má"  [U+0301  NOT-NFC]
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A2 text="Ma"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.findAll query=Ma ignoreAccents=false
+  < {"status": "done-with-text", "text": "2 A1 A2", "success": true, "warnings": ["Đã dùng mặc định: range = ", "Đã dùng mặc định: searchFormulas = false"]}
+> edit.replace query=Ma replacement=Bo
+  < {"status": "done-with-text", "text": "2", "success": true, "warnings": ["Đã dùng mặc định: range = ", "Đã dùng mặc định: ignoreAccents = false"]}
+> file.exportCsv path="<work>/23-nfd-cell-default-replace.csv"
+  < {"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Đã dùng mặc định: encoding = utf8", "Đã dùng mặc định: delimiter = locale", "Đã dùng mặc định: bom = false"]}
+--- exported 23-nfd-cell-default-replace.csv
+    "Bó"  [U+0301  NOT-NFC]
+    "Bo"
+==============================================================================
+CASE 23-nfd-cell-explicit-false-replace   exit=0
+--- script / outcome (one JSON outcome per script line; script stops at the first failed line)
+> file.new
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A1 text="Má"  [U+0301  NOT-NFC]
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A2 text="Ma"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.replace query=Ma replacement=Bo ignoreAccents=false
+  < {"status": "done-with-text", "text": "2", "success": true, "warnings": ["Đã dùng mặc định: range = "]}
+> file.exportCsv path="<work>/23-nfd-cell-explicit-false-replace.csv"
+  < {"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Đã dùng mặc định: encoding = utf8", "Đã dùng mặc định: delimiter = locale", "Đã dùng mặc định: bom = false"]}
+--- exported 23-nfd-cell-explicit-false-replace.csv
+    "Bó"  [U+0301  NOT-NFC]
+    "Bo"
+==============================================================================
+CASE 23-nfd-cell-find   exit=0
+--- script / outcome (one JSON outcome per script line; script stops at the first failed line)
+> file.new
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A1 text="Má"  [U+0301  NOT-NFC]
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A2 text="Ma"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A2
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: range = "]}
+> edit.find query=Ma
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: ignoreAccents = false"]}
+> home.clear
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.exportCsv path="<work>/23-nfd-cell-find.csv"
+  < {"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Đã dùng mặc định: encoding = utf8", "Đã dùng mặc định: delimiter = locale", "Đã dùng mặc định: bom = false"]}
+--- exported 23-nfd-cell-find.csv
+    ""
+    "Ma"
+==============================================================================
+CASE 23-nfd-cell-exact-len   exit=0
+--- script / outcome (one JSON outcome per script line; script stops at the first failed line)
+> file.new
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A1 text="Má"  [U+0301  NOT-NFC]
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A2 text="Má"  [U+00E1  NFC]
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=B1 text="=EXACT(A1;A2)"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=B2 text="=LEN(A1)"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.exportCsv path="<work>/23-nfd-cell-exact-len.csv"
+  < {"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 2", "Đã dùng mặc định: encoding = utf8", "Đã dùng mặc định: delimiter = locale", "Đã dùng mặc định: bom = false"]}
+--- exported 23-nfd-cell-exact-len.csv
+    "Má";"FALSE"  [U+0301  NOT-NFC]
+    "Má";"3"  [U+00E1  NFC]
+==============================================================================
+CASE 24-nfd-query-replace   exit=1
+--- script / outcome (one JSON outcome per script line; script stops at the first failed line)
+> file.new
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A1 text="Má"  [U+00E1  NFC]
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A2 text="Mà"  [U+00E0  NFC]
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A3 text="Ma"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.exportCsv path="<work>/24-nfd-query-replace.csv"
+  < {"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Đã dùng mặc định: encoding = utf8", "Đã dùng mặc định: delimiter = locale", "Đã dùng mặc định: bom = false"]}
+> edit.replace query=Má replacement=Bo  [U+0301  NOT-NFC]
+  < {"status": "failed", "text": "Không thực hiện được: Không có ô nào khớp Má", "success": false, "warnings": ["Đã dùng mặc định: range = ", "Đã dùng mặc định: ignoreAccents = false"]}
+--- exported 24-nfd-query-replace.csv
+    "Má"  [U+00E1  NFC]
+    "Mà"  [U+00E0  NFC]
+    "Ma"
+==============================================================================
+CASE 24-nfd-query-opt-in   exit=0
+--- script / outcome (one JSON outcome per script line; script stops at the first failed line)
+> file.new
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A1 text="Má"  [U+00E1  NFC]
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A2 text="Mà"  [U+00E0  NFC]
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A3 text="Ma"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.findAll query=Má ignoreAccents=true  [U+0301  NOT-NFC]
+  < {"status": "done-with-text", "text": "3 A1 A2 A3", "success": true, "warnings": ["Đã dùng mặc định: range = ", "Đã dùng mặc định: searchFormulas = false"]}
+==============================================================================
+CASE 25-formula   exit=1
+--- script / outcome (one JSON outcome per script line; script stops at the first failed line)
+> file.new
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A1 text="=\"Má\""  [U+00E1  NFC]
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A2 text="=CONCAT(\"M\";\"a\")"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A3 text="Ma"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A4 text="=LOWER(\"MÀ\")"  [U+00C0  NFC]
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.findAll query=Ma
+  < {"status": "done-with-text", "text": "2 A2 A3", "success": true, "warnings": ["Đã dùng mặc định: range = ", "Đã dùng mặc định: ignoreAccents = false", "Đã dùng mặc định: searchFormulas = false"]}
+> edit.findAll query=Ma ignoreAccents=true
+  < {"status": "done-with-text", "text": "4 A1 A2 A3 A4", "success": true, "warnings": ["Đã dùng mặc định: range = ", "Đã dùng mặc định: searchFormulas = false"]}
+> edit.findAll query=Ma searchFormulas=true
+  < {"status": "done-with-text", "text": "1 A3", "success": true, "warnings": ["Đã dùng mặc định: range = ", "Đã dùng mặc định: ignoreAccents = false"]}
+> edit.findAll query=Ma searchFormulas=true ignoreAccents=true
+  < {"status": "done-with-text", "text": "3 A1 A3 A4", "success": true, "warnings": ["Đã dùng mặc định: range = "]}
+> edit.findAll query=Má searchFormulas=true  [U+00E1  NFC]
+  < {"status": "done-with-text", "text": "1 A1", "success": true, "warnings": ["Đã dùng mặc định: range = ", "Đã dùng mặc định: ignoreAccents = false"]}
+> edit.findAll query=CONCAT searchFormulas=true
+  < {"status": "done-with-text", "text": "1 A2", "success": true, "warnings": ["Đã dùng mặc định: range = ", "Đã dùng mặc định: ignoreAccents = false"]}
+> edit.replace query=Ma replacement=Bo
+  < {"status": "partial", "text": "Chỉ hoàn tất một phần: 1. Chưa hoàn tất: 1", "success": false, "warnings": ["Các ô công thức khớp ở phần hiển thị nên được giữ nguyên: 1", "Đã dùng mặc định: range = ", "Đã dùng mặc định: ignoreAccents = false"]}
+> file.exportCsv path="<work>/25-formula.csv"
+  < (no outcome: not run)
+==============================================================================
+CASE 26-lookup-after-opt-in   exit=1
+--- script / outcome (one JSON outcome per script line; script stops at the first failed line)
+> file.new
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A1 text="Má"  [U+00E1  NFC]
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A2 text="Mà"  [U+00E0  NFC]
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A3 text="Ma"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=B1 text=10
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=B2 text=20
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=B3 text=30
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.findAll query=Ma ignoreAccents=true
+  < {"status": "done-with-text", "text": "3 A1 A2 A3", "success": true, "warnings": ["Đã dùng mặc định: range = ", "Đã dùng mặc định: searchFormulas = false"]}
+> edit.replace query=Zz replacement=Zz ignoreAccents=true range=D9:D9
+  < {"status": "failed", "text": "Không thực hiện được: Không có ô nào khớp Zz", "success": false, "warnings": []}
+> cell.set cell=C1 text="=MATCH(\"Ma\";A1:A3;0)"
+  < (no outcome: not run)
+> cell.set cell=C2 text="=VLOOKUP(\"Ma\";A1:B3;2;FALSE)"
+  < (no outcome: not run)
+> cell.set cell=C3 text="=COUNTIF(A1:A3;\"Ma\")"
+  < (no outcome: not run)
+> cell.set cell=C4 text="=XLOOKUP(\"Ma\";A1:A3;B1:B3)"
+  < (no outcome: not run)
+> edit.findAll query=Ma range=A1:A3
+  < (no outcome: not run)
+> file.exportCsv path="<work>/26-lookup-after-opt-in.csv"
+  < (no outcome: not run)
+==============================================================================
+CASE 26b-lookup-after-opt-in-find   exit=0
+--- script / outcome (one JSON outcome per script line; script stops at the first failed line)
+> file.new
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A1 text="Má"  [U+00E1  NFC]
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A2 text="Mà"  [U+00E0  NFC]
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A3 text="Ma"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=B1 text=10
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=B2 text=20
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=B3 text=30
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.findAll query=Ma ignoreAccents=true
+  < {"status": "done-with-text", "text": "3 A1 A2 A3", "success": true, "warnings": ["Đã dùng mặc định: range = ", "Đã dùng mặc định: searchFormulas = false"]}
+> cell.set cell=C1 text="=MATCH(\"Ma\";A1:A3;0)"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=C2 text="=VLOOKUP(\"Ma\";A1:B3;2;FALSE)"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=C3 text="=COUNTIF(A1:A3;\"Ma\")"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=C4 text="=XLOOKUP(\"Ma\";A1:A3;B1:B3)"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.findAll query=Ma range=A1:A3
+  < {"status": "done-with-text", "text": "1 A3", "success": true, "warnings": ["Đã dùng mặc định: ignoreAccents = false", "Đã dùng mặc định: searchFormulas = false"]}
+> file.exportCsv path="<work>/26b-lookup-after-opt-in-find.csv"
+  < {"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 4", "Đã dùng mặc định: encoding = utf8", "Đã dùng mặc định: delimiter = locale", "Đã dùng mặc định: bom = false"]}
+--- exported 26b-lookup-after-opt-in-find.csv
+    "Má";"10";"3"  [U+00E1  NFC]
+    "Mà";"20";"30"  [U+00E0  NFC]
+    "Ma";"30";"1"
+    "";"";"30"
+==============================================================================
+CASE 27-range   exit=1
+--- script / outcome (one JSON outcome per script line; script stops at the first failed line)
+> file.new
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A1 text="Má"  [U+00E1  NFC]
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A2 text="Mà"  [U+00E0  NFC]
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A3 text="Ma"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A4 text="Ma"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.findAll query=Ma range=A1:A3
+  < {"status": "done-with-text", "text": "1 A3", "success": true, "warnings": ["Đã dùng mặc định: ignoreAccents = false", "Đã dùng mặc định: searchFormulas = false"]}
+> edit.findAll query=Ma range=A1:A2 ignoreAccents=true
+  < {"status": "done-with-text", "text": "2 A1 A2", "success": true, "warnings": ["Đã dùng mặc định: searchFormulas = false"]}
+> edit.replace query=Ma replacement=Bo range=A2:A3
+  < {"status": "done-with-text", "text": "1", "success": true, "warnings": ["Đã dùng mặc định: ignoreAccents = false"]}
+> file.exportCsv path="<work>/27-range.csv.r1.csv"
+  < {"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Đã dùng mặc định: encoding = utf8", "Đã dùng mặc định: delimiter = locale", "Đã dùng mặc định: bom = false"]}
+> history.undo
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.exportCsv path="<work>/27-range.csv.r2.csv"
+  < {"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Đã dùng mặc định: encoding = utf8", "Đã dùng mặc định: delimiter = locale", "Đã dùng mặc định: bom = false"]}
+> edit.replace query=Ma replacement=Bo range=A1:A2 ignoreAccents=true
+  < {"status": "done-with-text", "text": "2", "success": true, "warnings": []}
+> file.exportCsv path="<work>/27-range.csv"
+  < {"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Đã dùng mặc định: encoding = utf8", "Đã dùng mặc định: delimiter = locale", "Đã dùng mặc định: bom = false"]}
+> edit.findAll query=Ma range=A1:A2
+  < {"status": "failed", "text": "Không thực hiện được: Không có ô nào khớp Ma", "success": false, "warnings": ["Đã dùng mặc định: ignoreAccents = false", "Đã dùng mặc định: searchFormulas = false"]}
+--- exported 27-range.csv
+    "Bo"
+    "Bo"
+    "Ma"
+    "Ma"
+--- exported 27-range.csv.r1.csv
+    "Má"  [U+00E1  NFC]
+    "Mà"  [U+00E0  NFC]
+    "Bo"
+    "Ma"
+--- exported 27-range.csv.r2.csv
+    "Má"  [U+00E1  NFC]
+    "Mà"  [U+00E0  NFC]
+    "Ma"
+    "Ma"
+==============================================================================
+CASE 28-replacement-with-diacritics   exit=0
+--- script / outcome (one JSON outcome per script line; script stops at the first failed line)
+> file.new
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A1 text="Má"  [U+00E1  NFC]
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A2 text="Mà"  [U+00E0  NFC]
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A3 text="Ma"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.replace query=Ma replacement=Mã  [U+00E3  NFC]
+  < {"status": "done-with-text", "text": "1", "success": true, "warnings": ["Đã dùng mặc định: range = ", "Đã dùng mặc định: ignoreAccents = false"]}
+> file.exportCsv path="<work>/28-replacement-with-diacritics.csv"
+  < {"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Đã dùng mặc định: encoding = utf8", "Đã dùng mặc định: delimiter = locale", "Đã dùng mặc định: bom = false"]}
+--- exported 28-replacement-with-diacritics.csv
+    "Má"  [U+00E1  NFC]
+    "Mà"  [U+00E0  NFC]
+    "Mã"  [U+00E3  NFC]

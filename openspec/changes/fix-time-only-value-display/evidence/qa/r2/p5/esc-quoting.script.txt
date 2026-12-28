@@ -1,0 +1,15 @@
+file.new
+cell.set cell=A1 text="0,0038194444"
+cell.set cell=A2 text="0,0038194444"
+cell.set cell=A3 text="0,0038194444"
+cell.set cell=A4 text="0,0038194444"
+selection.set cell=A1
+home.numberFormat code=hh\:mm
+selection.set cell=A2
+home.numberFormat code="hh\:mm"
+selection.set cell=A3
+home.numberFormat code="hh\\:mm"
+selection.set cell=A4
+home.numberFormat code=mm\:ss
+file.exportCsv path=q.csv
+file.saveAs path=q.xlsx

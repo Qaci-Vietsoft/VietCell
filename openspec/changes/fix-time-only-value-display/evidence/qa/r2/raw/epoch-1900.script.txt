@@ -1,0 +1,6 @@
+file.open path=epoch-1900.xlsx
+data.setLocale locale=vi-VN
+file.exportCsv path=epoch-1900.csv
+file.saveAs path=epoch-1900-resave.xlsx
+file.open path=epoch-1900-resave.xlsx
+file.exportCsv path=epoch-1900-resave.csv

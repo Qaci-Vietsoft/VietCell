@@ -1,0 +1,50 @@
+file.new
+data.setLocale locale=vi-VN
+cell.set cell=A1 text="12:30"
+cell.set cell=B1 text="=ROUND(A1*86400;3)"
+cell.set cell=C1 text="=A1"
+cell.set cell=D1 text="=ISNUMBER(A1)"
+cell.set cell=A2 text="0:00"
+cell.set cell=B2 text="=ROUND(A2*86400;3)"
+cell.set cell=C2 text="=A2"
+cell.set cell=D2 text="=ISNUMBER(A2)"
+cell.set cell=A3 text="23:59:59"
+cell.set cell=B3 text="=ROUND(A3*86400;3)"
+cell.set cell=C3 text="=A3"
+cell.set cell=D3 text="=ISNUMBER(A3)"
+cell.set cell=A4 text="12:30 CH"
+cell.set cell=B4 text="=ROUND(A4*86400;3)"
+cell.set cell=C4 text="=A4"
+cell.set cell=D4 text="=ISNUMBER(A4)"
+cell.set cell=A5 text="12:30 SA"
+cell.set cell=B5 text="=ROUND(A5*86400;3)"
+cell.set cell=C5 text="=A5"
+cell.set cell=D5 text="=ISNUMBER(A5)"
+cell.set cell=A6 text="12:30 PM"
+cell.set cell=B6 text="=ROUND(A6*86400;3)"
+cell.set cell=C6 text="=A6"
+cell.set cell=D6 text="=ISNUMBER(A6)"
+cell.set cell=A7 text="00:00:01"
+cell.set cell=B7 text="=ROUND(A7*86400;3)"
+cell.set cell=C7 text="=A7"
+cell.set cell=D7 text="=ISNUMBER(A7)"
+cell.set cell=A8 text="12:30:15"
+cell.set cell=B8 text="=ROUND(A8*86400;3)"
+cell.set cell=C8 text="=A8"
+cell.set cell=D8 text="=ISNUMBER(A8)"
+cell.set cell=A9 text="24:00"
+cell.set cell=B9 text="=ROUND(A9*86400;3)"
+cell.set cell=C9 text="=A9"
+cell.set cell=D9 text="=ISNUMBER(A9)"
+cell.set cell=A10 text="8:05"
+cell.set cell=B10 text="=ROUND(A10*86400;3)"
+cell.set cell=C10 text="=A10"
+cell.set cell=D10 text="=ISNUMBER(A10)"
+selection.set cell=B1 range=B1:B20
+home.numberFormat code=General
+selection.set cell=C1 range=C1:C20
+home.numberFormat code=hh:mm:ss
+file.exportCsv path=typed-vi.csv
+file.saveAs path=typed-vi.xlsx
+file.open path=typed-vi.xlsx
+file.exportCsv path=typed-vi-reopen.csv

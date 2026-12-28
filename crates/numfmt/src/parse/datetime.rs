@@ -116,8 +116,9 @@ pub fn parse(pattern: &str) -> Vec<Field> {
                     // A second keeps the clock open, so `h:m:s` and `h:s:m` both read minutes.
                     after_hour = true;
                 }
-                // The ambiguous one.
-                _ => fields.push(if after_hour {
+                // The ambiguous one. As in Excel it is a minute after an hour, and also right
+                // before a second (`mm:ss`), which nothing before it can tell.
+                _ => fields.push(if after_hour || second_follows(&chars, at + width) {
                     Field::Minute(width)
                 } else {
                     Field::Month(width)
@@ -135,6 +136,17 @@ pub fn parse(pattern: &str) -> Vec<Field> {
         at += 1;
     }
     fields
+}
+
+/// Whether the next letter field after `from` is a second, skipping only the separators a clock
+/// uses between its fields.
+fn second_follows(chars: &[char], from: usize) -> bool {
+    chars
+        .get(from..)
+        .unwrap_or_default()
+        .iter()
+        .find(|c| !matches!(c, ':' | ' ' | '.'))
+        .is_some_and(|c| c.eq_ignore_ascii_case(&'s'))
 }
 
 /// Whether the pattern carries a meridiem marker, which makes every hour in it a 12-hour one.
@@ -356,6 +368,23 @@ mod tests {
             show("h:m"),
             "14:5",
             "a single letter is the unpadded form of the same field",
+        );
+    }
+
+    /// RT-X-03 QA D1: `mm:ss` has no hour before the `mm`; the second after it makes it a minute.
+    #[test]
+    fn m_before_a_second_is_a_minute() {
+        assert_eq!(
+            parse("mm:ss"),
+            vec![
+                Field::Minute(2),
+                Field::Literal(":".into()),
+                Field::Second(2)
+            ],
+        );
+        assert!(
+            matches!(parse("mm")[0], Field::Month(2)),
+            "alone it stays a month"
         );
     }
 

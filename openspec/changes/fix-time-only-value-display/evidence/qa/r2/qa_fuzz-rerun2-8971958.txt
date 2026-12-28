@@ -1,0 +1,17 @@
+    Blocking waiting for file lock on package cache
+    Finished `test` profile [optimized + debuginfo] target(s) in 6.79s
+     Running tests\qa_fuzz.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-qa\debug\build\vietcell-engine/41e10a26114ece47\out\qa_fuzz-41e10a26114ece47.exe)
+
+running 8 tests
+test qa_fuzz_unusual_unicode_survives_storage ... ok
+test qa_fuzz_csv_with_wrong_or_invalid_encodings ... ok
+test qa_fuzz_whole_sheet_ranges_are_scanned_only_where_there_is_data ... ok
+test qa_fuzz_invalid_formulas_are_refused_cleanly ... ok
+test qa_fuzz_deeply_nested_formulas_do_not_crash ... ok
+test qa_fuzz_truncated_and_random_files_are_refused ... ok
+test qa_fuzz_every_command_with_random_parameters_never_panics ... ok
+test qa_fuzz_large_data_stays_within_time_bounds ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.92s
+
+rc=0

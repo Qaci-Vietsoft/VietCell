@@ -1,0 +1,117 @@
+    Blocking waiting for file lock on package cache
+    Finished `test` profile [optimized + debuginfo] target(s) in 2.93s
+     Running unittests src\lib.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-qa\debug\build\vietcell-numfmt/1a151bb8b2814152\out\vietcell_numfmt-1a151bb8b2814152.exe)
+
+running 89 tests
+test cache::tests::two_different_codes_are_two_entries ... ok
+test cache::tests::two_lookups_of_the_same_code_share_the_allocation ... ok
+test format::tests::a_blank_cell_formats_to_nothing_whatever_the_code_says ... ok
+test format::tests::a_code_with_an_unreadable_bracket_is_refused_at_parse_rather_than_at_display ... ok
+test format::tests::a_colour_is_reported_with_the_text_rather_than_drawn_into_it ... ok
+test format::tests::a_column_width_fills_a_repeat_and_an_absent_width_does_not ... ok
+test format::tests::a_condition_replaces_the_sign_rule_entirely ... ok
+test builtin::tests::every_built_in_code_parses ... ok
+test builtin::tests::the_accounting_entry_parenthesises_a_negative_amount_and_dashes_a_zero ... ok
+test builtin::tests::the_dong_entry_places_the_symbol_after_the_amount_with_dot_grouping_and_no_decimals ... ok
+test builtin::tests::the_short_date_is_day_month_year ... ok
+test format::tests::a_date_is_laid_out_in_the_locales_own_words ... ok
+test format::tests::a_date_too_wide_for_its_column_shows_the_marker_and_recovers_on_widening ... ok
+test format::tests::a_duration_is_read_as_elapsed_rather_than_as_a_clock ... ok
+test format::tests::a_negative_section_carries_its_own_sign_and_a_single_section_does_not ... ok
+test format::tests::a_value_matching_no_guard_is_shown_plainly_rather_than_through_a_guard_that_said_no ... ok
+test format::tests::a_zero_section_and_a_text_section_are_used_for_what_they_are_for ... ok
+test builtin::tests::the_time_entry_is_a_twenty_four_hour_clock ... ok
+test cache::tests::a_code_that_fails_to_parse_is_not_cached ... ok
+test format::tests::an_error_or_boolean_is_shown_as_written ... ok
+test format::tests::a_date_code_with_nothing_to_lay_out_shows_nothing_rather_than_a_serial_number ... ok
+test parse::datetime::tests::a_meridiem_marker_turns_every_hour_in_the_pattern_into_a_twelve_hour_one ... ok
+test parse::datetime::tests::a_two_digit_year_keeps_the_last_two_digits ... ok
+test parse::datetime::tests::a_month_name_and_a_weekday_name_come_from_the_locale ... ok
+test parse::datetime::tests::an_escaped_or_quoted_letter_is_text_and_not_a_field ... ok
+test parse::datetime::tests::m_after_a_day_is_a_month ... ok
+test parse::digits::tests::an_optional_fractional_placeholder_drops_a_trailing_zero_and_the_separator_with_it ... ok
+test parse::digits::tests::literal_text_in_a_section_is_not_mistaken_for_a_placeholder ... ok
+test format::tests::one_call_site_groups_differently_under_the_two_locales ... ok
+test format::tests::text_under_a_code_that_says_nothing_about_text_is_shown_as_typed ... ok
+test general::tests::a_fractional_number_under_vi_vn_uses_a_comma ... ok
+test general::tests::a_value_too_narrow_even_for_scientific_shows_the_marker_and_recovers_on_widening ... ok
+test parse::datetime::tests::m_after_an_hour_is_a_minute ... ok
+test parse::datetime::tests::m_before_a_second_is_a_minute ... ok
+test parse::digits::tests::a_third_decimal_of_five_rounds_the_second_up ... ok
+test cache::tests::ten_thousand_lookups_of_one_code_parse_it_once ... ok
+test parse::datetime::tests::a_date_code_does_not_apply_to_text ... ok
+test general::tests::text_and_blank_pass_through_unmarked_however_narrow_the_column ... ok
+test general::tests::a_very_large_number_in_a_narrow_column_shows_scientific ... ok
+test parse::digits::tests::the_decimal_separator_comes_from_the_locale_and_not_from_the_code ... ok
+test parse::digits::tests::the_integer_part_is_never_truncated ... ok
+test parse::elapsed::tests::a_bracket_inside_quotes_is_text_rather_than_a_field ... ok
+test parse::elapsed::tests::a_colour_or_condition_in_brackets_is_not_an_elapsed_field ... ok
+test parse::elapsed::tests::a_negative_duration_keeps_its_sign ... ok
+test parse::elapsed::tests::literal_text_is_placed_where_the_code_put_it ... ok
+test parse::elapsed::tests::a_bracketed_unit_takes_the_whole_total_and_the_rest_are_remainders ... ok
+test parse::elapsed::tests::the_written_width_is_a_minimum_and_never_a_truncation ... ok
+test parse::forms::tests::a_scientific_code_shows_the_sign_and_the_width_it_asks_for ... ok
+test parse::forms::tests::a_two_digit_limit_picks_the_nearest_denominator_under_a_hundred ... ok
+test parse::forms::tests::a_whole_number_under_a_fraction_code_keeps_its_fraction_out_of_the_way ... ok
+test parse::forms::tests::an_unmixed_fraction_puts_the_whole_value_in_the_numerator ... ok
+test parse::elapsed::tests::thirty_hours_elapsed_shows_thirty_where_a_clock_shows_six ... ok
+test parse::forms::tests::a_date_code_is_not_a_fraction_even_though_it_has_slashes ... ok
+test parse::forms::tests::a_fixed_denominator_is_used_as_written ... ok
+test parse::forms::tests::a_negative_value_keeps_its_sign_in_both_forms ... ok
+test parse::forms::tests::engineering_notation_moves_the_exponent_in_steps ... ok
+test parse::forms::tests::scientific_keeps_a_mantissa_at_both_finite_extremes ... ok
+test parse::forms::tests::scientific_rounding_carries_into_the_exponent ... ok
+test parse::literal::tests::a_bracketed_colour_draws_nothing_here ... ok
+test parse::literal::tests::a_number_wider_than_the_column_is_not_cut_to_fit ... ok
+test parse::literal::tests::a_quoted_or_escaped_instruction_is_text_rather_than_an_instruction ... ok
+test parse::literal::tests::a_repeat_fills_the_column_and_fills_more_of_a_wider_one ... ok
+test parse::forms::tests::zero_and_non_finite_values_are_handled_rather_than_guessed ... ok
+test parse::literal::tests::literal_text_on_both_sides_of_the_number_keeps_its_place ... ok
+test parse::select::tests::a_bracket_inside_quotes_is_text_and_is_not_read_at_all ... ok
+test parse::select::tests::a_condition_that_does_not_hold_passes_the_value_to_a_later_section ... ok
+test parse::scale::tests::vietnamese_grouping_uses_a_dot_and_a_decimal_comma ... ok
+test parse::select::tests::a_negative_zero_and_a_not_equal_condition_agree_with_arithmetic ... ok
+test parse::select::tests::a_red_negative_section_colours_the_text_and_nothing_else ... ok
+test parse::tests::a_five_section_code_is_rejected_naming_how_many_it_found ... ok
+test parse::tests::a_semicolon_that_is_not_a_separator_does_not_split_the_code ... ok
+test parse::tests::a_four_section_code_uses_its_fourth_for_text_and_consults_no_other ... ok
+test parse::select::tests::an_elapsed_unit_in_brackets_is_not_an_unknown_bracket ... ok
+test parse::select::tests::an_undocumented_colour_name_is_refused_and_names_what_was_written ... ok
+test parse::literal::tests::two_repeats_share_what_is_left_of_the_column ... ok
+test parse::literal::tests::without_a_column_a_repeat_still_draws_its_character_once ... ok
+test parse::scale::tests::a_comma_that_is_literal_text_does_neither ... ok
+test parse::scale::tests::a_percent_code_scales_by_a_hundred_and_shows_the_sign ... ok
+test parse::scale::tests::a_separator_between_digits_groups_while_one_after_them_scales ... ok
+test parse::scale::tests::a_trailing_separator_scales_to_thousands_and_leaves_the_value_alone ... ok
+test parse::scale::tests::grouping_starts_from_the_right_whatever_the_digit_count ... ok
+test parse::scale::tests::literal_text_in_a_section_is_placed_where_the_code_put_it ... ok
+test parse::select::tests::every_documented_colour_name_is_read_and_the_palette_index_with_it ... ok
+test parse::literal::tests::padding_reserves_the_width_of_a_character_without_drawing_it ... ok
+test parse::select::tests::every_comparison_is_read_and_the_two_character_ones_are_not_cut_short ... ok
+test parse::tests::an_empty_code_is_rejected_rather_than_treated_as_one_empty_section ... ok
+test parse::tests::a_two_section_code_formats_a_negative_with_its_second_section ... ok
+test parse::tests::fewer_sections_fall_back_rather_than_leaving_a_value_unformatted ... ok
+test parse::tests::zero_selects_as_zero_whichever_sign_it_carries ... ok
+
+test result: ok. 89 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+
+     Running tests\it\main.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-qa\debug\build\vietcell-numfmt/02d7fefd8396c9e7\out\it-02d7fefd8396c9e7.exe)
+
+running 6 tests
+test tests::a_value_that_is_not_a_number_renders_without_inventing_digits ... ok
+test tests::the_longest_code_still_answers_about_its_sections ... ok
+test tests::an_unreadable_bracket_is_refused_rather_than_skipped ... ok
+test tests::deeply_nested_brackets_do_not_exhaust_the_stack ... ok
+test tests::no_code_makes_the_section_parser_panic_and_a_fifth_section_is_an_error ... ok
+test tests::no_pairing_of_code_and_value_makes_a_renderer_panic ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.32s
+
+   Doc-tests vietcell_numfmt
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+rc=0
+C:              952G  948G  4.0G 100% /c

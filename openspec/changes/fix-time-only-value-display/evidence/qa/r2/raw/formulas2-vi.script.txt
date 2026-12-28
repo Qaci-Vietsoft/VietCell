@@ -1,0 +1,17 @@
+file.new
+data.setLocale locale=vi-VN
+cell.set cell=A1 text="=TEXT(0;\"dddd\")"
+cell.set cell=A2 text="=TEXT(1;\"dddd\")"
+cell.set cell=A3 text="=TEXT(7;\"dddd\")"
+cell.set cell=A4 text="=TEXT(46070;\"dddd\")"
+cell.set cell=A5 text="=WEEKDAY(0)"
+cell.set cell=A6 text="=WEEKDAY(1)"
+cell.set cell=A7 text="=WEEKDAY(7)"
+cell.set cell=A8 text="=TEXT(0,5;\"h:mm AM/PM\")"
+cell.set cell=A9 text="=TEXT(0;\"dd/mm/yyyy hh:mm\")"
+cell.set cell=A10 text="=SECOND(0,0000116)"
+cell.set cell=A11 text="=TIMEVALUE(\"12:30\")"
+cell.set cell=A12 text="=TIME(25;0;0)"
+selection.set cell=A11 range=A11:A12
+home.numberFormat code=hh:mm
+file.exportCsv path=formulas2-vi.csv

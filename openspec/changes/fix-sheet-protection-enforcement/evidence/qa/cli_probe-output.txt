@@ -1,0 +1,231 @@
+ĐẠT	locked:cell.set	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:paste	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:pasteSpecial	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+KHÔNG-KẾT-LUẬN	locked:replace	refuse: Chỉ hoàn tất một phần: 0. Chưa hoàn tất: 1	
+ĐẠT	locked:replace_text	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:fill_down	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+KHÔNG-KẾT-LUẬN	locked:fill_series	refuse: Tham số direction có lựa chọn không hợp lệ: series	
+ĐẠT	locked:fillDown_ribbon	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:fillRight_ribbon	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:clear	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+LỖI	locked:clearFormat	allow: Đã hoàn tất	10;"khoá" / 20;"" / 30;""
+ĐẠT	locked:cut	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+KHÔNG-KẾT-LUẬN	locked:sort	refuse: Không thực hiện được: Cột này thuộc một khối rộng hơn. Dùng expand=yes để sắp xếp cả khối, hoặc expand=no để chỉ sắp xếp riêng cột này.	
+ĐẠT	locked:mergeCells	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:mergeCenter	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:mergeAcross	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:unmergeCells	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:textToColumns	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:bold	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:italic	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:underline	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:doubleUnderline	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:strikethrough	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:fontName	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:fontSize	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:increaseFontSize	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:decreaseFontSize	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:fontColor	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:fillColor	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:borders	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:alignLeft	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:alignCenter	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:alignRight	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:alignTop	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:alignMiddle	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+LỖI	locked:alignBottom	allow: Đã hoàn tất	10;"khoá" / 20;"" / 30;""
+ĐẠT	locked:wrapText	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:shrinkToFit	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:orientation	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:increaseIndent	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+LỖI	locked:decreaseIndent	allow: Đã hoàn tất	10;"khoá" / 20;"" / 30;""
+ĐẠT	locked:currency	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:percent	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:decimalIncrease	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:decimalDecrease	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:numberFormat	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:cellStyle	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:formatPainter	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:conditionalFormat	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+KHÔNG-KẾT-LUẬN	locked:manageRules_add	refuse: Không thực hiện được: Không tìm thấy quy tắc định dạng ở vị trí .	
+ĐẠT	locked:clearRules	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+KHÔNG-KẾT-LUẬN	locked:validation	refuse: Tham số kind có lựa chọn không hợp lệ: whole	
+ĐẠT	locked:hyperlink	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:removeHyperlink	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:note	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:removeNote	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:checkbox	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:toggleCheckbox	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:insertTable	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:formatAsTable	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+KHÔNG-KẾT-LUẬN	locked:symbol	refuse: Không thực hiện được: Chọn ô trống hoặc ô văn bản để chèn ký hiệu	
+ĐẠT	locked:autoSum	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:insertFunction	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+LỖI	locked:flashFill_data	allow: Đã hoàn tất	10;"khoá";"x" / 20;"";"" / 30;"";""
+LỖI	locked:flashFill_edit	allow: Đã hoàn tất	10;"khoá";"x" / 20;"";"" / 30;"";""
+ĐẠT	locked:trimWhitespace	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:removeDuplicates	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:subtotal	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:consolidate	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:describe	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:goalSeek	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:solver	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:scenarioApply	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:dataTable	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked:changeSpelling	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+LỖI	locked:translate	allow: khoá	10;"khoá" / 20;"" / 30;""
+KHÔNG-KẾT-LUẬN	locked:pivotCreate	refuse: Không thực hiện được: Không tìm thấy trường giá trị trong dữ liệu nguồn	
+ĐẠT	locked:advancedFilter_copy	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+KHÔNG-KẾT-LUẬN	locked:sparkline	refuse: Không thực hiện được: Vùng đích không khớp với số dòng của vùng dữ liệu	
+KHÔNG-KẾT-LUẬN	locked:rowFormat	refuse: Không thực hiện được: Vùng định dạng không hợp lệ: `1` cannot appear at position 0 of an address	
+KHÔNG-KẾT-LUẬN	locked:columnFormat	refuse: Không thực hiện được: Vùng định dạng không hợp lệ: the address ends before its row	
+ĐẠT	locked:rowInsert	refuse: Không thực hiện được: Thao tác không được phép trên trang tính đã bảo vệ.	
+ĐẠT	locked:rowDelete	refuse: Không thực hiện được: Thao tác không được phép trên trang tính đã bảo vệ.	
+ĐẠT	locked:columnInsert	refuse: Không thực hiện được: Thao tác không được phép trên trang tính đã bảo vệ.	
+ĐẠT	locked:columnDelete	refuse: Không thực hiện được: Thao tác không được phép trên trang tính đã bảo vệ.	
+LỖI	locked:filter	allow: Đã hoàn tất	10;"khoá" / 20;"" / 30;""
+LỖI	locked:group	allow: Đã hoàn tất	10;"khoá" / 20;"" / 30;""
+ĐẠT	locked:newComment	refuse: Không thực hiện được: Thao tác không được phép trên trang tính đã bảo vệ.	
+ĐẠT	locked:convertToComments	refuse: Không thực hiện được: Thao tác không được phép trên trang tính đã bảo vệ.	
+LỖI	locked:importCsv	allow: Đã nhập CSV (UTF-8) gồm 1 dòng, 2 cột	99;"98" / 20;"" / 30;""
+ĐẠT	locked:allowEditRanges_add	refuse: Không thực hiện được: Hãy bỏ bảo vệ trang tính để thay đổi vùng chỉnh sửa.	
+ĐẠT	locked:lockCell_unlock	refuse: Không thực hiện được: Thao tác không được phép trên trang tính đã bảo vệ.	
+ĐẠT	unlocked:cell.set	allow: Đã hoàn tất	5;"khoá" / 20;"" / 30;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;""
+ĐẠT	unlocked:paste	allow: Đã hoàn tất	777;"khoá" / 20;"" / 30;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;""
+KHÔNG-KẾT-LUẬN	unlocked:replace	refuse: Chỉ hoàn tất một phần: 0. Chưa hoàn tất: 1	
+KHÔNG-KẾT-LUẬN	unlocked:fill_down	refuse: Không thực hiện được: Khối này không có gì để điền theo	
+ĐẠT	unlocked:fillDown_ribbon	allow: Đã hoàn tất	10;"khoá" / 10;"" / 30;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;""
+ĐẠT	unlocked:clear	allow: Đã hoàn tất	;"khoá" / 20;"" / 30;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;""
+ĐẠT	unlocked:clearFormat	allow: Đã hoàn tất	10;"khoá" / 20;"" / 30;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;""
+ĐẠT	unlocked:cut	allow: Đã hoàn tất	;"khoá" / 20;"" / 30;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;""
+KHÔNG-KẾT-LUẬN	unlocked:sort	refuse: Không thực hiện được: Cột này thuộc một khối rộng hơn. Dùng expand=yes để sắp xếp cả khối, hoặc expand=no để chỉ sắp xếp riêng cột này.	
+ĐẠT	unlocked:bold	allow: Đã hoàn tất	10;"khoá" / 20;"" / 30;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;""
+ĐẠT	unlocked:fontColor	allow: Đã hoàn tất	10;"khoá" / 20;"" / 30;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;""
+ĐẠT	unlocked:fillColor	allow: Đã hoàn tất	10;"khoá" / 20;"" / 30;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;""
+ĐẠT	unlocked:borders	allow: Đã hoàn tất	10;"khoá" / 20;"" / 30;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;""
+ĐẠT	unlocked:alignCenter	allow: Đã hoàn tất	10;"khoá" / 20;"" / 30;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;""
+ĐẠT	unlocked:wrapText	allow: Đã hoàn tất	10;"khoá" / 20;"" / 30;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;""
+ĐẠT	unlocked:currency	allow: Đã hoàn tất	10 ₫;"khoá" / 20;"" / 30;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;""
+ĐẠT	unlocked:numberFormat	allow: Đã hoàn tất	1000,00%;"khoá" / 20;"" / 30;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;""
+ĐẠT	unlocked:conditionalFormat	allow: Đã hoàn tất	10;"khoá" / 20;"" / 30;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;""
+KHÔNG-KẾT-LUẬN	unlocked:validation	refuse: Tham số kind có lựa chọn không hợp lệ: whole	
+ĐẠT	unlocked:hyperlink	allow: Đã hoàn tất	10;"khoá" / 20;"" / 30;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;""
+ĐẠT	unlocked:note	allow: Đã hoàn tất	10;"khoá" / 20;"" / 30;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;""
+ĐẠT	unlocked:checkbox	allow: Đã hoàn tất	c0eckbox;"khoá" / 20;"" / 30;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;""
+KHÔNG-KẾT-LUẬN	unlocked:symbol	refuse: Không thực hiện được: Chọn ô trống hoặc ô văn bản để chèn ký hiệu	
+ĐẠT	unlocked:insertFunction	allow: Đã hoàn tất	50;"khoá" / 20;"" / 30;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;""
+ĐẠT	mixed:fill_down	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	mixed:fillDown_ribbon	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	mixed:clear	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+LỖI	mixed:clearFormat	allow: Đã hoàn tất	10;"khoá" / 20;"" / 30;""
+ĐẠT	mixed:bold	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	mixed:numberFormat	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	mixed:fillColor	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	mixed:cut	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+KHÔNG-KẾT-LUẬN	mixed:sort	refuse: Không thực hiện được: Cột này thuộc một khối rộng hơn. Dùng expand=yes để sắp xếp cả khối, hoặc expand=no để chỉ sắp xếp riêng cột này.	
+KHÔNG-KẾT-LUẬN	mixed:replace	refuse: Chỉ hoàn tất một phần: 0. Chưa hoàn tất: 2	
+KHÔNG-KẾT-LUẬN	mixed:validation	refuse: Tham số kind có lựa chọn không hợp lệ: whole	
+ĐẠT	mixed:conditionalFormat	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+SETUP-FAIL	mixed:paste_partial	dòng 0:  -> None	
+ĐẠT	opt:formatCells_bold	allow: Đã hoàn tất	10;"khoá" / 20;"" / 30;""
+ĐẠT	opt:formatCells_fillColor	allow: Đã hoàn tất	10;"khoá" / 20;"" / 30;""
+ĐẠT	opt:formatCells_numberFormat	allow: Đã hoàn tất	1000,00%;"khoá" / 20;"" / 30;""
+ĐẠT	opt:formatCells_value	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	opt:formatCells_clear	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	opt:formatCells_paste	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	opt:formatCells_merge	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+KHÔNG-KẾT-LUẬN	opt:formatCells_rowFormat	refuse: Không thực hiện được: Vùng định dạng không hợp lệ: `1` cannot appear at position 0 of an address	
+KHÔNG-KẾT-LUẬN	opt:formatRows_rowFormat	refuse: Không thực hiện được: Vùng định dạng không hợp lệ: `1` cannot appear at position 0 of an address	
+ĐẠT	opt:formatRows_bold	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+KHÔNG-KẾT-LUẬN	opt:formatColumns_columnFormat	refuse: Không thực hiện được: Vùng định dạng không hợp lệ: the address ends before its row	
+ĐẠT	opt:formatColumns_bold	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	opt:insertRows_insert	allow: Đã chèn 1 hàng	10;"khoá" / 20;"" / 30;""
+ĐẠT	opt:insertRows_delete	refuse: Không thực hiện được: Thao tác không được phép trên trang tính đã bảo vệ.	
+ĐẠT	opt:insertColumns_insert	allow: Đã chèn 1 cột	10;"khoá" / 20;"" / 30;""
+ĐẠT	opt:deleteRows_delete	allow: Đã xoá 1 hàng	10;"khoá" / 20;"" / 30;""
+ĐẠT	opt:deleteColumns_delete	allow: Đã xoá 1 cột	10;"khoá" / 20;"" / 30;""
+ĐẠT	opt:autofilter_filter	allow: Đã hoàn tất	10;"khoá" / 20;"" / 30;""
+ĐẠT	opt:autofilter_bold	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+KHÔNG-KẾT-LUẬN	opt:sort_unlocked	refuse: Không thực hiện được: Cột này thuộc một khối rộng hơn. Dùng expand=yes để sắp xếp cả khối, hoặc expand=no để chỉ sắp xếp riêng cột này.	
+QUAN-SÁT	opt:sort_locked	refuse: Không thực hiện được: Cột này thuộc một khối rộng hơn. Dùng expand=yes để sắp xếp cả khối, hoặc expand=no để chỉ sắp xếp riêng cột này.	
+ĐẠT	opt:sort_value	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	pw:bold	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	pw:unprotect_wrong	refuse: Không thực hiện được: Mật khẩu không đúng. Trang vẫn được bảo vệ.	
+ĐẠT	pw:unprotect_ok_then_bold	allow: Đã hoàn tất	10;"khoá" / 20;"" / 30;""
+ĐẠT	locked2:fill_series2	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked2:fill_up	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked2:sort2	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked2:sort_expand	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked2:validation2	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked2:symbol2	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+KHÔNG-KẾT-LUẬN	locked2:manageRules_delete	refuse: Không thực hiện được: Không tìm thấy quy tắc định dạng ở vị trí 1.	
+KHÔNG-KẾT-LUẬN	locked2:pivotCreate2	refuse: Không thực hiện được: Vùng đích đã có dữ liệu, không thể ghi đè	
+LỖI	locked2:sparkline2	allow: Đã hoàn tất	10;"khoá" / 20;"" / 30;""
+LỖI	locked2:rowFormat2	allow: Đã định dạng 1 hàng	10;"khoá" / 20;"" / 30;""
+LỖI	locked2:columnFormat2	allow: Đã định dạng 1 cột	10;"khoá" / 20;"" / 30;""
+LỖI	locked2:rowHide	allow: Đã định dạng 1 hàng	10;"khoá" / 20;"" / 30;""
+ĐẠT	locked2:translate_dest	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked2:translate_text_dest	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked2:flashFill_pattern	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked2:flashFill_edit_pattern	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked2:clearFormat_fmt	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked2:alignBottom_fmt	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked2:decreaseIndent_fmt	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked2:bold_toggle_off_fmt	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked2:paste_internal	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked2:pasteSpecial_add	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked2:pasteSpecial_formats	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	locked2:cut_unlocked_paste_locked	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+QUAN-SÁT	locked2:importCsv_newSheet_name	allow: Đã nhập CSV (UTF-8) gồm 1 dòng, 2 cột	10;"khoá" / 20;"" / 30;""
+ĐẠT	locked2:whole_sheet_select_bold	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+QUAN-SÁT	locked2:equation	allow: Đã hoàn tất	10;"khoá" / 20;"" / 30;""
+QUAN-SÁT	locked2:textbox	allow: Đã hoàn tất	10;"khoá" / 20;"" / 30;""
+QUAN-SÁT	locked2:smartChip	refuse: Không thực hiện được: Loại thẻ thông minh không được hỗ trợ	
+QUAN-SÁT	locked2:defineName	refuse: Không thực hiện được: Dùng tham chiếu tuyệt đối như $A$1 trong định nghĩa tên	
+QUAN-SÁT	locked2:recalculate	allow: Đã hoàn tất	10;"khoá" / 20;"" / 30;""
+QUAN-SÁT	locked2:scenarioSave	allow: Đã hoàn tất	10;"khoá" / 20;"" / 30;""
+LỖI	locked2:versionRestore	allow: Đã khôi phục phiên bản “v1”. Bấm Hoàn tác (Ctrl+Z) để quay lại trạng thái trước.	10;"khoá" / 20;"" / 30;""
+LỖI	locked2:trimWhitespace_locked_A1	allow: 0	10;"khoá" / 20;"" / 30;""
+QUAN-SÁT	unprot:replace_number	refuse: Chỉ hoàn tất một phần: 0. Chưa hoàn tất: 1	
+QUAN-SÁT	unprot:fill_down	refuse: Không thực hiện được: Khối này không có gì để điền theo	
+QUAN-SÁT	unprot:translate_dest	allow: khoá	10;"khoá";"";"";"";"khoá" / 20;"";"";"";"";"" / 30;"";"";"";"";""
+QUAN-SÁT	unprot:flashFill_pattern	allow: Đã hoàn tất	10;"khoá";"Nguyen An";"An" / 20;"";"Tran Binh";"Binh" / 30;"";"Le Cuong";"Cuong"
+QUAN-SÁT	unprot:symbol2	allow: Đã hoàn tất	10;"khoá";"";"Ω" / 20;"";"";"" / 30;"";"";""
+ĐẠT	unlocked2:replace_text	allow: 1	10;"mở";"";"";"";"";"";"";"";"" / 20;"";"";"";"";"";"";"";"";"" / 30;"";"";"";"";"";"";"";"";"" / ;"";"";"";"";"";"";"";
+ĐẠT	unlocked2:fill_series2	allow: Đã hoàn tất	10;"khoá";"";"";"";"";"";"";"";"" / 20;"";"";"";"";"";"";"";"";"" / 30;"";"";"";"";"";"";"";"";"" / 40;"";"";"";"";"";""
+ĐẠT	unlocked2:sort2	allow: Đã hoàn tất, có cảnh báo	30;"khoá";"";"";"";"";"";"";"";"" / 20;"";"";"";"";"";"";"";"";"" / 10;"";"";"";"";"";"";"";"";"" / ;"";"";"";"";"";"";"
+ĐẠT	unlocked2:validation2	allow: Đã hoàn tất	10;"khoá";"";"";"";"";"";"";"";"" / 20;"";"";"";"";"";"";"";"";"" / 30;"";"";"";"";"";"";"";"";"" / ;"";"";"";"";"";"";"
+ĐẠT	unlocked2:symbol2	allow: Đã hoàn tất	10;"khoá";"";"Ω";"";"";"";"";"";"" / 20;"";"";"";"";"";"";"";"";"" / 30;"";"";"";"";"";"";"";"";"" / ;"";"";"";"";"";"";
+ĐẠT	unlocked2:textToColumns	allow: Đã hoàn tất	10;"khoá";"a";"b";"";"";"";"";"";"" / 20;"";"";"";"";"";"";"";"";"" / 30;"";"";"";"";"";"";"";"";"" / ;"";"";"";"";"";""
+ĐẠT	unlocked2:mergeCells	allow: Đã hoàn tất	10;"";"";"";"";"";"";"";"";"" / 20;"";"";"";"";"";"";"";"";"" / 30;"";"";"";"";"";"";"";"";"" / ;"";"";"";"";"";"";"";""
+ĐẠT	unlocked2:insertTable	allow: Đã hoàn tất	10;"khoá";"";"";"";"";"";"";"";"" / 20;"";"";"";"";"";"";"";"";"" / 30;"";"";"";"";"";"";"";"";"" / ;"";"";"";"";"";"";"
+ĐẠT	unlocked2:autoSum	allow: Đã hoàn tất	10;"khoá";"";"";"";"";"";"";"";"" / 20;"";"";"";"";"";"";"";"";"" / 30;"";"";"";"";"";"";"";"";"" / 60;"";"";"";"";"";""
+ĐẠT	unlocked2:flashFill_pattern	allow: Đã hoàn tất	10;"khoá";"Nguyen An";"An";"";"";"";"";"";"" / 20;"";"Tran Binh";"Binh";"";"";"";"";"";"" / 30;"";"Le Cuong";"Cuong";"";
+ĐẠT	unlocked2:paste_internal	allow: Đã hoàn tất	x;"khoá";"";"";"";"";"";"";"";"" / 20;"";"";"";"";"";"";"";"";"" / 30;"";"";"";"";"";"";"";"";"" / ;"";"";"";"";"";"";""
+ĐẠT	unlocked2:toggleCheckbox	allow: Đã hoàn tất	10;"khoá";"";"";"TRUE";"";"";"";"";"" / 20;"";"";"";"";"";"";"";"";"" / 30;"";"";"";"";"";"";"";"";"" / ;"";"";"";"";"";
+ĐẠT	unlocked2:translate_dest	allow: khoá	10;"khoá";"";"";"";"khoá";"";"";"";"" / 20;"";"";"";"";"";"";"";"";"" / 30;"";"";"";"";"";"";"";"";"" / ;"";"";"";"";"";
+QUAN-SÁT	mixed2:paste_partial_row	refuse: Chỉ hoàn tất một phần: 1. Chưa hoàn tất: A1	
+ĐẠT	mixed2:replace_both	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	mixed2:replace_only_unlocked	allow: 1	10;"khoá" / x;"" / 30;""
+ĐẠT	mixed2:sort2	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	mixed2:fill_up	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	mixed2:textToColumns	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	mixed2:mergeCells	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	mixed2:insertTable	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	mixed2:hyperlink	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	mixed2:checkbox	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	opt2:formatRows_rowFormat	allow: Đã định dạng 1 hàng	10;"khoá" / 20;"" / 30;""
+ĐẠT	opt2:formatColumns_columnFormat	allow: Đã định dạng 1 cột	10;"khoá" / 20;"" / 30;""
+LỖI	opt2:default_rowFormat	allow: Đã định dạng 1 hàng	10;"khoá" / 20;"" / 30;""
+LỖI	opt2:default_columnFormat	allow: Đã định dạng 1 cột	10;"khoá" / 20;"" / 30;""
+LỖI	opt2:formatCells_columnFormat	allow: Đã định dạng 1 cột	10;"khoá" / 20;"" / 30;""
+ĐẠT	opt2:sort_unlocked	allow: Đã hoàn tất, có cảnh báo	30;"khoá" / 20;"" / 10;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;"" / ;""
+QUAN-SÁT	opt2:sort_locked	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	opt2:formatCells_clearFormat	allow: Đã hoàn tất	10;"khoá" / 20;"" / 30;""
+QUAN-SÁT	opt2:formatCells_conditionalFormat	allow: Đã hoàn tất	10;"khoá" / 20;"" / 30;""
+QUAN-SÁT	opt2:formatCells_validation	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+QUAN-SÁT	opt2:formatCells_hyperlink	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	opt2:formatCells_clearContents_keepsValue	refuse: Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.	
+ĐẠT	opt2:formatCells_formatPainter	allow: Đã hoàn tất	10;"khoá";"";"" / 20;"";"";"" / 30;"";"";"" / ;"";"";"" / ;"";"";""
+QUAN-SÁT	opt2:autofilter_default_filter	allow: Đã hoàn tất	10;"khoá" / 20;"" / 30;""
+TỔNG: 230 ĐẠT: 167 LỖI: 19 SETUP-FAIL: 1 QUAN-SÁT: 19 KHÔNG-KẾT-LUẬN: 24

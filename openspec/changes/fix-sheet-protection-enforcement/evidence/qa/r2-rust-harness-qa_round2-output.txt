@@ -1,0 +1,42 @@
+    Finished `test` profile [optimized + debuginfo] target(s) in 1.64s
+     Running tests\qa_round2.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\qa-protect-harness/f23d42f7e3339ba8\out\qa_round2-f23d42f7e3339ba8.exe)
+
+running 6 tests
+test r2_import_csv_cases ... csv vào ô khoá: kind=failed unchanged=true undo 2->2 Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+csv không có sheet: kind=failed unchanged=true Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+csv vào trang mới: kind=done-with-text sheets=["Trang 1", "Nhap"]
+csv vào ô mở khoá: kind=done-with-text A1=Number(77.0)
+ok
+test r2_import_csv_new_sheet_under_workbook_protection ... sổ bảo vệ: sheet.add=failed ; importCsv sheet=Nhap: kind=done-with-text sheets 1->2 ["Trang 1", "Nhap"] text=Đã nhập CSV (UTF-8) gồm 1 dòng, 2 cột
+ok
+test r2_noop_on_locked_cells ... NOOP	clearFormat_default	kind=done	unchanged=true	undo 4->4	Đã hoàn tất
+NOOP	numberFormat_same	kind=done	unchanged=true	undo 5->5	Đã hoàn tất
+NOOP	sort_already_sorted	kind=done-with-warnings	unchanged=true	undo 4->4	Đã hoàn tất, có cảnh báo
+NOOP	checkbox_already	kind=done	unchanged=true	undo 5->5	Đã hoàn tất
+NOOP	note_same	kind=done	unchanged=true	undo 5->5	Đã hoàn tất
+NOOP	hyperlink_same	kind=done	unchanged=true	undo 5->5	Đã hoàn tất
+NOOP	validation_same	kind=done	unchanged=true	undo 5->5	Đã hoàn tất
+NOOP	cf_same	kind=failed	unchanged=true	undo 5->5	Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+NOOP	clear_empty	kind=done	unchanged=true	undo 4->4	Đã hoàn tất
+NOOP	cut_empty	kind=done	unchanged=true	undo 4->4	Đã hoàn tất
+NOOP	merge_already	kind=done-with-warnings	unchanged=true	undo 5->5	Đã hoàn tất, có cảnh báo
+NOOP	textToColumns_no_delim	kind=done	unchanged=true	undo 4->4	Đã hoàn tất
+NOOP	alignBottom_default	kind=done	unchanged=true	undo 4->4	Đã hoàn tất
+NOOP	decreaseIndent_default	kind=done	unchanged=true	undo 4->4	Đã hoàn tất
+NOOP	trimWhitespace_none	kind=done-with-text	unchanged=true	undo 4->4	0
+NOOP	removeDuplicates_none	kind=done-with-text	unchanged=true	undo 4->4	0/3
+NOOP	removeHyperlink_none	kind=done	unchanged=true	undo 4->4	Đã hoàn tất
+NOOP	removeNote_none	kind=done	unchanged=true	undo 4->4	Đã hoàn tất
+NOOP	clearRules_none	kind=done	unchanged=true	undo 4->4	Đã hoàn tất
+ok
+test r2_partial_paste_undo_redo ... paste một phần: kind=partial text=Chỉ hoàn tất một phần: 1. Chưa hoàn tất: A1
+ok
+test r2_undo_redo_around_refusals ... redo sau lệnh bị từ chối: kind=done A2=Number(5.0)
+ok
+test r2_unlocked_format_relock ... RELOCK	home.clearFormat	kind=done	A2.locked_after=true
+RELOCK	home.cellStyle	kind=done	A2.locked_after=true
+RELOCK	edit.formatPainter	kind=done	A2.locked_after=true
+ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+

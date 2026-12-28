@@ -309,6 +309,8 @@ fn paste(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let mut updates = Vec::new();
     let mut links = Vec::new();
     let mut mapped = HashMap::new();
+    let mut blocked: Vec<CellAddr> = Vec::new();
+    let mut first_refusal: Option<Outcome> = None;
     for r in 0..height {
         for c in 0..width {
             let address = match CellAddr::new(anchor.row() + r, anchor.column() + c) {
@@ -318,6 +320,12 @@ fn paste(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
             let Some(sheet) = book.sheet(id) else {
                 return Outcome::failed(t!("No worksheet is available"));
             };
+            // A locked cell of a protected sheet keeps its content; the rest is still pasted.
+            if let Err(refused) = super::review_protect::check_cell_write(book, sheet, address) {
+                blocked.push(address);
+                first_refusal.get_or_insert(refused);
+                continue;
+            }
             let mut cell = match sheet.cells.get(address).try_clone() {
                 Ok(c) => c,
                 Err(e) => return Outcome::failed(e.to_string()),
@@ -399,6 +407,12 @@ fn paste(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
             updates.push((address, cell));
         }
     }
+    if updates.is_empty()
+        && let Some(refused) = first_refusal
+    {
+        return refused;
+    }
+    let written = updates.len();
     let Some(sheet) = book.sheet_mut(id) else {
         return Outcome::failed(t!("No worksheet is available"));
     };
@@ -411,6 +425,22 @@ fn paste(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         } else {
             sheet.hyperlinks.remove(&address);
         }
+    }
+    if !blocked.is_empty() {
+        const LISTED: usize = 10;
+        let mut cells: Vec<String> = blocked.iter().take(LISTED).map(|a| a.to_a1()).collect();
+        if blocked.len() > LISTED {
+            cells.push("…".to_owned());
+        }
+        let listed = cells.join(", ");
+        return Outcome::Partial {
+            done: written.to_string(),
+            not_done: listed.clone(),
+            warnings: vec![super::outcome::Warning::about(
+                t!("Protected cells were left unchanged"),
+                listed,
+            )],
+        };
     }
     Outcome::Done
 }

@@ -8,6 +8,7 @@ use super::*;
 use crate::session::Selection;
 use std::collections::BTreeSet;
 use vietcell_core::addr::{CellAddr, RangeAddr};
+use vietcell_core::value::Value;
 use vietcell_i18n::t;
 use vietcell_model::{
     Workbook,
@@ -316,6 +317,169 @@ pub fn check_cell_write(book: &Workbook, sheet: &Sheet, addr: CellAddr) -> Resul
     Err(Outcome::failed(t!(
         "This cell is protected and cannot be edited."
     )))
+}
+
+/// Cells a range check reads one by one; past this, only the stored cells and one empty cell
+/// stand for the rest, since every empty cell shares the default style.
+const MAX_CHECKED_CELLS: u64 = 1_000_000;
+
+/// Guard for a command about to write a whole block: fails when any cell of `area` is a
+/// locked cell of a protected sheet (outside an open "allow edit range").
+pub fn check_range_write(book: &Workbook, sheet: &Sheet, area: RangeAddr) -> Result<(), Outcome> {
+    if !sheet.protect_sheet {
+        return Ok(());
+    }
+    let count = u64::from(area.row_count()).saturating_mul(u64::from(area.column_count()));
+    if count <= MAX_CHECKED_CELLS {
+        for row in area.top_row()..=area.bottom_row() {
+            for column in area.left_column()..=area.right_column() {
+                if let Ok(addr) = CellAddr::new(row, column) {
+                    check_cell_write(book, sheet, addr)?;
+                }
+            }
+        }
+        return Ok(());
+    }
+    let mut stored = 0_u64;
+    for (addr, _) in sheet.cells.iter().filter(|(a, _)| area.contains(*a)) {
+        stored += 1;
+        check_cell_write(book, sheet, addr)?;
+    }
+    if stored < count {
+        // Some cell of the block is empty and carries the default style.
+        let empty = (area.top_row()..=area.bottom_row())
+            .flat_map(|r| (area.left_column()..=area.right_column()).map(move |c| (r, c)))
+            .filter_map(|(r, c)| CellAddr::new(r, c).ok())
+            .find(|a| sheet.cells.iter().all(|(b, _)| b != *a));
+        if let Some(addr) = empty {
+            check_cell_write(book, sheet, addr)?;
+        }
+    }
+    Ok(())
+}
+
+/// What a cell holds for protection: a formula's text, not its cached result, and nothing for
+/// a cell an array result spills into, since recalculation rewrites both.
+fn written_content(cell: &vietcell_model::cells::Cell) -> Option<Result<&Value, &str>> {
+    match &cell.content {
+        vietcell_model::cells::CellContent::Value(Value::Blank)
+        | vietcell_model::cells::CellContent::Spill { .. } => None,
+        vietcell_model::cells::CellContent::Value(value) => Some(Ok(value)),
+        vietcell_model::cells::CellContent::Formula { source, .. } => Some(Err(source.as_str())),
+    }
+}
+
+/// The one check every cell write passes through, whatever command made it: compares each sheet
+/// that was protected before the command with the same sheet after it, and fails on the first
+/// locked cell whose content, format, merge, link, note, rule or table changed. Format-only
+/// changes pass when the sheet allows `formatCells`.
+///
+/// `target` is the command's selection before it ran (sheet name, areas, active cell). A
+/// command acting on a target that includes a locked cell fails as a whole: writing only its
+/// unlocked cells would be a partial result the command never reports. Pass `None` for a
+/// command that reports partial results itself (paste).
+pub fn check_protected_writes(
+    before: &Workbook,
+    after: &Workbook,
+    target: Option<(&str, &[RangeAddr], CellAddr)>,
+) -> Result<(), Outcome> {
+    for old in before.sheets().iter().filter(|s| s.protect_sheet) {
+        let Some(new) = after.sheet(old.id()) else {
+            continue;
+        };
+        let formats_allowed = check_structure_op(before, old, "formatCells").is_ok();
+        let locked = |addr: CellAddr| check_cell_write(before, old, addr);
+        let target_areas: Vec<RangeAddr> = match target {
+            Some((sheet, areas, active)) if sheet == old.name() => {
+                if areas.is_empty() {
+                    vec![RangeAddr::new(active, active)]
+                } else {
+                    areas.to_vec()
+                }
+            }
+            _ => Vec::new(),
+        };
+        let mut written_in_target = false;
+        let mut addresses: BTreeSet<CellAddr> = old.cells.iter().map(|(a, _)| a).collect();
+        addresses.extend(new.cells.iter().map(|(a, _)| a));
+        for addr in addresses {
+            let (was, is) = (old.cells.get(addr), new.cells.get(addr));
+            let content = written_content(was) != written_content(is);
+            let style = before.styles.get(was.style) != after.styles.get(is.style);
+            if content || (style && !formats_allowed) {
+                locked(addr)?;
+                if target_areas.iter().any(|a| a.contains(addr)) {
+                    written_in_target = true;
+                }
+            }
+        }
+        if written_in_target {
+            for area in &target_areas {
+                check_range_write(before, old, *area)?;
+            }
+        }
+        let mut keyed: BTreeSet<CellAddr> = BTreeSet::new();
+        for addr in old.hyperlinks.keys().chain(new.hyperlinks.keys()) {
+            if old.hyperlinks.get(addr) != new.hyperlinks.get(addr) {
+                keyed.insert(*addr);
+            }
+        }
+        for addr in old.notes.keys().chain(new.notes.keys()) {
+            if old.notes.get(addr) != new.notes.get(addr) {
+                keyed.insert(*addr);
+            }
+        }
+        for addr in keyed {
+            locked(addr)?;
+        }
+        let mut areas: Vec<RangeAddr> = Vec::new();
+        let old_merges: Vec<RangeAddr> = old.merges.areas().collect();
+        let new_merges: Vec<RangeAddr> = new.merges.areas().collect();
+        areas.extend(new_merges.iter().filter(|a| !old_merges.contains(a)));
+        areas.extend(old_merges.iter().filter(|a| !new_merges.contains(a)));
+        for v in &new.validations {
+            if !old.validations.contains(v) {
+                areas.extend(v.ranges.iter().copied());
+            }
+        }
+        for v in &old.validations {
+            if !new.validations.contains(v) {
+                areas.extend(v.ranges.iter().copied());
+            }
+        }
+        for t in &new.tables {
+            if !old.tables.contains(t) {
+                areas.push(t.range);
+            }
+        }
+        for t in &old.tables {
+            if !new.tables.contains(t) {
+                areas.push(t.range);
+            }
+        }
+        if !formats_allowed {
+            // Compared as multisets: appending a rule identical to one already there is a write.
+            let old_rules: Vec<_> = old.cf_rules.iter().map(|(_, r)| r).collect();
+            let new_rules: Vec<_> = new.cf_rules.iter().map(|(_, r)| r).collect();
+            fn count<T: PartialEq>(rules: &[&T], r: &T) -> usize {
+                rules.iter().filter(|x| **x == r).count()
+            }
+            for r in &new_rules {
+                if count(&new_rules, r) > count(&old_rules, r) {
+                    areas.extend(r.ranges.iter().copied());
+                }
+            }
+            for r in &old_rules {
+                if count(&old_rules, r) > count(&new_rules, r) {
+                    areas.extend(r.ranges.iter().copied());
+                }
+            }
+        }
+        for area in areas {
+            check_range_write(before, old, area)?;
+        }
+    }
+    Ok(())
 }
 
 /// The hidden name that keeps each sheet's "allow edit ranges".
@@ -803,8 +967,44 @@ fn protect_workbook(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     else {
         return Outcome::failed(t!("No workbook is open"));
     };
-    book.protect_workbook = explicit.unwrap_or(!book.protect_workbook);
+    let on = explicit.unwrap_or(!book.protect_workbook);
+    let password = p.text("password").map(|v| v.value()).unwrap_or("");
+    let stored: Vec<WorkbookPassword> = super::charts::load_json_name(book, WORKBOOK_PASSWORD);
+    if !on
+        && book.protect_workbook
+        && let Some(entry) = stored.first()
+        && password_hash(password) != entry.hash
+    {
+        return Outcome::failed(t!(
+            "The password is incorrect. The workbook is still protected."
+        ));
+    }
+    let stored_is_empty = stored.is_empty();
+    let keep: Vec<WorkbookPassword> = if on && !book.protect_workbook && !password.is_empty() {
+        vec![WorkbookPassword {
+            hash: password_hash(password),
+        }]
+    } else if on {
+        stored
+    } else {
+        Vec::new()
+    };
+    let had_password = !stored_is_empty;
+    if (had_password || !keep.is_empty())
+        && let Err(o) = super::charts::store_json_name(book, WORKBOOK_PASSWORD, &keep)
+    {
+        return o;
+    }
+    book.protect_workbook = on;
     Outcome::Done
+}
+
+/// The hidden name that keeps the workbook protection password hash, never the password.
+const WORKBOOK_PASSWORD: &str = "_vc_bookpw";
+
+#[derive(serde::Serialize, serde::Deserialize)]
+struct WorkbookPassword {
+    hash: String,
 }
 
 fn allow_edit_ranges(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {

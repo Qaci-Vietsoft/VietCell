@@ -19,7 +19,8 @@
 - [x] 2.2 Đổi tên trang có biểu đồ, sparkline và PivotTable (lồng nhiều cấp trong JSON); mọi
       đối tượng vẫn theo trang mới.
 - [x] 2.3 `cargo test -p vietcell-engine` đạt như trước khi sửa (không có test mới đỏ).
-- [ ] 2.4 `cargo xtask ci --no-skips`: cổng `clippy` xanh; ghi kết quả các cổng khác.
-      (Cục bộ: `cargo clippy --workspace --all-targets -- -D warnings` thoát 0. Chờ CI của PR
-      trên Windows và Ubuntu.)
+- [x] 2.4 `cargo xtask ci --no-skips`: cổng `clippy` xanh; ghi kết quả các cổng khác.
+      (CI PR #75 trên 487ec2e: `clippy` xanh trên Ubuntu, Windows và macOS; `test`,
+      `reachability`, `i18n-report` đỏ do lỗi có sẵn RT-CI-02/03/04. Xem
+      `evidence/kiem-chung-cai-dat.md` mục 2.4.)
 - [x] 2.5 Cập nhật `docs/process/defects.csv` (RT-CI-01), `changes.csv`, `daily.csv`.

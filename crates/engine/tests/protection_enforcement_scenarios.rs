@@ -883,7 +883,7 @@ fn assert_interface_language_reason(o: &CommandOutcome, what: &str) {
         "{what}: the reason must be translated into the interface language"
     );
     assert!(
-        vi_text.chars().any(|c| !c.is_ascii()),
+        !vi_text.is_ascii(),
         "{what}: a vi-VN reason is expected, got `{vi_text}`"
     );
 }

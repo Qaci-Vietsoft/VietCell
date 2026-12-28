@@ -103,6 +103,13 @@ fn apply(w: &mut dyn Workspace, p: &ValidatedParams, edit: Edit) -> Outcome {
         return Outcome::failed(t!("No worksheet is available"));
     };
     let id = sheet.id();
+    if matches!(edit, Edit::FillDown | Edit::FillRight) {
+        for area in &selection.areas {
+            if let Err(refused) = super::review_protect::check_range_write(book, sheet, *area) {
+                return refused;
+            }
+        }
+    }
     let active = book
         .styles
         .get(sheet.cells.get(selection.active_cell).style)

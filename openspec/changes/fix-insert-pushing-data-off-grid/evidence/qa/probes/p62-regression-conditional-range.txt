@@ -1,0 +1,5 @@
+# EXPECT (hồi quy, scenario cũ "Insert shifts conditional ranges"): quy tắc trên A1:A10; chèn hàng tại 5 -> vùng quy tắc thành A1:A11
+cell.set cell=A1 text=1
+home.conditionalFormat kind=greaterThan value=5 range=A1:A10 fill=#FF0000
+row.insert at=5
+home.manageRules action=list

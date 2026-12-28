@@ -1,0 +1,4 @@
+# EXPECT: B1048575 có nội dung, chèn 2 hàng tại 1048576 (hàng 1048575 không dịch) -> done, B1048575 giữ nguyên
+cell.set cell=B1048575 text="không dịch"
+row.insert at=1048576 count=2
+edit.findAll query="không dịch"

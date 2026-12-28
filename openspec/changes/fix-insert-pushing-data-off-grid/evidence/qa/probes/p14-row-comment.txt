@@ -1,0 +1,3 @@
+# EXPECT: ô chỉ có bình luận ở hàng cuối -> failed, nêu G1048576
+review.newComment cell=G1048576 text="bình luận biên"
+row.insert at=5

@@ -1,0 +1,8 @@
+# EXPECT (hồi quy, scenario cũ "Deleting a referenced row breaks only that reference"): xoá hàng 5 -> C1 (=A5) lỗi tham chiếu, C2 (=A6, nay =A5) vẫn đúng = 2
+cell.set cell=A5 text=1
+cell.set cell=A6 text=2
+cell.set cell=C1 text==A5
+cell.set cell=C2 text==A6
+row.delete at=5
+file.exportCsv path=OUTDIR/p63.csv
+edit.findAll query=A5 searchFormulas=true

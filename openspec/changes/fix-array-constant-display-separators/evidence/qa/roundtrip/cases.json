@@ -1,0 +1,1009 @@
+[
+ {
+  "id": "v01_cols_1x3",
+  "typed": "=COLUMNS({1\\2\\3})",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "3",
+  "expect_shown": "=COLUMNS({1\\2\\3})"
+ },
+ {
+  "id": "v02_rows_3x1",
+  "typed": "=ROWS({1;2;3})",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "3",
+  "expect_shown": "=ROWS({1;2;3})"
+ },
+ {
+  "id": "v03_sum_2x2",
+  "typed": "=SUM({1\\2;3\\4})",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "10",
+  "expect_shown": "=SUM({1\\2;3\\4})"
+ },
+ {
+  "id": "v04_index_3x3",
+  "typed": "=INDEX({1\\2\\3;4\\5\\6;7\\8\\9};3;2)",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "8"
+ },
+ {
+  "id": "v05_spill_1x3",
+  "typed": "={1\\2\\3}",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "1"
+ },
+ {
+  "id": "v06_spill_3x1",
+  "typed": "={1;2;3}",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "1"
+ },
+ {
+  "id": "v07_spill_2x2",
+  "typed": "={1\\2;3\\4}",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "1"
+ },
+ {
+  "id": "v08_rows_of_1x3",
+  "typed": "=ROWS({1\\2\\3})",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "1"
+ },
+ {
+  "id": "v09_cols_of_3x1",
+  "typed": "=COLUMNS({1;2;3})",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "1"
+ },
+ {
+  "id": "v10_index_2x2_r2c1",
+  "typed": "=INDEX({1\\2;3\\4};2;1)",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "3"
+ },
+ {
+  "id": "v11_neg_dec",
+  "typed": "=SUM({1,5\\-2,5;3\\-4})",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "-2"
+ },
+ {
+  "id": "v12_dec_args",
+  "typed": "=ROUND(SUM({1,25\\2,25});1)+0,5",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "4"
+ },
+ {
+  "id": "v13_exp",
+  "typed": "=SUM({1E3\\2,5E-1})",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "1000,25"
+ },
+ {
+  "id": "v14_bool",
+  "typed": "=INDEX({TRUE\\FALSE;FALSE\\TRUE};2;1)",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "FALSE"
+ },
+ {
+  "id": "v15_err",
+  "typed": "=ISNA(INDEX({1\\#N/A};1;2))",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "TRUE"
+ },
+ {
+  "id": "v16_text_seps_counta",
+  "typed": "=COUNTA({\"a;b\"\\\"c,d\"\\\"x\\y\"})",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "3"
+ },
+ {
+  "id": "v17_text_seps_idx2",
+  "typed": "=INDEX({\"a;b\"\\\"c,d\"\\\"x\\y\"};1;2)",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "c,d"
+ },
+ {
+  "id": "v18_text_seps_idx3",
+  "typed": "=INDEX({\"a;b\"\\\"c,d\"\\\"x\\y\"};1;3)",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "x\\y"
+ },
+ {
+  "id": "v19_text_seps_idx1",
+  "typed": "=INDEX({\"a;b\"\\\"c,d\"\\\"x\\y\"};1;1)",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "a;b"
+ },
+ {
+  "id": "v20_text_braces_in_array",
+  "typed": "=INDEX({\"{\"\\\"}\"\\\"{1,2;3}\"};1;3)",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "{1,2;3}"
+ },
+ {
+  "id": "v21_string_braces_outside",
+  "typed": "=LEN(\"{1,2}\")&\"x\"",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "5x"
+ },
+ {
+  "id": "v22_if_braces",
+  "typed": "=IF(A1>0;\"}\";\"{\")",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "}"
+ },
+ {
+  "id": "v23_string_seps",
+  "typed": "=\"a;b,c\\d\"",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "a;b,c\\d"
+ },
+ {
+  "id": "v24_concat_braces",
+  "typed": "=CONCAT(\"{\";\"1,2\";\"}\")",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "{1,2}"
+ },
+ {
+  "id": "v25_quote_escape",
+  "typed": "=LEN(\"a\"\"{;}\"\"b\")",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "7"
+ },
+ {
+  "id": "v26_string_then_array",
+  "typed": "=LEN(\"}\")+SUM({1\\2;3\\4})",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "11"
+ },
+ {
+  "id": "v27_textjoin_semicolon",
+  "typed": "=TEXTJOIN(\";\";TRUE;{\"a\"\\\"b\"})",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "a;b"
+ },
+ {
+  "id": "v28_textjoin_backslash",
+  "typed": "=TEXTJOIN(\"\\\";TRUE;{\"a\";\"b\"})",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "a\\b"
+ },
+ {
+  "id": "v29_textjoin_comma",
+  "typed": "=TEXTJOIN(\",\";TRUE;{\"a\";\"b\"})",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "a,b"
+ },
+ {
+  "id": "v30_sumproduct",
+  "typed": "=SUMPRODUCT({1\\2\\3};{4\\5\\6})",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "32"
+ },
+ {
+  "id": "v31_mmult",
+  "typed": "=MMULT({1\\2;3\\4};{5;6})",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "17"
+ },
+ {
+  "id": "v32_vlookup",
+  "typed": "=VLOOKUP(2;{1\\\"a\";2\\\"b\"};2;FALSE)",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "b"
+ },
+ {
+  "id": "v33_match",
+  "typed": "=MATCH(\"c\";{\"a\"\\\"b\"\\\"c\"};0)",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "3"
+ },
+ {
+  "id": "v34_countif",
+  "typed": "=COUNTIF({1\\2\\3\\4};\">2\")",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "2"
+ },
+ {
+  "id": "v35_broadcast",
+  "typed": "={1\\2\\3}*{4;5}",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "4"
+ },
+ {
+  "id": "v36_let",
+  "typed": "=LET(x;{1\\2\\3};SUM(x)+COLUMNS(x))",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "9"
+ },
+ {
+  "id": "v37_if_arrays",
+  "typed": "=IF(TRUE;{1\\2};{3\\4})",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "1"
+ },
+ {
+  "id": "v38_nested_func_args",
+  "typed": "=SUM(INDEX({1\\2;3\\4};2;0);MAX({5;6});A1:A2)",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "16"
+ },
+ {
+  "id": "v39_stdev_dot",
+  "typed": "=STDEV.S({1\\2\\3})",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "1"
+ },
+ {
+  "id": "v40_empty_string",
+  "typed": "=COUNTA({\"\"\\\"a\"})",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "2"
+ },
+ {
+  "id": "v41_long_row",
+  "typed": "=COLUMNS({1\\2\\3\\4\\5\\6\\7\\8\\9\\10\\11\\12\\13\\14\\15\\16\\17\\18\\19\\20})",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "20"
+ },
+ {
+  "id": "v42_long_col",
+  "typed": "=ROWS({1;2;3;4;5;6;7;8;9;10;11;12;13;14;15;16;17;18;19;20})",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "20"
+ },
+ {
+  "id": "v43_substitute",
+  "typed": "=SUBSTITUTE(\"a\\b\";\"\\\";\"{;}\")",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "a{;}b"
+ },
+ {
+  "id": "v44_union_ref",
+  "typed": "=SUM((A1:A2;B1:B2))",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "33"
+ },
+ {
+  "id": "v45_intersect",
+  "typed": "=SUM(A1:B2 A2:B3)",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "22"
+ },
+ {
+  "id": "v46_no_array_regress",
+  "typed": "=SUM(A1:A3;1,5)",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "7,5"
+ },
+ {
+  "id": "v47_cmp_text_brace",
+  "typed": "=A1&\"{\"&A2&\"}\"",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "1{2}"
+ },
+ {
+  "id": "v48_xlookup_arrays",
+  "typed": "=XLOOKUP(3;{1\\2\\3};{\"x\"\\\"y\"\\\"z\"})",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "z"
+ },
+ {
+  "id": "v49_sort_array",
+  "typed": "=INDEX(SORT({3;1;2});1)",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "1"
+ },
+ {
+  "id": "v50_lambda_array",
+  "typed": "=LAMBDA(v;SUM(v))({1\\2;3\\4})",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "10"
+ },
+ {
+  "id": "v51_sheetname_special",
+  "typed": "=SUM('Q;1,{x}'!A1:A2)+SUM({1\\2})",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\"",
+   "sheet.add name=\"Q;1,{x}\"",
+   "sheet.activate sheet=\"Trang 1\""
+  ],
+  "expect": "3"
+ },
+ {
+  "id": "v52_sheetname_braces_backslash",
+  "typed": "=COUNTA('Bảng {a;b}'!A1:A2;{1\\2;3\\4})",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\"",
+   "sheet.add name=\"Bảng {a;b}\"",
+   "sheet.activate sheet=\"Trang 1\""
+  ],
+  "expect": "4"
+ },
+ {
+  "id": "v53_name_array",
+  "typed": "=COLUMNS(Arr)+ROWS(Arr)",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\"",
+   "formula.defineName name=Arr definition=\"={1\\2\\3;4\\5\\6}\""
+  ],
+  "expect": "5"
+ },
+ {
+  "id": "v54_structref_col",
+  "typed": "=SUM(BangGia[Giá])",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\"",
+   "cell.set cell=D1 text=\"Giá\"",
+   "cell.set cell=E1 text=\"SL\"",
+   "cell.set cell=D2 text=\"5\"",
+   "cell.set cell=E2 text=\"2\"",
+   "cell.set cell=D3 text=\"7\"",
+   "cell.set cell=E3 text=\"3\"",
+   "insert.table range=D1:E3 header=true name=BangGia"
+  ],
+  "expect": "12"
+ },
+ {
+  "id": "v55_structref_headers_semicolon",
+  "typed": "=COUNTA(BangGia[[#Headers];[Giá]])",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\"",
+   "cell.set cell=D1 text=\"Giá\"",
+   "cell.set cell=E1 text=\"SL\"",
+   "cell.set cell=D2 text=\"5\"",
+   "cell.set cell=E2 text=\"2\"",
+   "cell.set cell=D3 text=\"7\"",
+   "cell.set cell=E3 text=\"3\"",
+   "insert.table range=D1:E3 header=true name=BangGia"
+  ],
+  "expect": "1"
+ },
+ {
+  "id": "v56_structref_headers_comma",
+  "typed": "=COUNTA(BangGia[[#Headers],[Giá]])",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\"",
+   "cell.set cell=D1 text=\"Giá\"",
+   "cell.set cell=E1 text=\"SL\"",
+   "cell.set cell=D2 text=\"5\"",
+   "cell.set cell=E2 text=\"2\"",
+   "cell.set cell=D3 text=\"7\"",
+   "cell.set cell=E3 text=\"3\"",
+   "insert.table range=D1:E3 header=true name=BangGia"
+  ],
+  "expect": "1"
+ },
+ {
+  "id": "v57_structref_range_semicolon",
+  "typed": "=SUM(BangGia[[Giá]:[SL]])+SUM({1\\2})",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\"",
+   "cell.set cell=D1 text=\"Giá\"",
+   "cell.set cell=E1 text=\"SL\"",
+   "cell.set cell=D2 text=\"5\"",
+   "cell.set cell=E2 text=\"2\"",
+   "cell.set cell=D3 text=\"7\"",
+   "cell.set cell=E3 text=\"3\"",
+   "insert.table range=D1:E3 header=true name=BangGia"
+  ],
+  "expect": "20"
+ },
+ {
+  "id": "v58_structref_with_array",
+  "typed": "=SUMPRODUCT(BangGia[Giá];{1;2})",
+  "locale": "vi-VN",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\"",
+   "cell.set cell=D1 text=\"Giá\"",
+   "cell.set cell=E1 text=\"SL\"",
+   "cell.set cell=D2 text=\"5\"",
+   "cell.set cell=E2 text=\"2\"",
+   "cell.set cell=D3 text=\"7\"",
+   "cell.set cell=E3 text=\"3\"",
+   "insert.table range=D1:E3 header=true name=BangGia"
+  ],
+  "expect": "19"
+ },
+ {
+  "id": "e01_cols",
+  "typed": "=COLUMNS({1,2,3})",
+  "locale": "en-US",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "3",
+  "expect_shown": "=COLUMNS({1,2,3})"
+ },
+ {
+  "id": "e02_rows",
+  "typed": "=ROWS({1;2;3})",
+  "locale": "en-US",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "3",
+  "expect_shown": "=ROWS({1;2;3})"
+ },
+ {
+  "id": "e03_sum2x2",
+  "typed": "=SUM({1,2;3,4})",
+  "locale": "en-US",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "10",
+  "expect_shown": "=SUM({1,2;3,4})"
+ },
+ {
+  "id": "e04_index3x3",
+  "typed": "=INDEX({1,2,3;4,5,6;7,8,9},3,2)",
+  "locale": "en-US",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "8"
+ },
+ {
+  "id": "e05_dec_neg",
+  "typed": "=SUM({1.5,-2.5;3,-4})",
+  "locale": "en-US",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "-2"
+ },
+ {
+  "id": "e06_text_seps",
+  "typed": "=INDEX({\"a;b\",\"c,d\",\"x\\y\"},1,2)",
+  "locale": "en-US",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "c,d"
+ },
+ {
+  "id": "e07_string_seps",
+  "typed": "=\"a;b,c\\d\"",
+  "locale": "en-US",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "a;b,c\\d"
+ },
+ {
+  "id": "e08_textjoin_bs",
+  "typed": "=TEXTJOIN(\"\\\",TRUE,{\"a\";\"b\"})",
+  "locale": "en-US",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "expect": "a\\b"
+ },
+ {
+  "id": "e09_sheet_special",
+  "typed": "=SUM('Q;1,{x}'!A1:A2)+SUM({1,2})",
+  "locale": "en-US",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\"",
+   "sheet.add name=\"Q;1,{x}\"",
+   "sheet.activate sheet=\"Trang 1\""
+  ],
+  "expect": "3"
+ },
+ {
+  "id": "e10_structref",
+  "typed": "=COUNTA(BangGia[[#Headers],[Giá]])+SUM({1,2})",
+  "locale": "en-US",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\"",
+   "cell.set cell=D1 text=\"Giá\"",
+   "cell.set cell=E1 text=\"SL\"",
+   "cell.set cell=D2 text=\"5\"",
+   "cell.set cell=E2 text=\"2\"",
+   "cell.set cell=D3 text=\"7\"",
+   "cell.set cell=E3 text=\"3\"",
+   "insert.table range=D1:E3 header=true name=BangGia"
+  ],
+  "expect": "4"
+ }
+]

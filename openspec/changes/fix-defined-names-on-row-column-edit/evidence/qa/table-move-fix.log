@@ -1,0 +1,41 @@
+cli: C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-calc04/cli.exe
+> file.new
+  {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=B2 text=Diem
+  {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=B3 text=1
+  {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=B4 text=2
+  {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=B5 text=4
+  {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> insert.table range=B2:B5 header=true name=Bang
+  {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: style = TableStyleMedium2"]}
+> formula.defineName name=CotDiem definition="='Trang 1'!$B$3:$B$5"
+  {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: scope = ", "Đã dùng mặc định: replace = false"]}
+> cell.set cell=F1 text="=SUM(Bang[Diem])"
+  {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=F2 text="=SUM(CotDiem)"
+  {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> row.insert at=1 count=3
+  {"status": "done-with-text", "text": "Đã chèn 3 hàng", "success": true, "warnings": []}
+> column.insert at=A count=2
+  {"status": "done-with-text", "text": "Đã chèn 2 cột", "success": true, "warnings": []}
+> cell.set cell=D7 text=100
+  {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> formulas.listNames
+  {"status": "done-with-text", "text": "CotDiem [Workbook]: ='Trang 1'!$D$6:$D$8", "success": true, "warnings": []}
+> file.saveAs path=t-after.xlsx
+  {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+> history.undo
+  {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> history.undo
+  {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> formulas.listNames
+  {"status": "done-with-text", "text": "CotDiem [Workbook]: ='Trang 1'!$B$6:$B$8", "success": true, "warnings": []}
+> file.saveAs path=t-undo.xlsx
+  {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+t-after.xlsx: names=[('name="CotDiem"', "'Trang 1'!$D$6:$D$8"), ('name="_vc_tables" hidden="1"', '[{&quot;columns&quot;:[{&quot;id&quot;:1,&quot;name&quot;:&quot;Diem&quot;,&quot;totalsFormula&quot;:null,&quot;totalsLabel&quot;:null}],&quot;header&quot;:true,&quot;id&quot;:1,&quot;name&quot;:&quot;Bang&quot;,&quot;range&quot;:&quot;D5:D8&quot;,&quot;sheet&quot;:&quot;Trang 1&quot;,&quot;style&quot;:{&quot;columnStripes&quot;:false,&quot;firstColumn&quot;:false,&quot;lastColumn&quot;:false,&quot;name&quot;:&quot;TableStyleMedium2&quot;,&quot;rowStripes&quot;:true},&quot;totals&quot;:false}]')]
+  Trang 1: {'H4': ('SUM(Bang[Diem])', '105'), 'D5': (None, 'Diem'), 'H5': ('SUM(CotDiem)', '105'), 'D6': (None, '1'), 'D7': (None, '100'), 'D8': (None, '4')}
+t-undo.xlsx: names=[('name="CotDiem"', "'Trang 1'!$B$6:$B$8"), ('name="_vc_tables" hidden="1"', '[{&quot;columns&quot;:[{&quot;id&quot;:1,&quot;name&quot;:&quot;Diem&quot;,&quot;totalsFormula&quot;:null,&quot;totalsLabel&quot;:null}],&quot;header&quot;:true,&quot;id&quot;:1,&quot;name&quot;:&quot;Bang&quot;,&quot;range&quot;:&quot;B5:B8&quot;,&quot;sheet&quot;:&quot;Trang 1&quot;,&quot;style&quot;:{&quot;columnStripes&quot;:false,&quot;firstColumn&quot;:false,&quot;lastColumn&quot;:false,&quot;name&quot;:&quot;TableStyleMedium2&quot;,&quot;rowStripes&quot;:true},&quot;totals&quot;:false}]')]
+  Trang 1: {'F4': ('SUM(Bang[Diem])', '7'), 'B5': (None, 'Diem'), 'F5': ('SUM(CotDiem)', '7'), 'B6': (None, '1'), 'B7': (None, '2'), 'B8': (None, '4')}

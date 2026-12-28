@@ -1,0 +1,12 @@
+data.setLocale locale=vi-VN
+cell.set cell=A1 text="1"
+cell.set cell=A2 text="2"
+cell.set cell=A3 text="3"
+cell.set cell=B1 text="10"
+cell.set cell=B2 text="20"
+cell.set cell=B3 text="30"
+cell.set cell=H1 text='=INDEX({"a;b"\"c,d"\"x\y"};1;2)'
+formulas.showFormulas enabled=true
+formulas.evaluateFormula cell=H1
+file.saveAs path="C:\Users\VUHUY\AppData\Local\Temp\claude\s\079701148534\scratchpad\qa-calc\A\rt\v17_text_seps_idx2_1.xlsx"
+file.exportCsv path="C:\Users\VUHUY\AppData\Local\Temp\claude\s\079701148534\scratchpad\qa-calc\A\rt\v17_text_seps_idx2_1.csv"

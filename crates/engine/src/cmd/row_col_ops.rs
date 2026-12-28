@@ -89,6 +89,29 @@ pub(super) fn rewrite_formulas(
             sheet.cells.set(addr, updated).map_err(|e| e.to_string())?;
         }
     }
+    // Defined names follow the same rules as cell formulas (`calc/reference-adjustment`). A
+    // sheet-scoped name reads unqualified references on its own sheet; a workbook name always
+    // names its sheet, so its host matches nothing.
+    let hosts: Vec<_> = book
+        .sheets()
+        .iter()
+        .map(|s| (s.id(), s.name().to_owned()))
+        .collect();
+    for name in &mut book.names {
+        let host = name
+            .scope
+            .and_then(|id| hosts.iter().find(|(sid, _)| *sid == id))
+            .map_or("", |(_, n)| n.as_str());
+        let (prefix, body) = match name.formula.strip_prefix('=') {
+            Some(rest) => ("=", rest),
+            None => ("", name.formula.as_str()),
+        };
+        if let Ok(expr) = gridcraft_formula::parse_name(body)
+            && let Some(updated) = adjust_if_changed(&expr, host, target_sheet, edit)
+        {
+            name.formula = format!("{prefix}{}", gridcraft_formula::print(&updated));
+        }
+    }
     Ok(())
 }
 

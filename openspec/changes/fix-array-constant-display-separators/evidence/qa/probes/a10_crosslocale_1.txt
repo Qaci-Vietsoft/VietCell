@@ -1,0 +1,15 @@
+data.setLocale locale=vi-VN
+cell.set cell=H1 text='=COLUMNS({1\2\3})'
+cell.set cell=H2 text='=SUM({1\2;3\4};5)'
+cell.set cell=H3 text='=INDEX({"a;b"\"c,d"};1;2)'
+data.setLocale locale=en-US
+formulas.showFormulas enabled=true
+cell.set cell=H10 text='=COLUMNS({1,2,3})'
+cell.set cell=H11 text='=SUM({1,2;3,4},5)'
+cell.set cell=H12 text='=INDEX({"a;b","c,d"},1,2)'
+formulas.showFormulas enabled=true
+data.setLocale locale=vi-VN
+formulas.showFormulas enabled=true
+file.saveAs path="C:\Users\VUHUY\AppData\Local\Temp\claude\s\079701148534\scratchpad\qa-calc\A\a10.xlsx"
+file.exportOds path="C:\Users\VUHUY\AppData\Local\Temp\claude\s\079701148534\scratchpad\qa-calc\A\a10.ods"
+file.exportCsv path="C:\Users\VUHUY\AppData\Local\Temp\claude\s\079701148534\scratchpad\qa-calc\A\a10.csv"

@@ -1,0 +1,4 @@
+{"status":"done-with-warnings","text":"Đã hoàn tất, có cảnh báo","success":true,"warnings":["Chỉ nhập giá trị ô và định dạng cơ bản. Hãy giữ tệp gốc để bảo toàn toàn bộ nội dung.","Kiểu sổ XLSX: Transitional","Công thức nhập từ tệp ban đầu hiển thị kết quả đã lưu. Chọn Tính lại để cập nhật.","Đã dùng mặc định: readOnly = false","Đã dùng mặc định: encoding = auto","Đã dùng mặc định: delimiter = auto","Đã dùng mặc định: allText = false","Đã dùng mặc định: interpretFormulas = false","Đã dùng mặc định: textColumns = ","Đã dùng mặc định: columnTypes = "]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done-with-text","text":"Đã bật hiển thị công thức:\nA1: =COLUMNS({1\\2\\3})\nB1: =SUM({1\\2;3\\4})\nA2: =COLUMNS({1\\2\\3})\nB2: =SUM({1\\2;3\\4})","success":true,"warnings":[]}
+{"status":"done-with-text","text":"=SUM({1\\2;3\\4})\n10","success":true,"warnings":[]}

@@ -1,0 +1,6 @@
+79709edd315de3dcfa0c05464fa4a3b14fc99bd0
+rustc 1.100.1 (20ddd0171 2026-11-25)
+398e2f777034d2352cacf10891186b89cc31a2591978cbbce38cafa3fab11e7e *crates/engine/tests/time_only_display_scenarios.rs
+   Compiling vietcell-engine v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-time-only-value-display\crates\engine)
+   Compiling vietcell-cli v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-time-only-value-display\apps\vietcell-cli)
+    Finished `dev` profile [optimized + debuginfo] target(s) in 22.59s

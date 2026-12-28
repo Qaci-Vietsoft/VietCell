@@ -27,8 +27,8 @@ short form. Minute and month SHALL be disambiguated by position relative to a ti
 
 - **WHEN** the values 0,5, 0,999 and a typed `12:30` are shown with `hh:mm`, `hh:mm:ss` and
   `h:mm AM/PM` under vi-VN in the 1900 date system
-- **THEN** they show `12:00`, `23:58`, `12:30`, `12:00:00` and `12:00 PM` as the codes require,
-  never an empty cell
+- **THEN** they show `12:00`, `23:58`, `12:30`, `12:00:00` and `12:00` followed by the locale's
+  afternoon designator (`12:00 CH` under vi-VN) as the codes require, never an empty cell
 
 #### Scenario: Day zero with a date code
 

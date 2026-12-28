@@ -1,0 +1,9 @@
+file.new
+data.setLocale locale=vi-VN
+cell.set cell=A1 text="0:05:30"
+cell.set cell=A2 text="1,0038194444"
+cell.set cell=A3 text="0:45:10"
+selection.set cell=A1 range=A1:A3
+home.numberFormat code="mm:ss"
+cell.set cell=B1 text="=MINUTE(A1)"
+file.exportCsv path=d1.csv

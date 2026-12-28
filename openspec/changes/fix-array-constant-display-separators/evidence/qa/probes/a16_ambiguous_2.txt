@@ -1,0 +1,2 @@
+cell.set cell=H1 text="giữ"
+cell.set cell=H1 text="=IF(A2>0,1,2)"

@@ -1,0 +1,5 @@
+rc=0 a13_reopen.txt
+{"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Chỉ nhập giá trị ô và định dạng cơ bản. Hãy giữ tệp gốc để bảo toàn toàn bộ nội dung.", "Kiểu sổ XLSX: Transitional", "Công thức nhập từ tệp ban đầu hiển thị kết quả đã lưu. Chọn Tính lại để cập nhật."]}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done-with-text", "text": "Đã bật hiển thị công thức:\nA1: =COLUMNS({1\\2\\3})\nB1: =SUM({1\\2;3\\4})\nA2: =COLUMNS({1\\2\\3})\nB2: =SUM({1\\2;3\\4})", "success": true}
+{"status": "done-with-text", "text": "=SUM({1\\2;3\\4})\n10", "success": true}

@@ -1,0 +1,28 @@
+start local 2026-12-29 00:41:54
+dcbf9ae590624ce93e80b6760045ad73e731eb84
+    Blocking waiting for file lock on build directory
+   Compiling vietcell-i18n v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-array-constant-display-separators\crates\i18n)
+   Compiling vietcell-core v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-array-constant-display-separators\crates\core)
+   Compiling vietcell-numfmt v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-array-constant-display-separators\crates\numfmt)
+   Compiling vietcell-pdf v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-array-constant-display-separators\crates\pdf)
+   Compiling vietcell-io v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-array-constant-display-separators\crates\io)
+   Compiling vietcell-functions v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-array-constant-display-separators\crates\functions)
+   Compiling vietcell-model v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-array-constant-display-separators\crates\model)
+   Compiling vietcell-engine v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-array-constant-display-separators\crates\engine)
+    Finished `test` profile [optimized + debuginfo] target(s) in 13m 12s
+     Running tests\array_constant_display_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/bf04325506bdb2a9\out\array_constant_display_scenarios-bf04325506bdb2a9.exe)
+
+running 9 tests
+test scenario_stored_array_constants_display_in_vi_vn_entry_form ... ok
+test scenario_typed_array_formulas_display_as_typed_under_vi_vn ... ok
+test scenario_array_constant_entry_under_vi_vn_columns_and_rows ... ok
+test scenario_function_arguments_and_decimals_outside_arrays_keep_vi_vn_display ... ok
+test scenario_round_trip_two_by_two_array_in_sum ... ok
+test scenario_round_trip_decimals_inside_array ... ok
+test scenario_round_trip_without_arrays_is_unchanged ... ok
+test scenario_round_trip_function_arguments_and_array ... ok
+test scenario_round_trip_shape_sensitive_arrays ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+exit=0

@@ -1,0 +1,4 @@
+cell.set cell=A1 text=12:30
+cell.set cell=A2 text=12:30:15
+cell.set cell=A3 text="21/12/2026 08:15"
+file.exportCsv path=time.csv

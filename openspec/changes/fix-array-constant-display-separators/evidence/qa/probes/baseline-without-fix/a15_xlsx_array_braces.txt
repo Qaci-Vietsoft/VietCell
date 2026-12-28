@@ -1,0 +1,4 @@
+cell.set cell=A1 text='={1\2\3}'
+cell.set cell=A3 text='={1\2\3}*{4;5}'
+cell.set cell=A6 text='=SUM({1\2})'
+file.saveAs path="C:\Users\VUHUY\AppData\Local\Temp\claude\s\079701148534\scratchpad\qa-calc\B\a15.xlsx"

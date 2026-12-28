@@ -1,0 +1,5361 @@
+[
+ {
+  "id": "v01_cols_1x3",
+  "locale": "vi-VN",
+  "typed": "=COLUMNS({1\\2\\3})",
+  "expect": "3",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=COLUMNS({1\\2\\3})",
+  "evaluate_shown": "=COLUMNS({1\\2\\3})",
+  "stored1": "COLUMNS({1,2,3})",
+  "value1": [
+   [
+    "3",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "COLUMNS({1,2,3})",
+  "stored2_H20": "COLUMNS({1,2,3})",
+  "value2_H1": [
+   [
+    "3",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "3",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=COLUMNS({1\\2\\3})",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "expect_shown_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v02_rows_3x1",
+  "locale": "vi-VN",
+  "typed": "=ROWS({1;2;3})",
+  "expect": "3",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=ROWS({1;2;3})",
+  "evaluate_shown": "=ROWS({1;2;3})",
+  "stored1": "ROWS({1;2;3})",
+  "value1": [
+   [
+    "3",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "ROWS({1;2;3})",
+  "stored2_H20": "ROWS({1;2;3})",
+  "value2_H1": [
+   [
+    "3",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "3",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=ROWS({1;2;3})",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "expect_shown_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v03_sum_2x2",
+  "locale": "vi-VN",
+  "typed": "=SUM({1\\2;3\\4})",
+  "expect": "10",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=SUM({1\\2;3\\4})",
+  "evaluate_shown": "=SUM({1\\2;3\\4})",
+  "stored1": "SUM({1,2;3,4})",
+  "value1": [
+   [
+    "10",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "SUM({1,2;3,4})",
+  "stored2_H20": "SUM({1,2;3,4})",
+  "value2_H1": [
+   [
+    "10",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "10",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=SUM({1\\2;3\\4})",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "expect_shown_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v04_index_3x3",
+  "locale": "vi-VN",
+  "typed": "=INDEX({1\\2\\3;4\\5\\6;7\\8\\9};3;2)",
+  "expect": "8",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=INDEX({1\\2\\3;4\\5\\6;7\\8\\9};3;2)",
+  "evaluate_shown": "=INDEX({1\\2\\3;4\\5\\6;7\\8\\9};3;2)",
+  "stored1": "INDEX({1,2,3;4,5,6;7,8,9},3,2)",
+  "value1": [
+   [
+    "8",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "INDEX({1,2,3;4,5,6;7,8,9},3,2)",
+  "stored2_H20": "INDEX({1,2,3;4,5,6;7,8,9},3,2)",
+  "value2_H1": [
+   [
+    "8",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "8",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=INDEX({1\\2\\3;4\\5\\6;7\\8\\9};3;2)",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v05_spill_1x3",
+  "locale": "vi-VN",
+  "typed": "={1\\2\\3}",
+  "expect": "1",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "={1\\2\\3}",
+  "evaluate_shown": null,
+  "stored1": "1,2,3",
+  "value1": [
+   [
+    "1",
+    "2",
+    "3"
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "1,2,3",
+  "stored2_H20": "1,2,3",
+  "value2_H1": [
+   [
+    "1",
+    "2",
+    "3"
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "1",
+    "2",
+    "3"
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "={1\\2\\3}",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v06_spill_3x1",
+  "locale": "vi-VN",
+  "typed": "={1;2;3}",
+  "expect": "1",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "={1;2;3}",
+  "evaluate_shown": null,
+  "stored1": "1;2;3",
+  "value1": [
+   [
+    "1",
+    "",
+    ""
+   ],
+   [
+    "2",
+    "",
+    ""
+   ],
+   [
+    "3",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "1;2;3",
+  "stored2_H20": "1;2;3",
+  "value2_H1": [
+   [
+    "1",
+    "",
+    ""
+   ],
+   [
+    "2",
+    "",
+    ""
+   ],
+   [
+    "3",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "1",
+    "",
+    ""
+   ],
+   [
+    "2",
+    "",
+    ""
+   ],
+   [
+    "3",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "={1;2;3}",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v07_spill_2x2",
+  "locale": "vi-VN",
+  "typed": "={1\\2;3\\4}",
+  "expect": "1",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "={1\\2;3\\4}",
+  "evaluate_shown": null,
+  "stored1": "1,2;3,4",
+  "value1": [
+   [
+    "1",
+    "2",
+    ""
+   ],
+   [
+    "3",
+    "4",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "1,2;3,4",
+  "stored2_H20": "1,2;3,4",
+  "value2_H1": [
+   [
+    "1",
+    "2",
+    ""
+   ],
+   [
+    "3",
+    "4",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "1",
+    "2",
+    ""
+   ],
+   [
+    "3",
+    "4",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "={1\\2;3\\4}",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v08_rows_of_1x3",
+  "locale": "vi-VN",
+  "typed": "=ROWS({1\\2\\3})",
+  "expect": "1",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=ROWS({1\\2\\3})",
+  "evaluate_shown": "=ROWS({1\\2\\3})",
+  "stored1": "ROWS({1,2,3})",
+  "value1": [
+   [
+    "1",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "ROWS({1,2,3})",
+  "stored2_H20": "ROWS({1,2,3})",
+  "value2_H1": [
+   [
+    "1",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "1",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=ROWS({1\\2\\3})",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v09_cols_of_3x1",
+  "locale": "vi-VN",
+  "typed": "=COLUMNS({1;2;3})",
+  "expect": "1",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=COLUMNS({1;2;3})",
+  "evaluate_shown": "=COLUMNS({1;2;3})",
+  "stored1": "COLUMNS({1;2;3})",
+  "value1": [
+   [
+    "1",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "COLUMNS({1;2;3})",
+  "stored2_H20": "COLUMNS({1;2;3})",
+  "value2_H1": [
+   [
+    "1",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "1",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=COLUMNS({1;2;3})",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v10_index_2x2_r2c1",
+  "locale": "vi-VN",
+  "typed": "=INDEX({1\\2;3\\4};2;1)",
+  "expect": "3",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=INDEX({1\\2;3\\4};2;1)",
+  "evaluate_shown": "=INDEX({1\\2;3\\4};2;1)",
+  "stored1": "INDEX({1,2;3,4},2,1)",
+  "value1": [
+   [
+    "3",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "INDEX({1,2;3,4},2,1)",
+  "stored2_H20": "INDEX({1,2;3,4},2,1)",
+  "value2_H1": [
+   [
+    "3",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "3",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=INDEX({1\\2;3\\4};2;1)",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v11_neg_dec",
+  "locale": "vi-VN",
+  "typed": "=SUM({1,5\\-2,5;3\\-4})",
+  "expect": "-2",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=SUM({1,5\\-2,5;3\\-4})",
+  "evaluate_shown": "=SUM({1,5\\-2,5;3\\-4})",
+  "stored1": "SUM({1.5,-2.5;3,-4})",
+  "value1": [
+   [
+    "-2",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "SUM({1.5,-2.5;3,-4})",
+  "stored2_H20": "SUM({1.5,-2.5;3,-4})",
+  "value2_H1": [
+   [
+    "-2",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "-2",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=SUM({1,5\\-2,5;3\\-4})",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v12_dec_args",
+  "locale": "vi-VN",
+  "typed": "=ROUND(SUM({1,25\\2,25});1)+0,5",
+  "expect": "4",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=ROUND(SUM({1,25\\2,25});1)+0,5",
+  "evaluate_shown": "=ROUND(SUM({1,25\\2,25});1)+0,5",
+  "stored1": "ROUND(SUM({1.25,2.25}),1)+0.5",
+  "value1": [
+   [
+    "4",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "ROUND(SUM({1.25,2.25}),1)+0.5",
+  "stored2_H20": "ROUND(SUM({1.25,2.25}),1)+0.5",
+  "value2_H1": [
+   [
+    "4",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "4",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=ROUND(SUM({1,25\\2,25});1)+0,5",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v13_exp",
+  "locale": "vi-VN",
+  "typed": "=SUM({1E3\\2,5E-1})",
+  "expect": "1000,25",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=SUM({1000\\0,25})",
+  "evaluate_shown": "=SUM({1000\\0,25})",
+  "stored1": "SUM({1000,0.25})",
+  "value1": [
+   [
+    "1000,25",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": false,
+  "rc2": 0,
+  "stored2_H1": "SUM({1000,0.25})",
+  "stored2_H20": "SUM({1000,0.25})",
+  "value2_H1": [
+   [
+    "1000,25",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "1000,25",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=SUM({1000\\0,25})",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v14_bool",
+  "locale": "vi-VN",
+  "typed": "=INDEX({TRUE\\FALSE;FALSE\\TRUE};2;1)",
+  "expect": "FALSE",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=INDEX({TRUE\\FALSE;FALSE\\TRUE};2;1)",
+  "evaluate_shown": "=INDEX({TRUE\\FALSE;FALSE\\TRUE};2;1)",
+  "stored1": "INDEX({TRUE,FALSE;FALSE,TRUE},2,1)",
+  "value1": [
+   [
+    "FALSE",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "INDEX({TRUE,FALSE;FALSE,TRUE},2,1)",
+  "stored2_H20": "INDEX({TRUE,FALSE;FALSE,TRUE},2,1)",
+  "value2_H1": [
+   [
+    "FALSE",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "FALSE",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=INDEX({TRUE\\FALSE;FALSE\\TRUE};2;1)",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v15_err",
+  "locale": "vi-VN",
+  "typed": "=ISNA(INDEX({1\\#N/A};1;2))",
+  "expect": "TRUE",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=ISNA(INDEX({1\\#N/A};1;2))",
+  "evaluate_shown": "=ISNA(INDEX({1\\#N/A};1;2))",
+  "stored1": "ISNA(INDEX({1,#N/A},1,2))",
+  "value1": [
+   [
+    "TRUE",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "ISNA(INDEX({1,#N/A},1,2))",
+  "stored2_H20": "ISNA(INDEX({1,#N/A},1,2))",
+  "value2_H1": [
+   [
+    "TRUE",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "TRUE",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=ISNA(INDEX({1\\#N/A};1;2))",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v16_text_seps_counta",
+  "locale": "vi-VN",
+  "typed": "=COUNTA({\"a;b\"\\\"c,d\"\\\"x\\y\"})",
+  "expect": "3",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=COUNTA({\"a;b\"\\\"c,d\"\\\"x\\y\"})",
+  "evaluate_shown": "=COUNTA({\"a;b\"\\\"c,d\"\\\"x\\y\"})",
+  "stored1": "COUNTA({\"a;b\",\"c,d\",\"x\\y\"})",
+  "value1": [
+   [
+    "3",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "COUNTA({\"a;b\",\"c,d\",\"x\\y\"})",
+  "stored2_H20": "COUNTA({\"a;b\",\"c,d\",\"x\\y\"})",
+  "value2_H1": [
+   [
+    "3",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "3",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=COUNTA({\"a;b\"\\\"c,d\"\\\"x\\y\"})",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v17_text_seps_idx2",
+  "locale": "vi-VN",
+  "typed": "=INDEX({\"a;b\"\\\"c,d\"\\\"x\\y\"};1;2)",
+  "expect": "c,d",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=INDEX({\"a;b\"\\\"c,d\"\\\"x\\y\"};1;2)",
+  "evaluate_shown": "=INDEX({\"a;b\"\\\"c,d\"\\\"x\\y\"};1;2)",
+  "stored1": "INDEX({\"a;b\",\"c,d\",\"x\\y\"},1,2)",
+  "value1": [
+   [
+    "c,d",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "INDEX({\"a;b\",\"c,d\",\"x\\y\"},1,2)",
+  "stored2_H20": "INDEX({\"a;b\",\"c,d\",\"x\\y\"},1,2)",
+  "value2_H1": [
+   [
+    "c,d",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "c,d",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=INDEX({\"a;b\"\\\"c,d\"\\\"x\\y\"};1;2)",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v18_text_seps_idx3",
+  "locale": "vi-VN",
+  "typed": "=INDEX({\"a;b\"\\\"c,d\"\\\"x\\y\"};1;3)",
+  "expect": "x\\y",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=INDEX({\"a;b\"\\\"c,d\"\\\"x\\y\"};1;3)",
+  "evaluate_shown": "=INDEX({\"a;b\"\\\"c,d\"\\\"x\\y\"};1;3)",
+  "stored1": "INDEX({\"a;b\",\"c,d\",\"x\\y\"},1,3)",
+  "value1": [
+   [
+    "x\\y",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "INDEX({\"a;b\",\"c,d\",\"x\\y\"},1,3)",
+  "stored2_H20": "INDEX({\"a;b\",\"c,d\",\"x\\y\"},1,3)",
+  "value2_H1": [
+   [
+    "x\\y",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "x\\y",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=INDEX({\"a;b\"\\\"c,d\"\\\"x\\y\"};1;3)",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v19_text_seps_idx1",
+  "locale": "vi-VN",
+  "typed": "=INDEX({\"a;b\"\\\"c,d\"\\\"x\\y\"};1;1)",
+  "expect": "a;b",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=INDEX({\"a;b\"\\\"c,d\"\\\"x\\y\"};1;1)",
+  "evaluate_shown": "=INDEX({\"a;b\"\\\"c,d\"\\\"x\\y\"};1;1)",
+  "stored1": "INDEX({\"a;b\",\"c,d\",\"x\\y\"},1,1)",
+  "value1": [
+   [
+    "a;b",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "INDEX({\"a;b\",\"c,d\",\"x\\y\"},1,1)",
+  "stored2_H20": "INDEX({\"a;b\",\"c,d\",\"x\\y\"},1,1)",
+  "value2_H1": [
+   [
+    "a;b",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "a;b",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=INDEX({\"a;b\"\\\"c,d\"\\\"x\\y\"};1;1)",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v20_text_braces_in_array",
+  "locale": "vi-VN",
+  "typed": "=INDEX({\"{\"\\\"}\"\\\"{1,2;3}\"};1;3)",
+  "expect": "{1,2;3}",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=INDEX({\"{\"\\\"}\"\\\"{1,2;3}\"};1;3)",
+  "evaluate_shown": "=INDEX({\"{\"\\\"}\"\\\"{1,2;3}\"};1;3)",
+  "stored1": "INDEX({\"{\",\"}\",\"{1,2;3}\"},1,3)",
+  "value1": [
+   [
+    "{1,2;3}",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "INDEX({\"{\",\"}\",\"{1,2;3}\"},1,3)",
+  "stored2_H20": "INDEX({\"{\",\"}\",\"{1,2;3}\"},1,3)",
+  "value2_H1": [
+   [
+    "{1,2;3}",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "{1,2;3}",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=INDEX({\"{\"\\\"}\"\\\"{1,2;3}\"};1;3)",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v21_string_braces_outside",
+  "locale": "vi-VN",
+  "typed": "=LEN(\"{1,2}\")&\"x\"",
+  "expect": "5x",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=LEN(\"{1,2}\")&\"x\"",
+  "evaluate_shown": "=LEN(\"{1,2}\")&\"x\"",
+  "stored1": "LEN(\"{1,2}\")&\"x\"",
+  "value1": [
+   [
+    "5x",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "LEN(\"{1,2}\")&\"x\"",
+  "stored2_H20": "LEN(\"{1,2}\")&\"x\"",
+  "value2_H1": [
+   [
+    "5x",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "5x",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=LEN(\"{1,2}\")&\"x\"",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v22_if_braces",
+  "locale": "vi-VN",
+  "typed": "=IF(A1>0;\"}\";\"{\")",
+  "expect": "}",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=IF(A1>0;\"}\";\"{\")",
+  "evaluate_shown": "=IF(A1>0;\"}\";\"{\")",
+  "stored1": "IF(A1>0,\"}\",\"{\")",
+  "value1": [
+   [
+    "}",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "IF(A1>0,\"}\",\"{\")",
+  "stored2_H20": "IF(A1>0,\"}\",\"{\")",
+  "value2_H1": [
+   [
+    "}",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "}",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=IF(A1>0;\"}\";\"{\")",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v23_string_seps",
+  "locale": "vi-VN",
+  "typed": "=\"a;b,c\\d\"",
+  "expect": "a;b,c\\d",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=\"a;b,c\\d\"",
+  "evaluate_shown": null,
+  "stored1": "\"a;b,c\\d\"",
+  "value1": [
+   [
+    "a;b,c\\d",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "\"a;b,c\\d\"",
+  "stored2_H20": "\"a;b,c\\d\"",
+  "value2_H1": [
+   [
+    "a;b,c\\d",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "a;b,c\\d",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=\"a;b,c\\d\"",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v24_concat_braces",
+  "locale": "vi-VN",
+  "typed": "=CONCAT(\"{\";\"1,2\";\"}\")",
+  "expect": "{1,2}",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=CONCAT(\"{\";\"1,2\";\"}\")",
+  "evaluate_shown": "=CONCAT(\"{\";\"1,2\";\"}\")",
+  "stored1": "_xlfn.CONCAT(\"{\",\"1,2\",\"}\")",
+  "value1": [
+   [
+    "{1,2}",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "_xlfn.CONCAT(\"{\",\"1,2\",\"}\")",
+  "stored2_H20": "_xlfn.CONCAT(\"{\",\"1,2\",\"}\")",
+  "value2_H1": [
+   [
+    "{1,2}",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "{1,2}",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=CONCAT(\"{\";\"1,2\";\"}\")",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v25_quote_escape",
+  "locale": "vi-VN",
+  "typed": "=LEN(\"a\"\"{;}\"\"b\")",
+  "expect": "7",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=LEN(\"a\"\"{;}\"\"b\")",
+  "evaluate_shown": "=LEN(\"a\"\"{;}\"\"b\")",
+  "stored1": "LEN(\"a\"\"{;}\"\"b\")",
+  "value1": [
+   [
+    "7",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "LEN(\"a\"\"{;}\"\"b\")",
+  "stored2_H20": "LEN(\"a\"\"{;}\"\"b\")",
+  "value2_H1": [
+   [
+    "7",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "7",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=LEN(\"a\"\"{;}\"\"b\")",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v26_string_then_array",
+  "locale": "vi-VN",
+  "typed": "=LEN(\"}\")+SUM({1\\2;3\\4})",
+  "expect": "11",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=LEN(\"}\")+SUM({1\\2;3\\4})",
+  "evaluate_shown": "=LEN(\"}\")+SUM({1\\2;3\\4})",
+  "stored1": "LEN(\"}\")+SUM({1,2;3,4})",
+  "value1": [
+   [
+    "11",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "LEN(\"}\")+SUM({1,2;3,4})",
+  "stored2_H20": "LEN(\"}\")+SUM({1,2;3,4})",
+  "value2_H1": [
+   [
+    "11",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "11",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=LEN(\"}\")+SUM({1\\2;3\\4})",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v27_textjoin_semicolon",
+  "locale": "vi-VN",
+  "typed": "=TEXTJOIN(\";\";TRUE;{\"a\"\\\"b\"})",
+  "expect": "a;b",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=TEXTJOIN(\";\";TRUE;{\"a\"\\\"b\"})",
+  "evaluate_shown": "=TEXTJOIN(\";\";TRUE;{\"a\"\\\"b\"})",
+  "stored1": "_xlfn.TEXTJOIN(\";\",TRUE,{\"a\",\"b\"})",
+  "value1": [
+   [
+    "a;b",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "_xlfn.TEXTJOIN(\";\",TRUE,{\"a\",\"b\"})",
+  "stored2_H20": "_xlfn.TEXTJOIN(\";\",TRUE,{\"a\",\"b\"})",
+  "value2_H1": [
+   [
+    "a;b",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "a;b",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=TEXTJOIN(\";\";TRUE;{\"a\"\\\"b\"})",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v28_textjoin_backslash",
+  "locale": "vi-VN",
+  "typed": "=TEXTJOIN(\"\\\";TRUE;{\"a\";\"b\"})",
+  "expect": "a\\b",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=TEXTJOIN(\"\\\";TRUE;{\"a\";\"b\"})",
+  "evaluate_shown": "=TEXTJOIN(\"\\\";TRUE;{\"a\";\"b\"})",
+  "stored1": "_xlfn.TEXTJOIN(\"\\\",TRUE,{\"a\";\"b\"})",
+  "value1": [
+   [
+    "a\\b",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "_xlfn.TEXTJOIN(\"\\\",TRUE,{\"a\";\"b\"})",
+  "stored2_H20": "_xlfn.TEXTJOIN(\"\\\",TRUE,{\"a\";\"b\"})",
+  "value2_H1": [
+   [
+    "a\\b",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "a\\b",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=TEXTJOIN(\"\\\";TRUE;{\"a\";\"b\"})",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v29_textjoin_comma",
+  "locale": "vi-VN",
+  "typed": "=TEXTJOIN(\",\";TRUE;{\"a\";\"b\"})",
+  "expect": "a,b",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=TEXTJOIN(\",\";TRUE;{\"a\";\"b\"})",
+  "evaluate_shown": "=TEXTJOIN(\",\";TRUE;{\"a\";\"b\"})",
+  "stored1": "_xlfn.TEXTJOIN(\",\",TRUE,{\"a\";\"b\"})",
+  "value1": [
+   [
+    "a,b",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "_xlfn.TEXTJOIN(\",\",TRUE,{\"a\";\"b\"})",
+  "stored2_H20": "_xlfn.TEXTJOIN(\",\",TRUE,{\"a\";\"b\"})",
+  "value2_H1": [
+   [
+    "a,b",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "a,b",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=TEXTJOIN(\",\";TRUE;{\"a\";\"b\"})",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v30_sumproduct",
+  "locale": "vi-VN",
+  "typed": "=SUMPRODUCT({1\\2\\3};{4\\5\\6})",
+  "expect": "32",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=SUMPRODUCT({1\\2\\3};{4\\5\\6})",
+  "evaluate_shown": "=SUMPRODUCT({1\\2\\3};{4\\5\\6})",
+  "stored1": "SUMPRODUCT({1,2,3},{4,5,6})",
+  "value1": [
+   [
+    "32",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "SUMPRODUCT({1,2,3},{4,5,6})",
+  "stored2_H20": "SUMPRODUCT({1,2,3},{4,5,6})",
+  "value2_H1": [
+   [
+    "32",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "32",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=SUMPRODUCT({1\\2\\3};{4\\5\\6})",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v31_mmult",
+  "locale": "vi-VN",
+  "typed": "=MMULT({1\\2;3\\4};{5;6})",
+  "expect": "17",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=MMULT({1\\2;3\\4};{5;6})",
+  "evaluate_shown": "=MMULT({1\\2;3\\4};{5;6})",
+  "stored1": "MMULT({1,2;3,4},{5;6})",
+  "value1": [
+   [
+    "17",
+    "",
+    ""
+   ],
+   [
+    "39",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "MMULT({1,2;3,4},{5;6})",
+  "stored2_H20": "MMULT({1,2;3,4},{5;6})",
+  "value2_H1": [
+   [
+    "17",
+    "",
+    ""
+   ],
+   [
+    "39",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "17",
+    "",
+    ""
+   ],
+   [
+    "39",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=MMULT({1\\2;3\\4};{5;6})",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v32_vlookup",
+  "locale": "vi-VN",
+  "typed": "=VLOOKUP(2;{1\\\"a\";2\\\"b\"};2;FALSE)",
+  "expect": "b",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=VLOOKUP(2;{1\\\"a\";2\\\"b\"};2;FALSE)",
+  "evaluate_shown": "=VLOOKUP(2;{1\\\"a\";2\\\"b\"};2;FALSE)",
+  "stored1": "VLOOKUP(2,{1,\"a\";2,\"b\"},2,FALSE)",
+  "value1": [
+   [
+    "b",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "VLOOKUP(2,{1,\"a\";2,\"b\"},2,FALSE)",
+  "stored2_H20": "VLOOKUP(2,{1,\"a\";2,\"b\"},2,FALSE)",
+  "value2_H1": [
+   [
+    "b",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "b",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=VLOOKUP(2;{1\\\"a\";2\\\"b\"};2;FALSE)",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v33_match",
+  "locale": "vi-VN",
+  "typed": "=MATCH(\"c\";{\"a\"\\\"b\"\\\"c\"};0)",
+  "expect": "3",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=MATCH(\"c\";{\"a\"\\\"b\"\\\"c\"};0)",
+  "evaluate_shown": "=MATCH(\"c\";{\"a\"\\\"b\"\\\"c\"};0)",
+  "stored1": "MATCH(\"c\",{\"a\",\"b\",\"c\"},0)",
+  "value1": [
+   [
+    "3",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "MATCH(\"c\",{\"a\",\"b\",\"c\"},0)",
+  "stored2_H20": "MATCH(\"c\",{\"a\",\"b\",\"c\"},0)",
+  "value2_H1": [
+   [
+    "3",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "3",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=MATCH(\"c\";{\"a\"\\\"b\"\\\"c\"};0)",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v34_countif",
+  "locale": "vi-VN",
+  "typed": "=COUNTIF({1\\2\\3\\4};\">2\")",
+  "expect": "2",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=COUNTIF({1\\2\\3\\4};\">2\")",
+  "evaluate_shown": "=COUNTIF({1\\2\\3\\4};\">2\")",
+  "stored1": "COUNTIF({1,2,3,4},\">2\")",
+  "value1": [
+   [
+    "2",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "COUNTIF({1,2,3,4},\">2\")",
+  "stored2_H20": "COUNTIF({1,2,3,4},\">2\")",
+  "value2_H1": [
+   [
+    "2",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "2",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=COUNTIF({1\\2\\3\\4};\">2\")",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v35_broadcast",
+  "locale": "vi-VN",
+  "typed": "={1\\2\\3}*{4;5}",
+  "expect": "4",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "={1\\2\\3}*{4;5}",
+  "evaluate_shown": "={1\\2\\3}*{4;5}",
+  "stored1": "1,2,3}*{4;5",
+  "value1": [
+   [
+    "4",
+    "8",
+    "12"
+   ],
+   [
+    "5",
+    "10",
+    "15"
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "1,2,3}*{4;5",
+  "stored2_H20": "1,2,3}*{4;5",
+  "value2_H1": [
+   [
+    "4",
+    "8",
+    "12"
+   ],
+   [
+    "5",
+    "10",
+    "15"
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "4",
+    "8",
+    "12"
+   ],
+   [
+    "5",
+    "10",
+    "15"
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "={1\\2\\3}*{4;5}",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v36_let",
+  "locale": "vi-VN",
+  "typed": "=LET(x;{1\\2\\3};SUM(x)+COLUMNS(x))",
+  "expect": "9",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=LET(x;{1\\2\\3};SUM(x)+COLUMNS(x))",
+  "evaluate_shown": "=LET(x;{1\\2\\3};SUM(x)+COLUMNS(x))",
+  "stored1": "_xlfn.LET(_xlpm.x,{1,2,3},SUM(_xlpm.x)+COLUMNS(_xlpm.x))",
+  "value1": [
+   [
+    "9",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "_xlfn.LET(_xlpm.x,{1,2,3},SUM(_xlpm.x)+COLUMNS(_xlpm.x))",
+  "stored2_H20": "_xlfn.LET(_xlpm.x,{1,2,3},SUM(_xlpm.x)+COLUMNS(_xlpm.x))",
+  "value2_H1": [
+   [
+    "9",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "9",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=LET(x;{1\\2\\3};SUM(x)+COLUMNS(x))",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v37_if_arrays",
+  "locale": "vi-VN",
+  "typed": "=IF(TRUE;{1\\2};{3\\4})",
+  "expect": "1",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=IF(TRUE;{1\\2};{3\\4})",
+  "evaluate_shown": "=IF(TRUE;{1\\2};{3\\4})",
+  "stored1": "IF(TRUE,{1,2},{3,4})",
+  "value1": [
+   [
+    "1",
+    "2",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "IF(TRUE,{1,2},{3,4})",
+  "stored2_H20": "IF(TRUE,{1,2},{3,4})",
+  "value2_H1": [
+   [
+    "1",
+    "2",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "1",
+    "2",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=IF(TRUE;{1\\2};{3\\4})",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v38_nested_func_args",
+  "locale": "vi-VN",
+  "typed": "=SUM(INDEX({1\\2;3\\4};2;0);MAX({5;6});A1:A2)",
+  "expect": "16",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=SUM(INDEX({1\\2;3\\4};2;0);MAX({5;6});A1:A2)",
+  "evaluate_shown": "=SUM(INDEX({1\\2;3\\4};2;0);MAX({5;6});A1:A2)",
+  "stored1": "SUM(INDEX({1,2;3,4},2,0),MAX({5;6}),A1:A2)",
+  "value1": [
+   [
+    "16",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "SUM(INDEX({1,2;3,4},2,0),MAX({5;6}),A1:A2)",
+  "stored2_H20": "SUM(INDEX({1,2;3,4},2,0),MAX({5;6}),A1:A2)",
+  "value2_H1": [
+   [
+    "16",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "16",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=SUM(INDEX({1\\2;3\\4};2;0);MAX({5;6});A1:A2)",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v39_stdev_dot",
+  "locale": "vi-VN",
+  "typed": "=STDEV.S({1\\2\\3})",
+  "expect": "1",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=STDEV.S({1\\2\\3})",
+  "evaluate_shown": "=STDEV.S({1\\2\\3})",
+  "stored1": "_xlfn.STDEV.S({1,2,3})",
+  "value1": [
+   [
+    "1",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "_xlfn.STDEV.S({1,2,3})",
+  "stored2_H20": "_xlfn.STDEV.S({1,2,3})",
+  "value2_H1": [
+   [
+    "1",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "1",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=STDEV.S({1\\2\\3})",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v40_empty_string",
+  "locale": "vi-VN",
+  "typed": "=COUNTA({\"\"\\\"a\"})",
+  "expect": "2",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=COUNTA({\"\"\\\"a\"})",
+  "evaluate_shown": "=COUNTA({\"\"\\\"a\"})",
+  "stored1": "COUNTA({\"\",\"a\"})",
+  "value1": [
+   [
+    "2",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "COUNTA({\"\",\"a\"})",
+  "stored2_H20": "COUNTA({\"\",\"a\"})",
+  "value2_H1": [
+   [
+    "2",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "2",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=COUNTA({\"\"\\\"a\"})",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v41_long_row",
+  "locale": "vi-VN",
+  "typed": "=COLUMNS({1\\2\\3\\4\\5\\6\\7\\8\\9\\10\\11\\12\\13\\14\\15\\16\\17\\18\\19\\20})",
+  "expect": "20",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=COLUMNS({1\\2\\3\\4\\5\\6\\7\\8\\9\\10\\11\\12\\13\\14\\15\\16\\17\\18\\19\\20})",
+  "evaluate_shown": "=COLUMNS({1\\2\\3\\4\\5\\6\\7\\8\\9\\10\\11\\12\\13\\14\\15\\16\\17\\18\\19\\20})",
+  "stored1": "COLUMNS({1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20})",
+  "value1": [
+   [
+    "20",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "COLUMNS({1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20})",
+  "stored2_H20": "COLUMNS({1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20})",
+  "value2_H1": [
+   [
+    "20",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "20",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=COLUMNS({1\\2\\3\\4\\5\\6\\7\\8\\9\\10\\11\\12\\13\\14\\15\\16\\17\\18\\19\\20})",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v42_long_col",
+  "locale": "vi-VN",
+  "typed": "=ROWS({1;2;3;4;5;6;7;8;9;10;11;12;13;14;15;16;17;18;19;20})",
+  "expect": "20",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=ROWS({1;2;3;4;5;6;7;8;9;10;11;12;13;14;15;16;17;18;19;20})",
+  "evaluate_shown": "=ROWS({1;2;3;4;5;6;7;8;9;10;11;12;13;14;15;16;17;18;19;20})",
+  "stored1": "ROWS({1;2;3;4;5;6;7;8;9;10;11;12;13;14;15;16;17;18;19;20})",
+  "value1": [
+   [
+    "20",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "ROWS({1;2;3;4;5;6;7;8;9;10;11;12;13;14;15;16;17;18;19;20})",
+  "stored2_H20": "ROWS({1;2;3;4;5;6;7;8;9;10;11;12;13;14;15;16;17;18;19;20})",
+  "value2_H1": [
+   [
+    "20",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "20",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=ROWS({1;2;3;4;5;6;7;8;9;10;11;12;13;14;15;16;17;18;19;20})",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v43_substitute",
+  "locale": "vi-VN",
+  "typed": "=SUBSTITUTE(\"a\\b\";\"\\\";\"{;}\")",
+  "expect": "a{;}b",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=SUBSTITUTE(\"a\\b\";\"\\\";\"{;}\")",
+  "evaluate_shown": "=SUBSTITUTE(\"a\\b\";\"\\\";\"{;}\")",
+  "stored1": "SUBSTITUTE(\"a\\b\",\"\\\",\"{;}\")",
+  "value1": [
+   [
+    "a{;}b",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "SUBSTITUTE(\"a\\b\",\"\\\",\"{;}\")",
+  "stored2_H20": "SUBSTITUTE(\"a\\b\",\"\\\",\"{;}\")",
+  "value2_H1": [
+   [
+    "a{;}b",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "a{;}b",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=SUBSTITUTE(\"a\\b\";\"\\\";\"{;}\")",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v44_union_ref",
+  "locale": "vi-VN",
+  "typed": "=SUM((A1:A2;B1:B2))",
+  "expect": "33",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=SUM((A1:A2;B1:B2))",
+  "evaluate_shown": "=SUM((A1:A2;B1:B2))",
+  "stored1": "SUM((A1:A2,B1:B2))",
+  "value1": [
+   [
+    "33",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "SUM((A1:A2,B1:B2))",
+  "stored2_H20": "SUM((A1:A2,B1:B2))",
+  "value2_H1": [
+   [
+    "33",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "33",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=SUM((A1:A2;B1:B2))",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v45_intersect",
+  "locale": "vi-VN",
+  "typed": "=SUM(A1:B2 A2:B3)",
+  "expect": "22",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=SUM(A1:B2 A2:B3)",
+  "evaluate_shown": "=SUM(A1:B2 A2:B3)",
+  "stored1": "SUM(A1:B2 A2:B3)",
+  "value1": [
+   [
+    "22",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "SUM(A1:B2 A2:B3)",
+  "stored2_H20": "SUM(A1:B2 A2:B3)",
+  "value2_H1": [
+   [
+    "22",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "22",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=SUM(A1:B2 A2:B3)",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v46_no_array_regress",
+  "locale": "vi-VN",
+  "typed": "=SUM(A1:A3;1,5)",
+  "expect": "7,5",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=SUM(A1:A3;1,5)",
+  "evaluate_shown": "=SUM(A1:A3;1,5)",
+  "stored1": "SUM(A1:A3,1.5)",
+  "value1": [
+   [
+    "7,5",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "SUM(A1:A3,1.5)",
+  "stored2_H20": "SUM(A1:A3,1.5)",
+  "value2_H1": [
+   [
+    "7,5",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "7,5",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=SUM(A1:A3;1,5)",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v47_cmp_text_brace",
+  "locale": "vi-VN",
+  "typed": "=A1&\"{\"&A2&\"}\"",
+  "expect": "1{2}",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=A1&\"{\"&A2&\"}\"",
+  "evaluate_shown": "=A1&\"{\"&A2&\"}\"",
+  "stored1": "A1&\"{\"&A2&\"}\"",
+  "value1": [
+   [
+    "1{2}",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "A1&\"{\"&A2&\"}\"",
+  "stored2_H20": "A1&\"{\"&A2&\"}\"",
+  "value2_H1": [
+   [
+    "1{2}",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "1{2}",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=A1&\"{\"&A2&\"}\"",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v48_xlookup_arrays",
+  "locale": "vi-VN",
+  "typed": "=XLOOKUP(3;{1\\2\\3};{\"x\"\\\"y\"\\\"z\"})",
+  "expect": "z",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=XLOOKUP(3;{1\\2\\3};{\"x\"\\\"y\"\\\"z\"})",
+  "evaluate_shown": "=XLOOKUP(3;{1\\2\\3};{\"x\"\\\"y\"\\\"z\"})",
+  "stored1": "_xlfn.XLOOKUP(3,{1,2,3},{\"x\",\"y\",\"z\"})",
+  "value1": [
+   [
+    "z",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "_xlfn.XLOOKUP(3,{1,2,3},{\"x\",\"y\",\"z\"})",
+  "stored2_H20": "_xlfn.XLOOKUP(3,{1,2,3},{\"x\",\"y\",\"z\"})",
+  "value2_H1": [
+   [
+    "z",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "z",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=XLOOKUP(3;{1\\2\\3};{\"x\"\\\"y\"\\\"z\"})",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v49_sort_array",
+  "locale": "vi-VN",
+  "typed": "=INDEX(SORT({3;1;2});1)",
+  "expect": "1",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=INDEX(SORT({3;1;2});1)",
+  "evaluate_shown": "=INDEX(SORT({3;1;2});1)",
+  "stored1": "INDEX(_xlfn._xlws.SORT({3;1;2}),1)",
+  "value1": [
+   [
+    "1",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "INDEX(_xlfn._xlws.SORT({3;1;2}),1)",
+  "stored2_H20": "INDEX(_xlfn._xlws.SORT({3;1;2}),1)",
+  "value2_H1": [
+   [
+    "1",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "1",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=INDEX(SORT({3;1;2});1)",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v50_lambda_array",
+  "locale": "vi-VN",
+  "typed": "=LAMBDA(v;SUM(v))({1\\2;3\\4})",
+  "expect": "10",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=LAMBDA(v;SUM(v))({1\\2;3\\4})",
+  "evaluate_shown": "=LAMBDA(v;SUM(v))({1\\2;3\\4})",
+  "stored1": "_xlfn.LAMBDA(_xlpm.v,SUM(_xlpm.v))({1,2;3,4})",
+  "value1": [
+   [
+    "10",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "_xlfn.LAMBDA(_xlpm.v,SUM(_xlpm.v))({1,2;3,4})",
+  "stored2_H20": "_xlfn.LAMBDA(_xlpm.v,SUM(_xlpm.v))({1,2;3,4})",
+  "value2_H1": [
+   [
+    "10",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "10",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=LAMBDA(v;SUM(v))({1\\2;3\\4})",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v51_sheetname_special",
+  "locale": "vi-VN",
+  "typed": "=SUM('Q;1,{x}'!A1:A2)+SUM({1\\2})",
+  "expect": "3",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\"",
+   "sheet.add name=\"Q;1,{x}\"",
+   "sheet.activate sheet=\"Trang 1\""
+  ],
+  "rc1": 0,
+  "shown": "=SUM('Q;1,{x}'!A1:A2)+SUM({1\\2})",
+  "evaluate_shown": "=SUM('Q;1,{x}'!A1:A2)+SUM({1\\2})",
+  "stored1": "SUM('Q;1,{x}'!A1:A2)+SUM({1,2})",
+  "value1": [
+   [
+    "3",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "SUM('Q;1,{x}'!A1:A2)+SUM({1,2})",
+  "stored2_H20": "SUM('Q;1,{x}'!A1:A2)+SUM({1,2})",
+  "value2_H1": [
+   [
+    "3",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "3",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=SUM('Q;1,{x}'!A1:A2)+SUM({1\\2})",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v52_sheetname_braces_backslash",
+  "locale": "vi-VN",
+  "typed": "=COUNTA('Bảng {a;b}'!A1:A2;{1\\2;3\\4})",
+  "expect": "4",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\"",
+   "sheet.add name=\"Bảng {a;b}\"",
+   "sheet.activate sheet=\"Trang 1\""
+  ],
+  "rc1": 0,
+  "shown": "=COUNTA('Bảng {a;b}'!A1:A2;{1\\2;3\\4})",
+  "evaluate_shown": "=COUNTA('Bảng {a;b}'!A1:A2;{1\\2;3\\4})",
+  "stored1": "COUNTA('Bảng {a;b}'!A1:A2,{1,2;3,4})",
+  "value1": [
+   [
+    "4",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "COUNTA('Bảng {a;b}'!A1:A2,{1,2;3,4})",
+  "stored2_H20": "COUNTA('Bảng {a;b}'!A1:A2,{1,2;3,4})",
+  "value2_H1": [
+   [
+    "4",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "4",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=COUNTA('Bảng {a;b}'!A1:A2;{1\\2;3\\4})",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v53_name_array",
+  "locale": "vi-VN",
+  "typed": "=COLUMNS(Arr)+ROWS(Arr)",
+  "expect": "5",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\"",
+   "formula.defineName name=Arr definition=\"={1\\2\\3;4\\5\\6}\""
+  ],
+  "rc1": 0,
+  "shown": "=COLUMNS(Arr)+ROWS(Arr)",
+  "evaluate_shown": "=COLUMNS(Arr)+ROWS(Arr)",
+  "stored1": "COLUMNS(Arr)+ROWS(Arr)",
+  "value1": [
+   [
+    "5",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "COLUMNS(Arr)+ROWS(Arr)",
+  "stored2_H20": "COLUMNS(Arr)+ROWS(Arr)",
+  "value2_H1": [
+   [
+    "5",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "5",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=COLUMNS(Arr)+ROWS(Arr)",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v54_structref_col",
+  "locale": "vi-VN",
+  "typed": "=SUM(BangGia[Giá])",
+  "expect": "12",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\"",
+   "cell.set cell=D1 text=\"Giá\"",
+   "cell.set cell=E1 text=\"SL\"",
+   "cell.set cell=D2 text=\"5\"",
+   "cell.set cell=E2 text=\"2\"",
+   "cell.set cell=D3 text=\"7\"",
+   "cell.set cell=E3 text=\"3\"",
+   "insert.table range=D1:E3 header=true name=BangGia"
+  ],
+  "rc1": 0,
+  "shown": "=SUM(BangGia[Giá])",
+  "evaluate_shown": "=SUM(BangGia[Giá])",
+  "stored1": "SUM(BangGia[Giá])",
+  "value1": [
+   [
+    "12",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "SUM(BangGia[Giá])",
+  "stored2_H20": "SUM(BangGia[Giá])",
+  "value2_H1": [
+   [
+    "12",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "12",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=SUM(BangGia[Giá])",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v55_structref_headers_semicolon",
+  "locale": "vi-VN",
+  "typed": "=COUNTA(BangGia[[#Headers];[Giá]])",
+  "expect": "1",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\"",
+   "cell.set cell=D1 text=\"Giá\"",
+   "cell.set cell=E1 text=\"SL\"",
+   "cell.set cell=D2 text=\"5\"",
+   "cell.set cell=E2 text=\"2\"",
+   "cell.set cell=D3 text=\"7\"",
+   "cell.set cell=E3 text=\"3\"",
+   "insert.table range=D1:E3 header=true name=BangGia"
+  ],
+  "rc1": 0,
+  "shown": "=COUNTA(BangGia[[#Headers],[Giá]])",
+  "evaluate_shown": "=COUNTA(BangGia[[#Headers],[Giá]])",
+  "stored1": "COUNTA(BangGia[[#Headers],[Giá]])",
+  "value1": [
+   [
+    "1",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": false,
+  "rc2": 0,
+  "stored2_H1": "COUNTA(BangGia[[#Headers],[Giá]])",
+  "stored2_H20": "COUNTA(BangGia[[#Headers],[Giá]])",
+  "value2_H1": [
+   [
+    "1",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "1",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=COUNTA(BangGia[[#Headers],[Giá]])",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v56_structref_headers_comma",
+  "locale": "vi-VN",
+  "typed": "=COUNTA(BangGia[[#Headers],[Giá]])",
+  "expect": "1",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\"",
+   "cell.set cell=D1 text=\"Giá\"",
+   "cell.set cell=E1 text=\"SL\"",
+   "cell.set cell=D2 text=\"5\"",
+   "cell.set cell=E2 text=\"2\"",
+   "cell.set cell=D3 text=\"7\"",
+   "cell.set cell=E3 text=\"3\"",
+   "insert.table range=D1:E3 header=true name=BangGia"
+  ],
+  "rc1": 0,
+  "shown": "=COUNTA(BangGia[[#Headers],[Giá]])",
+  "evaluate_shown": "=COUNTA(BangGia[[#Headers],[Giá]])",
+  "stored1": "COUNTA(BangGia[[#Headers],[Giá]])",
+  "value1": [
+   [
+    "1",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "COUNTA(BangGia[[#Headers],[Giá]])",
+  "stored2_H20": "COUNTA(BangGia[[#Headers],[Giá]])",
+  "value2_H1": [
+   [
+    "1",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "1",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=COUNTA(BangGia[[#Headers],[Giá]])",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v57_structref_range_semicolon",
+  "locale": "vi-VN",
+  "typed": "=SUM(BangGia[[Giá]:[SL]])+SUM({1\\2})",
+  "expect": "20",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\"",
+   "cell.set cell=D1 text=\"Giá\"",
+   "cell.set cell=E1 text=\"SL\"",
+   "cell.set cell=D2 text=\"5\"",
+   "cell.set cell=E2 text=\"2\"",
+   "cell.set cell=D3 text=\"7\"",
+   "cell.set cell=E3 text=\"3\"",
+   "insert.table range=D1:E3 header=true name=BangGia"
+  ],
+  "rc1": 0,
+  "shown": "=SUM(BangGia[[Giá]:[SL]])+SUM({1\\2})",
+  "evaluate_shown": "=SUM(BangGia[[Giá]:[SL]])+SUM({1\\2})",
+  "stored1": "SUM(BangGia[[Giá]:[SL]])+SUM({1,2})",
+  "value1": [
+   [
+    "20",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "SUM(BangGia[[Giá]:[SL]])+SUM({1,2})",
+  "stored2_H20": "SUM(BangGia[[Giá]:[SL]])+SUM({1,2})",
+  "value2_H1": [
+   [
+    "20",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "20",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=SUM(BangGia[[Giá]:[SL]])+SUM({1\\2})",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "v58_structref_with_array",
+  "locale": "vi-VN",
+  "typed": "=SUMPRODUCT(BangGia[Giá];{1;2})",
+  "expect": "19",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\"",
+   "cell.set cell=D1 text=\"Giá\"",
+   "cell.set cell=E1 text=\"SL\"",
+   "cell.set cell=D2 text=\"5\"",
+   "cell.set cell=E2 text=\"2\"",
+   "cell.set cell=D3 text=\"7\"",
+   "cell.set cell=E3 text=\"3\"",
+   "insert.table range=D1:E3 header=true name=BangGia"
+  ],
+  "rc1": 0,
+  "shown": "=SUMPRODUCT(BangGia[Giá];{1;2})",
+  "evaluate_shown": "=SUMPRODUCT(BangGia[Giá];{1;2})",
+  "stored1": "SUMPRODUCT(BangGia[Giá],{1;2})",
+  "value1": [
+   [
+    "19",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "SUMPRODUCT(BangGia[Giá],{1;2})",
+  "stored2_H20": "SUMPRODUCT(BangGia[Giá],{1;2})",
+  "value2_H1": [
+   [
+    "19",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "19",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=SUMPRODUCT(BangGia[Giá];{1;2})",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "e01_cols",
+  "locale": "en-US",
+  "typed": "=COLUMNS({1,2,3})",
+  "expect": "3",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=COLUMNS({1,2,3})",
+  "evaluate_shown": "=COLUMNS({1,2,3})",
+  "stored1": "COLUMNS({1,2,3})",
+  "value1": [
+   [
+    "3",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "COLUMNS({1,2,3})",
+  "stored2_H20": "COLUMNS({1,2,3})",
+  "value2_H1": [
+   [
+    "3",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "3",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=COLUMNS({1,2,3})",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "expect_shown_ok": true,
+  "pass": true
+ },
+ {
+  "id": "e02_rows",
+  "locale": "en-US",
+  "typed": "=ROWS({1;2;3})",
+  "expect": "3",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=ROWS({1;2;3})",
+  "evaluate_shown": "=ROWS({1;2;3})",
+  "stored1": "ROWS({1;2;3})",
+  "value1": [
+   [
+    "3",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "ROWS({1;2;3})",
+  "stored2_H20": "ROWS({1;2;3})",
+  "value2_H1": [
+   [
+    "3",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "3",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=ROWS({1;2;3})",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "expect_shown_ok": true,
+  "pass": true
+ },
+ {
+  "id": "e03_sum2x2",
+  "locale": "en-US",
+  "typed": "=SUM({1,2;3,4})",
+  "expect": "10",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=SUM({1,2;3,4})",
+  "evaluate_shown": "=SUM({1,2;3,4})",
+  "stored1": "SUM({1,2;3,4})",
+  "value1": [
+   [
+    "10",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "SUM({1,2;3,4})",
+  "stored2_H20": "SUM({1,2;3,4})",
+  "value2_H1": [
+   [
+    "10",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "10",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=SUM({1,2;3,4})",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "expect_shown_ok": true,
+  "pass": true
+ },
+ {
+  "id": "e04_index3x3",
+  "locale": "en-US",
+  "typed": "=INDEX({1,2,3;4,5,6;7,8,9},3,2)",
+  "expect": "8",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=INDEX({1,2,3;4,5,6;7,8,9},3,2)",
+  "evaluate_shown": "=INDEX({1,2,3;4,5,6;7,8,9},3,2)",
+  "stored1": "INDEX({1,2,3;4,5,6;7,8,9},3,2)",
+  "value1": [
+   [
+    "8",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "INDEX({1,2,3;4,5,6;7,8,9},3,2)",
+  "stored2_H20": "INDEX({1,2,3;4,5,6;7,8,9},3,2)",
+  "value2_H1": [
+   [
+    "8",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "8",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=INDEX({1,2,3;4,5,6;7,8,9},3,2)",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "e05_dec_neg",
+  "locale": "en-US",
+  "typed": "=SUM({1.5,-2.5;3,-4})",
+  "expect": "-2",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=SUM({1.5,-2.5;3,-4})",
+  "evaluate_shown": "=SUM({1.5,-2.5;3,-4})",
+  "stored1": "SUM({1.5,-2.5;3,-4})",
+  "value1": [
+   [
+    "-2",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "SUM({1.5,-2.5;3,-4})",
+  "stored2_H20": "SUM({1.5,-2.5;3,-4})",
+  "value2_H1": [
+   [
+    "-2",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "-2",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=SUM({1.5,-2.5;3,-4})",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "e06_text_seps",
+  "locale": "en-US",
+  "typed": "=INDEX({\"a;b\",\"c,d\",\"x\\y\"},1,2)",
+  "expect": "c,d",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=INDEX({\"a;b\",\"c,d\",\"x\\y\"},1,2)",
+  "evaluate_shown": "=INDEX({\"a;b\",\"c,d\",\"x\\y\"},1,2)",
+  "stored1": "INDEX({\"a;b\",\"c,d\",\"x\\y\"},1,2)",
+  "value1": [
+   [
+    "c,d",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "INDEX({\"a;b\",\"c,d\",\"x\\y\"},1,2)",
+  "stored2_H20": "INDEX({\"a;b\",\"c,d\",\"x\\y\"},1,2)",
+  "value2_H1": [
+   [
+    "c,d",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "c,d",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=INDEX({\"a;b\",\"c,d\",\"x\\y\"},1,2)",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "e07_string_seps",
+  "locale": "en-US",
+  "typed": "=\"a;b,c\\d\"",
+  "expect": "a;b,c\\d",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=\"a;b,c\\d\"",
+  "evaluate_shown": null,
+  "stored1": "\"a;b,c\\d\"",
+  "value1": [
+   [
+    "a;b,c\\d",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "\"a;b,c\\d\"",
+  "stored2_H20": "\"a;b,c\\d\"",
+  "value2_H1": [
+   [
+    "a;b,c\\d",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "a;b,c\\d",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=\"a;b,c\\d\"",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "e08_textjoin_bs",
+  "locale": "en-US",
+  "typed": "=TEXTJOIN(\"\\\",TRUE,{\"a\";\"b\"})",
+  "expect": "a\\b",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\""
+  ],
+  "rc1": 0,
+  "shown": "=TEXTJOIN(\"\\\",TRUE,{\"a\";\"b\"})",
+  "evaluate_shown": "=TEXTJOIN(\"\\\",TRUE,{\"a\";\"b\"})",
+  "stored1": "_xlfn.TEXTJOIN(\"\\\",TRUE,{\"a\";\"b\"})",
+  "value1": [
+   [
+    "a\\b",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "_xlfn.TEXTJOIN(\"\\\",TRUE,{\"a\";\"b\"})",
+  "stored2_H20": "_xlfn.TEXTJOIN(\"\\\",TRUE,{\"a\";\"b\"})",
+  "value2_H1": [
+   [
+    "a\\b",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "a\\b",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=TEXTJOIN(\"\\\",TRUE,{\"a\";\"b\"})",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "e09_sheet_special",
+  "locale": "en-US",
+  "typed": "=SUM('Q;1,{x}'!A1:A2)+SUM({1,2})",
+  "expect": "3",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\"",
+   "sheet.add name=\"Q;1,{x}\"",
+   "sheet.activate sheet=\"Trang 1\""
+  ],
+  "rc1": 0,
+  "shown": "=SUM('Q;1,{x}'!A1:A2)+SUM({1,2})",
+  "evaluate_shown": "=SUM('Q;1,{x}'!A1:A2)+SUM({1,2})",
+  "stored1": "SUM('Q;1,{x}'!A1:A2)+SUM({1,2})",
+  "value1": [
+   [
+    "3",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "SUM('Q;1,{x}'!A1:A2)+SUM({1,2})",
+  "stored2_H20": "SUM('Q;1,{x}'!A1:A2)+SUM({1,2})",
+  "value2_H1": [
+   [
+    "3",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "3",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=SUM('Q;1,{x}'!A1:A2)+SUM({1,2})",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ },
+ {
+  "id": "e10_structref",
+  "locale": "en-US",
+  "typed": "=COUNTA(BangGia[[#Headers],[Giá]])+SUM({1,2})",
+  "expect": "4",
+  "setup": [
+   "cell.set cell=A1 text=\"1\"",
+   "cell.set cell=A2 text=\"2\"",
+   "cell.set cell=A3 text=\"3\"",
+   "cell.set cell=B1 text=\"10\"",
+   "cell.set cell=B2 text=\"20\"",
+   "cell.set cell=B3 text=\"30\"",
+   "cell.set cell=D1 text=\"Giá\"",
+   "cell.set cell=E1 text=\"SL\"",
+   "cell.set cell=D2 text=\"5\"",
+   "cell.set cell=E2 text=\"2\"",
+   "cell.set cell=D3 text=\"7\"",
+   "cell.set cell=E3 text=\"3\"",
+   "insert.table range=D1:E3 header=true name=BangGia"
+  ],
+  "rc1": 0,
+  "shown": "=COUNTA(BangGia[[#Headers],[Giá]])+SUM({1,2})",
+  "evaluate_shown": "=COUNTA(BangGia[[#Headers],[Giá]])+SUM({1,2})",
+  "stored1": "COUNTA(BangGia[[#Headers],[Giá]])+SUM({1,2})",
+  "value1": [
+   [
+    "4",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_equals_typed": true,
+  "rc2": 0,
+  "stored2_H1": "COUNTA(BangGia[[#Headers],[Giá]])+SUM({1,2})",
+  "stored2_H20": "COUNTA(BangGia[[#Headers],[Giá]])+SUM({1,2})",
+  "value2_H1": [
+   [
+    "4",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "value2_H20": [
+   [
+    "4",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ],
+  "shown_reentered": "=COUNTA(BangGia[[#Headers],[Giá]])+SUM({1,2})",
+  "pdf_has_shown": false,
+  "pdf_formula_texts": [],
+  "expect_ok": true,
+  "pass": true
+ }
+]

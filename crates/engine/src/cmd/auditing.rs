@@ -1239,6 +1239,12 @@ fn calculate_sheet(w: &mut dyn Workspace, _: &ValidatedParams) -> Outcome {
     if let Err(e) = sheet_mut.cells.write_batch(updates) {
         return Outcome::failed(e.to_string());
     }
+    // Other sheets keep their old results, so the manual-mode notice still applies.
+    if book.manual_calculation {
+        return Outcome::done_with(vec![crate::cmd::outcome::Warning::plain(t!(
+            "Manual calculation: press F9 to refresh results"
+        ))]);
+    }
     Outcome::Done
 }
 

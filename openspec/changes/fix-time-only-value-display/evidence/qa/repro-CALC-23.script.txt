@@ -1,0 +1,10 @@
+file.new
+cell.set cell=A1 text="12:30"
+cell.set cell=A2 text="=TEXT(0,5;\"hh:mm\")"
+cell.set cell=A3 text="0,999"
+selection.set cell=A3
+home.numberFormat code="hh:mm"
+cell.set cell=A4 text="1,001"
+selection.set cell=A4
+home.numberFormat code="hh:mm"
+file.exportCsv path=s17.csv

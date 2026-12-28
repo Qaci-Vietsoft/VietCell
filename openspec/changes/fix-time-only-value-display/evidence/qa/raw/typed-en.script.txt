@@ -1,0 +1,13 @@
+file.new
+data.setLocale locale=en-US
+cell.set cell=A1 text="12:30"
+cell.set cell=B1 text="=ROUND(A1*86400,3)"
+cell.set cell=A2 text="12:30 PM"
+cell.set cell=B2 text="=ROUND(A2*86400,3)"
+cell.set cell=A3 text="0:00"
+cell.set cell=B3 text="=ROUND(A3*86400,3)"
+cell.set cell=A4 text="23:59:59"
+cell.set cell=B4 text="=ROUND(A4*86400,3)"
+selection.set cell=B1 range=B1:B9
+home.numberFormat code=General
+file.exportCsv path=typed-en.csv

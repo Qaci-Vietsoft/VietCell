@@ -1609,20 +1609,149 @@ fn to_nfc(text: &str) -> String {
     out
 }
 
+/// Each Vietnamese vowel with its five toned forms: huyền, sắc, hỏi, ngã, nặng.
+const TONED_VOWELS: &[(char, [char; 5])] = &[
+    ('a', ['à', 'á', 'ả', 'ã', 'ạ']),
+    ('ă', ['ằ', 'ắ', 'ẳ', 'ẵ', 'ặ']),
+    ('â', ['ầ', 'ấ', 'ẩ', 'ẫ', 'ậ']),
+    ('e', ['è', 'é', 'ẻ', 'ẽ', 'ẹ']),
+    ('ê', ['ề', 'ế', 'ể', 'ễ', 'ệ']),
+    ('i', ['ì', 'í', 'ỉ', 'ĩ', 'ị']),
+    ('o', ['ò', 'ó', 'ỏ', 'õ', 'ọ']),
+    ('ô', ['ồ', 'ố', 'ổ', 'ỗ', 'ộ']),
+    ('ơ', ['ờ', 'ớ', 'ở', 'ỡ', 'ợ']),
+    ('u', ['ù', 'ú', 'ủ', 'ũ', 'ụ']),
+    ('ư', ['ừ', 'ứ', 'ử', 'ữ', 'ự']),
+    ('y', ['ỳ', 'ý', 'ỷ', 'ỹ', 'ỵ']),
+];
+
+/// The untoned letter and the tone (1 huyền … 5 nặng, 0 none) of one lowercase letter.
+fn untone(ch: char) -> (char, u8) {
+    for (base, forms) in TONED_VOWELS {
+        if let Some(i) = forms.iter().position(|f| *f == ch) {
+            return (*base, i as u8 + 1);
+        }
+    }
+    (ch, 0)
+}
+
+const VI_INITIALS: &[&str] = &[
+    "ngh", "ng", "nh", "ch", "gh", "gi", "kh", "ph", "qu", "th", "tr", "b", "c", "d", "đ", "g",
+    "h", "k", "l", "m", "n", "p", "r", "s", "t", "v", "x",
+];
+
+/// Untoned rhymes, with the medial o/u where it is written.
+const VI_RHYMES: &[&str] = &[
+    "a", "ai", "ao", "au", "ay", "am", "an", "ang", "anh", "ap", "at", "ac", "ach", "ăm", "ăn",
+    "ăng", "ăp", "ăt", "ăc", "âm", "ân", "âng", "âp", "ât", "âc", "âu", "ây", "e", "eo", "em",
+    "en", "eng", "ep", "et", "ec", "ê", "êu", "êm", "ên", "ênh", "êp", "êt", "êch", "i", "ia",
+    "iu", "im", "in", "inh", "ip", "it", "ich", "iêm", "iên", "iêng", "iêp", "iêt", "iêc", "iêu",
+    "yêm", "yên", "yêng", "yêt", "yêu", "o", "oi", "om", "on", "ong", "op", "ot", "oc", "oong",
+    "ooc", "ô", "ôi", "ôm", "ôn", "ông", "ôp", "ôt", "ôc", "ơ", "ơi", "ơm", "ơn", "ơp", "ơt", "u",
+    "ua", "ui", "um", "un", "ung", "up", "ut", "uc", "uôi", "uôm", "uôn", "uông", "uôt", "uôc",
+    "ư", "ưa", "ưi", "ưu", "ưm", "ưn", "ưng", "ưt", "ưc", "ươi", "ươu", "ươm", "ươn", "ương",
+    "ươp", "ươt", "ươc", "y", "oa", "oai", "oay", "oan", "oang", "oanh", "oam", "oap", "oat",
+    "oac", "oach", "oao", "oăn", "oăng", "oăm", "oăt", "oăc", "oe", "oeo", "oen", "oem", "oet",
+    "uân", "uâng", "uât", "uây", "uê", "uên", "uênh", "uêch", "uy", "uya", "uyu", "uyn", "uynh",
+    "uyt", "uych", "uyên", "uyêt", "uơ",
+];
+
+fn front_vowel(rhyme: &str) -> bool {
+    rhyme.starts_with(['i', 'e', 'ê', 'y'])
+}
+
+fn rhyme_fits(initial: &str, rhyme: &str) -> bool {
+    match initial {
+        // `gì`, `gia`, `giếng`: the i of gi doubles as the rhyme's own i.
+        "gi" => {
+            rhyme.is_empty()
+                || VI_RHYMES.contains(&rhyme)
+                || VI_RHYMES.contains(&format!("i{rhyme}").as_str())
+        }
+        // `qua`, `quốc`, `quyên`: the u of qu is the medial, so the rhyme carries none.
+        "qu" => VI_RHYMES.contains(&rhyme) && !rhyme.starts_with(['u', 'ư', 'o']),
+        "k" | "gh" | "ngh" => VI_RHYMES.contains(&rhyme) && front_vowel(rhyme),
+        "c" => VI_RHYMES.contains(&rhyme) && !front_vowel(rhyme),
+        "g" | "ng" => VI_RHYMES.contains(&rhyme) && !rhyme.starts_with(['i', 'e', 'ê']),
+        _ => VI_RHYMES.contains(&rhyme),
+    }
+}
+
+/// Whether `word` is a well-formed Vietnamese syllable: a valid initial and rhyme, at most one
+/// tone, a stop-final rhyme only with sắc or nặng, and the c/k, g/gh and ng/ngh spelling rules.
+fn vi_syllable_ok(word: &str) -> bool {
+    let lower = word.to_lowercase();
+    let mut tone = 0u8;
+    let mut plain = String::with_capacity(lower.len());
+    for ch in lower.chars() {
+        let (base, t) = untone(ch);
+        if t != 0 {
+            if tone != 0 {
+                return false;
+            }
+            tone = t;
+        }
+        plain.push(base);
+    }
+    if !plain
+        .chars()
+        .all(|c| c.is_ascii_lowercase() || "ăâêôơưđ".contains(c))
+    {
+        return false;
+    }
+    let stop_ok = |rhyme: &str| {
+        !(rhyme.ends_with('c')
+            || rhyme.ends_with("ch")
+            || rhyme.ends_with('p')
+            || rhyme.ends_with('t'))
+            || tone == 2
+            || tone == 5
+    };
+    // Try the longest initial first, then shorter ones (`gi` + `n` and `g` + `in` both spell gìn).
+    let mut candidates: Vec<&str> = VI_INITIALS
+        .iter()
+        .copied()
+        .filter(|i| plain.starts_with(i))
+        .collect();
+    candidates.push("");
+    candidates.into_iter().any(|initial| {
+        let rhyme = &plain[initial.len()..];
+        (!rhyme.is_empty() || initial == "gi") && rhyme_fits(initial, rhyme) && stop_ok(rhyme)
+    })
+}
+
+/// The word with its toned vowel given each other tone, and with the tone removed.
+fn tone_variants(word: &str) -> Vec<String> {
+    let chars: Vec<char> = word.chars().collect();
+    let mut out = Vec::new();
+    for (i, ch) in chars.iter().enumerate() {
+        let (base, _) = untone(*ch);
+        if let Some((_, forms)) = TONED_VOWELS.iter().find(|(b, _)| *b == base) {
+            for form in forms.iter().copied().chain(std::iter::once(base)) {
+                if form != *ch {
+                    let mut v = chars.clone();
+                    if let Some(slot) = v.get_mut(i) {
+                        *slot = form;
+                    }
+                    out.push(v.into_iter().collect());
+                }
+            }
+        }
+    }
+    out
+}
+
 fn known_word(word_nfc: &str, kind: DictKind) -> bool {
     let lower = word_nfc.to_lowercase();
     if with_user_dict(|dict| dict.contains(&lower)) {
         return true;
     }
-    // A capitalised word written with Vietnamese letters is taken as a name (Nguyễn, Dũng,
-    // Đặng): names are not in a dictionary, and English suggestions for them are noise.
-    if !matches!(kind, DictKind::English)
-        && word_nfc.chars().next().is_some_and(char::is_uppercase)
-        && word_nfc.chars().any(|c| !c.is_ascii() && c.is_alphabetic())
+    // Vietnamese is checked by syllable structure, so names (Nguyễn, Minh) and words missing
+    // from the word list are accepted when well formed, and ill-formed syllables are reported
+    // whether or not they are capitalised.
+    if matches!(kind, DictKind::Vietnamese | DictKind::Both)
+        && (vi_dict().contains(lower.as_str()) || vi_syllable_ok(&lower))
     {
-        return true;
-    }
-    if matches!(kind, DictKind::Vietnamese | DictKind::Both) && vi_dict().contains(lower.as_str()) {
         return true;
     }
     if matches!(kind, DictKind::English | DictKind::Both) {
@@ -1692,12 +1821,18 @@ fn edits1(word: &str) -> Vec<String> {
 
 fn suggestions(word_nfc: &str, kind: DictKind) -> Vec<String> {
     let lower = word_nfc.to_lowercase();
-    let mut out: Vec<String> = edits1(&lower)
+    let mut candidates = edits1(&lower);
+    if !matches!(kind, DictKind::English) {
+        candidates.extend(tone_variants(&lower));
+    }
+    let mut out: Vec<String> = candidates
         .into_iter()
         .filter(|candidate| known_word(candidate, kind))
         .collect();
     out.sort();
     out.dedup();
+    // Words from a word list come before those accepted only as well-formed syllables.
+    out.sort_by_key(|c| !(vi_dict().contains(c.as_str()) || en_dict().contains(c.as_str())));
     out.truncate(6);
 
     let capitalized = word_nfc.chars().next().is_some_and(char::is_uppercase);
@@ -1717,7 +1852,18 @@ fn suggestions(word_nfc: &str, kind: DictKind) -> Vec<String> {
 }
 
 fn is_word_char(ch: char) -> bool {
-    ch.is_alphabetic() || ch == '\''
+    // Combining marks belong to the letter before them, so a stray tone mark stays in its word
+    // and is checked with it.
+    ch.is_alphabetic()
+        || ch == '\''
+        || matches!(
+            ch,
+            '\u{300}'..='\u{36f}'
+                | '\u{1ab0}'..='\u{1aff}'
+                | '\u{1dc0}'..='\u{1dff}'
+                | '\u{20d0}'..='\u{20ff}'
+                | '\u{fe20}'..='\u{fe2f}'
+        )
 }
 
 fn replace_word(text: &str, from: &str, to: &str, replace_all: bool) -> (String, usize) {

@@ -264,7 +264,7 @@ Ngắt trang; Tiêu đề in (lặp lại hàng tiêu đề ở mỗi trang); Th
 
 | Nhóm | Lệnh chính |
 |---|---|
-| **Kiểm tra** | Chính tả, Thêm vào từ điển, Sửa chính tả, Thống kê sổ tính. ⚠️ Từ điển còn thiếu: Chính tả có thể báo sai cả từ đúng như `nay`, `trời`, `đẹp` hoặc tên `Minh`; dùng **Thêm vào từ điển** cho các từ này. |
+| **Kiểm tra** | Chính tả, Thêm vào từ điển, Sửa chính tả, Thống kê sổ tính. Chính tả tiếng Việt kiểm tra cấu tạo âm tiết (phụ âm đầu, vần, dấu thanh, quy tắc c/k, g/gh, ng/ngh), nên tên riêng viết đúng như `Minh`, `Nguyễn` không bị báo. |
 | **Hỗ trợ tiếp cận** | Kiểm tra khả năng tiếp cận. |
 | **Ngôn ngữ** | Dịch. ⚠️ Chưa có dịch vụ dịch: lệnh trả lại nguyên văn. |
 | **Ghi chú / Bình luận** | Bình luận, Sửa ghi chú, Bình luận trước/tiếp theo, Trả lời, Đánh dấu đã xử lý, Xoá, Hiện bình luận, Chuyển ghi chú thành bình luận. |

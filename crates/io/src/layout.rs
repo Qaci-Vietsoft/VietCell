@@ -1,6 +1,6 @@
 //! Standard XLSX page setup and sparse axis dimensions. File access stays in the engine.
 use crate::array_metadata::attrs;
-use crate::{Error, FileDefinedName, FileLayout, FileLine, FileSheet};
+use crate::{Error, FileDefinedName, FileLayout, FileLine, FileOutlineLine, FileSheet};
 use quick_xml::{Reader, events::Event};
 use std::collections::BTreeMap;
 use vietcell_core::{
@@ -495,6 +495,64 @@ pub(crate) fn write(out: &mut rust_xlsxwriter::Worksheet, sheet: &FileSheet) -> 
             out.set_column_hidden((col.index - 1) as u16).map_err(bad)?;
         }
     }
+    write_view(out, layout)?;
+    write_outline(out, layout)
+}
+fn write_view(out: &mut rust_xlsxwriter::Worksheet, layout: &FileLayout) -> Result<(), Error> {
+    let view = &layout.view;
+    if view.frozen_rows >= MAX_ROW || view.frozen_cols >= MAX_COLUMN {
+        return Err(bad("frozen panes outside worksheet"));
+    }
+    if view.frozen_rows > 0 || view.frozen_cols > 0 {
+        out.set_freeze_panes(view.frozen_rows, view.frozen_cols as u16)
+            .map_err(bad)?;
+    }
+    if view.zoom != 100 {
+        out.set_zoom(view.zoom.clamp(10, 400));
+    }
+    out.set_screen_gridlines(view.gridlines);
+    // Hidden headings have no writer setting; the `<sheetView>` is patched after writing.
+    Ok(())
+}
+/// Outline levels are given to the writer one level at a time, so it emits every grouped
+/// line; collapsed markers and the exact levels are set when the package is patched.
+fn write_outline(out: &mut rust_xlsxwriter::Worksheet, layout: &FileLayout) -> Result<(), Error> {
+    let outline = &layout.outline;
+    if outline.rows.len() + outline.columns.len() > crate::sheet_settings::MAX_OUTLINE_LINES {
+        return Err(Error::Limit("100000 outline entries per sheet"));
+    }
+    for (lines, limit) in [(&outline.rows, MAX_ROW), (&outline.columns, MAX_COLUMN)] {
+        if lines.iter().any(|l| {
+            l.index == 0 || l.index > limit || l.level > crate::sheet_settings::MAX_OUTLINE_LEVEL
+        }) {
+            return Err(bad("invalid outline entry"));
+        }
+    }
+    out.group_symbols_above(!outline.summary_below);
+    out.group_symbols_to_left(!outline.summary_right);
+    let rows: std::collections::BTreeSet<u32> = layout.rows.iter().map(|l| l.index).collect();
+    for line in &outline.rows {
+        let row = line.index - 1;
+        for _ in 0..line.level {
+            out.group_rows(row, row).map_err(bad)?;
+        }
+        if line.level == 0 && !rows.contains(&line.index) {
+            // A collapsed marker on an otherwise plain row: make the writer emit the row.
+            out.set_row_height(row, f64::from(layout.default_row_height * 0.75))
+                .map_err(bad)?;
+        }
+    }
+    let columns: std::collections::BTreeSet<u32> = layout.columns.iter().map(|l| l.index).collect();
+    for line in &outline.columns {
+        let col = (line.index - 1) as u16;
+        for _ in 0..line.level {
+            out.group_columns(col, col).map_err(bad)?;
+        }
+        if line.level == 0 && !columns.contains(&line.index) {
+            out.set_column_width_pixels(col, layout.default_column_width.round() as u32)
+                .map_err(bad)?;
+        }
+    }
     Ok(())
 }
 fn join_sections(sections: &[String; 3]) -> String {
@@ -551,15 +609,87 @@ pub(crate) struct Index<'a> {
     sheet: &'a FileSheet,
     rows: BTreeMap<u32, &'a FileLine>,
     columns: BTreeMap<u32, &'a FileLine>,
+    row_outline: BTreeMap<u32, &'a FileOutlineLine>,
+    column_outline: BTreeMap<u32, &'a FileOutlineLine>,
 }
 impl<'a> Index<'a> {
     pub(crate) fn new(sheet: &'a FileSheet) -> Self {
+        let outline = &sheet.layout.outline;
         Self {
             sheet,
             rows: sheet.layout.rows.iter().map(|l| (l.index, l)).collect(),
             columns: sheet.layout.columns.iter().map(|l| (l.index, l)).collect(),
+            row_outline: outline.rows.iter().map(|l| (l.index, l)).collect(),
+            column_outline: outline.columns.iter().map(|l| (l.index, l)).collect(),
         }
     }
+}
+/// Sets or clears the outline attributes of a `<row>` or `<col>` from its outline entry.
+fn set_outline(a: &mut BTreeMap<String, String>, line: Option<&&FileOutlineLine>) {
+    match line.map(|l| l.level).filter(|level| *level > 0) {
+        Some(level) => {
+            a.insert("outlineLevel".to_owned(), level.to_string());
+        }
+        None => {
+            a.remove("outlineLevel");
+        }
+    }
+    if line.is_some_and(|l| l.collapsed) {
+        a.insert("collapsed".to_owned(), "1".to_owned());
+    } else {
+        a.remove("collapsed");
+    }
+}
+fn rebuilt(
+    tag: &quick_xml::events::BytesStart<'_>,
+    a: &BTreeMap<String, String>,
+) -> quick_xml::events::BytesStart<'static> {
+    let mut out = tag.to_owned();
+    out.clear_attributes();
+    for (key, value) in a {
+        out.push_attribute((key.as_str(), value.as_str()));
+    }
+    out
+}
+/// A `<col>` the writer emitted for a run of columns, split wherever the columns differ in
+/// stored width or outline, with the width removed for columns that keep the default.
+pub(crate) fn patch_columns(
+    tag: &quick_xml::events::BytesStart<'_>,
+    index: &Index<'_>,
+) -> Result<Vec<quick_xml::events::BytesStart<'static>>, Error> {
+    let a = attrs(tag)?;
+    let bound = |key: &str| a.get(key).and_then(|s| s.parse::<u32>().ok());
+    let (Some(first), Some(last)) = (bound("min"), bound("max")) else {
+        return Ok(vec![patch(tag, index)?]);
+    };
+    let key = |c: u32| {
+        let outline = index.column_outline.get(&c);
+        (
+            index.columns.get(&c).is_none_or(|l| l.size.is_none()),
+            outline.map_or(0, |l| l.level),
+            outline.is_some_and(|l| l.collapsed),
+        )
+    };
+    let mut runs: Vec<(u32, u32)> = Vec::new();
+    for c in first..=last {
+        match runs.last_mut() {
+            Some((_, end)) if key(*end) == key(c) => *end = c,
+            _ => runs.push((c, c)),
+        }
+    }
+    let mut out = Vec::new();
+    for (start, end) in runs {
+        let mut a = a.clone();
+        a.insert("min".to_owned(), start.to_string());
+        a.insert("max".to_owned(), end.to_string());
+        if key(start).0 {
+            a.remove("width");
+            a.remove("customWidth");
+        }
+        set_outline(&mut a, index.column_outline.get(&start));
+        out.push(rebuilt(tag, &a));
+    }
+    Ok(out)
 }
 pub(crate) fn patch(
     tag: &quick_xml::events::BytesStart<'_>,
@@ -581,6 +711,11 @@ pub(crate) fn patch(
             a.remove("ht");
             a.remove("customHeight");
         }
+        let line = a
+            .get("r")
+            .and_then(|s| s.parse::<u32>().ok())
+            .and_then(|n| index.row_outline.get(&n));
+        set_outline(&mut a, line);
     } else if name.as_ref() == "col" {
         let col = a
             .get("min")
@@ -595,6 +730,26 @@ pub(crate) fn patch(
             "defaultColWidth".to_owned(),
             stored_column_width(sheet.layout.default_column_width).to_string(),
         );
+        let outline = &sheet.layout.outline;
+        for (key, lines) in [
+            ("outlineLevelRow", &outline.rows),
+            ("outlineLevelCol", &outline.columns),
+        ] {
+            match lines.iter().map(|l| l.level).max().filter(|l| *l > 0) {
+                Some(level) => {
+                    a.insert(key.to_owned(), level.to_string());
+                }
+                None => {
+                    a.remove(key);
+                }
+            }
+        }
+    } else if name.as_ref() == "sheetView" {
+        if sheet.layout.view.headings {
+            a.remove("showRowColHeaders");
+        } else {
+            a.insert("showRowColHeaders".to_owned(), "0".to_owned());
+        }
     } else {
         if paper::paper_id(&p.paper).is_none() {
             let (width, height) =
@@ -630,12 +785,7 @@ pub(crate) fn patch(
             .to_owned(),
         );
     }
-    let mut out = tag.to_owned();
-    out.clear_attributes();
-    for (key, value) in &a {
-        out.push_attribute((key.as_str(), value.as_str()));
-    }
-    Ok(out)
+    Ok(rebuilt(tag, &a))
 }
 
 #[cfg(test)]

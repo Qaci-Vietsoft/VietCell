@@ -1,6 +1,7 @@
 //! Filesystem transactions belong here; codecs only receive bytes.
 mod open_state;
 mod paths;
+mod sheet_settings;
 mod text_export;
 mod text_formulas;
 mod text_options;
@@ -94,6 +95,15 @@ pub fn export_book(
     book: &Workbook,
     date_system: vietcell_core::serial::DateSystem,
 ) -> FileWorkbook {
+    export_book_reporting(book, date_system).0
+}
+/// The file form of a workbook, with every modelled setting the file form cannot keep, by
+/// sheet. Saving reports these as loss.
+pub fn export_book_reporting(
+    book: &Workbook,
+    date_system: vietcell_core::serial::DateSystem,
+) -> (FileWorkbook, Vec<vietcell_io::Warning>) {
+    let mut losses = Vec::new();
     let mut names: Vec<vietcell_io::FileDefinedName> = book
         .names
         .iter()
@@ -142,18 +152,20 @@ pub fn export_book(
             hidden: true,
         });
     }
-    FileWorkbook {
+    let sheets = book
+        .sheets()
+        .iter()
+        .map(|s| export_sheet(s, &book.theme, &mut losses))
+        .collect();
+    let file = FileWorkbook {
         names,
         manual_calculation: book.manual_calculation,
         date_system,
         theme: book.theme.clone(),
         styles: book.styles.clone(),
-        sheets: book
-            .sheets()
-            .iter()
-            .map(|s| export_sheet(s, &book.theme))
-            .collect(),
-    }
+        sheets,
+    };
+    (file, losses)
 }
 fn export_note(note: &vietcell_model::annotation::note::Note) -> vietcell_io::FileNote {
     let corner = |c: vietcell_model::annotation::note::NoteCorner| vietcell_io::FileNoteCorner {
@@ -177,10 +189,18 @@ fn export_note(note: &vietcell_model::annotation::note::Note) -> vietcell_io::Fi
 fn export_sheet(
     s: &vietcell_model::sheet::Sheet,
     theme: &vietcell_core::style::Theme,
+    losses: &mut Vec<vietcell_io::Warning>,
 ) -> FileSheet {
     FileSheet {
         layout: vietcell_io::FileLayout {
             conditional: crate::cf_store::file_rules(s, theme),
+            validations: s
+                .validations
+                .iter()
+                .map(sheet_settings::export_validation)
+                .collect(),
+            view: sheet_settings::export_view(s),
+            outline: sheet_settings::export_outline(s, losses),
             merges: s.merges.areas().collect(),
             protected: s.protect_sheet,
             print: s.print.clone(),
@@ -321,11 +341,6 @@ fn import_book(input: FileWorkbook) -> Result<(Workbook, Selection), String> {
                     .set_row_height(row.index, size)
                     .map_err(|e| e.to_string())?;
             }
-            if row.hidden {
-                out.lines
-                    .rows
-                    .hide(row.index, vietcell_model::lines::Hidden::ByHand);
-            }
         }
         for column in &sheet.layout.columns {
             if let Some(size) = column.size {
@@ -333,12 +348,23 @@ fn import_book(input: FileWorkbook) -> Result<(Workbook, Selection), String> {
                     .set_col_width(column.index, size)
                     .map_err(|e| e.to_string())?;
             }
-            if column.hidden {
-                out.lines
-                    .cols
-                    .hide(column.index, vietcell_model::lines::Hidden::ByHand);
-            }
         }
+        let hidden = |lines: &[vietcell_io::FileLine]| -> Vec<u32> {
+            lines.iter().filter(|l| l.hidden).map(|l| l.index).collect()
+        };
+        sheet_settings::import_outline(
+            out,
+            &sheet.layout.outline,
+            &hidden(&sheet.layout.rows),
+            &hidden(&sheet.layout.columns),
+        );
+        sheet_settings::import_view(out, &sheet.layout.view);
+        out.validations = sheet
+            .layout
+            .validations
+            .iter()
+            .map(sheet_settings::import_validation)
+            .collect();
         out.notes = sheet
             .notes
             .iter()
@@ -968,6 +994,7 @@ fn save(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     } else {
         None
     };
+    let mut losses = Vec::new();
     let bytes = match original {
         Some(bytes) => bytes,
         None => {
@@ -977,8 +1004,13 @@ fn save(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
             else {
                 return Outcome::failed(t!("No workbook is open"));
             };
-            match spreadsheet::write(&export_book(book, w.date_system().unwrap_or_default())) {
-                Ok(b) => Arc::from(b),
+            let (file, exported) = export_book_reporting(book, w.date_system().unwrap_or_default());
+            match spreadsheet::write_reporting(&file) {
+                Ok((b, written)) => {
+                    losses = exported;
+                    losses.extend(written);
+                    Arc::from(b)
+                }
                 Err(e) => return io_failure(e),
             }
         }
@@ -1000,7 +1032,10 @@ fn save(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     }
     match w.command_mark_saved() {
         Ok(()) => {
-            let mut warnings = Vec::new();
+            let mut warnings: Vec<outcome::Warning> = losses
+                .into_iter()
+                .map(|loss| outcome::Warning::about(loss.detail_key, loss.location))
+                .collect();
             if let Err(error) = super::recovery::clear(w) {
                 warnings.push(outcome::Warning::about(
                     t!("The workbook was saved, but its recovery copy could not be removed"),
@@ -1032,7 +1067,8 @@ fn active_file_sheet(w: &dyn Workspace) -> Result<FileSheet, Outcome> {
         .ok_or_else(|| Outcome::failed(t!("No workbook is open")))?;
     w.selection()
         .and_then(|s| book.sheet_named(&s.sheet))
-        .map(|s| export_sheet(s, &book.theme))
+        // Text and ODS exports keep values only; outline settings are not part of them.
+        .map(|s| export_sheet(s, &book.theme, &mut Vec::new()))
         .ok_or_else(|| Outcome::failed(t!("No worksheet is available")))
 }
 fn export_ods(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {

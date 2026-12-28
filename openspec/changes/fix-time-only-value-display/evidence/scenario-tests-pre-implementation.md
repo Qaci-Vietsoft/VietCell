@@ -88,8 +88,27 @@ chứ không ở nhập liệu.
 - `cargo fmt -p vietcell-engine --check`: sạch.
 - `cargo clippy -p vietcell-engine --tests -- -D warnings`: sạch.
 
+## Đính chính spec ngày 2026-12-28 (commit `45d6838`)
+
+Tác giả spec đã sửa delta (lỗi của spec, không phải lỗi của test): dưới vi-VN, mẫu `h:mm AM/PM`
+hiển thị `12:00` kèm chỉ báo buổi chiều **theo locale**, tức `12:00 CH`, không phải `12:00 PM`.
+Agent kiểm thử độc lập đọc lại delta đã sửa và chỉ đổi đúng một test (vẫn giữ kiểm tra "không
+trống"), cùng dòng mô tả scenario ở đầu tệp test:
+
+- `time_only_half_day_with_h_mm_am_pm_shows_12_00_pm` (mong đợi `12:00 PM`) →
+  `time_only_half_day_with_h_mm_am_pm_shows_12_00_ch_under_vi_vn` (mong đợi `12:00 CH`).
+- Các bảng ở trên giữ nguyên làm bản ghi lần chạy trước cài đặt; SHA-256 cũ
+  `2d9b2ac7…0a95` thay bằng SHA-256 mới của tệp test (sau `cargo fmt`):
+  `398e2f777034d2352cacf10891186b89cc31a2591978cbbce38cafa3fab11e7e`
+
+Chạy lại sau khi bản cài đặt đã có trong worktree (HEAD `45d6838` cộng thay đổi chưa commit ở
+`crates/model/src/display.rs`): `test result: ok. 8 passed; 0 failed` — cả 8 test đạt, gồm
+`time_only_half_day_with_h_mm_am_pm_shows_12_00_ch_under_vi_vn`. `cargo fmt -p vietcell-engine`
+và `cargo clippy -p vietcell-engine --tests -- -D warnings` sạch. Đây là kiểm tra sơ bộ của agent
+kiểm thử; phép xác minh bản build chính thức vẫn cần chạy trên revision đã commit và người xem lại.
+
 ## Ràng buộc cho agent cài đặt
 
 Agent cài đặt không được sửa, tắt hay bỏ qua các test trong
 `crates/engine/tests/time_only_display_scenarios.rs`. Sau khi cài đặt, phiên kiểm thử độc lập chạy
-lại tệp này trên revision đã build và đối chiếu SHA-256 ở trên.
+lại tệp này trên revision đã build và đối chiếu SHA-256 mới ở mục đính chính.

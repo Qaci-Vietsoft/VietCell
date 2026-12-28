@@ -5,7 +5,8 @@
 //!
 //! - "A time without a date is shown": 0,5, 0,999 and a typed `12:30` with `hh:mm`, `hh:mm:ss`
 //!   and `h:mm AM/PM` under vi-VN in the 1900 date system show `12:00`, `23:58`, `12:30`,
-//!   `12:00:00` and `12:00 PM`, never an empty cell.
+//!   `12:00:00` and `12:00` followed by the locale's afternoon designator (`12:00 CH` under
+//!   vi-VN), never an empty cell.
 //! - "Day zero with a date code": 0,25 with `dd/mm/yyyy hh:mm` shows `00/01/1900 06:00`.
 //!
 //! The displayed text is read through the user-visible path: the value is typed into a cell,
@@ -204,8 +205,8 @@ fn time_only_half_day_with_hh_mm_ss_shows_12_00_00() {
 }
 
 #[test]
-fn time_only_half_day_with_h_mm_am_pm_shows_12_00_pm() {
-    assert_shown("0,5", "h:mm AM/PM", "12:00 PM");
+fn time_only_half_day_with_h_mm_am_pm_shows_12_00_ch_under_vi_vn() {
+    assert_shown("0,5", "h:mm AM/PM", "12:00 CH");
 }
 
 // Scenario: Day zero with a date code

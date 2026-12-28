@@ -1,0 +1,12 @@
+### clean pass 2026-12-29 01:19:03 HEAD dcbf9ae590624ce93e80b6760045ad73e731eb84
+   Compiling vietcell-i18n v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-array-constant-display-separators\crates\i18n)
+   Compiling vietcell-core v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-array-constant-display-separators\crates\core)
+   Compiling vietcell-numfmt v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-array-constant-display-separators\crates\numfmt)
+   Compiling vietcell-pdf v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-array-constant-display-separators\crates\pdf)
+   Compiling vietcell-model v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-array-constant-display-separators\crates\model)
+   Compiling vietcell-functions v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-array-constant-display-separators\crates\functions)
+   Compiling vietcell-io v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-array-constant-display-separators\crates\io)
+   Compiling vietcell-engine v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-array-constant-display-separators\crates\engine)
+   Compiling vietcell-cli v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-array-constant-display-separators\apps\vietcell-cli)
+    Finished `dev` profile [optimized + debuginfo] target(s) in 4m 21s
+e3a7ab0a2d935eb725d24de05073bca4a67f8d7e9faf2198df3438b472ace24a */c/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-calc/A/vietcell-cli-clean.exe

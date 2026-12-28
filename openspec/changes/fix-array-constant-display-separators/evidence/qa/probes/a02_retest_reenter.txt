@@ -1,0 +1,7 @@
+cell.set cell=A1 text="=COLUMNS({1\2\3})"
+cell.set cell=B1 text="=SUM({1\2;3\4})"
+cell.set cell=A2 text="=COLUMNS({1\2\3})"
+cell.set cell=B2 text="=SUM({1\2;3\4})"
+formulas.showFormulas enabled=true
+file.exportCsv path="C:\Users\VUHUY\AppData\Local\Temp\claude\s\079701148534\scratchpad\qa-calc\A\a02.csv"
+file.saveAs path="C:\Users\VUHUY\AppData\Local\Temp\claude\s\079701148534\scratchpad\qa-calc\A\a02.xlsx"

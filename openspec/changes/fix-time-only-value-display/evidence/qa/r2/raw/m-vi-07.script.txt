@@ -1,0 +1,25 @@
+file.new
+data.setLocale locale=vi-VN
+cell.set cell=A1 text="0"
+cell.set cell=A2 text="0,0000116"
+cell.set cell=A3 text="0,25"
+cell.set cell=A4 text="0,5"
+cell.set cell=A5 text="0,999988"
+cell.set cell=A6 text="0,99999999"
+cell.set cell=A7 text="-0,5"
+cell.set cell=A8 text="1"
+cell.set cell=A9 text="1,0000116"
+cell.set cell=A10 text="1,25"
+cell.set cell=A11 text="1,5"
+cell.set cell=A12 text="1,999988"
+cell.set cell=A13 text="1,99999999"
+cell.set cell=A14 text="7"
+cell.set cell=A15 text="46070,5"
+cell.set cell=A16 text="2958465,5"
+cell.set cell=A17 text="2958466"
+cell.set cell=A18 text="60"
+selection.set cell=A1 range=A1:A18
+home.numberFormat code="dd/mm/yyyy hh:mm"
+file.exportCsv path=m-vi-07.csv
+file.saveAs path=m-vi-07.xlsx
+file.exportPdf path=m-vi-07.pdf

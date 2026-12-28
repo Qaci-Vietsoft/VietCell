@@ -1,0 +1,14 @@
+# EXPECT (chéo trục): dữ liệu A1:B5 + XFD20, tổng phụ (chèn 3 hàng nguyên) -> done; XFD20 -> XFD23
+cell.set cell=A1 text=Vùng
+cell.set cell=B1 text=Số
+cell.set cell=A2 text=Bắc
+cell.set cell=B2 text=1
+cell.set cell=A3 text=Bắc
+cell.set cell=B3 text=2
+cell.set cell=A4 text=Nam
+cell.set cell=B4 text=3
+cell.set cell=A5 text=Nam
+cell.set cell=B5 text=4
+cell.set cell=XFD20 text=phải
+data.subtotal range=A1:B5 groupBy=A function=sum columns=B
+edit.findAll query=phải

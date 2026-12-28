@@ -1,0 +1,4 @@
+# EXPECT: XFC1 có nội dung, chèn 2 cột tại XFD (cột XFC không dịch) -> done, XFC1 giữ nguyên
+cell.set cell=XFC1 text="không dịch"
+column.insert at=XFD count=2
+edit.findAll query="không dịch"

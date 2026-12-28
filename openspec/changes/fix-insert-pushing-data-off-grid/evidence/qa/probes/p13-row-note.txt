@@ -1,0 +1,4 @@
+# EXPECT: ô chỉ có ghi chú ở hàng cuối -> failed, nêu F1048576
+selection.set cell=F1048576
+insert.note text="ghi chú biên"
+row.insert at=5

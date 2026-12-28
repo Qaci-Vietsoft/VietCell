@@ -1,0 +1,3 @@
+# EXPECT: bình luận ở XFC3, column.insert at=C count=2 -> failed, nêu XFC3
+review.newComment cell=XFC3 text="bình luận"
+column.insert at=C count=2

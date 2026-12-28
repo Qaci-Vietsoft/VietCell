@@ -1,0 +1,4 @@
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: range = "]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: author = ","Đã dùng mặc định: width = ","Đã dùng mặc định: height = ","Đã dùng mặc định: columnOffset = ","Đã dùng mặc định: rowOffset = ","Đã dùng mặc định: visible = false"]}
+{"status":"failed","text":"Không thực hiện được: Không thể chèn: ô XFD10 có dữ liệu sẽ bị đẩy ra ngoài trang tính. Hãy xoá hoặc di chuyển dữ liệu đó trước.","success":false,"warnings":["Đã dùng mặc định: count = 1"]}
+exit=1

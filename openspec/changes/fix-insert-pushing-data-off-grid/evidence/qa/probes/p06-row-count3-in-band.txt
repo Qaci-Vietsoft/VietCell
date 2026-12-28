@@ -1,0 +1,3 @@
+# EXPECT: row.insert at=10 count=3 failed, nêu B1048574
+cell.set cell=B1048574 text="trong dải"
+row.insert at=10 count=3

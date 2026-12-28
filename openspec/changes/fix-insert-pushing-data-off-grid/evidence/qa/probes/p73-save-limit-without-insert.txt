@@ -1,0 +1,4 @@
+# GHI NHẬN (ngoài phạm vi): không có lệnh chèn; A5 + B1048575 -> lưu .xlsx thất bại vì giới hạn 2.000.000 ô (có sẵn, không do change này)
+cell.set cell=A5 text=a
+cell.set cell=B1048575 text=b
+file.saveAs path=OUTDIR/p73.xlsx

@@ -1,0 +1,9 @@
+# EXPECT: Trang 1 có A1048576; chèn trên Khác -> done; Trang 1 A1048576 giữ nguyên
+cell.set cell=A1048576 text=cuối
+sheet.add name=Khác
+sheet.activate sheet=Khác
+cell.set cell=B5 text=khác
+row.insert at=2
+edit.findAll query=khác
+sheet.activate sheet="Trang 1"
+edit.findAll query=cuối

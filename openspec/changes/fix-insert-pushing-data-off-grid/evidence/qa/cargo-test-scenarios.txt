@@ -1,0 +1,25 @@
+   Compiling vietcell-engine v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-insert-pushing-data-off-grid\crates\engine)
+    Finished `test` profile [optimized + debuginfo] target(s) in 28.99s
+     Running tests\insert_off_grid_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-edit21\debug\build\vietcell-engine/a75a384c6cc9f113\out\insert_off_grid_scenarios-a75a384c6cc9f113.exe)
+
+running 17 tests
+test scenario_column_insert_allowed_when_content_is_not_in_last_column ... ok
+test scenario_row_insert_refused_when_last_row_holds_a_note ... ok
+test scenario_formatting_only_last_row_does_not_block_row_insert ... ok
+test scenario_row_insert_pushing_value_off_grid_is_refused ... ok
+test scenario_column_insert_refused_when_last_column_holds_a_note ... ok
+test scenario_subtotal_refusal_uses_the_same_message_as_row_insert ... ok
+test scenario_subtotal_pushing_value_off_grid_is_refused ... ok
+test scenario_column_insert_pushing_value_off_grid_is_refused ... ok
+test scenario_multi_column_insert_refused_when_content_is_in_last_count_columns ... ok
+test scenario_multi_row_insert_allowed_when_content_is_above_the_band ... ok
+test scenario_multi_row_insert_refused_when_content_is_in_last_count_rows ... ok
+test scenario_row_insert_refused_when_last_row_holds_a_comment ... ok
+test scenario_formatting_only_last_column_does_not_block_column_insert ... ok
+test scenario_row_insert_refused_at_first_row_and_at_last_row ... ok
+test scenario_row_insert_refused_when_last_row_holds_a_hyperlink ... ok
+test control_subtotal_without_edge_content_succeeds ... ok
+test scenario_row_insert_refused_when_last_row_holds_a_formula ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+

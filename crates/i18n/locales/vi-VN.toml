@@ -1415,3 +1415,4 @@
 "Integer and binary constraints must apply to variable cells" = "Ràng buộc số nguyên và nhị phân chỉ áp dụng cho ô biến"
 "Both sides of a constraint must have the same size or a single-cell right side" = "Hai vế của ràng buộc phải cùng kích thước, hoặc vế phải là một ô"
 "The one-side key column must contain unique values" = "Cột khoá bên một phải có giá trị duy nhất"
+"Cannot insert: cell {cell} holds data that would be pushed off the worksheet. Clear or move that data first." = "Không thể chèn: ô {cell} có dữ liệu sẽ bị đẩy ra ngoài trang tính. Hãy xoá hoặc di chuyển dữ liệu đó trước."

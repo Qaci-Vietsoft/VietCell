@@ -468,6 +468,11 @@ fn fill(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let Some(sheet) = book.sheet_named(&selection.sheet) else {
         return Outcome::failed(t!("No worksheet is available"));
     };
+    // The whole block, seeds included, must be writable: a fill on a protected sheet is refused
+    // as a whole rather than half done.
+    if let Err(refused) = super::review_protect::check_range_write(book, sheet, block) {
+        return refused;
+    }
 
     let lines: Vec<u32> = if direction.vertical() {
         (block.left_column()..=block.right_column()).collect()

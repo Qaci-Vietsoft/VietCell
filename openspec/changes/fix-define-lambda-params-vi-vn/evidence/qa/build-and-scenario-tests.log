@@ -1,0 +1,29 @@
+RC_A_CLI=0
+Tue Dec 29 04:43:40 SEAST 2026
+    Finished `test` profile [optimized + debuginfo] target(s) in 3m 16s
+     Running tests\define_lambda_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/1ca9fc3c189e47e4\out\define_lambda_scenarios-1ca9fc3c189e47e4.exe)
+
+running 15 tests
+test en_us_params_separated_by_space ... ok
+test en_us_control_params_separated_by_comma ... ok
+test vi_vn_body_uses_decimal_comma ... ok
+test vi_vn_three_params_keep_their_order ... ok
+test vi_vn_no_param_omitted ... ok
+test vi_vn_single_param ... ok
+test vi_vn_params_separated_by_space ... ok
+test vi_vn_two_params_and_decimal_comma_in_body ... ok
+test en_us_control_single_param ... ok
+test vi_vn_no_param_empty_text ... ok
+test vi_vn_params_separated_by_semicolon_and_space ... ok
+test vi_vn_params_separated_by_comma ... ok
+test vi_vn_params_separated_by_semicolon ... ok
+test en_us_control_body_with_function_and_decimal_point ... ok
+test vi_vn_body_uses_function_with_locale_separators ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+RC_B_TEST=0
+Tue Dec 29 04:47:02 SEAST 2026
+    Finished `dev` profile [optimized + debuginfo] target(s) in 3m 39s
+RC_B_CLI=0
+Tue Dec 29 04:50:44 SEAST 2026

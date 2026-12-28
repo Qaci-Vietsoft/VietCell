@@ -1,0 +1,2003 @@
+cli: C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-calc04/cli-main.exe
+
+=== row-insert-before: row.insert at=2 count=2
+  listNames[before]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[after]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[undo]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[redo]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[reopen]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  name | scope | before | after | oracle(after) | undo | redo | reopen | value(after) vs oracle | verdict
+  RAbs | WB | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$5:$A$8 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 14 vs 60 | FAIL: definition != oracle; value 14 != oracle 60
+  RCell | WB | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 'Trang 1'!$A$6 | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 2 vs 8 | FAIL: definition != oracle; value 2 != oracle 8
+  RRows | WB | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 'Trang 1'!$5:$8 | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 14 vs 60 | FAIL: definition != oracle; value 14 != oracle 60
+  RRow4 | WB | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 'Trang 1'!$6:$6 | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 2 vs 8 | FAIL: definition != oracle; value 2 != oracle 8
+  RColA | WB | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 1023 vs 1023 | OK
+  ROff | WB | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$5,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | 14 vs 60 | FAIL: definition != oracle; value 14 != oracle 60
+  RConst | WB | 0.1 | 0.1 | None | 0.1 | 0.1 | 0.1 | 0.1 vs None | OK
+  RSumF | WB | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$5:$A$8) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | 14 vs 60 | FAIL: definition != oracle; value 14 != oracle 60
+  ROther | WB | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 4018 vs 4018 | OK
+  RScopeT1 | Trang 1 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | 'Trang 1'!$A$7 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | None vs 16 | FAIL: definition != oracle
+  RScopeT2 | Trang 2 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$7:$A$8 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | None vs 48 | FAIL: definition != oracle
+  Dup | WB | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 'Trang 1'!$A$5 | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 0 vs 4 | FAIL: definition != oracle; value 0 != oracle 4
+  Dup | Trang 2 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | None vs 1003 | OK
+
+=== row-insert-at-first: row.insert at=3 count=2
+  listNames[before]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[after]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[undo]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[redo]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[reopen]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  name | scope | before | after | oracle(after) | undo | redo | reopen | value(after) vs oracle | verdict
+  RAbs | WB | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$5:$A$8 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 12 vs 60 | FAIL: definition != oracle; value 12 != oracle 60
+  RCell | WB | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 'Trang 1'!$A$6 | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 0 vs 8 | FAIL: definition != oracle; value 0 != oracle 8
+  RRows | WB | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 'Trang 1'!$5:$8 | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 12 vs 60 | FAIL: definition != oracle; value 12 != oracle 60
+  RRow4 | WB | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 'Trang 1'!$6:$6 | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 0 vs 8 | FAIL: definition != oracle; value 0 != oracle 8
+  RColA | WB | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 1023 vs 1023 | OK
+  ROff | WB | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$5,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | 12 vs 60 | FAIL: definition != oracle; value 12 != oracle 60
+  RConst | WB | 0.1 | 0.1 | None | 0.1 | 0.1 | 0.1 | 0.1 vs None | OK
+  RSumF | WB | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$5:$A$8) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | 12 vs 60 | FAIL: definition != oracle; value 12 != oracle 60
+  ROther | WB | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 4018 vs 4018 | OK
+  RScopeT1 | Trang 1 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | 'Trang 1'!$A$7 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | None vs 16 | FAIL: definition != oracle
+  RScopeT2 | Trang 2 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$7:$A$8 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | None vs 48 | FAIL: definition != oracle
+  Dup | WB | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 'Trang 1'!$A$5 | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 0 vs 4 | FAIL: definition != oracle; value 0 != oracle 4
+  Dup | Trang 2 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | None vs 1003 | OK
+
+=== row-insert-inside: row.insert at=4 count=2
+  listNames[before]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[after]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[undo]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[redo]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[reopen]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  name | scope | before | after | oracle(after) | undo | redo | reopen | value(after) vs oracle | verdict
+  RAbs | WB | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$8 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 12 vs 60 | FAIL: definition != oracle; value 12 != oracle 60
+  RCell | WB | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 'Trang 1'!$A$6 | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 0 vs 8 | FAIL: definition != oracle; value 0 != oracle 8
+  RRows | WB | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$8 | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 12 vs 60 | FAIL: definition != oracle; value 12 != oracle 60
+  RRow4 | WB | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 'Trang 1'!$6:$6 | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 0 vs 8 | FAIL: definition != oracle; value 0 != oracle 8
+  RColA | WB | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 1023 vs 1023 | OK
+  ROff | WB | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | 12 vs 12 | OK
+  RConst | WB | 0.1 | 0.1 | None | 0.1 | 0.1 | 0.1 | 0.1 vs None | OK
+  RSumF | WB | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$8) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | 12 vs 60 | FAIL: definition != oracle; value 12 != oracle 60
+  ROther | WB | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 4018 vs 4018 | OK
+  RScopeT1 | Trang 1 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | 'Trang 1'!$A$7 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | None vs 16 | FAIL: definition != oracle
+  RScopeT2 | Trang 2 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$7:$A$8 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | None vs 48 | FAIL: definition != oracle
+  Dup | WB | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 4 vs 4 | OK
+  Dup | Trang 2 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | None vs 1003 | OK
+
+=== row-insert-at-last: row.insert at=6 count=2
+  listNames[before]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[after]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[undo]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[redo]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[reopen]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  name | scope | before | after | oracle(after) | undo | redo | reopen | value(after) vs oracle | verdict
+  RAbs | WB | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$8 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 28 vs 60 | FAIL: definition != oracle; value 28 != oracle 60
+  RCell | WB | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 8 vs 8 | OK
+  RRows | WB | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$8 | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 28 vs 60 | FAIL: definition != oracle; value 28 != oracle 60
+  RRow4 | WB | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 8 vs 8 | OK
+  RColA | WB | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 1023 vs 1023 | OK
+  ROff | WB | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | 28 vs 28 | OK
+  RConst | WB | 0.1 | 0.1 | None | 0.1 | 0.1 | 0.1 | 0.1 vs None | OK
+  RSumF | WB | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$8) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | 28 vs 60 | FAIL: definition != oracle; value 28 != oracle 60
+  ROther | WB | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 4018 vs 4018 | OK
+  RScopeT1 | Trang 1 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | None vs 16 | OK
+  RScopeT2 | Trang 2 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$8 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | None vs 48 | FAIL: definition != oracle
+  Dup | WB | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 4 vs 4 | OK
+  Dup | Trang 2 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | None vs 1003 | OK
+
+=== row-insert-after-last: row.insert at=7 count=2
+  listNames[before]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[after]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[undo]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[redo]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[reopen]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  name | scope | before | after | oracle(after) | undo | redo | reopen | value(after) vs oracle | verdict
+  RAbs | WB | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 60 vs 60 | OK
+  RCell | WB | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 8 vs 8 | OK
+  RRows | WB | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 60 vs 60 | OK
+  RRow4 | WB | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 8 vs 8 | OK
+  RColA | WB | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 1023 vs 1023 | OK
+  ROff | WB | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | 60 vs 60 | OK
+  RConst | WB | 0.1 | 0.1 | None | 0.1 | 0.1 | 0.1 | 0.1 vs None | OK
+  RSumF | WB | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | 60 vs 60 | OK
+  ROther | WB | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 4018 vs 4018 | OK
+  RScopeT1 | Trang 1 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | None vs 16 | OK
+  RScopeT2 | Trang 2 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | None vs 48 | OK
+  Dup | WB | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 4 vs 4 | OK
+  Dup | Trang 2 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | None vs 1003 | OK
+
+=== row-insert-far-after: row.insert at=9 count=1
+  listNames[before]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[after]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[undo]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[redo]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[reopen]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  name | scope | before | after | oracle(after) | undo | redo | reopen | value(after) vs oracle | verdict
+  RAbs | WB | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 60 vs 60 | OK
+  RCell | WB | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 8 vs 8 | OK
+  RRows | WB | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 60 vs 60 | OK
+  RRow4 | WB | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 8 vs 8 | OK
+  RColA | WB | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 1023 vs 1023 | OK
+  ROff | WB | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | 60 vs 60 | OK
+  RConst | WB | 0.1 | 0.1 | None | 0.1 | 0.1 | 0.1 | 0.1 vs None | OK
+  RSumF | WB | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | 60 vs 60 | OK
+  ROther | WB | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 4018 vs 4018 | OK
+  RScopeT1 | Trang 1 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | None vs 16 | OK
+  RScopeT2 | Trang 2 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | None vs 48 | OK
+  Dup | WB | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 4 vs 4 | OK
+  Dup | Trang 2 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | None vs 1003 | OK
+
+=== row-delete-before: row.delete at=1 count=1
+  listNames[before]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[after]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[undo]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[redo]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[reopen]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  name | scope | before | after | oracle(after) | undo | redo | reopen | value(after) vs oracle | verdict
+  RAbs | WB | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$2:$A$5 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 120 vs 60 | FAIL: definition != oracle; value 120 != oracle 60
+  RCell | WB | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 'Trang 1'!$A$3 | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 16 vs 8 | FAIL: definition != oracle; value 16 != oracle 8
+  RRows | WB | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 'Trang 1'!$2:$5 | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 120 vs 60 | FAIL: definition != oracle; value 120 != oracle 60
+  RRow4 | WB | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 'Trang 1'!$3:$3 | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 16 vs 8 | FAIL: definition != oracle; value 16 != oracle 8
+  RColA | WB | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 1022 vs 1022 | OK
+  ROff | WB | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$2,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | 120 vs 60 | FAIL: definition != oracle; value 120 != oracle 60
+  RConst | WB | 0.1 | 0.1 | None | 0.1 | 0.1 | 0.1 | 0.1 vs None | OK
+  RSumF | WB | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$2:$A$5) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | 120 vs 60 | FAIL: definition != oracle; value 120 != oracle 60
+  ROther | WB | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 4018 vs 4018 | OK
+  RScopeT1 | Trang 1 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | 'Trang 1'!$A$4 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | None vs 16 | FAIL: definition != oracle
+  RScopeT2 | Trang 2 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$4:$A$5 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | None vs 48 | FAIL: definition != oracle
+  Dup | WB | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 'Trang 1'!$A$2 | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 8 vs 4 | FAIL: definition != oracle; value 8 != oracle 4
+  Dup | Trang 2 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | None vs 1003 | OK
+
+=== row-delete-inside: row.delete at=4 count=2
+  listNames[before]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[after]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[undo]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[redo]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[reopen]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  name | scope | before | after | oracle(after) | undo | redo | reopen | value(after) vs oracle | verdict
+  RAbs | WB | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$4 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 228 vs 36 | FAIL: definition != oracle; value 228 != oracle 36
+  RCell | WB | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | #REF! | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 32 vs #REF! | FAIL: oracle is #REF! but name is not
+  RRows | WB | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$4 | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 228 vs 36 | FAIL: definition != oracle; value 228 != oracle 36
+  RRow4 | WB | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | #REF! | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 32 vs #REF! | FAIL: oracle is #REF! but name is not
+  RColA | WB | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 999 vs 999 | OK
+  ROff | WB | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | 228 vs 228 | OK
+  RConst | WB | 0.1 | 0.1 | None | 0.1 | 0.1 | 0.1 | 0.1 vs None | OK
+  RSumF | WB | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$4) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | 228 vs 36 | FAIL: definition != oracle; value 228 != oracle 36
+  ROther | WB | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 4018 vs 4018 | OK
+  RScopeT1 | Trang 1 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | #REF! | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | None vs #REF! | FAIL: oracle is #REF! but name is not
+  RScopeT2 | Trang 2 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$4:$A$4 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | None vs 32 | FAIL: definition != oracle
+  Dup | WB | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 4 vs 4 | OK
+  Dup | Trang 2 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | None vs 1003 | OK
+
+=== row-delete-across-top: row.delete at=2 count=3
+  listNames[before]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[after]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[undo]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[redo]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[reopen]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  name | scope | before | after | oracle(after) | undo | redo | reopen | value(after) vs oracle | verdict
+  RAbs | WB | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$2:$A$3 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 480 vs 48 | FAIL: definition != oracle; value 480 != oracle 48
+  RCell | WB | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | #REF! | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 64 vs #REF! | FAIL: oracle is #REF! but name is not
+  RRows | WB | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 'Trang 1'!$2:$3 | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 480 vs 48 | FAIL: definition != oracle; value 480 != oracle 48
+  RRow4 | WB | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | #REF! | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 64 vs #REF! | FAIL: oracle is #REF! but name is not
+  RColA | WB | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 1009 vs 1009 | OK
+  ROff | WB | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET(#REF!,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | 480 vs #REF! | FAIL: oracle is #REF! but name is not
+  RConst | WB | 0.1 | 0.1 | None | 0.1 | 0.1 | 0.1 | 0.1 vs None | OK
+  RSumF | WB | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$2:$A$3) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | 480 vs 48 | FAIL: definition != oracle; value 480 != oracle 48
+  ROther | WB | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 4018 vs 4018 | OK
+  RScopeT1 | Trang 1 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | 'Trang 1'!$A$2 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | None vs 16 | FAIL: definition != oracle
+  RScopeT2 | Trang 2 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$2:$A$3 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | None vs 48 | FAIL: definition != oracle
+  Dup | WB | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | #REF! | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 32 vs #REF! | FAIL: oracle is #REF! but name is not
+  Dup | Trang 2 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | None vs 1003 | OK
+
+=== row-delete-across-bottom: row.delete at=5 count=4
+  listNames[before]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[after]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[undo]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[redo]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[reopen]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  name | scope | before | after | oracle(after) | undo | redo | reopen | value(after) vs oracle | verdict
+  RAbs | WB | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$4 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 780 vs 12 | FAIL: definition != oracle; value 780 != oracle 12
+  RCell | WB | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 8 vs 8 | OK
+  RRows | WB | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$4 | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 780 vs 12 | FAIL: definition != oracle; value 780 != oracle 12
+  RRow4 | WB | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 8 vs 8 | OK
+  RColA | WB | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 783 vs 783 | OK
+  ROff | WB | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | 780 vs 780 | OK
+  RConst | WB | 0.1 | 0.1 | None | 0.1 | 0.1 | 0.1 | 0.1 vs None | OK
+  RSumF | WB | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$4) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | 780 vs 12 | FAIL: definition != oracle; value 780 != oracle 12
+  ROther | WB | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 4018 vs 4018 | OK
+  RScopeT1 | Trang 1 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | #REF! | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | None vs #REF! | FAIL: oracle is #REF! but name is not
+  RScopeT2 | Trang 2 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | #REF! | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | None vs #REF! | FAIL: oracle is #REF! but name is not
+  Dup | WB | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 4 vs 4 | OK
+  Dup | Trang 2 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | None vs 1003 | OK
+
+=== row-delete-exact: row.delete at=3 count=4
+  listNames[before]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[after]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[undo]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[redo]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[reopen]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  name | scope | before | after | oracle(after) | undo | redo | reopen | value(after) vs oracle | verdict
+  RAbs | WB | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | #REF! | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 960 vs #REF! | FAIL: oracle is #REF! but name is not
+  RCell | WB | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | #REF! | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 128 vs #REF! | FAIL: oracle is #REF! but name is not
+  RRows | WB | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | #REF! | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 960 vs #REF! | FAIL: oracle is #REF! but name is not
+  RRow4 | WB | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | #REF! | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 128 vs #REF! | FAIL: oracle is #REF! but name is not
+  RColA | WB | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 963 vs 963 | OK
+  ROff | WB | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET(#REF!,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | 960 vs #REF! | FAIL: oracle is #REF! but name is not
+  RConst | WB | 0.1 | 0.1 | None | 0.1 | 0.1 | 0.1 | 0.1 vs None | OK
+  RSumF | WB | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | SUM(#REF!) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | 960 vs #REF! | FAIL: oracle is #REF! but name is not
+  ROther | WB | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 4018 vs 4018 | OK
+  RScopeT1 | Trang 1 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | #REF! | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | None vs #REF! | FAIL: oracle is #REF! but name is not
+  RScopeT2 | Trang 2 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | #REF! | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | None vs #REF! | FAIL: oracle is #REF! but name is not
+  Dup | WB | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | #REF! | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 64 vs #REF! | FAIL: oracle is #REF! but name is not
+  Dup | Trang 2 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | None vs 1003 | OK
+
+=== row-delete-superset: row.delete at=2 count=6
+  listNames[before]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[after]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[undo]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[redo]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[reopen]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  name | scope | before | after | oracle(after) | undo | redo | reopen | value(after) vs oracle | verdict
+  RAbs | WB | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | #REF! | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 768 vs #REF! | FAIL: oracle is #REF! but name is not
+  RCell | WB | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | #REF! | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 512 vs #REF! | FAIL: oracle is #REF! but name is not
+  RRows | WB | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | #REF! | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 768 vs #REF! | FAIL: oracle is #REF! but name is not
+  RRow4 | WB | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | #REF! | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 512 vs #REF! | FAIL: oracle is #REF! but name is not
+  RColA | WB | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 897 vs 897 | OK
+  ROff | WB | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET(#REF!,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | 768 vs #REF! | FAIL: oracle is #REF! but name is not
+  RConst | WB | 0.1 | 0.1 | None | 0.1 | 0.1 | 0.1 | 0.1 vs None | OK
+  RSumF | WB | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | SUM(#REF!) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | 768 vs #REF! | FAIL: oracle is #REF! but name is not
+  ROther | WB | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 4018 vs 4018 | OK
+  RScopeT1 | Trang 1 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | #REF! | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | None vs #REF! | FAIL: oracle is #REF! but name is not
+  RScopeT2 | Trang 2 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | #REF! | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | None vs #REF! | FAIL: oracle is #REF! but name is not
+  Dup | WB | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | #REF! | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 256 vs #REF! | FAIL: oracle is #REF! but name is not
+  Dup | Trang 2 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | None vs 1003 | OK
+
+=== row-delete-after: row.delete at=8 count=1
+  listNames[before]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[after]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[undo]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[redo]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  listNames[reopen]:
+    RAbs [Workbook]: ='Trang 1'!$A$3:$A$6
+    RCell [Workbook]: ='Trang 1'!$A$4
+    RRows [Workbook]: ='Trang 1'!$3:$6
+    RRow4 [Workbook]: ='Trang 1'!$4:$4
+    RColA [Workbook]: ='Trang 1'!$A:$A
+    ROff [Workbook]: =OFFSET('Trang 1'!$A$3,0,0,4,1)
+    RConst [Workbook]: =0.1
+    RSumF [Workbook]: =SUM('Trang 1'!$A$3:$A$6)
+    ROther [Workbook]: ='Trang 2'!$A$3:$A$6
+    RScopeT1 [Trang 1]: ='Trang 1'!$A$5
+    RScopeT2 [Trang 2]: ='Trang 1'!$A$5:$A$6
+    Dup [Workbook]: ='Trang 1'!$A$3
+    Dup [Trang 2]: ='Trang 2'!$A$3
+  name | scope | before | after | oracle(after) | undo | redo | reopen | value(after) vs oracle | verdict
+  RAbs | WB | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 'Trang 1'!$A$3:$A$6 | 60 vs 60 | OK
+  RCell | WB | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 'Trang 1'!$A$4 | 8 vs 8 | OK
+  RRows | WB | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 'Trang 1'!$3:$6 | 60 vs 60 | OK
+  RRow4 | WB | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 'Trang 1'!$4:$4 | 8 vs 8 | OK
+  RColA | WB | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 'Trang 1'!$A:$A | 895 vs 895 | OK
+  ROff | WB | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | OFFSET('Trang 1'!$A$3,0,0,4,1) | 60 vs 60 | OK
+  RConst | WB | 0.1 | 0.1 | None | 0.1 | 0.1 | 0.1 | 0.1 vs None | OK
+  RSumF | WB | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | SUM('Trang 1'!$A$3:$A$6) | 60 vs 60 | OK
+  ROther | WB | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 'Trang 2'!$A$3:$A$6 | 4018 vs 4018 | OK
+  RScopeT1 | Trang 1 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | 'Trang 1'!$A$5 | None vs 16 | OK
+  RScopeT2 | Trang 2 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | 'Trang 1'!$A$5:$A$6 | None vs 48 | OK
+  Dup | WB | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 'Trang 1'!$A$3 | 4 vs 4 | OK
+  Dup | Trang 2 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | 'Trang 2'!$A$3 | None vs 1003 | OK
+
+=== col-insert-before: column.insert at=B count=2
+  listNames[before]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[after]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[undo]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[redo]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[reopen]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  name | scope | before | after | oracle(after) | undo | redo | reopen | value(after) vs oracle | verdict
+  CAbs | WB | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$E$1:$H$1 | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 14336 vs 61440 | FAIL: definition != oracle; value 14336 != oracle 61440
+  CCell | WB | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 'Trang 1'!$F$1 | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 2048 vs 8192 | FAIL: definition != oracle; value 2048 != oracle 8192
+  CCols | WB | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 'Trang 1'!$E:$H | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 14336 vs 61440 | FAIL: definition != oracle; value 14336 != oracle 61440
+  CColD | WB | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 'Trang 1'!$F:$F | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 2048 vs 8192 | FAIL: definition != oracle; value 2048 != oracle 8192
+  CRow1 | WB | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 1046529 vs 1046529 | OK
+  COff | WB | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$E$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | 14336 vs 61440 | FAIL: definition != oracle; value 14336 != oracle 61440
+  COther | WB | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 8014 vs 8014 | OK
+  CScopeT1 | Trang 1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | 'Trang 1'!$G$1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | None vs 16384 | FAIL: definition != oracle
+  CScopeT2 | Trang 2 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$G$1:$H$1 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | None vs 49152 | FAIL: definition != oracle
+
+=== col-insert-at-first: column.insert at=C count=2
+  listNames[before]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[after]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[undo]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[redo]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[reopen]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  name | scope | before | after | oracle(after) | undo | redo | reopen | value(after) vs oracle | verdict
+  CAbs | WB | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$E$1:$H$1 | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 12288 vs 61440 | FAIL: definition != oracle; value 12288 != oracle 61440
+  CCell | WB | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 'Trang 1'!$F$1 | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 0 vs 8192 | FAIL: definition != oracle; value 0 != oracle 8192
+  CCols | WB | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 'Trang 1'!$E:$H | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 12288 vs 61440 | FAIL: definition != oracle; value 12288 != oracle 61440
+  CColD | WB | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 'Trang 1'!$F:$F | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 0 vs 8192 | FAIL: definition != oracle; value 0 != oracle 8192
+  CRow1 | WB | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 1046529 vs 1046529 | OK
+  COff | WB | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$E$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | 12288 vs 61440 | FAIL: definition != oracle; value 12288 != oracle 61440
+  COther | WB | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 8014 vs 8014 | OK
+  CScopeT1 | Trang 1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | 'Trang 1'!$G$1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | None vs 16384 | FAIL: definition != oracle
+  CScopeT2 | Trang 2 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$G$1:$H$1 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | None vs 49152 | FAIL: definition != oracle
+
+=== col-insert-inside: column.insert at=D count=2
+  listNames[before]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[after]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[undo]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[redo]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[reopen]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  name | scope | before | after | oracle(after) | undo | redo | reopen | value(after) vs oracle | verdict
+  CAbs | WB | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$H$1 | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 12288 vs 61440 | FAIL: definition != oracle; value 12288 != oracle 61440
+  CCell | WB | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 'Trang 1'!$F$1 | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 0 vs 8192 | FAIL: definition != oracle; value 0 != oracle 8192
+  CCols | WB | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 'Trang 1'!$C:$H | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 12288 vs 61440 | FAIL: definition != oracle; value 12288 != oracle 61440
+  CColD | WB | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 'Trang 1'!$F:$F | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 0 vs 8192 | FAIL: definition != oracle; value 0 != oracle 8192
+  CRow1 | WB | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 1046529 vs 1046529 | OK
+  COff | WB | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | 12288 vs 12288 | OK
+  COther | WB | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 8014 vs 8014 | OK
+  CScopeT1 | Trang 1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | 'Trang 1'!$G$1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | None vs 16384 | FAIL: definition != oracle
+  CScopeT2 | Trang 2 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$G$1:$H$1 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | None vs 49152 | FAIL: definition != oracle
+
+=== col-insert-at-last: column.insert at=F count=2
+  listNames[before]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[after]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[undo]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[redo]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[reopen]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  name | scope | before | after | oracle(after) | undo | redo | reopen | value(after) vs oracle | verdict
+  CAbs | WB | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$H$1 | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 28672 vs 61440 | FAIL: definition != oracle; value 28672 != oracle 61440
+  CCell | WB | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 8192 vs 8192 | OK
+  CCols | WB | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 'Trang 1'!$C:$H | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 28672 vs 61440 | FAIL: definition != oracle; value 28672 != oracle 61440
+  CColD | WB | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 8192 vs 8192 | OK
+  CRow1 | WB | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 1046529 vs 1046529 | OK
+  COff | WB | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | 28672 vs 28672 | OK
+  COther | WB | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 8014 vs 8014 | OK
+  CScopeT1 | Trang 1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | None vs 16384 | OK
+  CScopeT2 | Trang 2 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$H$1 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | None vs 49152 | FAIL: definition != oracle
+
+=== col-insert-after-last: column.insert at=G count=2
+  listNames[before]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[after]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[undo]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[redo]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[reopen]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  name | scope | before | after | oracle(after) | undo | redo | reopen | value(after) vs oracle | verdict
+  CAbs | WB | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 61440 vs 61440 | OK
+  CCell | WB | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 8192 vs 8192 | OK
+  CCols | WB | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 61440 vs 61440 | OK
+  CColD | WB | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 8192 vs 8192 | OK
+  CRow1 | WB | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 1046529 vs 1046529 | OK
+  COff | WB | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | 61440 vs 61440 | OK
+  COther | WB | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 8014 vs 8014 | OK
+  CScopeT1 | Trang 1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | None vs 16384 | OK
+  CScopeT2 | Trang 2 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | None vs 49152 | OK
+
+=== col-delete-before: column.delete at=A count=1
+  listNames[before]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[after]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[undo]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[redo]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[reopen]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  name | scope | before | after | oracle(after) | undo | redo | reopen | value(after) vs oracle | verdict
+  CAbs | WB | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$B$1:$E$1 | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 122880 vs 61440 | FAIL: definition != oracle; value 122880 != oracle 61440
+  CCell | WB | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 'Trang 1'!$C$1 | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 16384 vs 8192 | FAIL: definition != oracle; value 16384 != oracle 8192
+  CCols | WB | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 'Trang 1'!$B:$E | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 122880 vs 61440 | FAIL: definition != oracle; value 122880 != oracle 61440
+  CColD | WB | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 'Trang 1'!$C:$C | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 16384 vs 8192 | FAIL: definition != oracle; value 16384 != oracle 8192
+  CRow1 | WB | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 1046528 vs 1046528 | OK
+  COff | WB | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$B$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | 122880 vs 61440 | FAIL: definition != oracle; value 122880 != oracle 61440
+  COther | WB | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 8014 vs 8014 | OK
+  CScopeT1 | Trang 1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | 'Trang 1'!$D$1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | None vs 16384 | FAIL: definition != oracle
+  CScopeT2 | Trang 2 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$D$1:$E$1 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | None vs 49152 | FAIL: definition != oracle
+
+=== col-delete-inside: column.delete at=D count=2
+  listNames[before]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[after]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[undo]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[redo]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[reopen]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  name | scope | before | after | oracle(after) | undo | redo | reopen | value(after) vs oracle | verdict
+  CAbs | WB | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$D$1 | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 233472 vs 36864 | FAIL: definition != oracle; value 233472 != oracle 36864
+  CCell | WB | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | #REF! | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 32768 vs #REF! | FAIL: oracle is #REF! but name is not
+  CCols | WB | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 'Trang 1'!$C:$D | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 233472 vs 36864 | FAIL: definition != oracle; value 233472 != oracle 36864
+  CColD | WB | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | #REF! | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 32768 vs #REF! | FAIL: oracle is #REF! but name is not
+  CRow1 | WB | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 1021953 vs 1021953 | OK
+  COff | WB | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | 233472 vs 233472 | OK
+  COther | WB | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 8014 vs 8014 | OK
+  CScopeT1 | Trang 1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | #REF! | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | None vs #REF! | FAIL: oracle is #REF! but name is not
+  CScopeT2 | Trang 2 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$D$1:$D$1 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | None vs 32768 | FAIL: definition != oracle
+
+=== col-delete-across-left: column.delete at=B count=3
+  listNames[before]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[after]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[undo]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[redo]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[reopen]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  name | scope | before | after | oracle(after) | undo | redo | reopen | value(after) vs oracle | verdict
+  CAbs | WB | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$B$1:$C$1 | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 491520 vs 49152 | FAIL: definition != oracle; value 491520 != oracle 49152
+  CCell | WB | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | #REF! | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 65536 vs #REF! | FAIL: oracle is #REF! but name is not
+  CCols | WB | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 'Trang 1'!$B:$C | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 491520 vs 49152 | FAIL: definition != oracle; value 491520 != oracle 49152
+  CColD | WB | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | #REF! | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 65536 vs #REF! | FAIL: oracle is #REF! but name is not
+  CRow1 | WB | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 1032193 vs 1032193 | OK
+  COff | WB | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET(#REF!,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | 491520 vs #REF! | FAIL: oracle is #REF! but name is not
+  COther | WB | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 8014 vs 8014 | OK
+  CScopeT1 | Trang 1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | 'Trang 1'!$B$1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | None vs 16384 | FAIL: definition != oracle
+  CScopeT2 | Trang 2 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$B$1:$C$1 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | None vs 49152 | FAIL: definition != oracle
+
+=== col-delete-across-right: column.delete at=E count=4
+  listNames[before]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[after]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[undo]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[redo]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[reopen]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  name | scope | before | after | oracle(after) | undo | redo | reopen | value(after) vs oracle | verdict
+  CAbs | WB | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$D$1 | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 798720 vs 12288 | FAIL: definition != oracle; value 798720 != oracle 12288
+  CCell | WB | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 8192 vs 8192 | OK
+  CCols | WB | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 'Trang 1'!$C:$D | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 798720 vs 12288 | FAIL: definition != oracle; value 798720 != oracle 12288
+  CColD | WB | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 8192 vs 8192 | OK
+  CRow1 | WB | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 800769 vs 800769 | OK
+  COff | WB | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | 798720 vs 798720 | OK
+  COther | WB | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 8014 vs 8014 | OK
+  CScopeT1 | Trang 1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | #REF! | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | None vs #REF! | FAIL: oracle is #REF! but name is not
+  CScopeT2 | Trang 2 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | #REF! | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | None vs #REF! | FAIL: oracle is #REF! but name is not
+
+=== col-delete-exact: column.delete at=C count=4
+  listNames[before]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[after]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[undo]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[redo]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[reopen]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  name | scope | before | after | oracle(after) | undo | redo | reopen | value(after) vs oracle | verdict
+  CAbs | WB | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | #REF! | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 983040 vs #REF! | FAIL: oracle is #REF! but name is not
+  CCell | WB | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | #REF! | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 131072 vs #REF! | FAIL: oracle is #REF! but name is not
+  CCols | WB | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | #REF! | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 983040 vs #REF! | FAIL: oracle is #REF! but name is not
+  CColD | WB | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | #REF! | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 131072 vs #REF! | FAIL: oracle is #REF! but name is not
+  CRow1 | WB | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 985089 vs 985089 | OK
+  COff | WB | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET(#REF!,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | 983040 vs #REF! | FAIL: oracle is #REF! but name is not
+  COther | WB | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 8014 vs 8014 | OK
+  CScopeT1 | Trang 1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | #REF! | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | None vs #REF! | FAIL: oracle is #REF! but name is not
+  CScopeT2 | Trang 2 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | #REF! | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | None vs #REF! | FAIL: oracle is #REF! but name is not
+
+=== col-delete-superset: column.delete at=B count=6
+  listNames[before]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[after]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[undo]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[redo]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[reopen]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  name | scope | before | after | oracle(after) | undo | redo | reopen | value(after) vs oracle | verdict
+  CAbs | WB | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | #REF! | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 786432 vs #REF! | FAIL: oracle is #REF! but name is not
+  CCell | WB | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | #REF! | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 524288 vs #REF! | FAIL: oracle is #REF! but name is not
+  CCols | WB | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | #REF! | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 786432 vs #REF! | FAIL: oracle is #REF! but name is not
+  CColD | WB | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | #REF! | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 524288 vs #REF! | FAIL: oracle is #REF! but name is not
+  CRow1 | WB | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 917505 vs 917505 | OK
+  COff | WB | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET(#REF!,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | 786432 vs #REF! | FAIL: oracle is #REF! but name is not
+  COther | WB | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 8014 vs 8014 | OK
+  CScopeT1 | Trang 1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | #REF! | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | None vs #REF! | FAIL: oracle is #REF! but name is not
+  CScopeT2 | Trang 2 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | #REF! | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | None vs #REF! | FAIL: oracle is #REF! but name is not
+
+=== col-delete-after: column.delete at=H count=1
+  listNames[before]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[after]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[undo]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[redo]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  listNames[reopen]:
+    CAbs [Workbook]: ='Trang 1'!$C$1:$F$1
+    CCell [Workbook]: ='Trang 1'!$D$1
+    CCols [Workbook]: ='Trang 1'!$C:$F
+    CColD [Workbook]: ='Trang 1'!$D:$D
+    CRow1 [Workbook]: ='Trang 1'!$1:$1
+    COff [Workbook]: =OFFSET('Trang 1'!$C$1,0,0,1,4)
+    COther [Workbook]: ='Trang 2'!$C$1:$F$1
+    CScopeT1 [Trang 1]: ='Trang 1'!$E$1
+    CScopeT2 [Trang 2]: ='Trang 1'!$E$1:$F$1
+  name | scope | before | after | oracle(after) | undo | redo | reopen | value(after) vs oracle | verdict
+  CAbs | WB | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 'Trang 1'!$C$1:$F$1 | 61440 vs 61440 | OK
+  CCell | WB | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 'Trang 1'!$D$1 | 8192 vs 8192 | OK
+  CCols | WB | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 'Trang 1'!$C:$F | 61440 vs 61440 | OK
+  CColD | WB | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 'Trang 1'!$D:$D | 8192 vs 8192 | OK
+  CRow1 | WB | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 'Trang 1'!$1:$1 | 915457 vs 915457 | OK
+  COff | WB | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | OFFSET('Trang 1'!$C$1,0,0,1,4) | 61440 vs 61440 | OK
+  COther | WB | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 'Trang 2'!$C$1:$F$1 | 8014 vs 8014 | OK
+  CScopeT1 | Trang 1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | 'Trang 1'!$E$1 | None vs 16384 | OK
+  CScopeT2 | Trang 2 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | 'Trang 1'!$E$1:$F$1 | None vs 49152 | OK
+
+=== SUMMARY: 277 name checks, 138 not OK
+  row-insert-before RAbs: FAIL: definition != oracle; value 14 != oracle 60 (after='Trang 1'!$A$3:$A$6)
+  row-insert-before RCell: FAIL: definition != oracle; value 2 != oracle 8 (after='Trang 1'!$A$4)
+  row-insert-before RRows: FAIL: definition != oracle; value 14 != oracle 60 (after='Trang 1'!$3:$6)
+  row-insert-before RRow4: FAIL: definition != oracle; value 2 != oracle 8 (after='Trang 1'!$4:$4)
+  row-insert-before ROff: FAIL: definition != oracle; value 14 != oracle 60 (after=OFFSET('Trang 1'!$A$3,0,0,4,1))
+  row-insert-before RSumF: FAIL: definition != oracle; value 14 != oracle 60 (after=SUM('Trang 1'!$A$3:$A$6))
+  row-insert-before RScopeT1@Trang 1: FAIL: definition != oracle (after='Trang 1'!$A$5)
+  row-insert-before RScopeT2@Trang 2: FAIL: definition != oracle (after='Trang 1'!$A$5:$A$6)
+  row-insert-before Dup: FAIL: definition != oracle; value 0 != oracle 4 (after='Trang 1'!$A$3)
+  row-insert-at-first RAbs: FAIL: definition != oracle; value 12 != oracle 60 (after='Trang 1'!$A$3:$A$6)
+  row-insert-at-first RCell: FAIL: definition != oracle; value 0 != oracle 8 (after='Trang 1'!$A$4)
+  row-insert-at-first RRows: FAIL: definition != oracle; value 12 != oracle 60 (after='Trang 1'!$3:$6)
+  row-insert-at-first RRow4: FAIL: definition != oracle; value 0 != oracle 8 (after='Trang 1'!$4:$4)
+  row-insert-at-first ROff: FAIL: definition != oracle; value 12 != oracle 60 (after=OFFSET('Trang 1'!$A$3,0,0,4,1))
+  row-insert-at-first RSumF: FAIL: definition != oracle; value 12 != oracle 60 (after=SUM('Trang 1'!$A$3:$A$6))
+  row-insert-at-first RScopeT1@Trang 1: FAIL: definition != oracle (after='Trang 1'!$A$5)
+  row-insert-at-first RScopeT2@Trang 2: FAIL: definition != oracle (after='Trang 1'!$A$5:$A$6)
+  row-insert-at-first Dup: FAIL: definition != oracle; value 0 != oracle 4 (after='Trang 1'!$A$3)
+  row-insert-inside RAbs: FAIL: definition != oracle; value 12 != oracle 60 (after='Trang 1'!$A$3:$A$6)
+  row-insert-inside RCell: FAIL: definition != oracle; value 0 != oracle 8 (after='Trang 1'!$A$4)
+  row-insert-inside RRows: FAIL: definition != oracle; value 12 != oracle 60 (after='Trang 1'!$3:$6)
+  row-insert-inside RRow4: FAIL: definition != oracle; value 0 != oracle 8 (after='Trang 1'!$4:$4)
+  row-insert-inside RSumF: FAIL: definition != oracle; value 12 != oracle 60 (after=SUM('Trang 1'!$A$3:$A$6))
+  row-insert-inside RScopeT1@Trang 1: FAIL: definition != oracle (after='Trang 1'!$A$5)
+  row-insert-inside RScopeT2@Trang 2: FAIL: definition != oracle (after='Trang 1'!$A$5:$A$6)
+  row-insert-at-last RAbs: FAIL: definition != oracle; value 28 != oracle 60 (after='Trang 1'!$A$3:$A$6)
+  row-insert-at-last RRows: FAIL: definition != oracle; value 28 != oracle 60 (after='Trang 1'!$3:$6)
+  row-insert-at-last RSumF: FAIL: definition != oracle; value 28 != oracle 60 (after=SUM('Trang 1'!$A$3:$A$6))
+  row-insert-at-last RScopeT2@Trang 2: FAIL: definition != oracle (after='Trang 1'!$A$5:$A$6)
+  row-delete-before RAbs: FAIL: definition != oracle; value 120 != oracle 60 (after='Trang 1'!$A$3:$A$6)
+  row-delete-before RCell: FAIL: definition != oracle; value 16 != oracle 8 (after='Trang 1'!$A$4)
+  row-delete-before RRows: FAIL: definition != oracle; value 120 != oracle 60 (after='Trang 1'!$3:$6)
+  row-delete-before RRow4: FAIL: definition != oracle; value 16 != oracle 8 (after='Trang 1'!$4:$4)
+  row-delete-before ROff: FAIL: definition != oracle; value 120 != oracle 60 (after=OFFSET('Trang 1'!$A$3,0,0,4,1))
+  row-delete-before RSumF: FAIL: definition != oracle; value 120 != oracle 60 (after=SUM('Trang 1'!$A$3:$A$6))
+  row-delete-before RScopeT1@Trang 1: FAIL: definition != oracle (after='Trang 1'!$A$5)
+  row-delete-before RScopeT2@Trang 2: FAIL: definition != oracle (after='Trang 1'!$A$5:$A$6)
+  row-delete-before Dup: FAIL: definition != oracle; value 8 != oracle 4 (after='Trang 1'!$A$3)
+  row-delete-inside RAbs: FAIL: definition != oracle; value 228 != oracle 36 (after='Trang 1'!$A$3:$A$6)
+  row-delete-inside RCell: FAIL: oracle is #REF! but name is not (after='Trang 1'!$A$4)
+  row-delete-inside RRows: FAIL: definition != oracle; value 228 != oracle 36 (after='Trang 1'!$3:$6)
+  row-delete-inside RRow4: FAIL: oracle is #REF! but name is not (after='Trang 1'!$4:$4)
+  row-delete-inside RSumF: FAIL: definition != oracle; value 228 != oracle 36 (after=SUM('Trang 1'!$A$3:$A$6))
+  row-delete-inside RScopeT1@Trang 1: FAIL: oracle is #REF! but name is not (after='Trang 1'!$A$5)
+  row-delete-inside RScopeT2@Trang 2: FAIL: definition != oracle (after='Trang 1'!$A$5:$A$6)
+  row-delete-across-top RAbs: FAIL: definition != oracle; value 480 != oracle 48 (after='Trang 1'!$A$3:$A$6)
+  row-delete-across-top RCell: FAIL: oracle is #REF! but name is not (after='Trang 1'!$A$4)
+  row-delete-across-top RRows: FAIL: definition != oracle; value 480 != oracle 48 (after='Trang 1'!$3:$6)
+  row-delete-across-top RRow4: FAIL: oracle is #REF! but name is not (after='Trang 1'!$4:$4)
+  row-delete-across-top ROff: FAIL: oracle is #REF! but name is not (after=OFFSET('Trang 1'!$A$3,0,0,4,1))
+  row-delete-across-top RSumF: FAIL: definition != oracle; value 480 != oracle 48 (after=SUM('Trang 1'!$A$3:$A$6))
+  row-delete-across-top RScopeT1@Trang 1: FAIL: definition != oracle (after='Trang 1'!$A$5)
+  row-delete-across-top RScopeT2@Trang 2: FAIL: definition != oracle (after='Trang 1'!$A$5:$A$6)
+  row-delete-across-top Dup: FAIL: oracle is #REF! but name is not (after='Trang 1'!$A$3)
+  row-delete-across-bottom RAbs: FAIL: definition != oracle; value 780 != oracle 12 (after='Trang 1'!$A$3:$A$6)
+  row-delete-across-bottom RRows: FAIL: definition != oracle; value 780 != oracle 12 (after='Trang 1'!$3:$6)
+  row-delete-across-bottom RSumF: FAIL: definition != oracle; value 780 != oracle 12 (after=SUM('Trang 1'!$A$3:$A$6))
+  row-delete-across-bottom RScopeT1@Trang 1: FAIL: oracle is #REF! but name is not (after='Trang 1'!$A$5)
+  row-delete-across-bottom RScopeT2@Trang 2: FAIL: oracle is #REF! but name is not (after='Trang 1'!$A$5:$A$6)
+  row-delete-exact RAbs: FAIL: oracle is #REF! but name is not (after='Trang 1'!$A$3:$A$6)
+  row-delete-exact RCell: FAIL: oracle is #REF! but name is not (after='Trang 1'!$A$4)
+  row-delete-exact RRows: FAIL: oracle is #REF! but name is not (after='Trang 1'!$3:$6)
+  row-delete-exact RRow4: FAIL: oracle is #REF! but name is not (after='Trang 1'!$4:$4)
+  row-delete-exact ROff: FAIL: oracle is #REF! but name is not (after=OFFSET('Trang 1'!$A$3,0,0,4,1))
+  row-delete-exact RSumF: FAIL: oracle is #REF! but name is not (after=SUM('Trang 1'!$A$3:$A$6))
+  row-delete-exact RScopeT1@Trang 1: FAIL: oracle is #REF! but name is not (after='Trang 1'!$A$5)
+  row-delete-exact RScopeT2@Trang 2: FAIL: oracle is #REF! but name is not (after='Trang 1'!$A$5:$A$6)
+  row-delete-exact Dup: FAIL: oracle is #REF! but name is not (after='Trang 1'!$A$3)
+  row-delete-superset RAbs: FAIL: oracle is #REF! but name is not (after='Trang 1'!$A$3:$A$6)
+  row-delete-superset RCell: FAIL: oracle is #REF! but name is not (after='Trang 1'!$A$4)
+  row-delete-superset RRows: FAIL: oracle is #REF! but name is not (after='Trang 1'!$3:$6)
+  row-delete-superset RRow4: FAIL: oracle is #REF! but name is not (after='Trang 1'!$4:$4)
+  row-delete-superset ROff: FAIL: oracle is #REF! but name is not (after=OFFSET('Trang 1'!$A$3,0,0,4,1))
+  row-delete-superset RSumF: FAIL: oracle is #REF! but name is not (after=SUM('Trang 1'!$A$3:$A$6))
+  row-delete-superset RScopeT1@Trang 1: FAIL: oracle is #REF! but name is not (after='Trang 1'!$A$5)
+  row-delete-superset RScopeT2@Trang 2: FAIL: oracle is #REF! but name is not (after='Trang 1'!$A$5:$A$6)
+  row-delete-superset Dup: FAIL: oracle is #REF! but name is not (after='Trang 1'!$A$3)
+  col-insert-before CAbs: FAIL: definition != oracle; value 14336 != oracle 61440 (after='Trang 1'!$C$1:$F$1)
+  col-insert-before CCell: FAIL: definition != oracle; value 2048 != oracle 8192 (after='Trang 1'!$D$1)
+  col-insert-before CCols: FAIL: definition != oracle; value 14336 != oracle 61440 (after='Trang 1'!$C:$F)
+  col-insert-before CColD: FAIL: definition != oracle; value 2048 != oracle 8192 (after='Trang 1'!$D:$D)
+  col-insert-before COff: FAIL: definition != oracle; value 14336 != oracle 61440 (after=OFFSET('Trang 1'!$C$1,0,0,1,4))
+  col-insert-before CScopeT1@Trang 1: FAIL: definition != oracle (after='Trang 1'!$E$1)
+  col-insert-before CScopeT2@Trang 2: FAIL: definition != oracle (after='Trang 1'!$E$1:$F$1)
+  col-insert-at-first CAbs: FAIL: definition != oracle; value 12288 != oracle 61440 (after='Trang 1'!$C$1:$F$1)
+  col-insert-at-first CCell: FAIL: definition != oracle; value 0 != oracle 8192 (after='Trang 1'!$D$1)
+  col-insert-at-first CCols: FAIL: definition != oracle; value 12288 != oracle 61440 (after='Trang 1'!$C:$F)
+  col-insert-at-first CColD: FAIL: definition != oracle; value 0 != oracle 8192 (after='Trang 1'!$D:$D)
+  col-insert-at-first COff: FAIL: definition != oracle; value 12288 != oracle 61440 (after=OFFSET('Trang 1'!$C$1,0,0,1,4))
+  col-insert-at-first CScopeT1@Trang 1: FAIL: definition != oracle (after='Trang 1'!$E$1)
+  col-insert-at-first CScopeT2@Trang 2: FAIL: definition != oracle (after='Trang 1'!$E$1:$F$1)
+  col-insert-inside CAbs: FAIL: definition != oracle; value 12288 != oracle 61440 (after='Trang 1'!$C$1:$F$1)
+  col-insert-inside CCell: FAIL: definition != oracle; value 0 != oracle 8192 (after='Trang 1'!$D$1)
+  col-insert-inside CCols: FAIL: definition != oracle; value 12288 != oracle 61440 (after='Trang 1'!$C:$F)
+  col-insert-inside CColD: FAIL: definition != oracle; value 0 != oracle 8192 (after='Trang 1'!$D:$D)
+  col-insert-inside CScopeT1@Trang 1: FAIL: definition != oracle (after='Trang 1'!$E$1)
+  col-insert-inside CScopeT2@Trang 2: FAIL: definition != oracle (after='Trang 1'!$E$1:$F$1)
+  col-insert-at-last CAbs: FAIL: definition != oracle; value 28672 != oracle 61440 (after='Trang 1'!$C$1:$F$1)
+  col-insert-at-last CCols: FAIL: definition != oracle; value 28672 != oracle 61440 (after='Trang 1'!$C:$F)
+  col-insert-at-last CScopeT2@Trang 2: FAIL: definition != oracle (after='Trang 1'!$E$1:$F$1)
+  col-delete-before CAbs: FAIL: definition != oracle; value 122880 != oracle 61440 (after='Trang 1'!$C$1:$F$1)
+  col-delete-before CCell: FAIL: definition != oracle; value 16384 != oracle 8192 (after='Trang 1'!$D$1)
+  col-delete-before CCols: FAIL: definition != oracle; value 122880 != oracle 61440 (after='Trang 1'!$C:$F)
+  col-delete-before CColD: FAIL: definition != oracle; value 16384 != oracle 8192 (after='Trang 1'!$D:$D)
+  col-delete-before COff: FAIL: definition != oracle; value 122880 != oracle 61440 (after=OFFSET('Trang 1'!$C$1,0,0,1,4))
+  col-delete-before CScopeT1@Trang 1: FAIL: definition != oracle (after='Trang 1'!$E$1)
+  col-delete-before CScopeT2@Trang 2: FAIL: definition != oracle (after='Trang 1'!$E$1:$F$1)
+  col-delete-inside CAbs: FAIL: definition != oracle; value 233472 != oracle 36864 (after='Trang 1'!$C$1:$F$1)
+  col-delete-inside CCell: FAIL: oracle is #REF! but name is not (after='Trang 1'!$D$1)
+  col-delete-inside CCols: FAIL: definition != oracle; value 233472 != oracle 36864 (after='Trang 1'!$C:$F)
+  col-delete-inside CColD: FAIL: oracle is #REF! but name is not (after='Trang 1'!$D:$D)
+  col-delete-inside CScopeT1@Trang 1: FAIL: oracle is #REF! but name is not (after='Trang 1'!$E$1)
+  col-delete-inside CScopeT2@Trang 2: FAIL: definition != oracle (after='Trang 1'!$E$1:$F$1)
+  col-delete-across-left CAbs: FAIL: definition != oracle; value 491520 != oracle 49152 (after='Trang 1'!$C$1:$F$1)
+  col-delete-across-left CCell: FAIL: oracle is #REF! but name is not (after='Trang 1'!$D$1)
+  col-delete-across-left CCols: FAIL: definition != oracle; value 491520 != oracle 49152 (after='Trang 1'!$C:$F)
+  col-delete-across-left CColD: FAIL: oracle is #REF! but name is not (after='Trang 1'!$D:$D)
+  col-delete-across-left COff: FAIL: oracle is #REF! but name is not (after=OFFSET('Trang 1'!$C$1,0,0,1,4))
+  col-delete-across-left CScopeT1@Trang 1: FAIL: definition != oracle (after='Trang 1'!$E$1)
+  col-delete-across-left CScopeT2@Trang 2: FAIL: definition != oracle (after='Trang 1'!$E$1:$F$1)
+  col-delete-across-right CAbs: FAIL: definition != oracle; value 798720 != oracle 12288 (after='Trang 1'!$C$1:$F$1)
+  col-delete-across-right CCols: FAIL: definition != oracle; value 798720 != oracle 12288 (after='Trang 1'!$C:$F)
+  col-delete-across-right CScopeT1@Trang 1: FAIL: oracle is #REF! but name is not (after='Trang 1'!$E$1)
+  col-delete-across-right CScopeT2@Trang 2: FAIL: oracle is #REF! but name is not (after='Trang 1'!$E$1:$F$1)
+  col-delete-exact CAbs: FAIL: oracle is #REF! but name is not (after='Trang 1'!$C$1:$F$1)
+  col-delete-exact CCell: FAIL: oracle is #REF! but name is not (after='Trang 1'!$D$1)
+  col-delete-exact CCols: FAIL: oracle is #REF! but name is not (after='Trang 1'!$C:$F)
+  col-delete-exact CColD: FAIL: oracle is #REF! but name is not (after='Trang 1'!$D:$D)
+  col-delete-exact COff: FAIL: oracle is #REF! but name is not (after=OFFSET('Trang 1'!$C$1,0,0,1,4))
+  col-delete-exact CScopeT1@Trang 1: FAIL: oracle is #REF! but name is not (after='Trang 1'!$E$1)
+  col-delete-exact CScopeT2@Trang 2: FAIL: oracle is #REF! but name is not (after='Trang 1'!$E$1:$F$1)
+  col-delete-superset CAbs: FAIL: oracle is #REF! but name is not (after='Trang 1'!$C$1:$F$1)
+  col-delete-superset CCell: FAIL: oracle is #REF! but name is not (after='Trang 1'!$D$1)
+  col-delete-superset CCols: FAIL: oracle is #REF! but name is not (after='Trang 1'!$C:$F)
+  col-delete-superset CColD: FAIL: oracle is #REF! but name is not (after='Trang 1'!$D:$D)
+  col-delete-superset COff: FAIL: oracle is #REF! but name is not (after=OFFSET('Trang 1'!$C$1,0,0,1,4))
+  col-delete-superset CScopeT1@Trang 1: FAIL: oracle is #REF! but name is not (after='Trang 1'!$E$1)
+  col-delete-superset CScopeT2@Trang 2: FAIL: oracle is #REF! but name is not (after='Trang 1'!$E$1:$F$1)

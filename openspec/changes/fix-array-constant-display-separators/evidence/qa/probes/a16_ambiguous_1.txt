@@ -1,0 +1,2 @@
+cell.set cell=H1 text="giữ"
+cell.set cell=H1 text="=VLOOKUP(A2,B1:C5,2,FALSE)"

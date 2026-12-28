@@ -230,7 +230,7 @@ Ngắt trang; Tiêu đề in (lặp lại hàng tiêu đề ở mỗi trang); Th
 | Nhóm | Lệnh chính |
 |---|---|
 | **Hàm** | Chèn hàm (thư viện có tìm kiếm), Tính tổng, **Hàm Việt Nam** (⚠️ danh sách này còn ghi tên cũ như `DOCSO`; hãy gõ tên `VN.` ở [mục 7](#7-hàm-riêng-cho-người-việt)). |
-| **Tên vùng** | Quản lý tên, Đặt tên vùng, Xóa tên vùng, Danh sách tên vùng, Định nghĩa LAMBDA, Tính từng bước LET. ⚠️ Nút **Định nghĩa LAMBDA** đang lỗi với hàm có tham số; hãy dùng **Đặt tên vùng** như [mục 6.3](#63-đặt-tên-vùng-và-lambda). |
+| **Tên vùng** | Quản lý tên, Đặt tên vùng, Xóa tên vùng, Danh sách tên vùng, Định nghĩa LAMBDA, Tính từng bước LET. |
 | **Kiểm tra công thức** | Dò ô tiền lệ / phụ thuộc (vẽ mũi tên trên lưới), Dò lỗi, Xoá mũi tên, Chọn ô tiền lệ / phụ thuộc, Hiện công thức (Ctrl+`), Kiểm tra lỗi, Tính từng bước công thức, Cửa sổ theo dõi. |
 | **Tính toán** | Tùy chọn tính toán (Tự động, Thủ công, Lặp), Tính toán trang tính. ⚠️ Chế độ **Lặp** chưa hoạt động: vòng tham chiếu vẫn báo lỗi. |
 

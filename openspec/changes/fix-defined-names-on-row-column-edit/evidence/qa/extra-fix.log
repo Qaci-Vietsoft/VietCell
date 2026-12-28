@@ -1,0 +1,200 @@
+cli: C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-calc04/cli.exe
+
+=== E1 setup
+> file.new  [done]
+> cell.set cell=A1 text=1  [done]
+> cell.set cell=A2 text=2  [done]
+> cell.set cell=A3 text=4  [done]
+> cell.set cell=A4 text=8  [done]
+> cell.set cell=A5 text=16  [done]
+> cell.set cell=A6 text=32  [done]
+> cell.set cell=A7 text=64  [done]
+> cell.set cell=A8 text=128  [done]
+> cell.set cell=A9 text=256  [done]
+> cell.set cell=A10 text=512  [done]
+> sheet.add name=O  [done]
+> sheet.activate sheet=O  [done]
+> cell.set cell=A1 text="=SUM('Trang 1'!A3:A6)"  [done]
+> cell.set cell=A2 text="=SUM('Trang 1'!$A3:$A6)"  [done]
+> cell.set cell=A3 text="=SUM('Trang 1'!A$3:A$6)"  [done]
+> sheet.activate sheet="Trang 1"  [done]
+> file.saveAs path=e1-base.xlsx  [done]
+
+=== E1 relative/mixed names imported from XLSX
+> file.open path=e1-rel.xlsx  [done-with-warnings]
+> formulas.listNames
+    RelN [Workbook]: ='Trang 1'!A3:A6
+    MixC [Workbook]: ='Trang 1'!$A3:$A6
+    MixR [Workbook]: ='Trang 1'!A$3:A$6
+> sheet.activate sheet="Trang 1"  [done]
+> row.insert at=4 count=2  [done-with-text] Đã chèn 2 hàng
+> formulas.listNames
+    RelN [Workbook]: ='Trang 1'!A3:A8
+    MixC [Workbook]: ='Trang 1'!$A3:$A8
+    MixR [Workbook]: ='Trang 1'!A$3:A$8
+> file.saveAs path=e1-after.xlsx allowConversion=true  [done-with-warnings]
+> history.undo  [done]
+> formulas.listNames
+    RelN [Workbook]: ='Trang 1'!A3:A6
+    MixC [Workbook]: ='Trang 1'!$A3:$A6
+    MixR [Workbook]: ='Trang 1'!A$3:A$6
+> history.redo  [done]
+> column.insert at=A  [done-with-text] Đã chèn 1 cột
+> formulas.listNames
+    RelN [Workbook]: ='Trang 1'!B3:B8
+    MixC [Workbook]: ='Trang 1'!$B3:$B8
+    MixR [Workbook]: ='Trang 1'!B$3:B$8
+> file.saveAs path=e1-after2.xlsx allowConversion=true  [done-with-warnings]
+  e1-after.xlsx: names=[('name="RelN"', "'Trang 1'!A3:A8"), ('name="MixC"', "'Trang 1'!$A3:$A8"), ('name="MixR"', "'Trang 1'!A$3:A$8")]
+    O: {'A1': ("SUM('Trang 1'!A3:A8)", '60'), 'A2': ("SUM('Trang 1'!$A3:$A8)", '60'), 'A3': ("SUM('Trang 1'!A$3:A$8)", '60')}
+  e1-after2.xlsx: names=[('name="RelN"', "'Trang 1'!B3:B8"), ('name="MixC"', "'Trang 1'!$B3:$B8"), ('name="MixR"', "'Trang 1'!B$3:B$8")]
+    O: {'A1': ("SUM('Trang 1'!B3:B8)", '60'), 'A2': ("SUM('Trang 1'!$B3:$B8)", '60'), 'A3': ("SUM('Trang 1'!B$3:B$8)", '60')}
+
+=== E2 unqualified/union/grid-edge/alias names
+> file.new  [done]
+> cell.set cell=A1 text=1  [done]
+> cell.set cell=A2 text=2  [done]
+> cell.set cell=A3 text=4  [done]
+> cell.set cell=A4 text=8  [done]
+> cell.set cell=A5 text=16  [done]
+> cell.set cell=A6 text=32  [done]
+> cell.set cell=A7 text=64  [done]
+> cell.set cell=A8 text=128  [done]
+> cell.set cell=A9 text=256  [done]
+> cell.set cell=A10 text=512  [done]
+> sheet.add name="Trang 2"  [done]
+> sheet.activate sheet="Trang 1"  [done]
+> formula.defineName name=Unq definition="=$A$3:$A$6"  [done]
+> formula.defineName name=UnqT2 scope="Trang 2" definition="=$A$3:$A$6"  [done]
+> formula.defineName name=Uni definition="=('Trang 1'!$A$3:$A$4;'Trang 1'!$A$8)"  [done]
+> formula.defineName name=LastRow definition="='Trang 1'!$A$1048576"  [done]
+> formula.defineName name=FullH definition="='Trang 1'!$B$1:$B$1048576"  [done]
+> formula.defineName name=NearEnd definition="='Trang 1'!$C$1048570:$C$1048575"  [done]
+> formula.defineName name=Base definition="='Trang 1'!$A$5"  [done]
+> formula.defineName name=Alias definition="=Base*2"  [done]
+> cell.set cell=E1 text="=SUM(Unq)"  [done]
+> cell.set cell=E2 text="=SUM(Uni)"  [done]
+> cell.set cell=E3 text="=Alias"  [done]
+> cell.set cell=F1 text="=SUM($A$3:$A$6)"  [done]
+> cell.set cell=F2 text="=SUM(('Trang 1'!$A$3:$A$4;'Trang 1'!$A$8))"  [done]
+> cell.set cell=F3 text="=SUM('Trang 1'!$A$1048576)"  [done]
+> cell.set cell=F4 text="=SUM('Trang 1'!$B$1:$B$1048576)"  [done]
+> cell.set cell=F5 text="=SUM('Trang 1'!$C$1048570:$C$1048575)"  [done]
+> formulas.listNames
+    Unq [Workbook]: =$A$3:$A$6
+    UnqT2 [Trang 2]: =$A$3:$A$6
+    Uni [Workbook]: =('Trang 1'!$A$3:$A$4,'Trang 1'!$A$8)
+    LastRow [Workbook]: ='Trang 1'!$A$1048576
+    FullH [Workbook]: ='Trang 1'!$B$1:$B$1048576
+    NearEnd [Workbook]: ='Trang 1'!$C$1048570:$C$1048575
+    Base [Workbook]: ='Trang 1'!$A$5
+    Alias [Workbook]: =Base*2
+> row.insert at=4 count=2  [done-with-text] Đã chèn 2 hàng
+> formulas.listNames
+    Unq [Workbook]: =$A$3:$A$6
+    UnqT2 [Trang 2]: =$A$3:$A$6
+    Uni [Workbook]: =('Trang 1'!$A$3:$A$6,'Trang 1'!$A$10)
+    LastRow [Workbook]: =#REF!
+    FullH [Workbook]: ='Trang 1'!$B$1:$B$1048576
+    NearEnd [Workbook]: ='Trang 1'!$C$1048572:$C$1048576
+    Base [Workbook]: ='Trang 1'!$A$7
+    Alias [Workbook]: =Base*2
+> file.saveAs path=e2-t1.xlsx  [done]
+> history.undo  [done]
+> formulas.listNames
+    Unq [Workbook]: =$A$3:$A$6
+    UnqT2 [Trang 2]: =$A$3:$A$6
+    Uni [Workbook]: =('Trang 1'!$A$3:$A$4,'Trang 1'!$A$8)
+    LastRow [Workbook]: ='Trang 1'!$A$1048576
+    FullH [Workbook]: ='Trang 1'!$B$1:$B$1048576
+    NearEnd [Workbook]: ='Trang 1'!$C$1048570:$C$1048575
+    Base [Workbook]: ='Trang 1'!$A$5
+    Alias [Workbook]: =Base*2
+> sheet.activate sheet="Trang 2"  [done]
+> row.insert at=1 count=3  [done-with-text] Đã chèn 3 hàng
+> formulas.listNames
+    Unq [Workbook]: =$A$3:$A$6
+    UnqT2 [Trang 2]: =$A$6:$A$9
+    Uni [Workbook]: =('Trang 1'!$A$3:$A$4,'Trang 1'!$A$8)
+    LastRow [Workbook]: ='Trang 1'!$A$1048576
+    FullH [Workbook]: ='Trang 1'!$B$1:$B$1048576
+    NearEnd [Workbook]: ='Trang 1'!$C$1048570:$C$1048575
+    Base [Workbook]: ='Trang 1'!$A$5
+    Alias [Workbook]: =Base*2
+> file.saveAs path=e2-t2.xlsx  [done]
+> history.undo  [done]
+> formulas.listNames
+    Unq [Workbook]: =$A$3:$A$6
+    UnqT2 [Trang 2]: =$A$3:$A$6
+    Uni [Workbook]: =('Trang 1'!$A$3:$A$4,'Trang 1'!$A$8)
+    LastRow [Workbook]: ='Trang 1'!$A$1048576
+    FullH [Workbook]: ='Trang 1'!$B$1:$B$1048576
+    NearEnd [Workbook]: ='Trang 1'!$C$1048570:$C$1048575
+    Base [Workbook]: ='Trang 1'!$A$5
+    Alias [Workbook]: =Base*2
+> sheet.activate sheet="Trang 1"  [done]
+> row.delete at=1048570 count=7  [done-with-text] Đã xoá 7 hàng
+> formulas.listNames
+    Unq [Workbook]: =$A$3:$A$6
+    UnqT2 [Trang 2]: =$A$3:$A$6
+    Uni [Workbook]: =('Trang 1'!$A$3:$A$4,'Trang 1'!$A$8)
+    LastRow [Workbook]: =#REF!
+    FullH [Workbook]: ='Trang 1'!$B$1:$B$1048569
+    NearEnd [Workbook]: =#REF!
+    Base [Workbook]: ='Trang 1'!$A$5
+    Alias [Workbook]: =Base*2
+> file.saveAs path=e2-delend.xlsx  [done]
+  e2-t1.xlsx: names=[('name="Unq"', '$A$3:$A$6'), ('name="UnqT2" localSheetId="1"', '$A$3:$A$6'), ('name="Uni"', "('Trang 1'!$A$3:$A$6,'Trang 1'!$A$10)"), ('name="LastRow"', '#REF!'), ('name="FullH"', "'Trang 1'!$B$1:$B$1048576"), ('name="NearEnd"', "'Trang 1'!$C$1048572:$C$1048576"), ('name="Base"', "'Trang 1'!$A$7"), ('name="Alias"', 'Base*2')]
+    Trang 1: {'E1': ('SUM(Unq)', '12'), 'F1': ('SUM($A$3:$A$8)', '60'), 'E2': ('SUM(Uni)', '140'), 'F2': ("SUM(('Trang 1'!$A$3:$A$6,'Trang 1'!$A$10))", '140'), 'E3': ('Alias', '32'), 'F3': ('SUM(#REF!)', '#REF!'), 'F6': ("SUM('Trang 1'!$B$1:$B$1048576)", '0'), 'F7': ("SUM('Trang 1'!$C$1048572:$C$1048576)", '0')}
+    Trang 2: {}
+  e2-t2.xlsx: names=[('name="Unq"', '$A$3:$A$6'), ('name="UnqT2" localSheetId="1"', '$A$6:$A$9'), ('name="Uni"', "('Trang 1'!$A$3:$A$4,'Trang 1'!$A$8)"), ('name="LastRow"', "'Trang 1'!$A$1048576"), ('name="FullH"', "'Trang 1'!$B$1:$B$1048576"), ('name="NearEnd"', "'Trang 1'!$C$1048570:$C$1048575"), ('name="Base"', "'Trang 1'!$A$5"), ('name="Alias"', 'Base*2')]
+    Trang 1: {'E1': ('SUM(Unq)', '60'), 'F1': ('SUM($A$3:$A$6)', '60'), 'E2': ('SUM(Uni)', '140'), 'F2': ("SUM(('Trang 1'!$A$3:$A$4,'Trang 1'!$A$8))", '140'), 'E3': ('Alias', '32'), 'F3': ("SUM('Trang 1'!$A$1048576)", '0'), 'F4': ("SUM('Trang 1'!$B$1:$B$1048576)", '0'), 'F5': ("SUM('Trang 1'!$C$1048570:$C$1048575)", '0')}
+    Trang 2: {}
+  e2-delend.xlsx: names=[('name="Unq"', '$A$3:$A$6'), ('name="UnqT2" localSheetId="1"', '$A$3:$A$6'), ('name="Uni"', "('Trang 1'!$A$3:$A$4,'Trang 1'!$A$8)"), ('name="LastRow"', '#REF!'), ('name="FullH"', "'Trang 1'!$B$1:$B$1048569"), ('name="NearEnd"', '#REF!'), ('name="Base"', "'Trang 1'!$A$5"), ('name="Alias"', 'Base*2')]
+    Trang 1: {'E1': ('SUM(Unq)', '60'), 'F1': ('SUM($A$3:$A$6)', '60'), 'E2': ('SUM(Uni)', '140'), 'F2': ("SUM(('Trang 1'!$A$3:$A$4,'Trang 1'!$A$8))", '140'), 'E3': ('Alias', '32'), 'F3': ('SUM(#REF!)', '#REF!'), 'F4': ("SUM('Trang 1'!$B$1:$B$1048569)", '0'), 'F5': ('SUM(#REF!)', '#REF!')}
+    Trang 2: {}
+
+=== E3 undo/redo chain
+> file.new  [done]
+> cell.set cell=A1 text=1  [done]
+> cell.set cell=A2 text=2  [done]
+> cell.set cell=A3 text=4  [done]
+> cell.set cell=A4 text=8  [done]
+> cell.set cell=A5 text=16  [done]
+> cell.set cell=A6 text=32  [done]
+> cell.set cell=A7 text=64  [done]
+> cell.set cell=A8 text=128  [done]
+> cell.set cell=A9 text=256  [done]
+> cell.set cell=A10 text=512  [done]
+> formula.defineName name=Vung definition="='Trang 1'!$B$3:$D$6"  [done]
+> cell.set cell=H1 text="=SUM(Vung)"  [done]
+> formulas.listNames
+    Vung [Workbook]: ='Trang 1'!$B$3:$D$6
+> row.insert at=4  [done-with-text] Đã chèn 1 hàng
+> column.insert at=C count=2  [done-with-text] Đã chèn 2 cột
+> row.delete at=3  [done-with-text] Đã xoá 1 hàng
+> column.delete at=B count=5  [done-with-text] Đã xoá 5 cột
+> formulas.listNames
+    Vung [Workbook]: =#REF!
+> history.undo  [done]
+> formulas.listNames
+    Vung [Workbook]: ='Trang 1'!$B$3:$F$6
+> history.undo  [done]
+> formulas.listNames
+    Vung [Workbook]: ='Trang 1'!$B$3:$F$7
+> history.undo  [done]
+> formulas.listNames
+    Vung [Workbook]: ='Trang 1'!$B$3:$D$7
+> history.undo  [done]
+> formulas.listNames
+    Vung [Workbook]: ='Trang 1'!$B$3:$D$6
+> history.redo  [done]
+> history.redo  [done]
+> history.redo  [done]
+> history.redo  [done]
+> formulas.listNames
+    Vung [Workbook]: =#REF!
+> history.undo  [done]
+> history.undo  [done]
+> formulas.listNames
+    Vung [Workbook]: ='Trang 1'!$B$3:$F$7

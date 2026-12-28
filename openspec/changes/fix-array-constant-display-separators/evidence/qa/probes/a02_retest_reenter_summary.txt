@@ -1,0 +1,8 @@
+rc=0 a02_retest_reenter.txt
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done-with-text", "text": "Đã bật hiển thị công thức:\nA1: =COLUMNS({1\\2\\3})\nB1: =SUM({1\\2;3\\4})\nA2: =COLUMNS({1\\2\\3})\nB2: =SUM({1\\2;3\\4})", "success": true}
+{"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 4"]}
+{"status": "done", "text": "Đã hoàn tất", "success": true}

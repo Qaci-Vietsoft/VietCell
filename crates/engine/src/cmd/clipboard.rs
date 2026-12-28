@@ -292,6 +292,7 @@ fn paste(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         return Outcome::failed(t!("The pasted range exceeds the worksheet boundary"));
     }
     let system = w.date_system().unwrap_or_default();
+    let conventions = super::data_cleanup::entry_conventions(w);
     if clip.as_ref().is_some_and(|c| c.system != system) {
         return Outcome::failed(t!(
             "Copy and paste between different date systems is not supported"
@@ -379,22 +380,20 @@ fn paste(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
                 let (value, hint) = if as_text && !field.is_empty() {
                     (Value::text(field), FormatHint::General)
                 } else {
-                    match typed_input::resolve(
-                        field,
-                        EntryConventions {
-                            date_system: system,
-                            ..EntryConventions::VIETNAMESE
-                        },
-                    ) {
+                    match typed_input::resolve(field, conventions) {
                         TypedEntry::Value { value, hint } => (value, hint),
                         TypedEntry::Formula { .. } => (Value::text(field), FormatHint::General),
                     }
                 };
                 cell.content = CellContent::Value(value);
                 let code = match hint {
-                    FormatHint::Date(_) => Some("dd/mm/yyyy"),
+                    FormatHint::Date(_) => {
+                        Some(super::data_cleanup::entry_date_format(conventions, false))
+                    }
                     FormatHint::Time => Some("hh:mm:ss"),
-                    FormatHint::DateTime(_) => Some("dd/mm/yyyy hh:mm:ss"),
+                    FormatHint::DateTime(_) => {
+                        Some(super::data_cleanup::entry_date_format(conventions, true))
+                    }
                     FormatHint::Percent => Some("0.00%"),
                     _ => None,
                 };
@@ -475,7 +474,7 @@ struct Item {
 fn typed_field(
     field: &str,
     text_format: bool,
-    system: DateSystem,
+    conventions: EntryConventions,
 ) -> (Value, Option<&'static str>) {
     let identifier = field.bytes().all(|b| b.is_ascii_digit())
         && (field.len() > 15 || (field.len() > 1 && field.starts_with('0')));
@@ -483,21 +482,15 @@ fn typed_field(
     let (value, hint) = if as_text && !field.is_empty() {
         (Value::text(field), FormatHint::General)
     } else {
-        match typed_input::resolve(
-            field,
-            EntryConventions {
-                date_system: system,
-                ..EntryConventions::VIETNAMESE
-            },
-        ) {
+        match typed_input::resolve(field, conventions) {
             TypedEntry::Value { value, hint } => (value, hint),
             TypedEntry::Formula { .. } => (Value::text(field), FormatHint::General),
         }
     };
     let code = match hint {
-        FormatHint::Date(_) => Some("dd/mm/yyyy"),
+        FormatHint::Date(_) => Some(super::data_cleanup::entry_date_format(conventions, false)),
         FormatHint::Time => Some("hh:mm:ss"),
-        FormatHint::DateTime(_) => Some("dd/mm/yyyy hh:mm:ss"),
+        FormatHint::DateTime(_) => Some(super::data_cleanup::entry_date_format(conventions, true)),
         FormatHint::Percent => Some("0.00%"),
         _ => None,
     };
@@ -555,6 +548,7 @@ fn paste_special(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         };
     }
     let system = w.date_system().unwrap_or_default();
+    let conventions = super::data_cleanup::entry_conventions(w);
     if clip.as_ref().is_some_and(|c| c.system != system) {
         return Outcome::failed(t!(
             "Copy and paste between different date systems is not supported"
@@ -706,7 +700,7 @@ fn paste_special(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
                     .and_then(|row| row.get(sc as usize))
                     .map_or("", String::as_str);
                 let text_format = book.styles.get(cell.style).num_fmt.as_str() == "@";
-                let (value, hint) = typed_field(field, text_format, system);
+                let (value, hint) = typed_field(field, text_format, conventions);
                 Item {
                     value,
                     formula: None,

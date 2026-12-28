@@ -119,7 +119,8 @@ fn check_cell_limit(range: RangeAddr) -> Result<(), Outcome> {
     Ok(())
 }
 
-fn entry_conventions(w: &dyn Workspace) -> EntryConventions {
+/// How typed or pasted text is read: the active data locale's decimal mark and date order.
+pub(crate) fn entry_conventions(w: &dyn Workspace) -> EntryConventions {
     let vietnamese = w.locale().is_none_or(|l| l.tag() == "vi-VN");
     let date_system = w.date_system().unwrap_or_default();
     if vietnamese {
@@ -133,6 +134,16 @@ fn entry_conventions(w: &dyn Workspace) -> EntryConventions {
             date_order: DateOrder::MonthDayYear,
             date_system,
         }
+    }
+}
+
+/// The number format given to a date (or date-time) typed under `conventions`.
+pub(crate) fn entry_date_format(conventions: EntryConventions, with_time: bool) -> &'static str {
+    match (conventions.date_order, with_time) {
+        (DateOrder::MonthDayYear, false) => "m/d/yyyy",
+        (DateOrder::MonthDayYear, true) => "m/d/yyyy h:mm:ss",
+        (_, false) => "dd/mm/yyyy",
+        (_, true) => "dd/mm/yyyy hh:mm:ss",
     }
 }
 

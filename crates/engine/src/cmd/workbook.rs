@@ -5,7 +5,7 @@ use std::sync::Arc;
 use vietcell_core::{
     addr::CellAddr,
     serial::DateSystem,
-    typed_input::{self, EntryConventions, TypedEntry},
+    typed_input::{self, TypedEntry},
 };
 use vietcell_i18n::t;
 use vietcell_model::{Workbook, cells::CellContent};
@@ -61,10 +61,7 @@ pub(crate) fn set(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         return Outcome::failed(t!("No workbook is open"));
     };
     let vietnamese = w.locale().is_none_or(|l| l.tag() == "vi-VN");
-    let conventions = EntryConventions {
-        date_system: w.date_system().unwrap_or_default(),
-        ..EntryConventions::VIETNAMESE
-    };
+    let conventions = super::data_cleanup::entry_conventions(w);
     let Some(book) = w
         .command_content_mut()
         .and_then(|c| c.as_any_mut().downcast_mut::<Workbook>())
@@ -105,8 +102,8 @@ pub(crate) fn set(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         }
     };
     let format = match hint {
-        FormatHint::Date(_) => Some("dd/mm/yyyy"),
-        FormatHint::DateTime(_) => Some("dd/mm/yyyy hh:mm:ss"),
+        FormatHint::Date(_) => Some(super::data_cleanup::entry_date_format(conventions, false)),
+        FormatHint::DateTime(_) => Some(super::data_cleanup::entry_date_format(conventions, true)),
         FormatHint::Time => Some("hh:mm:ss"),
         FormatHint::Percent => Some("0.00%"),
         _ => None,

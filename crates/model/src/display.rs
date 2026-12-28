@@ -366,6 +366,27 @@ mod tests {
     }
 
     #[test]
+    fn a_time_without_a_date_keeps_its_clock() {
+        // RT-X-03: 0 <= serial < 1 in the 1900 system is day zero plus a time.
+        assert_eq!(shown(&Value::Number(0.5), "hh:mm"), "12:00");
+        assert_eq!(shown(&Value::Number(0.521), "hh:mm:ss"), "12:30:14");
+        assert_eq!(shown(&Value::Number(0.0), "hh:mm"), "00:00");
+        assert_eq!(shown(&Value::Number(0.5), "dd/mm/yyyy"), "00/01/1900");
+        let m = moment(0.75, DateSystem::Y1900).expect("a time is a moment");
+        assert_eq!((m.day, m.hour, m.minute, m.weekday), (0, 18, 0, 5));
+        assert!(
+            moment(-0.5, DateSystem::Y1900).is_none(),
+            "negatives stay unformatted"
+        );
+    }
+
+    #[test]
+    fn the_1904_system_has_a_real_day_at_serial_zero() {
+        let m = moment(0.25, DateSystem::Y1904).expect("1 January 1904");
+        assert_eq!((m.year, m.month, m.day, m.hour), (1904, 1, 1, 6));
+    }
+
+    #[test]
     fn a_custom_code_works_and_not_only_the_ones_the_toolbar_offers() {
         // This is what CEL-02.3 asks for: an interpreter, not a fixed menu.
         assert_eq!(

@@ -1,0 +1,45 @@
+[package]
+name = "qa-protect-harness"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+vietcell-engine = { path = "C:/Users/VUHUY/Desktop/vietcell-app/plan/wt-fix-sheet-protection-enforcement/crates/engine" }
+vietcell-core = { path = "C:/Users/VUHUY/Desktop/vietcell-app/plan/wt-fix-sheet-protection-enforcement/crates/core" }
+vietcell-model = { path = "C:/Users/VUHUY/Desktop/vietcell-app/plan/wt-fix-sheet-protection-enforcement/crates/model" }
+vietcell-i18n = { path = "C:/Users/VUHUY/Desktop/vietcell-app/plan/wt-fix-sheet-protection-enforcement/crates/i18n" }
+
+[profile.release]
+panic = "unwind"
+[profile.dev]
+opt-level = 1
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+[profile.dev.package.vietcell-engine]
+opt-level = 1
+debug = true
+[profile.dev.package.vietcell-core]
+opt-level = 1
+debug = true
+[profile.dev.package.vietcell-model]
+opt-level = 1
+debug = true
+[profile.dev.package.vietcell-i18n]
+opt-level = 1
+debug = true
+[profile.dev.package.vietcell-functions]
+opt-level = 1
+debug = true
+[profile.dev.package.vietcell-io]
+opt-level = 1
+debug = true
+[profile.dev.package.vietcell-numfmt]
+opt-level = 1
+debug = true
+[profile.dev.package.vietcell-pdf]
+opt-level = 1
+debug = true

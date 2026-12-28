@@ -1,0 +1,84 @@
+   Compiling qa-protect-harness v0.0.0 (C:\Users\VUHUY\AppData\Local\Temp\claude\s\079701148534\scratchpad\qa-harness)
+    Finished `test` profile [optimized + debuginfo] target(s) in 15.93s
+     Running tests\qa_extra.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect\debug\build\qa-protect-harness/5bdc5e3c18e569e0\out\qa_extra-5bdc5e3c18e569e0.exe)
+
+running 11 tests
+test qa_extra_write_paths_write_nothing_and_add_no_undo_step ... OK	home.italic []	kind=failed	unchanged=true	undo_unchanged=true	Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+OK	home.underline []	kind=failed	unchanged=true	undo_unchanged=true	Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+OK	home.strikethrough []	kind=failed	unchanged=true	undo_unchanged=true	Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+OK	home.fontName [("font", "Arial")]	kind=failed	unchanged=true	undo_unchanged=true	Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+OK	home.fontSize [("size", "20")]	kind=failed	unchanged=true	undo_unchanged=true	Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+OK	home.fontColor [("colour", "#FF0000")]	kind=failed	unchanged=true	undo_unchanged=true	Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+OK	home.fillColor [("colour", "#FFFF00")]	kind=failed	unchanged=true	undo_unchanged=true	Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+OK	home.borders [("preset", "all")]	kind=failed	unchanged=true	undo_unchanged=true	Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+OK	home.alignBottom []	kind=failed	unchanged=true	undo_unchanged=true	Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+OK	home.decreaseIndent []	kind=failed	unchanged=true	undo_unchanged=true	Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+OK	home.wrapText []	kind=failed	unchanged=true	undo_unchanged=true	Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+OK	home.orientation [("angle", "45")]	kind=failed	unchanged=true	undo_unchanged=true	Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+OK	home.currency []	kind=failed	unchanged=true	undo_unchanged=true	Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+OK	home.percent []	kind=failed	unchanged=true	undo_unchanged=true	Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+OK	home.decimalIncrease []	kind=failed	unchanged=true	undo_unchanged=true	Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+OK	home.cellStyle [("name", "Good")]	kind=failed	unchanged=true	undo_unchanged=true	Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+OK	edit.formatPainter [("source", "D5")]	kind=failed	unchanged=true	undo_unchanged=true	Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+OK	edit.paste [("useInternal", "true")]	kind=failed	unchanged=true	undo_unchanged=true	Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+OK	edit.pasteSpecial [("what", "values"), ("operation", "add")]	kind=failed	unchanged=true	undo_unchanged=true	Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+OK	home.mergeAcross []	kind=failed	unchanged=true	undo_unchanged=true	Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+OK	home.autoSum []	kind=failed	unchanged=true	undo_unchanged=true	Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+OK	formula.insertFunction [("formula", "=SUM(A2:A3)")]	kind=failed	unchanged=true	undo_unchanged=true	Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+OK	data.flashFill [("range", "D1:D3")]	kind=failed	unchanged=true	undo_unchanged=true	Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+OK	data.trimWhitespace [("range", "H1")]	kind=failed	unchanged=true	undo_unchanged=true	Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+OK	whatif.goalSeek [("targetCell", "G1"), ("targetValue", "50"), ("changingCell", "A1")]	kind=failed	unchanged=true	undo_unchanged=true	Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+OK	review.changeSpelling [("cell", "B1"), ("from", "khoá"), ("to", "khoa"), ("all", "false")]	kind=failed	unchanged=true	undo_unchanged=true	Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+OK	review.translate [("range", "B1"), ("destination", "F1")]	kind=failed	unchanged=true	undo_unchanged=true	Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+OK	data.consolidate [("sources", "A1:A3"), ("destination", "F1")]	kind=failed	unchanged=true	undo_unchanged=true	Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+OK	analysis.describe [("range", "A1:A3"), ("destination", "F1")]	kind=failed	unchanged=true	undo_unchanged=true	Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+OK	cell.toggleCheckbox [("cell", "E1")]	kind=failed	unchanged=true	undo_unchanged=true	Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+OK	data.removeDuplicates [("range", "A1:A3")]	kind=done-with-text	unchanged=true	undo_unchanged=true	0/3
+OK	data.subtotal [("range", "A1:B3")]	kind=failed	unchanged=true	undo_unchanged=true	Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+OK	insert.symbol [("symbol", "Ω")]	kind=failed	unchanged=true	undo_unchanged=true	Không thực hiện được: Chọn ô trống hoặc ô văn bản để chèn ký hiệu
+OK	insert.removeHyperlink []	kind=done	unchanged=true	undo_unchanged=true	Đã hoàn tất
+OK	insert.removeNote []	kind=done	unchanged=true	undo_unchanged=true	Đã hoàn tất
+OK	home.clearRules [("scope", "selection")]	kind=done	unchanged=true	undo_unchanged=true	Đã hoàn tất
+ok
+test qa_import_csv_default_sheet ... importCsv không có sheet: kind=failed text=Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa. sheets=["Trang 1"] Trang1.A1=Number(10.0) undo 2->2
+ok
+test qa_import_csv_into_protected_sheet ... importCsv: kind=failed text=Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa. A1=Number(10.0) undo 2->2 sheets=1 protect=true
+ok
+test qa_listed_paths_in_noop_form ... NOOP	clearFormat_default	kind=done	unchanged=true	undo 4->4	Đã hoàn tất
+NOOP	numberFormat_same	kind=done	unchanged=true	undo 5->5	Đã hoàn tất
+NOOP	sort_already_sorted	kind=done-with-warnings	unchanged=true	undo 4->4	Đã hoàn tất, có cảnh báo
+NOOP	checkbox_already	kind=done	unchanged=true	undo 5->5	Đã hoàn tất
+NOOP	note_same	kind=done	unchanged=true	undo 5->5	Đã hoàn tất
+NOOP	hyperlink_same	kind=done	unchanged=true	undo 5->5	Đã hoàn tất
+NOOP	validation_same	kind=done	unchanged=true	undo 5->5	Đã hoàn tất
+NOOP	cf_same	kind=failed	unchanged=true	undo 5->5	Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+NOOP	clear_empty	kind=done	unchanged=true	undo 4->4	Đã hoàn tất
+NOOP	cut_empty	kind=done	unchanged=true	undo 4->4	Đã hoàn tất
+NOOP	merge_already	kind=done-with-warnings	unchanged=true	undo 5->5	Đã hoàn tất, có cảnh báo
+NOOP	textToColumns_no_delim	kind=done	unchanged=true	undo 4->4	Đã hoàn tất
+ok
+test qa_mixed_clear_format ... mixed clearFormat (A1 có định dạng=false): kind=failed unchanged=true undo 4->4 A2.locked=false text=Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+mixed clearFormat (A1 có định dạng=true): kind=failed unchanged=true undo 5->5 A2.locked=false text=Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.
+ok
+test qa_noop_commands_on_locked_default_cell ... home.clearFormat: kind=done unchanged=true undo 2->2 text=Đã hoàn tất
+home.alignBottom: kind=done unchanged=true undo 2->2 text=Đã hoàn tất
+home.decreaseIndent: kind=done unchanged=true undo 2->2 text=Đã hoàn tất
+data.trimWhitespace: kind=done-with-text unchanged=true undo 2->2 text=0
+ok
+test qa_partial_paste_is_one_undo_step ... paste một phần: kind=partial text=Chỉ hoàn tất một phần: 1. Chưa hoàn tất: A1
+ok
+test qa_protection_bypass_via_history ... undo sau protectSheet(mật khẩu): kind=done protect_sheet=false
+versionRestore sau protectSheet(mật khẩu): kind=done-with-text protect_sheet=false
+ok
+test qa_refused_command_then_undo_reverts_previous_step_only ... undo sau lệnh bị từ chối: gỡ A2=5, A1 giữ 10, trang vẫn bảo vệ
+ok
+test qa_workbook_reprotect_keeps_password ... bật lại với mật khẩu khác: kind=done text=Đã hoàn tất undo=1
+tắt bằng 'moi': failed ; tắt bằng 'xyz': done ; protect_workbook=false
+mật khẩu sai: undo không đổi (1); lý do: Không thực hiện được: Mật khẩu không đúng. Sổ tính vẫn được bảo vệ.
+lý do (nguồn tiếng Anh): Failed: The password is incorrect. The workbook is still protected.
+ok
+test qa_workbook_undo_after_protect ... undo sau protectWorkbook(mật khẩu): undo=done protect_workbook=false sheet.add=done
+ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 39.06s
+

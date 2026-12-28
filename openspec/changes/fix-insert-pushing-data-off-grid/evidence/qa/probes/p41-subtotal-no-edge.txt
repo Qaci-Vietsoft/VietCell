@@ -1,0 +1,19 @@
+# EXPECT: tổng phụ không có nội dung biên -> done; có hàng "Tổng"; undo bỏ hàng tổng; redo lại
+cell.set cell=A1 text=Vùng
+cell.set cell=B1 text=Số
+cell.set cell=A2 text=Bắc
+cell.set cell=B2 text=1
+cell.set cell=A3 text=Bắc
+cell.set cell=B3 text=2
+cell.set cell=A4 text=Nam
+cell.set cell=B4 text=3
+cell.set cell=A5 text=Nam
+cell.set cell=B5 text=4
+cell.set cell=A20 text=dưới
+data.subtotal range=A1:B5 groupBy=A function=sum columns=B
+edit.findAll query=Tổng
+edit.findAll query=dưới
+history.undo
+edit.findAll query=dưới
+history.redo
+edit.findAll query=dưới

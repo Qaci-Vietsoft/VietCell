@@ -1,0 +1,4 @@
+# EXPECT: liên kết ở cột cuối -> failed, nêu XFD4
+selection.set cell=XFD4
+insert.hyperlink url=https://example.com
+column.insert at=C

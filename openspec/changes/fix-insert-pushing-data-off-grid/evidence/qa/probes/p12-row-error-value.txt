@@ -1,0 +1,3 @@
+# EXPECT: công thức lỗi (=1/0) là nội dung -> failed, nêu E1048576
+cell.set cell=E1048576 text==1/0
+row.insert at=5

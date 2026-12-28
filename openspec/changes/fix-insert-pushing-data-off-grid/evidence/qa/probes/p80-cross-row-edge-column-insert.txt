@@ -1,0 +1,4 @@
+# EXPECT (chéo trục): A1048576 có nội dung, column.insert at=A -> done (hàng cuối không bị đẩy ra ngoài theo chiều ngang); A1048576 -> B1048576
+cell.set cell=A1048576 text=cuối
+column.insert at=A
+edit.findAll query=cuối

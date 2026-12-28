@@ -1,0 +1,4 @@
+# EXPECT: chèn 2 hàng giữa trang, ghi chú ở hàng 1048575 -> failed, nêu A1048575
+selection.set cell=A1048575
+insert.note text="ghi chú"
+row.insert at=500000 count=2

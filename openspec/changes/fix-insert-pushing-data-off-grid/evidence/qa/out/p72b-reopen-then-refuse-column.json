@@ -1,0 +1,4 @@
+{"status":"done-with-warnings","text":"Đã hoàn tất, có cảnh báo","success":true,"warnings":["Chỉ nhập giá trị ô và định dạng cơ bản. Hãy giữ tệp gốc để bảo toàn toàn bộ nội dung.","Kiểu sổ XLSX: Transitional","Đã dùng mặc định: readOnly = false","Đã dùng mặc định: encoding = auto","Đã dùng mặc định: delimiter = auto","Đã dùng mặc định: allText = false","Đã dùng mặc định: interpretFormulas = false","Đã dùng mặc định: textColumns = ","Đã dùng mặc định: columnTypes = "]}
+{"status":"done-with-text","text":"1 XFD1","success":true,"warnings":["Đã dùng mặc định: range = ","Đã dùng mặc định: ignoreAccents = true","Đã dùng mặc định: searchFormulas = false"]}
+{"status":"failed","text":"Không thực hiện được: Không thể chèn: ô XFD1 có dữ liệu sẽ bị đẩy ra ngoài trang tính. Hãy xoá hoặc di chuyển dữ liệu đó trước.","success":false,"warnings":["Đã dùng mặc định: count = 1"]}
+exit=1

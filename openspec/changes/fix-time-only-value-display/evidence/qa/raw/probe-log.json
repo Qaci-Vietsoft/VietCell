@@ -1,0 +1,6646 @@
+[
+ {
+  "name": "m-vi-00",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"0\"",
+   "cell.set cell=A2 text=\"0,0000116\"",
+   "cell.set cell=A3 text=\"0,25\"",
+   "cell.set cell=A4 text=\"0,5\"",
+   "cell.set cell=A5 text=\"0,999988\"",
+   "cell.set cell=A6 text=\"0,99999999\"",
+   "cell.set cell=A7 text=\"-0,5\"",
+   "cell.set cell=A8 text=\"1\"",
+   "cell.set cell=A9 text=\"1,0000116\"",
+   "cell.set cell=A10 text=\"1,25\"",
+   "cell.set cell=A11 text=\"1,5\"",
+   "cell.set cell=A12 text=\"1,999988\"",
+   "cell.set cell=A13 text=\"1,99999999\"",
+   "cell.set cell=A14 text=\"7\"",
+   "cell.set cell=A15 text=\"46070,5\"",
+   "cell.set cell=A16 text=\"2958465,5\"",
+   "cell.set cell=A17 text=\"2958466\"",
+   "cell.set cell=A18 text=\"60\"",
+   "selection.set cell=A1 range=A1:A18",
+   "home.numberFormat code=\"hh:mm\"",
+   "file.exportCsv path=m-vi-00.csv",
+   "file.saveAs path=m-vi-00.xlsx",
+   "file.exportPdf path=m-vi-00.pdf"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 18",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": [
+     "Đã dùng mặc định: allowCaseOverwrite = false",
+     "Đã dùng mặc định: allowConversion = false"
+    ]
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất PDF: 1 trang, 15767 byte; tỷ lệ 100.00%\n1: A1:A18",
+    "success": true,
+    "warnings": [
+     "Đã dùng mặc định: timestamp = "
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "m-vi-00-reopen",
+  "script": [
+   "file.open path=m-vi-00.xlsx",
+   "file.exportCsv path=m-vi-00-reopen.csv"
+  ],
+  "results": [
+   {
+    "status": "done-with-warnings",
+    "text": "Đã hoàn tất, có cảnh báo",
+    "success": true,
+    "warnings": [
+     "Chỉ nhập giá trị ô và định dạng cơ bản. Hãy giữ tệp gốc để bảo toàn toàn bộ nội dung.",
+     "Kiểu sổ XLSX: Transitional",
+     "Đã dùng mặc định: readOnly = false",
+     "Đã dùng mặc định: encoding = auto",
+     "Đã dùng mặc định: delimiter = auto",
+     "Đã dùng mặc định: allText = false",
+     "Đã dùng mặc định: interpretFormulas = false",
+     "Đã dùng mặc định: textColumns = ",
+     "Đã dùng mặc định: columnTypes = "
+    ]
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 18",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "m-vi-01",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"0\"",
+   "cell.set cell=A2 text=\"0,0000116\"",
+   "cell.set cell=A3 text=\"0,25\"",
+   "cell.set cell=A4 text=\"0,5\"",
+   "cell.set cell=A5 text=\"0,999988\"",
+   "cell.set cell=A6 text=\"0,99999999\"",
+   "cell.set cell=A7 text=\"-0,5\"",
+   "cell.set cell=A8 text=\"1\"",
+   "cell.set cell=A9 text=\"1,0000116\"",
+   "cell.set cell=A10 text=\"1,25\"",
+   "cell.set cell=A11 text=\"1,5\"",
+   "cell.set cell=A12 text=\"1,999988\"",
+   "cell.set cell=A13 text=\"1,99999999\"",
+   "cell.set cell=A14 text=\"7\"",
+   "cell.set cell=A15 text=\"46070,5\"",
+   "cell.set cell=A16 text=\"2958465,5\"",
+   "cell.set cell=A17 text=\"2958466\"",
+   "cell.set cell=A18 text=\"60\"",
+   "selection.set cell=A1 range=A1:A18",
+   "home.numberFormat code=\"h:mm\"",
+   "file.exportCsv path=m-vi-01.csv"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 18",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "m-vi-02",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"0\"",
+   "cell.set cell=A2 text=\"0,0000116\"",
+   "cell.set cell=A3 text=\"0,25\"",
+   "cell.set cell=A4 text=\"0,5\"",
+   "cell.set cell=A5 text=\"0,999988\"",
+   "cell.set cell=A6 text=\"0,99999999\"",
+   "cell.set cell=A7 text=\"-0,5\"",
+   "cell.set cell=A8 text=\"1\"",
+   "cell.set cell=A9 text=\"1,0000116\"",
+   "cell.set cell=A10 text=\"1,25\"",
+   "cell.set cell=A11 text=\"1,5\"",
+   "cell.set cell=A12 text=\"1,999988\"",
+   "cell.set cell=A13 text=\"1,99999999\"",
+   "cell.set cell=A14 text=\"7\"",
+   "cell.set cell=A15 text=\"46070,5\"",
+   "cell.set cell=A16 text=\"2958465,5\"",
+   "cell.set cell=A17 text=\"2958466\"",
+   "cell.set cell=A18 text=\"60\"",
+   "selection.set cell=A1 range=A1:A18",
+   "home.numberFormat code=\"hh:mm:ss\"",
+   "file.exportCsv path=m-vi-02.csv"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 18",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "m-vi-03",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"0\"",
+   "cell.set cell=A2 text=\"0,0000116\"",
+   "cell.set cell=A3 text=\"0,25\"",
+   "cell.set cell=A4 text=\"0,5\"",
+   "cell.set cell=A5 text=\"0,999988\"",
+   "cell.set cell=A6 text=\"0,99999999\"",
+   "cell.set cell=A7 text=\"-0,5\"",
+   "cell.set cell=A8 text=\"1\"",
+   "cell.set cell=A9 text=\"1,0000116\"",
+   "cell.set cell=A10 text=\"1,25\"",
+   "cell.set cell=A11 text=\"1,5\"",
+   "cell.set cell=A12 text=\"1,999988\"",
+   "cell.set cell=A13 text=\"1,99999999\"",
+   "cell.set cell=A14 text=\"7\"",
+   "cell.set cell=A15 text=\"46070,5\"",
+   "cell.set cell=A16 text=\"2958465,5\"",
+   "cell.set cell=A17 text=\"2958466\"",
+   "cell.set cell=A18 text=\"60\"",
+   "selection.set cell=A1 range=A1:A18",
+   "home.numberFormat code=\"[h]:mm\"",
+   "file.exportCsv path=m-vi-03.csv"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 18",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "m-vi-04",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"0\"",
+   "cell.set cell=A2 text=\"0,0000116\"",
+   "cell.set cell=A3 text=\"0,25\"",
+   "cell.set cell=A4 text=\"0,5\"",
+   "cell.set cell=A5 text=\"0,999988\"",
+   "cell.set cell=A6 text=\"0,99999999\"",
+   "cell.set cell=A7 text=\"-0,5\"",
+   "cell.set cell=A8 text=\"1\"",
+   "cell.set cell=A9 text=\"1,0000116\"",
+   "cell.set cell=A10 text=\"1,25\"",
+   "cell.set cell=A11 text=\"1,5\"",
+   "cell.set cell=A12 text=\"1,999988\"",
+   "cell.set cell=A13 text=\"1,99999999\"",
+   "cell.set cell=A14 text=\"7\"",
+   "cell.set cell=A15 text=\"46070,5\"",
+   "cell.set cell=A16 text=\"2958465,5\"",
+   "cell.set cell=A17 text=\"2958466\"",
+   "cell.set cell=A18 text=\"60\"",
+   "selection.set cell=A1 range=A1:A18",
+   "home.numberFormat code=\"mm:ss\"",
+   "file.exportCsv path=m-vi-04.csv"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 18",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "m-vi-05",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"0\"",
+   "cell.set cell=A2 text=\"0,0000116\"",
+   "cell.set cell=A3 text=\"0,25\"",
+   "cell.set cell=A4 text=\"0,5\"",
+   "cell.set cell=A5 text=\"0,999988\"",
+   "cell.set cell=A6 text=\"0,99999999\"",
+   "cell.set cell=A7 text=\"-0,5\"",
+   "cell.set cell=A8 text=\"1\"",
+   "cell.set cell=A9 text=\"1,0000116\"",
+   "cell.set cell=A10 text=\"1,25\"",
+   "cell.set cell=A11 text=\"1,5\"",
+   "cell.set cell=A12 text=\"1,999988\"",
+   "cell.set cell=A13 text=\"1,99999999\"",
+   "cell.set cell=A14 text=\"7\"",
+   "cell.set cell=A15 text=\"46070,5\"",
+   "cell.set cell=A16 text=\"2958465,5\"",
+   "cell.set cell=A17 text=\"2958466\"",
+   "cell.set cell=A18 text=\"60\"",
+   "selection.set cell=A1 range=A1:A18",
+   "home.numberFormat code=\"h:mm AM/PM\"",
+   "file.exportCsv path=m-vi-05.csv",
+   "file.saveAs path=m-vi-05.xlsx",
+   "file.exportPdf path=m-vi-05.pdf"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 18",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": [
+     "Đã dùng mặc định: allowCaseOverwrite = false",
+     "Đã dùng mặc định: allowConversion = false"
+    ]
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất PDF: 1 trang, 20085 byte; tỷ lệ 100.00%\n1: A1:A18",
+    "success": true,
+    "warnings": [
+     "Đã dùng mặc định: timestamp = "
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "m-vi-05-reopen",
+  "script": [
+   "file.open path=m-vi-05.xlsx",
+   "file.exportCsv path=m-vi-05-reopen.csv"
+  ],
+  "results": [
+   {
+    "status": "done-with-warnings",
+    "text": "Đã hoàn tất, có cảnh báo",
+    "success": true,
+    "warnings": [
+     "Chỉ nhập giá trị ô và định dạng cơ bản. Hãy giữ tệp gốc để bảo toàn toàn bộ nội dung.",
+     "Kiểu sổ XLSX: Transitional",
+     "Đã dùng mặc định: readOnly = false",
+     "Đã dùng mặc định: encoding = auto",
+     "Đã dùng mặc định: delimiter = auto",
+     "Đã dùng mặc định: allText = false",
+     "Đã dùng mặc định: interpretFormulas = false",
+     "Đã dùng mặc định: textColumns = ",
+     "Đã dùng mặc định: columnTypes = "
+    ]
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 18",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "m-vi-06",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"0\"",
+   "cell.set cell=A2 text=\"0,0000116\"",
+   "cell.set cell=A3 text=\"0,25\"",
+   "cell.set cell=A4 text=\"0,5\"",
+   "cell.set cell=A5 text=\"0,999988\"",
+   "cell.set cell=A6 text=\"0,99999999\"",
+   "cell.set cell=A7 text=\"-0,5\"",
+   "cell.set cell=A8 text=\"1\"",
+   "cell.set cell=A9 text=\"1,0000116\"",
+   "cell.set cell=A10 text=\"1,25\"",
+   "cell.set cell=A11 text=\"1,5\"",
+   "cell.set cell=A12 text=\"1,999988\"",
+   "cell.set cell=A13 text=\"1,99999999\"",
+   "cell.set cell=A14 text=\"7\"",
+   "cell.set cell=A15 text=\"46070,5\"",
+   "cell.set cell=A16 text=\"2958465,5\"",
+   "cell.set cell=A17 text=\"2958466\"",
+   "cell.set cell=A18 text=\"60\"",
+   "selection.set cell=A1 range=A1:A18",
+   "home.numberFormat code=\"dd/mm/yyyy\"",
+   "file.exportCsv path=m-vi-06.csv"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 18",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "m-vi-07",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"0\"",
+   "cell.set cell=A2 text=\"0,0000116\"",
+   "cell.set cell=A3 text=\"0,25\"",
+   "cell.set cell=A4 text=\"0,5\"",
+   "cell.set cell=A5 text=\"0,999988\"",
+   "cell.set cell=A6 text=\"0,99999999\"",
+   "cell.set cell=A7 text=\"-0,5\"",
+   "cell.set cell=A8 text=\"1\"",
+   "cell.set cell=A9 text=\"1,0000116\"",
+   "cell.set cell=A10 text=\"1,25\"",
+   "cell.set cell=A11 text=\"1,5\"",
+   "cell.set cell=A12 text=\"1,999988\"",
+   "cell.set cell=A13 text=\"1,99999999\"",
+   "cell.set cell=A14 text=\"7\"",
+   "cell.set cell=A15 text=\"46070,5\"",
+   "cell.set cell=A16 text=\"2958465,5\"",
+   "cell.set cell=A17 text=\"2958466\"",
+   "cell.set cell=A18 text=\"60\"",
+   "selection.set cell=A1 range=A1:A18",
+   "home.numberFormat code=\"dd/mm/yyyy hh:mm\"",
+   "file.exportCsv path=m-vi-07.csv",
+   "file.saveAs path=m-vi-07.xlsx",
+   "file.exportPdf path=m-vi-07.pdf"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 18",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": [
+     "Đã dùng mặc định: allowCaseOverwrite = false",
+     "Đã dùng mặc định: allowConversion = false"
+    ]
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất PDF: 1 trang, 23558 byte; tỷ lệ 100.00%\n1: A1:A18",
+    "success": true,
+    "warnings": [
+     "Đã dùng mặc định: timestamp = "
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "m-vi-07-reopen",
+  "script": [
+   "file.open path=m-vi-07.xlsx",
+   "file.exportCsv path=m-vi-07-reopen.csv"
+  ],
+  "results": [
+   {
+    "status": "done-with-warnings",
+    "text": "Đã hoàn tất, có cảnh báo",
+    "success": true,
+    "warnings": [
+     "Chỉ nhập giá trị ô và định dạng cơ bản. Hãy giữ tệp gốc để bảo toàn toàn bộ nội dung.",
+     "Kiểu sổ XLSX: Transitional",
+     "Đã dùng mặc định: readOnly = false",
+     "Đã dùng mặc định: encoding = auto",
+     "Đã dùng mặc định: delimiter = auto",
+     "Đã dùng mặc định: allText = false",
+     "Đã dùng mặc định: interpretFormulas = false",
+     "Đã dùng mặc định: textColumns = ",
+     "Đã dùng mặc định: columnTypes = "
+    ]
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 18",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "m-vi-08",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"0\"",
+   "cell.set cell=A2 text=\"0,0000116\"",
+   "cell.set cell=A3 text=\"0,25\"",
+   "cell.set cell=A4 text=\"0,5\"",
+   "cell.set cell=A5 text=\"0,999988\"",
+   "cell.set cell=A6 text=\"0,99999999\"",
+   "cell.set cell=A7 text=\"-0,5\"",
+   "cell.set cell=A8 text=\"1\"",
+   "cell.set cell=A9 text=\"1,0000116\"",
+   "cell.set cell=A10 text=\"1,25\"",
+   "cell.set cell=A11 text=\"1,5\"",
+   "cell.set cell=A12 text=\"1,999988\"",
+   "cell.set cell=A13 text=\"1,99999999\"",
+   "cell.set cell=A14 text=\"7\"",
+   "cell.set cell=A15 text=\"46070,5\"",
+   "cell.set cell=A16 text=\"2958465,5\"",
+   "cell.set cell=A17 text=\"2958466\"",
+   "cell.set cell=A18 text=\"60\"",
+   "selection.set cell=A1 range=A1:A18",
+   "home.numberFormat code=\"dddd\"",
+   "file.exportCsv path=m-vi-08.csv",
+   "file.saveAs path=m-vi-08.xlsx",
+   "file.exportPdf path=m-vi-08.pdf"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 18",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": [
+     "Đã dùng mặc định: allowCaseOverwrite = false",
+     "Đã dùng mặc định: allowConversion = false"
+    ]
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất PDF: 1 trang, 23242 byte; tỷ lệ 100.00%\n1: A1:A18",
+    "success": true,
+    "warnings": [
+     "Đã dùng mặc định: timestamp = "
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "m-vi-08-reopen",
+  "script": [
+   "file.open path=m-vi-08.xlsx",
+   "file.exportCsv path=m-vi-08-reopen.csv"
+  ],
+  "results": [
+   {
+    "status": "done-with-warnings",
+    "text": "Đã hoàn tất, có cảnh báo",
+    "success": true,
+    "warnings": [
+     "Chỉ nhập giá trị ô và định dạng cơ bản. Hãy giữ tệp gốc để bảo toàn toàn bộ nội dung.",
+     "Kiểu sổ XLSX: Transitional",
+     "Đã dùng mặc định: readOnly = false",
+     "Đã dùng mặc định: encoding = auto",
+     "Đã dùng mặc định: delimiter = auto",
+     "Đã dùng mặc định: allText = false",
+     "Đã dùng mặc định: interpretFormulas = false",
+     "Đã dùng mặc định: textColumns = ",
+     "Đã dùng mặc định: columnTypes = "
+    ]
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 18",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "m-vi-09",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"0\"",
+   "cell.set cell=A2 text=\"0,0000116\"",
+   "cell.set cell=A3 text=\"0,25\"",
+   "cell.set cell=A4 text=\"0,5\"",
+   "cell.set cell=A5 text=\"0,999988\"",
+   "cell.set cell=A6 text=\"0,99999999\"",
+   "cell.set cell=A7 text=\"-0,5\"",
+   "cell.set cell=A8 text=\"1\"",
+   "cell.set cell=A9 text=\"1,0000116\"",
+   "cell.set cell=A10 text=\"1,25\"",
+   "cell.set cell=A11 text=\"1,5\"",
+   "cell.set cell=A12 text=\"1,999988\"",
+   "cell.set cell=A13 text=\"1,99999999\"",
+   "cell.set cell=A14 text=\"7\"",
+   "cell.set cell=A15 text=\"46070,5\"",
+   "cell.set cell=A16 text=\"2958465,5\"",
+   "cell.set cell=A17 text=\"2958466\"",
+   "cell.set cell=A18 text=\"60\"",
+   "selection.set cell=A1 range=A1:A18",
+   "home.numberFormat code=\"d/m\"",
+   "file.exportCsv path=m-vi-09.csv"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 18",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "m-vi-10",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"0\"",
+   "cell.set cell=A2 text=\"0,0000116\"",
+   "cell.set cell=A3 text=\"0,25\"",
+   "cell.set cell=A4 text=\"0,5\"",
+   "cell.set cell=A5 text=\"0,999988\"",
+   "cell.set cell=A6 text=\"0,99999999\"",
+   "cell.set cell=A7 text=\"-0,5\"",
+   "cell.set cell=A8 text=\"1\"",
+   "cell.set cell=A9 text=\"1,0000116\"",
+   "cell.set cell=A10 text=\"1,25\"",
+   "cell.set cell=A11 text=\"1,5\"",
+   "cell.set cell=A12 text=\"1,999988\"",
+   "cell.set cell=A13 text=\"1,99999999\"",
+   "cell.set cell=A14 text=\"7\"",
+   "cell.set cell=A15 text=\"46070,5\"",
+   "cell.set cell=A16 text=\"2958465,5\"",
+   "cell.set cell=A17 text=\"2958466\"",
+   "cell.set cell=A18 text=\"60\"",
+   "selection.set cell=A1 range=A1:A18",
+   "home.numberFormat code=\"General\"",
+   "file.exportCsv path=m-vi-10.csv"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "m-vi-11",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"0\"",
+   "cell.set cell=A2 text=\"0,0000116\"",
+   "cell.set cell=A3 text=\"0,25\"",
+   "cell.set cell=A4 text=\"0,5\"",
+   "cell.set cell=A5 text=\"0,999988\"",
+   "cell.set cell=A6 text=\"0,99999999\"",
+   "cell.set cell=A7 text=\"-0,5\"",
+   "cell.set cell=A8 text=\"1\"",
+   "cell.set cell=A9 text=\"1,0000116\"",
+   "cell.set cell=A10 text=\"1,25\"",
+   "cell.set cell=A11 text=\"1,5\"",
+   "cell.set cell=A12 text=\"1,999988\"",
+   "cell.set cell=A13 text=\"1,99999999\"",
+   "cell.set cell=A14 text=\"7\"",
+   "cell.set cell=A15 text=\"46070,5\"",
+   "cell.set cell=A16 text=\"2958465,5\"",
+   "cell.set cell=A17 text=\"2958466\"",
+   "cell.set cell=A18 text=\"60\"",
+   "selection.set cell=A1 range=A1:A18",
+   "home.numberFormat code=\"dd/mm/yyyy hh:mm:ss\"",
+   "file.exportCsv path=m-vi-11.csv"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 18",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "m-vi-12",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"0\"",
+   "cell.set cell=A2 text=\"0,0000116\"",
+   "cell.set cell=A3 text=\"0,25\"",
+   "cell.set cell=A4 text=\"0,5\"",
+   "cell.set cell=A5 text=\"0,999988\"",
+   "cell.set cell=A6 text=\"0,99999999\"",
+   "cell.set cell=A7 text=\"-0,5\"",
+   "cell.set cell=A8 text=\"1\"",
+   "cell.set cell=A9 text=\"1,0000116\"",
+   "cell.set cell=A10 text=\"1,25\"",
+   "cell.set cell=A11 text=\"1,5\"",
+   "cell.set cell=A12 text=\"1,999988\"",
+   "cell.set cell=A13 text=\"1,99999999\"",
+   "cell.set cell=A14 text=\"7\"",
+   "cell.set cell=A15 text=\"46070,5\"",
+   "cell.set cell=A16 text=\"2958465,5\"",
+   "cell.set cell=A17 text=\"2958466\"",
+   "cell.set cell=A18 text=\"60\"",
+   "selection.set cell=A1 range=A1:A18",
+   "home.numberFormat code=\"[h]:mm:ss\"",
+   "file.exportCsv path=m-vi-12.csv"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 18",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "m-vi-13",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"0\"",
+   "cell.set cell=A2 text=\"0,0000116\"",
+   "cell.set cell=A3 text=\"0,25\"",
+   "cell.set cell=A4 text=\"0,5\"",
+   "cell.set cell=A5 text=\"0,999988\"",
+   "cell.set cell=A6 text=\"0,99999999\"",
+   "cell.set cell=A7 text=\"-0,5\"",
+   "cell.set cell=A8 text=\"1\"",
+   "cell.set cell=A9 text=\"1,0000116\"",
+   "cell.set cell=A10 text=\"1,25\"",
+   "cell.set cell=A11 text=\"1,5\"",
+   "cell.set cell=A12 text=\"1,999988\"",
+   "cell.set cell=A13 text=\"1,99999999\"",
+   "cell.set cell=A14 text=\"7\"",
+   "cell.set cell=A15 text=\"46070,5\"",
+   "cell.set cell=A16 text=\"2958465,5\"",
+   "cell.set cell=A17 text=\"2958466\"",
+   "cell.set cell=A18 text=\"60\"",
+   "selection.set cell=A1 range=A1:A18",
+   "home.numberFormat code=\"hh:mm:ss.000\"",
+   "file.exportCsv path=m-vi-13.csv"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 18",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "m-en-00",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"0\"",
+   "cell.set cell=A2 text=\"0,0000116\"",
+   "cell.set cell=A3 text=\"0,25\"",
+   "cell.set cell=A4 text=\"0,5\"",
+   "cell.set cell=A5 text=\"0,999988\"",
+   "cell.set cell=A6 text=\"0,99999999\"",
+   "cell.set cell=A7 text=\"-0,5\"",
+   "cell.set cell=A8 text=\"1\"",
+   "cell.set cell=A9 text=\"1,0000116\"",
+   "cell.set cell=A10 text=\"1,25\"",
+   "cell.set cell=A11 text=\"1,5\"",
+   "cell.set cell=A12 text=\"1,999988\"",
+   "cell.set cell=A13 text=\"1,99999999\"",
+   "cell.set cell=A14 text=\"7\"",
+   "cell.set cell=A15 text=\"46070,5\"",
+   "cell.set cell=A16 text=\"2958465,5\"",
+   "cell.set cell=A17 text=\"2958466\"",
+   "cell.set cell=A18 text=\"60\"",
+   "selection.set cell=A1 range=A1:A18",
+   "home.numberFormat code=\"hh:mm\"",
+   "data.setLocale locale=en-US",
+   "file.exportCsv path=m-en-00.csv",
+   "file.saveAs path=m-en-00.xlsx",
+   "file.exportPdf path=m-en-00.pdf"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ,; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 18",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": [
+     "Đã dùng mặc định: allowCaseOverwrite = false",
+     "Đã dùng mặc định: allowConversion = false"
+    ]
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất PDF: 1 trang, 15767 byte; tỷ lệ 100.00%\n1: A1:A18",
+    "success": true,
+    "warnings": [
+     "Đã dùng mặc định: timestamp = "
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "m-en-00-reopen",
+  "script": [
+   "file.open path=m-en-00.xlsx",
+   "file.exportCsv path=m-en-00-reopen.csv"
+  ],
+  "results": [
+   {
+    "status": "done-with-warnings",
+    "text": "Đã hoàn tất, có cảnh báo",
+    "success": true,
+    "warnings": [
+     "Chỉ nhập giá trị ô và định dạng cơ bản. Hãy giữ tệp gốc để bảo toàn toàn bộ nội dung.",
+     "Kiểu sổ XLSX: Transitional",
+     "Đã dùng mặc định: readOnly = false",
+     "Đã dùng mặc định: encoding = auto",
+     "Đã dùng mặc định: delimiter = auto",
+     "Đã dùng mặc định: allText = false",
+     "Đã dùng mặc định: interpretFormulas = false",
+     "Đã dùng mặc định: textColumns = ",
+     "Đã dùng mặc định: columnTypes = "
+    ]
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 18",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "m-en-01",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"0\"",
+   "cell.set cell=A2 text=\"0,0000116\"",
+   "cell.set cell=A3 text=\"0,25\"",
+   "cell.set cell=A4 text=\"0,5\"",
+   "cell.set cell=A5 text=\"0,999988\"",
+   "cell.set cell=A6 text=\"0,99999999\"",
+   "cell.set cell=A7 text=\"-0,5\"",
+   "cell.set cell=A8 text=\"1\"",
+   "cell.set cell=A9 text=\"1,0000116\"",
+   "cell.set cell=A10 text=\"1,25\"",
+   "cell.set cell=A11 text=\"1,5\"",
+   "cell.set cell=A12 text=\"1,999988\"",
+   "cell.set cell=A13 text=\"1,99999999\"",
+   "cell.set cell=A14 text=\"7\"",
+   "cell.set cell=A15 text=\"46070,5\"",
+   "cell.set cell=A16 text=\"2958465,5\"",
+   "cell.set cell=A17 text=\"2958466\"",
+   "cell.set cell=A18 text=\"60\"",
+   "selection.set cell=A1 range=A1:A18",
+   "home.numberFormat code=\"h:mm\"",
+   "data.setLocale locale=en-US",
+   "file.exportCsv path=m-en-01.csv"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ,; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 18",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "m-en-02",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"0\"",
+   "cell.set cell=A2 text=\"0,0000116\"",
+   "cell.set cell=A3 text=\"0,25\"",
+   "cell.set cell=A4 text=\"0,5\"",
+   "cell.set cell=A5 text=\"0,999988\"",
+   "cell.set cell=A6 text=\"0,99999999\"",
+   "cell.set cell=A7 text=\"-0,5\"",
+   "cell.set cell=A8 text=\"1\"",
+   "cell.set cell=A9 text=\"1,0000116\"",
+   "cell.set cell=A10 text=\"1,25\"",
+   "cell.set cell=A11 text=\"1,5\"",
+   "cell.set cell=A12 text=\"1,999988\"",
+   "cell.set cell=A13 text=\"1,99999999\"",
+   "cell.set cell=A14 text=\"7\"",
+   "cell.set cell=A15 text=\"46070,5\"",
+   "cell.set cell=A16 text=\"2958465,5\"",
+   "cell.set cell=A17 text=\"2958466\"",
+   "cell.set cell=A18 text=\"60\"",
+   "selection.set cell=A1 range=A1:A18",
+   "home.numberFormat code=\"hh:mm:ss\"",
+   "data.setLocale locale=en-US",
+   "file.exportCsv path=m-en-02.csv"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ,; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 18",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "m-en-03",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"0\"",
+   "cell.set cell=A2 text=\"0,0000116\"",
+   "cell.set cell=A3 text=\"0,25\"",
+   "cell.set cell=A4 text=\"0,5\"",
+   "cell.set cell=A5 text=\"0,999988\"",
+   "cell.set cell=A6 text=\"0,99999999\"",
+   "cell.set cell=A7 text=\"-0,5\"",
+   "cell.set cell=A8 text=\"1\"",
+   "cell.set cell=A9 text=\"1,0000116\"",
+   "cell.set cell=A10 text=\"1,25\"",
+   "cell.set cell=A11 text=\"1,5\"",
+   "cell.set cell=A12 text=\"1,999988\"",
+   "cell.set cell=A13 text=\"1,99999999\"",
+   "cell.set cell=A14 text=\"7\"",
+   "cell.set cell=A15 text=\"46070,5\"",
+   "cell.set cell=A16 text=\"2958465,5\"",
+   "cell.set cell=A17 text=\"2958466\"",
+   "cell.set cell=A18 text=\"60\"",
+   "selection.set cell=A1 range=A1:A18",
+   "home.numberFormat code=\"[h]:mm\"",
+   "data.setLocale locale=en-US",
+   "file.exportCsv path=m-en-03.csv"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ,; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 18",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "m-en-04",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"0\"",
+   "cell.set cell=A2 text=\"0,0000116\"",
+   "cell.set cell=A3 text=\"0,25\"",
+   "cell.set cell=A4 text=\"0,5\"",
+   "cell.set cell=A5 text=\"0,999988\"",
+   "cell.set cell=A6 text=\"0,99999999\"",
+   "cell.set cell=A7 text=\"-0,5\"",
+   "cell.set cell=A8 text=\"1\"",
+   "cell.set cell=A9 text=\"1,0000116\"",
+   "cell.set cell=A10 text=\"1,25\"",
+   "cell.set cell=A11 text=\"1,5\"",
+   "cell.set cell=A12 text=\"1,999988\"",
+   "cell.set cell=A13 text=\"1,99999999\"",
+   "cell.set cell=A14 text=\"7\"",
+   "cell.set cell=A15 text=\"46070,5\"",
+   "cell.set cell=A16 text=\"2958465,5\"",
+   "cell.set cell=A17 text=\"2958466\"",
+   "cell.set cell=A18 text=\"60\"",
+   "selection.set cell=A1 range=A1:A18",
+   "home.numberFormat code=\"mm:ss\"",
+   "data.setLocale locale=en-US",
+   "file.exportCsv path=m-en-04.csv"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ,; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 18",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "m-en-05",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"0\"",
+   "cell.set cell=A2 text=\"0,0000116\"",
+   "cell.set cell=A3 text=\"0,25\"",
+   "cell.set cell=A4 text=\"0,5\"",
+   "cell.set cell=A5 text=\"0,999988\"",
+   "cell.set cell=A6 text=\"0,99999999\"",
+   "cell.set cell=A7 text=\"-0,5\"",
+   "cell.set cell=A8 text=\"1\"",
+   "cell.set cell=A9 text=\"1,0000116\"",
+   "cell.set cell=A10 text=\"1,25\"",
+   "cell.set cell=A11 text=\"1,5\"",
+   "cell.set cell=A12 text=\"1,999988\"",
+   "cell.set cell=A13 text=\"1,99999999\"",
+   "cell.set cell=A14 text=\"7\"",
+   "cell.set cell=A15 text=\"46070,5\"",
+   "cell.set cell=A16 text=\"2958465,5\"",
+   "cell.set cell=A17 text=\"2958466\"",
+   "cell.set cell=A18 text=\"60\"",
+   "selection.set cell=A1 range=A1:A18",
+   "home.numberFormat code=\"h:mm AM/PM\"",
+   "data.setLocale locale=en-US",
+   "file.exportCsv path=m-en-05.csv",
+   "file.saveAs path=m-en-05.xlsx",
+   "file.exportPdf path=m-en-05.pdf"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ,; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 18",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": [
+     "Đã dùng mặc định: allowCaseOverwrite = false",
+     "Đã dùng mặc định: allowConversion = false"
+    ]
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất PDF: 1 trang, 17420 byte; tỷ lệ 100.00%\n1: A1:A18",
+    "success": true,
+    "warnings": [
+     "Đã dùng mặc định: timestamp = "
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "m-en-05-reopen",
+  "script": [
+   "file.open path=m-en-05.xlsx",
+   "file.exportCsv path=m-en-05-reopen.csv"
+  ],
+  "results": [
+   {
+    "status": "done-with-warnings",
+    "text": "Đã hoàn tất, có cảnh báo",
+    "success": true,
+    "warnings": [
+     "Chỉ nhập giá trị ô và định dạng cơ bản. Hãy giữ tệp gốc để bảo toàn toàn bộ nội dung.",
+     "Kiểu sổ XLSX: Transitional",
+     "Đã dùng mặc định: readOnly = false",
+     "Đã dùng mặc định: encoding = auto",
+     "Đã dùng mặc định: delimiter = auto",
+     "Đã dùng mặc định: allText = false",
+     "Đã dùng mặc định: interpretFormulas = false",
+     "Đã dùng mặc định: textColumns = ",
+     "Đã dùng mặc định: columnTypes = "
+    ]
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 18",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "m-en-06",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"0\"",
+   "cell.set cell=A2 text=\"0,0000116\"",
+   "cell.set cell=A3 text=\"0,25\"",
+   "cell.set cell=A4 text=\"0,5\"",
+   "cell.set cell=A5 text=\"0,999988\"",
+   "cell.set cell=A6 text=\"0,99999999\"",
+   "cell.set cell=A7 text=\"-0,5\"",
+   "cell.set cell=A8 text=\"1\"",
+   "cell.set cell=A9 text=\"1,0000116\"",
+   "cell.set cell=A10 text=\"1,25\"",
+   "cell.set cell=A11 text=\"1,5\"",
+   "cell.set cell=A12 text=\"1,999988\"",
+   "cell.set cell=A13 text=\"1,99999999\"",
+   "cell.set cell=A14 text=\"7\"",
+   "cell.set cell=A15 text=\"46070,5\"",
+   "cell.set cell=A16 text=\"2958465,5\"",
+   "cell.set cell=A17 text=\"2958466\"",
+   "cell.set cell=A18 text=\"60\"",
+   "selection.set cell=A1 range=A1:A18",
+   "home.numberFormat code=\"dd/mm/yyyy\"",
+   "data.setLocale locale=en-US",
+   "file.exportCsv path=m-en-06.csv"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ,; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 18",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "m-en-07",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"0\"",
+   "cell.set cell=A2 text=\"0,0000116\"",
+   "cell.set cell=A3 text=\"0,25\"",
+   "cell.set cell=A4 text=\"0,5\"",
+   "cell.set cell=A5 text=\"0,999988\"",
+   "cell.set cell=A6 text=\"0,99999999\"",
+   "cell.set cell=A7 text=\"-0,5\"",
+   "cell.set cell=A8 text=\"1\"",
+   "cell.set cell=A9 text=\"1,0000116\"",
+   "cell.set cell=A10 text=\"1,25\"",
+   "cell.set cell=A11 text=\"1,5\"",
+   "cell.set cell=A12 text=\"1,999988\"",
+   "cell.set cell=A13 text=\"1,99999999\"",
+   "cell.set cell=A14 text=\"7\"",
+   "cell.set cell=A15 text=\"46070,5\"",
+   "cell.set cell=A16 text=\"2958465,5\"",
+   "cell.set cell=A17 text=\"2958466\"",
+   "cell.set cell=A18 text=\"60\"",
+   "selection.set cell=A1 range=A1:A18",
+   "home.numberFormat code=\"dd/mm/yyyy hh:mm\"",
+   "data.setLocale locale=en-US",
+   "file.exportCsv path=m-en-07.csv",
+   "file.saveAs path=m-en-07.xlsx",
+   "file.exportPdf path=m-en-07.pdf"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ,; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 18",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": [
+     "Đã dùng mặc định: allowCaseOverwrite = false",
+     "Đã dùng mặc định: allowConversion = false"
+    ]
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất PDF: 1 trang, 23558 byte; tỷ lệ 100.00%\n1: A1:A18",
+    "success": true,
+    "warnings": [
+     "Đã dùng mặc định: timestamp = "
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "m-en-07-reopen",
+  "script": [
+   "file.open path=m-en-07.xlsx",
+   "file.exportCsv path=m-en-07-reopen.csv"
+  ],
+  "results": [
+   {
+    "status": "done-with-warnings",
+    "text": "Đã hoàn tất, có cảnh báo",
+    "success": true,
+    "warnings": [
+     "Chỉ nhập giá trị ô và định dạng cơ bản. Hãy giữ tệp gốc để bảo toàn toàn bộ nội dung.",
+     "Kiểu sổ XLSX: Transitional",
+     "Đã dùng mặc định: readOnly = false",
+     "Đã dùng mặc định: encoding = auto",
+     "Đã dùng mặc định: delimiter = auto",
+     "Đã dùng mặc định: allText = false",
+     "Đã dùng mặc định: interpretFormulas = false",
+     "Đã dùng mặc định: textColumns = ",
+     "Đã dùng mặc định: columnTypes = "
+    ]
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 18",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "m-en-08",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"0\"",
+   "cell.set cell=A2 text=\"0,0000116\"",
+   "cell.set cell=A3 text=\"0,25\"",
+   "cell.set cell=A4 text=\"0,5\"",
+   "cell.set cell=A5 text=\"0,999988\"",
+   "cell.set cell=A6 text=\"0,99999999\"",
+   "cell.set cell=A7 text=\"-0,5\"",
+   "cell.set cell=A8 text=\"1\"",
+   "cell.set cell=A9 text=\"1,0000116\"",
+   "cell.set cell=A10 text=\"1,25\"",
+   "cell.set cell=A11 text=\"1,5\"",
+   "cell.set cell=A12 text=\"1,999988\"",
+   "cell.set cell=A13 text=\"1,99999999\"",
+   "cell.set cell=A14 text=\"7\"",
+   "cell.set cell=A15 text=\"46070,5\"",
+   "cell.set cell=A16 text=\"2958465,5\"",
+   "cell.set cell=A17 text=\"2958466\"",
+   "cell.set cell=A18 text=\"60\"",
+   "selection.set cell=A1 range=A1:A18",
+   "home.numberFormat code=\"dddd\"",
+   "data.setLocale locale=en-US",
+   "file.exportCsv path=m-en-08.csv",
+   "file.saveAs path=m-en-08.xlsx",
+   "file.exportPdf path=m-en-08.pdf"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ,; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 18",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": [
+     "Đã dùng mặc định: allowCaseOverwrite = false",
+     "Đã dùng mặc định: allowConversion = false"
+    ]
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất PDF: 1 trang, 19152 byte; tỷ lệ 100.00%\n1: A1:A18",
+    "success": true,
+    "warnings": [
+     "Đã dùng mặc định: timestamp = "
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "m-en-08-reopen",
+  "script": [
+   "file.open path=m-en-08.xlsx",
+   "file.exportCsv path=m-en-08-reopen.csv"
+  ],
+  "results": [
+   {
+    "status": "done-with-warnings",
+    "text": "Đã hoàn tất, có cảnh báo",
+    "success": true,
+    "warnings": [
+     "Chỉ nhập giá trị ô và định dạng cơ bản. Hãy giữ tệp gốc để bảo toàn toàn bộ nội dung.",
+     "Kiểu sổ XLSX: Transitional",
+     "Đã dùng mặc định: readOnly = false",
+     "Đã dùng mặc định: encoding = auto",
+     "Đã dùng mặc định: delimiter = auto",
+     "Đã dùng mặc định: allText = false",
+     "Đã dùng mặc định: interpretFormulas = false",
+     "Đã dùng mặc định: textColumns = ",
+     "Đã dùng mặc định: columnTypes = "
+    ]
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 18",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "m-en-09",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"0\"",
+   "cell.set cell=A2 text=\"0,0000116\"",
+   "cell.set cell=A3 text=\"0,25\"",
+   "cell.set cell=A4 text=\"0,5\"",
+   "cell.set cell=A5 text=\"0,999988\"",
+   "cell.set cell=A6 text=\"0,99999999\"",
+   "cell.set cell=A7 text=\"-0,5\"",
+   "cell.set cell=A8 text=\"1\"",
+   "cell.set cell=A9 text=\"1,0000116\"",
+   "cell.set cell=A10 text=\"1,25\"",
+   "cell.set cell=A11 text=\"1,5\"",
+   "cell.set cell=A12 text=\"1,999988\"",
+   "cell.set cell=A13 text=\"1,99999999\"",
+   "cell.set cell=A14 text=\"7\"",
+   "cell.set cell=A15 text=\"46070,5\"",
+   "cell.set cell=A16 text=\"2958465,5\"",
+   "cell.set cell=A17 text=\"2958466\"",
+   "cell.set cell=A18 text=\"60\"",
+   "selection.set cell=A1 range=A1:A18",
+   "home.numberFormat code=\"d/m\"",
+   "data.setLocale locale=en-US",
+   "file.exportCsv path=m-en-09.csv"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ,; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 18",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "m-en-10",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"0\"",
+   "cell.set cell=A2 text=\"0,0000116\"",
+   "cell.set cell=A3 text=\"0,25\"",
+   "cell.set cell=A4 text=\"0,5\"",
+   "cell.set cell=A5 text=\"0,999988\"",
+   "cell.set cell=A6 text=\"0,99999999\"",
+   "cell.set cell=A7 text=\"-0,5\"",
+   "cell.set cell=A8 text=\"1\"",
+   "cell.set cell=A9 text=\"1,0000116\"",
+   "cell.set cell=A10 text=\"1,25\"",
+   "cell.set cell=A11 text=\"1,5\"",
+   "cell.set cell=A12 text=\"1,999988\"",
+   "cell.set cell=A13 text=\"1,99999999\"",
+   "cell.set cell=A14 text=\"7\"",
+   "cell.set cell=A15 text=\"46070,5\"",
+   "cell.set cell=A16 text=\"2958465,5\"",
+   "cell.set cell=A17 text=\"2958466\"",
+   "cell.set cell=A18 text=\"60\"",
+   "selection.set cell=A1 range=A1:A18",
+   "home.numberFormat code=\"General\"",
+   "data.setLocale locale=en-US",
+   "file.exportCsv path=m-en-10.csv"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ,; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "m-en-11",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"0\"",
+   "cell.set cell=A2 text=\"0,0000116\"",
+   "cell.set cell=A3 text=\"0,25\"",
+   "cell.set cell=A4 text=\"0,5\"",
+   "cell.set cell=A5 text=\"0,999988\"",
+   "cell.set cell=A6 text=\"0,99999999\"",
+   "cell.set cell=A7 text=\"-0,5\"",
+   "cell.set cell=A8 text=\"1\"",
+   "cell.set cell=A9 text=\"1,0000116\"",
+   "cell.set cell=A10 text=\"1,25\"",
+   "cell.set cell=A11 text=\"1,5\"",
+   "cell.set cell=A12 text=\"1,999988\"",
+   "cell.set cell=A13 text=\"1,99999999\"",
+   "cell.set cell=A14 text=\"7\"",
+   "cell.set cell=A15 text=\"46070,5\"",
+   "cell.set cell=A16 text=\"2958465,5\"",
+   "cell.set cell=A17 text=\"2958466\"",
+   "cell.set cell=A18 text=\"60\"",
+   "selection.set cell=A1 range=A1:A18",
+   "home.numberFormat code=\"dd/mm/yyyy hh:mm:ss\"",
+   "data.setLocale locale=en-US",
+   "file.exportCsv path=m-en-11.csv"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ,; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 18",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "m-en-12",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"0\"",
+   "cell.set cell=A2 text=\"0,0000116\"",
+   "cell.set cell=A3 text=\"0,25\"",
+   "cell.set cell=A4 text=\"0,5\"",
+   "cell.set cell=A5 text=\"0,999988\"",
+   "cell.set cell=A6 text=\"0,99999999\"",
+   "cell.set cell=A7 text=\"-0,5\"",
+   "cell.set cell=A8 text=\"1\"",
+   "cell.set cell=A9 text=\"1,0000116\"",
+   "cell.set cell=A10 text=\"1,25\"",
+   "cell.set cell=A11 text=\"1,5\"",
+   "cell.set cell=A12 text=\"1,999988\"",
+   "cell.set cell=A13 text=\"1,99999999\"",
+   "cell.set cell=A14 text=\"7\"",
+   "cell.set cell=A15 text=\"46070,5\"",
+   "cell.set cell=A16 text=\"2958465,5\"",
+   "cell.set cell=A17 text=\"2958466\"",
+   "cell.set cell=A18 text=\"60\"",
+   "selection.set cell=A1 range=A1:A18",
+   "home.numberFormat code=\"[h]:mm:ss\"",
+   "data.setLocale locale=en-US",
+   "file.exportCsv path=m-en-12.csv"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ,; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 18",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "m-en-13",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"0\"",
+   "cell.set cell=A2 text=\"0,0000116\"",
+   "cell.set cell=A3 text=\"0,25\"",
+   "cell.set cell=A4 text=\"0,5\"",
+   "cell.set cell=A5 text=\"0,999988\"",
+   "cell.set cell=A6 text=\"0,99999999\"",
+   "cell.set cell=A7 text=\"-0,5\"",
+   "cell.set cell=A8 text=\"1\"",
+   "cell.set cell=A9 text=\"1,0000116\"",
+   "cell.set cell=A10 text=\"1,25\"",
+   "cell.set cell=A11 text=\"1,5\"",
+   "cell.set cell=A12 text=\"1,999988\"",
+   "cell.set cell=A13 text=\"1,99999999\"",
+   "cell.set cell=A14 text=\"7\"",
+   "cell.set cell=A15 text=\"46070,5\"",
+   "cell.set cell=A16 text=\"2958465,5\"",
+   "cell.set cell=A17 text=\"2958466\"",
+   "cell.set cell=A18 text=\"60\"",
+   "selection.set cell=A1 range=A1:A18",
+   "home.numberFormat code=\"hh:mm:ss.000\"",
+   "data.setLocale locale=en-US",
+   "file.exportCsv path=m-en-13.csv"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ,; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 18",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "typed-vi",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"12:30\"",
+   "cell.set cell=B1 text=\"=ROUND(A1*86400;3)\"",
+   "cell.set cell=C1 text=\"=A1\"",
+   "cell.set cell=D1 text=\"=ISNUMBER(A1)\"",
+   "cell.set cell=A2 text=\"0:00\"",
+   "cell.set cell=B2 text=\"=ROUND(A2*86400;3)\"",
+   "cell.set cell=C2 text=\"=A2\"",
+   "cell.set cell=D2 text=\"=ISNUMBER(A2)\"",
+   "cell.set cell=A3 text=\"23:59:59\"",
+   "cell.set cell=B3 text=\"=ROUND(A3*86400;3)\"",
+   "cell.set cell=C3 text=\"=A3\"",
+   "cell.set cell=D3 text=\"=ISNUMBER(A3)\"",
+   "cell.set cell=A4 text=\"12:30 CH\"",
+   "cell.set cell=B4 text=\"=ROUND(A4*86400;3)\"",
+   "cell.set cell=C4 text=\"=A4\"",
+   "cell.set cell=D4 text=\"=ISNUMBER(A4)\"",
+   "cell.set cell=A5 text=\"12:30 SA\"",
+   "cell.set cell=B5 text=\"=ROUND(A5*86400;3)\"",
+   "cell.set cell=C5 text=\"=A5\"",
+   "cell.set cell=D5 text=\"=ISNUMBER(A5)\"",
+   "cell.set cell=A6 text=\"12:30 PM\"",
+   "cell.set cell=B6 text=\"=ROUND(A6*86400;3)\"",
+   "cell.set cell=C6 text=\"=A6\"",
+   "cell.set cell=D6 text=\"=ISNUMBER(A6)\"",
+   "cell.set cell=A7 text=\"00:00:01\"",
+   "cell.set cell=B7 text=\"=ROUND(A7*86400;3)\"",
+   "cell.set cell=C7 text=\"=A7\"",
+   "cell.set cell=D7 text=\"=ISNUMBER(A7)\"",
+   "cell.set cell=A8 text=\"12:30:15\"",
+   "cell.set cell=B8 text=\"=ROUND(A8*86400;3)\"",
+   "cell.set cell=C8 text=\"=A8\"",
+   "cell.set cell=D8 text=\"=ISNUMBER(A8)\"",
+   "cell.set cell=A9 text=\"24:00\"",
+   "cell.set cell=B9 text=\"=ROUND(A9*86400;3)\"",
+   "cell.set cell=C9 text=\"=A9\"",
+   "cell.set cell=D9 text=\"=ISNUMBER(A9)\"",
+   "cell.set cell=A10 text=\"8:05\"",
+   "cell.set cell=B10 text=\"=ROUND(A10*86400;3)\"",
+   "cell.set cell=C10 text=\"=A10\"",
+   "cell.set cell=D10 text=\"=ISNUMBER(A10)\"",
+   "selection.set cell=B1 range=B1:B20",
+   "home.numberFormat code=General",
+   "selection.set cell=C1 range=C1:C20",
+   "home.numberFormat code=hh:mm:ss",
+   "file.exportCsv path=typed-vi.csv",
+   "file.saveAs path=typed-vi.xlsx",
+   "file.open path=typed-vi.xlsx",
+   "file.exportCsv path=typed-vi-reopen.csv"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 30",
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 26",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": [
+     "Đã dùng mặc định: allowCaseOverwrite = false",
+     "Đã dùng mặc định: allowConversion = false"
+    ]
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã chuyển đến sổ đang mở: typed-vi.xlsx",
+    "success": true,
+    "warnings": [
+     "Đã dùng mặc định: readOnly = false",
+     "Đã dùng mặc định: encoding = auto",
+     "Đã dùng mặc định: delimiter = auto",
+     "Đã dùng mặc định: allText = false",
+     "Đã dùng mặc định: interpretFormulas = false",
+     "Đã dùng mặc định: textColumns = ",
+     "Đã dùng mặc định: columnTypes = "
+    ]
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 30",
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 26",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "typed-one-0",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"12:30\"",
+   "file.exportCsv path=typed-one-0.csv"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 1",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "typed-one-1",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"0:00\"",
+   "file.exportCsv path=typed-one-1.csv"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 1",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "typed-one-2",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"23:59:59\"",
+   "file.exportCsv path=typed-one-2.csv"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 1",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "typed-one-3",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"12:30 CH\"",
+   "file.exportCsv path=typed-one-3.csv"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "typed-one-4",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"12:30 SA\"",
+   "file.exportCsv path=typed-one-4.csv"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "typed-one-5",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"12:30 PM\"",
+   "file.exportCsv path=typed-one-5.csv"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "typed-one-6",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"00:00:01\"",
+   "file.exportCsv path=typed-one-6.csv"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 1",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "typed-one-7",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"12:30:15\"",
+   "file.exportCsv path=typed-one-7.csv"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 1",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "typed-one-8",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"24:00\"",
+   "file.exportCsv path=typed-one-8.csv"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "typed-one-9",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"8:05\"",
+   "file.exportCsv path=typed-one-9.csv"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 1",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "typed-en",
+  "script": [
+   "file.new",
+   "data.setLocale locale=en-US",
+   "cell.set cell=A1 text=\"12:30\"",
+   "cell.set cell=B1 text=\"=ROUND(A1*86400,3)\"",
+   "cell.set cell=A2 text=\"12:30 PM\"",
+   "cell.set cell=B2 text=\"=ROUND(A2*86400,3)\"",
+   "cell.set cell=A3 text=\"0:00\"",
+   "cell.set cell=B3 text=\"=ROUND(A3*86400,3)\"",
+   "cell.set cell=A4 text=\"23:59:59\"",
+   "cell.set cell=B4 text=\"=ROUND(A4*86400,3)\"",
+   "selection.set cell=B1 range=B1:B9",
+   "home.numberFormat code=General",
+   "file.exportCsv path=typed-en.csv"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ,; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 4",
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 3",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ },
+ {
+  "name": "formulas-vi",
+  "script": [
+   "file.new",
+   "data.setLocale locale=vi-VN",
+   "cell.set cell=A1 text=\"12:30\"",
+   "cell.set cell=A2 text=\"=TIME(12;30;0)\"",
+   "cell.set cell=A3 text=\"=TIME(12;30;0)\"",
+   "selection.set cell=A3",
+   "home.numberFormat code=\"hh:mm\"",
+   "cell.set cell=A4 text=\"=A1+TIME(1;0;0)\"",
+   "cell.set cell=A5 text=\"=A1+TIME(1;0;0)\"",
+   "selection.set cell=A5",
+   "home.numberFormat code=\"hh:mm\"",
+   "cell.set cell=A6 text=\"=TEXT(0,5;\\\"hh:mm\\\")\"",
+   "cell.set cell=A7 text=\"=HOUR(A1)\"",
+   "cell.set cell=A8 text=\"=MINUTE(A1)\"",
+   "cell.set cell=A9 text=\"=TEXT(0;\\\"dd/mm/yyyy\\\")\"",
+   "cell.set cell=A10 text=\"=TEXT(0,25;\\\"dddd\\\")\"",
+   "cell.set cell=A11 text=\"=A1-TIME(13;0;0)\"",
+   "cell.set cell=A12 text=\"=A1-TIME(13;0;0)\"",
+   "selection.set cell=A12",
+   "home.numberFormat code=\"hh:mm\"",
+   "cell.set cell=A13 text=\"=TIME(23;59;59)+TIME(0;0;1)\"",
+   "selection.set cell=A13",
+   "home.numberFormat code=\"hh:mm:ss\"",
+   "cell.set cell=A14 text=\"=TIME(23;59;59)+TIME(0;0;1)\"",
+   "selection.set cell=A14",
+   "home.numberFormat code=\"[h]:mm:ss\"",
+   "cell.set cell=A15 text=\"=A1*2\"",
+   "selection.set cell=A15",
+   "home.numberFormat code=\"hh:mm\"",
+   "cell.set cell=A16 text=\"=SUM(A1;A1)\"",
+   "selection.set cell=A16",
+   "home.numberFormat code=\"[h]:mm\"",
+   "cell.set cell=A17 text=\"=WEEKDAY(0)\"",
+   "cell.set cell=A18 text=\"=DAY(0)\"",
+   "cell.set cell=A19 text=\"=TEXT(0,999988;\\\"hh:mm:ss\\\")\"",
+   "cell.set cell=A20 text=\"=TEXT(0,99999999;\\\"hh:mm:ss\\\")\"",
+   "file.exportCsv path=formulas-vi.csv"
+  ],
+  "results": [
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": [
+     "Đã dùng mặc định: range = "
+    ]
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": [
+     "Đã dùng mặc định: range = "
+    ]
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": [
+     "Đã dùng mặc định: range = "
+    ]
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": [
+     "Đã dùng mặc định: range = "
+    ]
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": [
+     "Đã dùng mặc định: range = "
+    ]
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": [
+     "Đã dùng mặc định: range = "
+    ]
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": [
+     "Đã dùng mặc định: range = "
+    ]
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done",
+    "text": "Đã hoàn tất",
+    "success": true,
+    "warnings": []
+   },
+   {
+    "status": "done-with-text",
+    "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.",
+    "success": true,
+    "warnings": [
+     "Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 19",
+     "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 8",
+     "Đã dùng mặc định: encoding = utf8",
+     "Đã dùng mặc định: delimiter = locale",
+     "Đã dùng mặc định: bom = false"
+    ]
+   }
+  ],
+  "stderr": "",
+  "rc": 0
+ }
+]

@@ -245,6 +245,10 @@ fn reaches_sparkline_clear() {
     h.get_by_role_and_label(egui::Role::TextInput, &range_field)
         .click();
     h.run();
+    // The field may already have focus with its prefilled text; select it so
+    // typing replaces the text wherever the click put the caret.
+    h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
+    h.run();
     h.get_by_role_and_label(egui::Role::TextInput, &range_field)
         .type_text("B1:B2");
     h.run();

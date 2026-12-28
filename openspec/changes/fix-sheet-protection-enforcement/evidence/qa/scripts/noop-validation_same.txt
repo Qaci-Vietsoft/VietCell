@@ -1,0 +1,6 @@
+cell.set cell=A1 text=10
+cell.set cell=A2 text=20
+cell.set cell=A3 text=30
+data.validation range=A1 kind=integer min=0 max=100 mode=stop
+review.protectSheet
+data.validation range=A1 kind=integer min=0 max=100 mode=stop

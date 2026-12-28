@@ -1,0 +1,4 @@
+file.new
+data.setLocale locale=vi-VN
+cell.set cell=A1 text="23:59:59"
+file.exportCsv path=typed-one-2.csv

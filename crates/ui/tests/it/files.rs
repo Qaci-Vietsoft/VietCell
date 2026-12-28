@@ -1316,6 +1316,10 @@ fn reaches_collab_lock_range() {
     h.get_by_role_and_label(egui::Role::TextInput, &field)
         .click();
     h.run();
+    // The field may already have focus with its prefilled text; select it so
+    // typing replaces the text wherever the click put the caret.
+    h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
+    h.run();
     h.get_by_role_and_label(egui::Role::TextInput, &field)
         .type_text("A1:A1");
     h.run();

@@ -1,0 +1,4 @@
+# EXPECT: dòng cuối (column.insert at=B) failed, nêu XFD1 (tái hiện RT-EDIT-21, phần cột)
+cell.set cell=A1048576 text=cuối
+cell.set cell=XFD1 text=phải
+column.insert at=B

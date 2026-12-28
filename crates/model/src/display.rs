@@ -70,9 +70,24 @@ impl<'a> Borrowed<'a> {
 /// and `chrono` spells that `num_days_from_monday`. Getting this wrong is invisible: every date
 /// would render with a weekday name one day out, and no test on the format code could see it.
 pub fn moment(number: f64, system: DateSystem) -> Option<Moment> {
+    use chrono::{Datelike, Timelike};
+    // A time without a date: in the 1900 system the first real day is serial 1, so 0 <= x < 1
+    // is "day zero" plus a clock time. Excel shows it as 00/01/1900, a Saturday; without this
+    // the time part was lost with the date and the cell showed nothing.
+    if system == DateSystem::Y1900 && (0.0..1.0).contains(&number) {
+        let time = serial::time_from_serial(number).ok()?;
+        return Some(Moment {
+            year: 1900,
+            month: 1,
+            day: 0,
+            hour: time.hour(),
+            minute: time.minute(),
+            second: time.second(),
+            weekday: 5,
+        });
+    }
     let (date, time) = serial::split(number, system).ok()?;
     let date = date.date()?;
-    use chrono::{Datelike, Timelike};
     Some(Moment {
         year: date.year(),
         month: date.month(),

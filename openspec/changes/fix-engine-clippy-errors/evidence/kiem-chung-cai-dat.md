@@ -64,3 +64,29 @@ ngoài phạm vi).
 So sánh tên từng ca: chạy `cargo test -p vietcell-ui --test it --no-fail-fast` trên mã gốc
 (mã sản phẩm giống hệt 75168dc): 289 đạt, 59 đỏ. Danh sách 59 tên ca đỏ của bản gốc và bản sau
 sửa **trùng khớp hoàn toàn** (`diff` rỗng). Không có test mới đỏ.
+
+## 2.4 CI của PR #75
+
+Commit 487ec2e, run `ci` 52292409433 và `VietSoft assurance` 52292409417 (28/12/2026).
+
+| Nền tảng | Cổng đạt | Cổng đỏ |
+|---|---|---|
+| Ubuntu 24.04 | fmt, clippy, layers, assets, glyphs, lints, boundary | test, reachability, i18n-report |
+| Windows 2025 | fmt, clippy, layers, assets, glyphs, lints, boundary | test (59 ca UI), reachability (2 vi phạm), i18n-report (340 vi phạm) |
+| macOS | fmt, clippy, layers, assets, glyphs, lints, boundary | test (94 dòng `FAILED` trong log), reachability, i18n-report |
+
+`preflight` và `wasm` đạt; `ci-gate` đỏ vì các cổng trên. Ba cổng đỏ là lỗi có sẵn trên main
+(RT-CI-02, RT-CI-03, RT-CI-04), không do change này. Trên macOS số dòng test đỏ nhiều hơn
+Windows/Ubuntu; cần xem ở change sửa RT-CI-02.
+
+Job `coverage` đỏ vì lệnh `cargo llvm-cov ... --no-fail-fast --ignore-run-fail` bị từ chối
+("--ignore-run-fail may not be used together with --no-fail-fast"). Đây là lỗi cấu hình
+workflow có sẵn, không do change này; chưa ghi thành lỗi riêng.
+
+## Merge
+
+PR #75 được chuyển khỏi trạng thái nháp và merge vào main lúc 13:25 UTC ngày 28/12/2026
+(merge commit fb252ca) theo quyết định trực tiếp của người dùng, khi `ci-gate` còn đỏ, chưa có QA
+độc lập được người duyệt xem và chưa có phê duyệt PR của người khác. Các cổng AGENTS.md bị bỏ
+qua; đây không phải nghiệm thu. Không archive change này cho đến khi có các bằng chứng còn
+thiếu.

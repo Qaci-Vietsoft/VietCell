@@ -22,5 +22,6 @@
       test mới đỏ so với `main` (so tên từng ca).
       (53 đỏ, đều có sẵn trong 59 của `main`; xem `evidence/kiem-chung-cai-dat.md`.)
 - [ ] 3.2 Chạy thử bản build: chọn A1, mở **Khoá vùng**, gõ `B2:C3`, OK → lệnh khoá đúng B2:C3.
-- [ ] 3.3 Agent kiểm thử độc lập chạy trên bản build của nhánh, ghi `test-report.md`.
-- [ ] 3.4 Cập nhật `defects.csv` (RT-X-10, RT-CI-02), `changes.csv`, `tests.csv`, `daily.csv`.
+- [x] 3.3 Agent kiểm thử độc lập chạy trên bản build của nhánh, ghi `test-report.md`.
+      (87cf832: 5/5 scenario + 11/11 test QA đạt, 0 test mới đỏ; chưa chạy thử GUI bằng tay.)
+- [x] 3.4 Cập nhật `defects.csv` (RT-X-10, RT-CI-02), `changes.csv`, `tests.csv`, `daily.csv`.

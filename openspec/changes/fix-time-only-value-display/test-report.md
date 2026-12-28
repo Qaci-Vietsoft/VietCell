@@ -278,3 +278,136 @@ pdftotext -enc UTF-8 -layout <tệp>.pdf evidence/qa/out/<tệp>.pdf.txt
   trong ứng dụng, ngày 1 hiển thị thứ Hai, nên sê-ri 0 → 1 nhảy từ thứ Bảy sang thứ Hai, trong khi
   `WEEKDAY`/`TEXT` lại theo lịch Excel (ngày 1 là Chủ Nhật).
 - Quyết định mức độ và change riêng cho D2–D6.
+
+---
+
+# Vòng 2 (2026-12-29, bản 8971958)
+
+- Người thực hiện: **agent kiểm thử độc lập**. Đây vẫn là bằng chứng của agent, **chưa phải nghiệm
+  thu của người**. Phần vòng 1 ở trên giữ nguyên, chạy trên `79709ed`.
+- Revision: **`8971958b8b74749a9898968683ffac13b88a0b6a`** ("Mã định dạng: m đứng ngay trước s là
+  phút, như Excel"). Worktree sạch. `proposal.md` và delta spec không đổi so với vòng 1.
+- Đầu vào và giới hạn giống vòng 1. Bằng chứng vòng 2 nằm trong `evidence/qa/r2/`.
+- Build: lệnh `cargo build -p vietcell-cli` báo binary đã mới (`r2/build-8971958.txt`). Binary
+  `vietcell-cli.exe` được một phiên khác build lúc 00:13:59, trước commit 8971958 (00:14:15), trong
+  cùng thư mục `target/wt-qa`. Cargo kiểm fingerprint với mã nguồn HEAD (worktree sạch) nên binary
+  khớp 8971958. Lưu ý quy trình: thư mục target của QA đã bị phiên khác dùng chung.
+- SHA-256 tệp scenario test: `398e2f777034d2352cacf10891186b89cc31a2591978cbbce38cafa3fab11e7e`
+  (khớp, không đổi).
+
+## V2.1 Test tự động
+
+| Lệnh | Kết quả | Bằng chứng |
+|---|---|---|
+| `cargo test -p vietcell-engine --test time_only_display_scenarios` | **8 đạt / 0 lỗi** | `r2/scenario-tests-8971958.txt` |
+| `cargo test -p vietcell-engine --no-fail-fast` (lần 1) | 657 đạt / **1 lỗi**: `qa_fuzz_every_command_with_random_parameters_never_panics` báo "slow commands: file.save took 24.36s" | `r2/engine-suite-8971958.txt` |
+| `cargo test -p vietcell-engine --test qa_fuzz` chạy lại 2 lần, máy rảnh | 8/0 và 8/0 (16,7 s; 21,9 s) | `r2/qa_fuzz-rerun{1,2}-8971958.txt` |
+| `cargo test -p vietcell-engine --no-fail-fast` (lần 2, máy rảnh) | **658 đạt / 0 lỗi / 0 bỏ qua** (59 nhóm kết quả) | `r2/engine-suite-rerun-8971958.txt` |
+| `cargo test -p vietcell-numfmt --no-fail-fast` | **95 đạt / 0 lỗi** (89 + 6 + 0 doc-test) | `r2/numfmt-8971958.txt` |
+
+Lỗi ở lần 1 là lỗi về thời gian, không phải panic. Lúc đó agent đang chạy song song ma trận CLI, và
+ổ C đầy 100% (còn khoảng 4 GB). Chạy lại khi máy rảnh thì đạt. Agent ghi nhận đây là test nhạy với
+tải máy, không phải lỗi của change.
+
+## V2.2 Tái hiện
+
+| Repro | Vòng 1 (`79709ed`) | Vòng 2 (`8971958`) | Kết luận |
+|---|---|---|---|
+| D1: gõ `0:05:30`, `1,0038194444`, `0:45:10`, áp `mm:ss` (2 lần) | `01:30`, `01:30`, `01:10` | **`05:30`, `05:30`, `45:10`**; `=MINUTE(A1)` = 5 | ĐẠT |
+| CALC-23 | `12:30:00`, `12:00`, `23:58`, `00:01` | giống vòng 1 | ĐẠT |
+| EDIT-02 | `12:30:00`, `12:30:15`, `21/12/2026 08:15:00` | giống vòng 1 | ĐẠT |
+
+## V2.3 Phút hay tháng (`r2/p3/minute-month-table.md`, `r2/p4/literal-table.md`, `r2/p5/escape-table.md`)
+
+Giá trị thử: gõ `0:05:30`, `46070,0038194444` (17/02/2026 00:05:30), `46070,5`, `1,0038194444`, `0`,
+`0,5`. Trích kết quả cho `0:05:30` / `46070,0038194444`:
+
+| Mã | Kết quả | Excel | Kết luận |
+|---|---|---|---|
+| `mm:ss`, `m:ss`, `mm:ss.0` | `05:30`/`05:30`, `5:30`, `05:30.0` | phút | ĐẠT |
+| `[mm]:ss` | `05:30` / `66340805:30` | phút trôi qua | ĐẠT |
+| `mm ss`, `mm.ss`, `mmss` | `05 30`, `05.30`, `0530` | phút | ĐẠT |
+| `mm:ss AM/PM`, `dd/mm/yyyy mm:ss`, `mm:ss dd/mm/yyyy` | `05:30 SA`, `17/02/2026 05:30`, `05:30 17/02/2026` | phút (tháng ở phần ngày) | ĐẠT |
+| `h:mm`, `hh mm`, `h"h"mm`, `hh\hmm`, `h "giờ" mm "phút"`, `h:mm\:ss`, `dd/mm hh:mm` | `0:05`, `00 05`, `0h05`, `00h05`, `0 giờ 05 phút`, `0:05:30`, `17/02 00:05` | phút (sau giờ) | ĐẠT |
+| `mm`, `m` (đứng riêng) | `02`, `2` | tháng | ĐẠT |
+| `dd/mm/yyyy`, `mm/dd/yyyy`, `yyyy-mm`, `mm-yyyy`, `mmm`, `mmmm`, `dd\/mm\/yyyy` | `17/02/2026`, `02/17/2026`, `2026-02`, `02-2026`, `Th2`, `Tháng Hai`, `17/02/2026` | tháng | ĐẠT (không hồi quy) |
+| `dd/mm/yyyy hh:mm:ss`, `yyyy-mm-dd hh:mm:ss` | `17/02/2026 00:05:30`, `2026-02-17 00:05:30` | tháng + phút | ĐẠT |
+| `mm\:ss` (dấu `:` thoát), `mm"x"ss`, `mm" phút "ss" giây"`, `mm"m"ss"s"`, `mm-ss`, `mm/ss`, `mm""ss` | `01:30`/`02:30`, `01x30`, `01 phút 30 giây`, `01m30s`, `01-30`, `01/30`, `0130` | phút (theo Excel, ký tự chữ giữa `mm` và `ss` không làm mất quan hệ "đứng trước giây"; agent không có Excel để đối chiếu trực tiếp) | **CHƯA ĐẠT** (D1b) |
+| `ss:mm` | `30:05` | tài liệu Excel chỉ nói "sau h hoặc trước s"; agent chưa xác định được | Ghi nhận, không tính lỗi |
+
+Kết luận: tháng vẫn hiển thị là tháng ở mọi mã mà Excel coi là tháng. Không thấy hồi quy.
+
+Ghi chú về công cụ: trong chuỗi ngoặc kép, CLI `script` bỏ thoát `\"` nhưng **không** bỏ thoát `\\`.
+Lần chạy đầu của `probe3/4/5` gửi `\\` nên thấy dấu `\` hiện ra trong ô. Đó là lỗi của harness:
+chạy lại với một dấu `\` thì đúng (`r2/p5/esc-quoting.*`). Các bảng trong `r2/p3`, `r2/p4`, `r2/p5`
+là lần chạy lại đã sửa. Ma trận vòng 1 không có mã nào chứa `\`, nên không bị ảnh hưởng. Việc CLI
+xử lý `\\` không nhất quán với `\"` là ghi nhận nhỏ về CLI, ngoài phạm vi.
+
+## V2.4 Chạy lại ma trận vòng 1 để dò hồi quy
+
+Agent chạy lại `probe.py` và `probe2.py` (ma trận vi-VN/en-US, giờ gõ tay, công thức, 1904, mã bổ
+sung, xuất CSV/PDF, lưu/mở XLSX). Kết quả ở `r2/out/` và `r2/raw/`. So từng byte với `out/` của
+vòng 1, gồm CSV và văn bản trích từ PDF: **chỉ 3 tệp khác**, đều là thay đổi mong muốn của bản sửa D1:
+
+| Tệp | Mã | Vòng 1 → vòng 2 (ví dụ) |
+|---|---|---|
+| `m-vi-04.csv`, `m-en-04.csv` | `mm:ss` | `0,0000116`: `01:01` → `00:01`; `0,999988`: `01:59` → `59:59`; `46070,5`: `02:00` → `00:00` |
+| `x-12.csv` | `mm:ss.0` | `0,5000058`: `01:01.0` → `00:01.0` |
+
+Mọi tệp khác giống hệt vòng 1, nên các kết luận S1–S15 của vòng 1 vẫn đúng ở `8971958`.
+
+## V2.5 Kết luận theo scenario (vòng 2)
+
+| # | Mục | Vòng 2 |
+|---|---|---|
+| S1–S7 | Hai scenario của delta | ĐẠT (scenario test 8/0; CSV giống vòng 1) |
+| S8–S14 | Các điểm khác của proposal | ĐẠT (không đổi so với vòng 1) |
+| S15 | Lưới giao diện, thanh công thức | GAP (vẫn chưa chạy) |
+| S16 | "Phần giờ hiển thị đúng với **mọi** mẫu giờ/phút/giây và AM/PM" | **CHƯA ĐẠT (một phần)**: `mm:ss`, `m:ss`, `mm:ss.0` nay đúng. Còn D1b (ký tự chữ giữa `mm` và `ss`) và D2 (giây lẻ). Proposal chưa thu hẹp câu chữ |
+
+## V2.6 Trạng thái lỗi
+
+| Mã | Vòng 1 | Vòng 2 | Mức đề xuất |
+|---|---|---|---|
+| D1 — `mm` trước `ss` thành tháng | Mở, Cao | **Đã sửa** cho `mm:ss`, `m:ss`, `mm:ss.0`, `mm ss`, `mm.ss`, `mmss`, `[mm]:ss`. Tháng không hồi quy | — |
+| D1b (mới, phần còn lại của D1) — `mm` cách `ss` bởi ký tự thoát hoặc chữ (`mm\:ss`, `mm" phút "ss" giây"`, `mm"m"ss"s"`, `mm-ss`, `mm/ss`) vẫn thành tháng | — | Mở | **Trung bình** |
+| D2 — giây lẻ | Mở, Trung bình | Mở, không đổi (`x-05`, `x-06` giống vòng 1). Theo người điều phối: lỗi có sẵn, theo dõi riêng | Trung bình |
+| D3 — thứ của sê-ri 1–59 | Mở, Thấp | Mở, không đổi. Theo dõi riêng | Thấp |
+| D4 — làm tròn 24:00 không sang ngày | Mở, Thấp | Mở, không đổi. Theo dõi riêng | Thấp |
+| D5 — `TEXT()` tiếng Anh dưới vi-VN | Mở, Thấp | Mở, không đổi. Theo dõi riêng | Thấp |
+| D6 — nhập giờ có SA/CH/PM, `24:00` thành văn bản | Mở, Thấp | Mở, không đổi. Theo dõi riêng | Thấp |
+
+**D1b — tái hiện** (`r2/p4/lit-02.script.txt`, `r2/p5/esc-quoting.script.txt`):
+
+```
+file.new
+data.setLocale locale=vi-VN
+cell.set cell=A1 text="0:05:30"
+selection.set cell=A1
+home.numberFormat code=mm\:ss
+file.exportCsv path=d1b.csv
+```
+
+Mong đợi `05:30`; thực tế `01:30`. `home.numberFormat code="mm\" phút \"ss\" giây\""` ra
+`01 phút 30 giây` (mong đợi `05 phút 30 giây`). Mở tệp XLSX có mã `mm\:ss` (tạo bằng openpyxl) cũng
+ra `01:30` (`r2/p5/escape-table.md`). Trong khi đó, chiều "sau giờ" đã bỏ qua ký tự chữ đúng:
+`h"h"mm` ra `0h05`, `h "giờ" mm "phút"` ra `0 giờ 05 phút`.
+
+Lý do đề xuất Trung bình, không phải Cao: các mã thời lượng dựng sẵn của Excel (`mm:ss`, `mm:ss.0`,
+`[mm]:ss`) đã đúng. Phần còn lại chỉ gặp ở mã tự đặt hoặc mã có ký tự thoát, ít phổ biến hơn. Tuy vậy
+lỗi vẫn hiện phút sai mà không có cảnh báo, và mẫu thời lượng tiếng Việt như
+`mm" phút "ss" giây"` là thực tế, nên PIC có thể nâng lên Cao.
+
+Ghi nhận khác, ngoài phạm vi: `mm_ss` hiện chữ `_` (`01_30`). Trong Excel, `_x` là khoảng trống bằng
+bề rộng ký tự `x`. Mức Thấp; agent chưa đối chiếu cách hiển thị chính xác của Excel.
+
+## V2.7 Kết luận vòng 2 (của agent, cần người xem lại)
+
+- **ĐẠT**: hai scenario của delta, các repro CALC-23/EDIT-02/D1, và các điểm khác của proposal. Không
+  hồi quy so với vòng 1. Test engine 658/0 (lần chạy khi máy rảnh), numfmt 95/0, scenario 8/0.
+- **Không còn lỗi Chặn hay Cao đang mở** theo mức agent đề xuất. D1 (Cao) đã sửa cho các mã chính.
+  Phần còn lại tách thành D1b, đề xuất Trung bình.
+- **S16 vẫn CHƯA ĐẠT một phần** so với câu chữ "mọi mẫu" của proposal, vì D1b và D2. PIC cần chọn:
+  thu hẹp câu chữ proposal, hoặc sửa D1b (và D2) trong change này.
+- Việc còn mở cho người: xem lại bằng chứng QA; kiểm giao diện (S15); xác nhận ngày 0 là thứ Bảy
+  (xem D3); quyết định mức của D1b; ghi D2–D6 (và D1b nếu tách) vào sổ lỗi để theo dõi riêng.

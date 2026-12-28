@@ -420,11 +420,17 @@ hiện tại, cảnh báo và câu hỏi này xuất hiện cả với tệp XLS
 
 | Nội dung | Khi lưu XLSX rồi mở lại |
 |---|---|
-| Ràng buộc dữ liệu (danh sách thả xuống), cố định/chia khung, thu phóng | Mất, không cảnh báo |
-| Nhóm, tổng phụ dạng phân cấp, bộ lọc | Mất, không cảnh báo |
+| Bộ lọc tự động | Mất, không cảnh báo |
 | Hình ảnh, ảnh nền trang | Mất |
 | Bảo vệ sổ tính, kiểu ô tự đặt | Mất |
 | Bảng, biểu đồ, PivotTable, sparkline, bình luận | VietCell mở lại được; **Excel không thấy** |
+
+Ràng buộc dữ liệu, cố định/chia khung, thu phóng, ẩn/hiện đường lưới và tiêu đề hàng cột,
+nhóm phân cấp (kể cả trạng thái thu gọn) **được lưu** vào XLSX. Một số trường hợp định dạng XLSX
+không chứa được thì app **báo khi lưu**, kèm tên trang và vùng: mục danh sách có dấu phẩy hoặc
+danh sách dài hơn 255 ký tự (ràng buộc đó không được lưu), tiêu đề thông báo dài hơn 32 ký tự
+hoặc nội dung dài hơn 255 ký tự (bị cắt ngắn), các nhóm liền kề hoặc chồng một phần lên nhau (bị
+gộp), nhóm lồng sâu hơn 7 cấp (lưu ở cấp 7). Khung chia được lưu như khung cố định.
 
 Ngoài ra, sổ tính có dữ liệu ở rất xa nhau (ví dụ ô `A1` và một ô ở hàng 100 000 trở đi) hiện
 **không lưu được**: app báo lỗi và không ghi tệp. Hãy dồn dữ liệu lại gần nhau.

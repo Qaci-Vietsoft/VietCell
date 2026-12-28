@@ -33,12 +33,34 @@ XLSX exchanges classic notes (text, author, visibility and relative box geometry
 cached formulas, web/email hyperlinks, basic font/fill/alignment/borders and number-format
 codes, sheet names and visibility, and 1900/1904 date systems. It also retains row/column sizes
 and hidden state, default dimensions, page setup, print areas and titles, header/footer sections
-and manual breaks. This is a partial importer: panes, theme identity, tables, charts and other
+and manual breaks, data validation rules, frozen panes, zoom, gridline and heading visibility,
+and row/column outlines. This is a partial importer: theme identity, tables, charts and other
 workbook objects remain incomplete. Imported formula results initially display their saved caches. F9 refreshes
 them; edits refresh them in automatic mode. Manual mode retains caches until F9 and is
 preserved in XLSX. Defined names retain formula text, workbook/local scope, comments and
 hidden flags. Dynamic-array anchors and extents are exchanged with their cached
 children. See [formula support](formulas.md) for calculation limits and unsupported metadata.
+
+Data validation is written as the format's own `<dataValidations>`: list (inline items or a
+same-sheet range), whole number, decimal, date and time (bounds as serial numbers), text
+length and custom formula rules, with their error style, error title and message, input
+message and drop-down setting. Custom formulas use the interchange spelling, as cell formulas
+do. A list item containing a comma, or a list longer than 255 characters, cannot be stored
+inline: that rule is left out and the save result reports it by sheet and range. Titles longer
+than 32 characters and messages longer than 255 are shortened, with a loss warning. On open,
+a rule VietCell cannot model (a rule type without a VietCell form, such as `none`, an operator
+other than between, equal or the inclusive comparisons, a bound that is not a number, a list
+taken from another sheet) is skipped with a warning naming the sheet and range; the rest of
+the file loads. A rule with its error alert turned off opens as an information-style rule.
+
+The sheet view keeps frozen rows and columns, zoom (10–400%), gridlines and row/column
+headings. A split view is modelled as frozen panes, so a file's split pane opens frozen at its
+first scrolled cell. Outlines are stored as the format's per-line levels (at most 7) with the
+collapsed marker on the summary line and the summary-below/right setting; opening rebuilds
+the groups from the runs of lines at each level. Groups that touch or partly overlap cannot be
+told apart in that form and are joined, groups deeper than 7 levels are saved at level 7, and
+outlines covering more than 100,000 lines are not saved; each is reported on save. An outline
+level that cannot be read is ignored with a warning naming the sheet and line.
 
 The XLSX reader accepts Strict and Transitional workbook namespaces, including prefixed XML.
 `ReadResult.form` reports the detected form and a translated notice reaches GUI and CLI results.

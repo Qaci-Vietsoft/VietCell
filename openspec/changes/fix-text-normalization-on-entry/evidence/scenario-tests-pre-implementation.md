@@ -38,7 +38,8 @@ git của sản phẩm.
 ## Tệp test
 
 - `crates/engine/tests/text_normalization_scenarios.rs`
-- sha256: `5b96e8239588c48dd3116faddad2097c18438ea6bb56f27d08de51298256ee4a`
+- sha256 hiện hành (bản sửa 1, 2026-12-29): `9cd5220e1d6ec4cf1ec30879b978d5b735327f087dee9ce3a1cd3fa5a07d9c65`
+- sha256 bản đầu (dùng cho lần chạy trước cài đặt bên dưới): `5b96e8239588c48dd3116faddad2097c18438ea6bb56f27d08de51298256ee4a`
 - `#![cfg(test)]`; không `#[ignore]`, không `#[allow]`/`#[expect]`. Chuỗi tiếng Việt viết bằng escape
   (`"Nguye\u{302}\u{303}n Thi\u{323} A\u{301}nh"`), so sánh theo byte và in danh sách code point khi
   lỗi. Tệp tạm nằm trong thư mục riêng `std::env::temp_dir()/vietcell-text-normalization-<pid>-<n>`,
@@ -100,6 +101,26 @@ harness. Các khẳng định phía sau (EXACT, lưu NFC) chưa được chạy 
 
 - `rustfmt --edition 2024 --check` trên tệp test: đạt.
 - `cb.sh <worktree> clippy -p vietcell-engine --tests -- -D warnings`: đạt (exit 0).
+
+## Bản sửa 1 của test (2026-12-29, do agent kiểm thử độc lập)
+
+Lần chạy sau cài đặt do điều phối viên báo: 10/11 đạt; `opened_xlsx_…` lỗi ở `file.saveAs` trong
+`assert_saving_writes_nfc`, sau khi các khẳng định NFC/EXACT sau `file.open` đã đạt. Nguyên nhân có
+từ trước và không liên quan đến NFC: sổ tính mở từ `.xlsx` rồi bị sửa sẽ bị `file.save`/`file.saveAs`
+từ chối nếu người dùng không xác nhận chuyển đổi (`allowConversion=true`).
+
+Quyết định, dựa trên spec: scenario "Pasted and imported text is normalized" chỉ yêu cầu **nội dung**
+được ghi khi lưu là NFC. Nó không yêu cầu lưu mà không cần xác nhận. Bước xác nhận chuyển đổi là hành vi
+có sẵn, nằm ngoài delta này. Vì vậy test truyền `allowConversion=true` cho `file.saveAs`, như người dùng
+xác nhận chuyển đổi. Không khẳng định nào về NFC bị nới hay bỏ. Thay đổi duy nhất là thêm tham số đó
+cùng một chú thích giải thích lý do.
+
+Kết quả chạy lại sau bản sửa: chạy qua wrapper khoá `cb.sh <worktree> test -p vietcell-engine --test
+text_normalization_scenarios` trên worktree HEAD `0610947`, có phần cài đặt chưa commit trong
+`crates/model` (`Cargo.toml`, `src/cells/sheet_cells.rs`) và `Cargo.lock`. Kết quả: `test result: ok.
+11 passed; 0 failed` (exit 0), không còn thư mục tạm sót lại. Đây chỉ là lần chạy kiểm tra bản sửa test.
+Nó không phải báo cáo kiểm chứng độc lập sau cài đặt: báo cáo đó vẫn cần ghi riêng, kèm revision đã
+build, và phải được con người review.
 
 ## Ràng buộc cho người cài đặt
 

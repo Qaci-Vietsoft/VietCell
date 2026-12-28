@@ -206,7 +206,13 @@ fn assert_saving_writes_nfc(s: &mut Session, dir: &Directory, expected: &[(&str,
     );
 
     let xlsx = dir.0.join("saved.xlsx");
-    let r = s.execute("file.saveAs", path(&xlsx));
+    // An edited workbook opened from XLSX asks the user to confirm conversion before saving; that
+    // confirmation is pre-existing behaviour outside this delta, so the test gives it as a user
+    // would. It does not change what the NFC assertions below check.
+    let r = s.execute(
+        "file.saveAs",
+        path(&xlsx).with("allowConversion", ParamValue::Logical(true)),
+    );
     assert!(r.outcome.is_complete(), "{r:?}");
     let read = vietcell_io::spreadsheet::read(&std::fs::read(&xlsx).unwrap()).unwrap();
     let sheet = read.workbook.sheets.first().unwrap();

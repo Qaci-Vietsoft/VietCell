@@ -311,7 +311,10 @@ fn protection_check(
     before: &super::SessionState,
     after: &super::SessionState,
 ) -> Result<(), Outcome> {
-    if PROTECTION_EXEMPT.contains(&id) || id.starts_with("file.") || id.starts_with("recovery.") {
+    // `file.*` replaces or saves whole documents; importing text writes into the open sheet, so
+    // it is checked like any other write.
+    let whole_document = id.starts_with("file.") && id != "file.importCsv";
+    if PROTECTION_EXEMPT.contains(&id) || whole_document || id.starts_with("recovery.") {
         return Ok(());
     }
     for (doc_id, old) in &before.documents {
@@ -331,7 +334,14 @@ fn protection_check(
         ) else {
             continue;
         };
-        crate::cmd::review_protect::check_protected_writes(was, is)?;
+        // Paste writes the unlocked cells of a mixed target itself and reports the rest, so only
+        // its locked cells are checked here.
+        let target = (id != "edit.paste").then_some(&old.selection);
+        crate::cmd::review_protect::check_protected_writes(
+            was,
+            is,
+            target.map(|s| (s.sheet.as_str(), s.areas.as_slice(), s.active_cell)),
+        )?;
     }
     Ok(())
 }

@@ -373,22 +373,49 @@ fn written_content(cell: &vietcell_model::cells::Cell) -> Option<Result<&Value, 
 /// that was protected before the command with the same sheet after it, and fails on the first
 /// locked cell whose content, format, merge, link, note, rule or table changed. Format-only
 /// changes pass when the sheet allows `formatCells`.
-pub fn check_protected_writes(before: &Workbook, after: &Workbook) -> Result<(), Outcome> {
+///
+/// `target` is the command's selection before it ran (sheet name, areas, active cell). A
+/// command acting on a target that includes a locked cell fails as a whole: writing only its
+/// unlocked cells would be a partial result the command never reports. Pass `None` for a
+/// command that reports partial results itself (paste).
+pub fn check_protected_writes(
+    before: &Workbook,
+    after: &Workbook,
+    target: Option<(&str, &[RangeAddr], CellAddr)>,
+) -> Result<(), Outcome> {
     for old in before.sheets().iter().filter(|s| s.protect_sheet) {
         let Some(new) = after.sheet(old.id()) else {
             continue;
         };
         let formats_allowed = check_structure_op(before, old, "formatCells").is_ok();
         let locked = |addr: CellAddr| check_cell_write(before, old, addr);
+        let target_areas: Vec<RangeAddr> = match target {
+            Some((sheet, areas, active)) if sheet == old.name() => {
+                if areas.is_empty() {
+                    vec![RangeAddr::new(active, active)]
+                } else {
+                    areas.to_vec()
+                }
+            }
+            _ => Vec::new(),
+        };
+        let mut written_in_target = false;
         let mut addresses: BTreeSet<CellAddr> = old.cells.iter().map(|(a, _)| a).collect();
         addresses.extend(new.cells.iter().map(|(a, _)| a));
         for addr in addresses {
             let (was, is) = (old.cells.get(addr), new.cells.get(addr));
-            if written_content(was) != written_content(is) {
+            let content = written_content(was) != written_content(is);
+            let style = before.styles.get(was.style) != after.styles.get(is.style);
+            if content || (style && !formats_allowed) {
                 locked(addr)?;
+                if target_areas.iter().any(|a| a.contains(addr)) {
+                    written_in_target = true;
+                }
             }
-            if !formats_allowed && before.styles.get(was.style) != after.styles.get(is.style) {
-                locked(addr)?;
+        }
+        if written_in_target {
+            for area in &target_areas {
+                check_range_write(before, old, *area)?;
             }
         }
         let mut keyed: BTreeSet<CellAddr> = BTreeSet::new();
@@ -431,15 +458,19 @@ pub fn check_protected_writes(before: &Workbook, after: &Workbook) -> Result<(),
             }
         }
         if !formats_allowed {
+            // Compared as multisets: appending a rule identical to one already there is a write.
             let old_rules: Vec<_> = old.cf_rules.iter().map(|(_, r)| r).collect();
             let new_rules: Vec<_> = new.cf_rules.iter().map(|(_, r)| r).collect();
+            fn count<T: PartialEq>(rules: &[&T], r: &T) -> usize {
+                rules.iter().filter(|x| **x == r).count()
+            }
             for r in &new_rules {
-                if !old_rules.contains(r) {
+                if count(&new_rules, r) > count(&old_rules, r) {
                     areas.extend(r.ranges.iter().copied());
                 }
             }
             for r in &old_rules {
-                if !new_rules.contains(r) {
+                if count(&old_rules, r) > count(&new_rules, r) {
                     areas.extend(r.ranges.iter().copied());
                 }
             }

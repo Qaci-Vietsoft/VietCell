@@ -10,6 +10,7 @@ mod legacy_styles;
 mod notes;
 pub mod ods;
 pub mod package;
+mod sheet_settings;
 pub mod sniff;
 pub mod spreadsheet;
 pub mod text;
@@ -60,6 +61,119 @@ pub struct FileLayout {
     pub protected: bool,
     /// Conditional formatting, written as Excel's own rules.
     pub conditional: Vec<FileConditional>,
+    /// Data validation rules, in the order the sheet holds them.
+    pub validations: Vec<FileValidation>,
+    /// Frozen panes, zoom, gridlines and headings of the sheet's view.
+    pub view: FileSheetView,
+    /// Row and column outline levels, collapsed markers and the summary position.
+    pub outline: FileOutline,
+}
+
+/// One data validation rule as a file carries it. Bounds are plain numbers (dates and times
+/// as serials); a custom formula is in the interchange form, without a leading `=`.
+#[derive(Clone, Debug, PartialEq)]
+pub struct FileValidation {
+    pub ranges: Vec<vietcell_core::addr::RangeAddr>,
+    pub rule: FileValidationRule,
+    pub error_style: FileErrorStyle,
+    pub error_title: String,
+    pub error_message: String,
+    pub show_input: bool,
+    pub input_title: String,
+    pub input_message: String,
+    /// Whether a list rule shows its in-cell drop-down arrow.
+    pub show_dropdown: bool,
+}
+
+/// What a data validation rule allows.
+#[derive(Clone, Debug, PartialEq)]
+pub enum FileValidationRule {
+    /// A fixed list of items.
+    List(Vec<String>),
+    /// The values of a range on the same sheet.
+    Range(vietcell_core::addr::RangeAddr),
+    Whole {
+        min: Option<f64>,
+        max: Option<f64>,
+    },
+    Decimal {
+        min: Option<f64>,
+        max: Option<f64>,
+    },
+    Date {
+        min: Option<f64>,
+        max: Option<f64>,
+    },
+    Time {
+        min: Option<f64>,
+        max: Option<f64>,
+    },
+    TextLength {
+        min: Option<u32>,
+        max: Option<u32>,
+    },
+    /// A formula that must be true, in the interchange form without a leading `=`.
+    Custom(String),
+}
+
+/// How a broken data validation rule reacts to an entry.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum FileErrorStyle {
+    #[default]
+    Stop,
+    Warning,
+    Information,
+}
+
+/// The parts of a sheet's view that are kept with the file.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct FileSheetView {
+    pub frozen_rows: u32,
+    pub frozen_cols: u32,
+    /// Zoom in percent, 10 to 400.
+    pub zoom: u16,
+    pub gridlines: bool,
+    pub headings: bool,
+}
+impl Default for FileSheetView {
+    fn default() -> Self {
+        Self {
+            frozen_rows: 0,
+            frozen_cols: 0,
+            zoom: 100,
+            gridlines: true,
+            headings: true,
+        }
+    }
+}
+
+/// Outline information as the file format stores it: a level per line rather than groups.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FileOutline {
+    /// Rows with an outline level above zero or a collapsed marker, by ascending index.
+    pub rows: Vec<FileOutlineLine>,
+    /// Columns with an outline level above zero or a collapsed marker, by ascending index.
+    pub columns: Vec<FileOutlineLine>,
+    pub summary_below: bool,
+    pub summary_right: bool,
+}
+impl Default for FileOutline {
+    fn default() -> Self {
+        Self {
+            rows: Vec::new(),
+            columns: Vec::new(),
+            summary_below: true,
+            summary_right: true,
+        }
+    }
+}
+
+/// One line's outline level (0 to 7) and whether it is the summary line of a collapsed group.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct FileOutlineLine {
+    pub index: u32,
+    pub level: u8,
+    pub collapsed: bool,
 }
 
 /// One conditional formatting rule as a file carries it: where it applies, what it tests and
@@ -135,6 +249,9 @@ impl Default for FileLayout {
             merges: Vec::new(),
             protected: false,
             conditional: Vec::new(),
+            validations: Vec::new(),
+            view: FileSheetView::default(),
+            outline: FileOutline::default(),
         }
     }
 }

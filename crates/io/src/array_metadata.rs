@@ -54,6 +54,8 @@ pub(crate) struct Metadata {
     pub arrays: BTreeMap<String, BTreeMap<CellAddr, RangeAddr>>,
     pub names: Vec<crate::FileDefinedName>,
     pub notes: BTreeMap<String, BTreeMap<CellAddr, crate::FileNote>>,
+    /// Settings skipped because they could not be interpreted, by sheet and range.
+    pub warnings: Vec<crate::Warning>,
 }
 pub(crate) fn read(bytes: &[u8]) -> Result<Metadata, Error> {
     let mut zip = zip::ZipArchive::new(Cursor::new(bytes)).map_err(bad)?;
@@ -162,16 +164,19 @@ pub(crate) fn read(bytes: &[u8]) -> Result<Metadata, Error> {
     let mut result = BTreeMap::new();
     let mut notes = BTreeMap::new();
     let mut layouts = BTreeMap::new();
+    let mut warnings = Vec::new();
     for (sheet_index, (name, path)) in sheets.into_iter().enumerate() {
         if !path.ends_with(".xml") {
             continue;
         }
         notes.insert(name.clone(), crate::notes::read_sheet(&mut zip, &path)?);
         let content = xml(&mut zip, &path)?;
-        layouts.insert(
-            name.clone(),
-            crate::layout::read(&content, &names, sheet_index)?,
-        );
+        let mut layout = crate::layout::read(&content, &names, sheet_index)?;
+        let settings = crate::sheet_settings::read(&content, &name, &mut warnings)?;
+        layout.validations = settings.validations;
+        layout.view = settings.view;
+        layout.outline = settings.outline;
+        layouts.insert(name.clone(), layout);
         let mut reader = Reader::from_str(&content);
         let mut address = None;
         let mut ranges = BTreeMap::new();
@@ -233,6 +238,7 @@ pub(crate) fn read(bytes: &[u8]) -> Result<Metadata, Error> {
         layouts,
         arrays: result,
         notes,
+        warnings,
         names: names
             .into_iter()
             .filter(|n| !matches!(n.name.as_str(), "_xlnm.Print_Area" | "_xlnm.Print_Titles"))

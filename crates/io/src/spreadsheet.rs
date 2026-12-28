@@ -341,6 +341,7 @@ pub(crate) fn read_archive(
         location: String::new(),
         detail_key: workbook_metadata.form.notice(),
     });
+    warnings.extend(workbook_metadata.warnings.iter().cloned());
     if info.has_unmodelled_parts {
         warnings.push(Warning {
             kind: crate::WarningKind::Loss,
@@ -554,6 +555,12 @@ fn link_text(value: &vietcell_core::value::Value) -> String {
 }
 
 pub fn write(book: &FileWorkbook) -> Result<Vec<u8>, Error> {
+    write_reporting(book).map(|(bytes, _)| bytes)
+}
+
+/// Writes the workbook and reports, by sheet and range, every setting the format could not
+/// hold and that was therefore left out or shortened.
+pub fn write_reporting(book: &FileWorkbook) -> Result<(Vec<u8>, Vec<Warning>), Error> {
     if book.sheets.is_empty() || !book.sheets.iter().any(|s| s.state == SheetState::Visible) {
         return Err(Error::Corrupt("a visible sheet is required".to_owned()));
     }
@@ -661,7 +668,9 @@ pub fn write(book: &FileWorkbook) -> Result<Vec<u8>, Error> {
         }
     }
     let bytes = writer.save_to_buffer().map_err(corrupt)?;
-    patch_package(&bytes, book)
+    let mut losses = Vec::new();
+    let bytes = patch_package(&bytes, book, &mut losses)?;
+    Ok((bytes, losses))
 }
 
 // Preserve epoch, literal errors and complete defined-name metadata, with XML escaping.
@@ -705,7 +714,11 @@ fn write_names(xml: &mut quick_xml::Writer<Vec<u8>>, book: &FileWorkbook) -> Res
         .map_err(corrupt)?;
     Ok(())
 }
-fn patch_package(bytes: &[u8], book: &FileWorkbook) -> Result<Vec<u8>, Error> {
+fn patch_package(
+    bytes: &[u8],
+    book: &FileWorkbook,
+    losses: &mut Vec<Warning>,
+) -> Result<Vec<u8>, Error> {
     use quick_xml::{
         Reader, Writer,
         events::{BytesText, Event},
@@ -750,6 +763,15 @@ fn patch_package(bytes: &[u8], book: &FileWorkbook) -> Result<Vec<u8>, Error> {
             })
             .unwrap_or_default();
         let layout_index = sheet_data.map(crate::layout::Index::new);
+        let mut validations = match sheet_data {
+            Some(sheet) => Some(crate::sheet_settings::validations_xml(
+                &sheet.name,
+                &sheet.layout.validations,
+                losses,
+            )?)
+            .filter(|xml| !xml.is_empty()),
+            None => None,
+        };
         if (name == "xl/workbook.xml" && (book.date_system == DateSystem::Y1904 || names_present))
             || sheet_data.is_some()
             || !errors.is_empty()
@@ -759,10 +781,27 @@ fn patch_package(bytes: &[u8], book: &FileWorkbook) -> Result<Vec<u8>, Error> {
             let mut replacement: Option<&str> = None;
             let mut skip = 0usize;
             let mut names_written = false;
+            let mut depth = 0usize;
             loop {
                 let event = reader.read_event().map_err(corrupt)?;
                 if matches!(event, Event::Eof) {
                     break;
+                }
+                let child_of_root = depth == 1;
+                match &event {
+                    Event::Start(_) => depth += 1,
+                    Event::End(_) => depth = depth.saturating_sub(1),
+                    _ => {}
+                }
+                // `<dataValidations>` goes before the first worksheet element that follows it
+                // in the schema's order, or at the end of the worksheet.
+                if validations.is_some()
+                    && (matches!(&event, Event::Start(t) | Event::Empty(t)
+                        if child_of_root && crate::sheet_settings::follows_validations(t.local_name().as_ref()))
+                        || matches!(&event, Event::End(t) if t.local_name().as_ref() == "worksheet"))
+                    && let Some(fragment) = validations.take()
+                {
+                    xml.get_mut().extend_from_slice(&fragment);
                 }
                 if skip > 0 {
                     match event {
@@ -782,10 +821,19 @@ fn patch_package(bytes: &[u8], book: &FileWorkbook) -> Result<Vec<u8>, Error> {
                 }
                 match event {
                     Event::Empty(tag)
+                        if layout_index.is_some() && tag.local_name().as_ref() == "col" =>
+                    {
+                        if let Some(index) = &layout_index {
+                            for column in crate::layout::patch_columns(&tag, index)? {
+                                xml.write_event(Event::Empty(column)).map_err(corrupt)?;
+                            }
+                        }
+                    }
+                    Event::Empty(tag)
                         if layout_index.is_some()
                             && matches!(
                                 tag.local_name().as_ref(),
-                                "pageSetup" | "sheetFormatPr" | "col" | "row"
+                                "pageSetup" | "sheetFormatPr" | "row" | "sheetView"
                             ) =>
                     {
                         if let Some(index) = &layout_index {
@@ -794,7 +842,8 @@ fn patch_package(bytes: &[u8], book: &FileWorkbook) -> Result<Vec<u8>, Error> {
                         }
                     }
                     Event::Start(tag)
-                        if layout_index.is_some() && tag.local_name().as_ref() == "row" =>
+                        if layout_index.is_some()
+                            && matches!(tag.local_name().as_ref(), "row" | "sheetView") =>
                     {
                         if let Some(index) = &layout_index {
                             xml.write_event(Event::Start(crate::layout::patch(&tag, index)?))

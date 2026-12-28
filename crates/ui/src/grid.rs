@@ -2105,7 +2105,9 @@ fn draw_visual_rules(
                     let below = rank.floor() as usize;
                     let above = rank.ceil() as usize;
                     let frac = rank - below as f64;
-                    numbers[below] + (numbers[above] - numbers[below]) * frac
+                    let lo = numbers.get(below).copied().unwrap_or(fallback);
+                    let hi = numbers.get(above).copied().unwrap_or(lo);
+                    lo + (hi - lo) * frac
                 }
                 Bound::Formula(_) => fallback,
             }
@@ -2124,13 +2126,15 @@ fn draw_visual_rules(
                 let fill = match points.as_slice() {
                     [] => None,
                     [only] => Some(only.1),
-                    _ => {
-                        let mut fill = points[0].1;
-                        if v >= points[points.len() - 1].0 {
-                            fill = points[points.len() - 1].1;
+                    [first, .., last] => {
+                        let mut fill = first.1;
+                        if v >= last.0 {
+                            fill = last.1;
                         }
                         for pair in points.windows(2) {
-                            let ((a, ca), (b, cb)) = (pair[0], pair[1]);
+                            let [(a, ca), (b, cb)] = *pair else {
+                                continue;
+                            };
                             if v >= a && v <= b {
                                 let t = if b > a {
                                     ((v - a) / (b - a)) as f32
@@ -2283,7 +2287,7 @@ fn with_effect(
         style.font.strike = strike;
     }
     if let Some(borders) = &effect.borders {
-        style.borders = borders.clone();
+        style.borders = *borders;
     }
     if let Some(num_fmt) = &effect.num_fmt {
         style.num_fmt = num_fmt.clone();
@@ -2492,8 +2496,7 @@ pub fn formula_refs(source: &str) -> Vec<RangeAddr> {
     let mut refs = Vec::new();
     let mut i = 0;
     let mut in_text = false;
-    while i < chars.len() {
-        let c = chars[i];
+    while let Some(&c) = chars.get(i) {
         if c == '"' {
             in_text = !in_text;
             i += 1;
@@ -2504,12 +2507,12 @@ pub fn formula_refs(source: &str) -> Vec<RangeAddr> {
             continue;
         }
         let start = i;
-        while i < chars.len()
-            && (chars[i].is_ascii_alphanumeric() || matches!(chars[i], '$' | ':' | '!' | '.' | '_'))
-        {
+        while chars.get(i).is_some_and(|&ch| {
+            ch.is_ascii_alphanumeric() || matches!(ch, '$' | ':' | '!' | '.' | '_')
+        }) {
             i += 1;
         }
-        let word: String = chars[start..i].iter().collect();
+        let word: String = chars.get(start..i).unwrap_or_default().iter().collect();
         let called = chars.get(i) == Some(&'(');
         let qualified = word.contains('!') || chars.get(start.wrapping_sub(1)) == Some(&'!');
         if called || qualified {
@@ -3806,12 +3809,7 @@ fn paint_object(
                 .iter()
                 .find(|(name, _)| name.eq_ignore_ascii_case(&obj.subtype))
                 .map_or(crate::gridcraft::icons::Icon::Theme, |(_, ic)| *ic);
-            crate::gridcraft::icons::paint(
-                &painter,
-                rect.shrink(4.0 * zoom),
-                icon,
-                theme::APP_TINT,
-            );
+            crate::gridcraft::icons::paint(painter, rect.shrink(4.0 * zoom), icon, theme::APP_TINT);
         }
         "image" => {
             let loaded_tex = if !obj.text.is_empty() {
@@ -3862,7 +3860,7 @@ fn paint_object(
                     StrokeKind::Inside,
                 );
                 crate::gridcraft::icons::paint(
-                    &painter,
+                    painter,
                     Rect::from_center_size(
                         rect.center() - vec2(0.0, 8.0 * zoom),
                         vec2(26.0 * zoom, 26.0 * zoom),

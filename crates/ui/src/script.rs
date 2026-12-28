@@ -96,40 +96,6 @@ fn words(line: &str) -> Option<Vec<String>> {
     Some(words)
 }
 
-#[cfg(test)]
-mod tests {
-    use super::{moved, words};
-    use vietcell_engine::cmd::{ParamValue, ParamValues};
-
-    #[test]
-    fn recorded_addresses_follow_the_active_cell() {
-        let params = ParamValues::new()
-            .with("cell", ParamValue::Cell("M2".parse().unwrap()))
-            .with("range", ParamValue::Text("M2:N3".to_owned()))
-            .with("text", ParamValue::Text("B2".to_owned()));
-        let out = moved(&params, 3, -10);
-        assert_eq!(
-            out.get("cell"),
-            Some(&ParamValue::Cell("C5".parse().unwrap()))
-        );
-        assert_eq!(
-            out.get("range"),
-            Some(&ParamValue::Text("C5:D6".to_owned()))
-        );
-        // Text typed into a cell is not an address to move.
-        assert_eq!(out.get("text"), Some(&ParamValue::Text("B2".to_owned())));
-    }
-
-    #[test]
-    fn quoted_values_stay_together() {
-        assert_eq!(
-            words("cell.set cell=A1 text=\"Doanh thu\"").unwrap(),
-            vec!["cell.set", "cell=A1", "text=Doanh thu"]
-        );
-        assert!(words("cell.set text=\"open").is_none());
-    }
-}
-
 /// Parameter names whose text is a cell or range address, and so moves with a macro.
 const ADDRESS_NAMES: &[&str] = &[
     "cell",
@@ -237,4 +203,38 @@ pub fn rule_label(rule: &vietcell_model::cf::Rule) -> String {
     };
     let ranges: Vec<String> = rule.ranges.iter().map(|r| r.to_a1()).collect();
     format!("{what} — {}", ranges.join(", "))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{moved, words};
+    use vietcell_engine::cmd::{ParamValue, ParamValues};
+
+    #[test]
+    fn recorded_addresses_follow_the_active_cell() {
+        let params = ParamValues::new()
+            .with("cell", ParamValue::Cell("M2".parse().unwrap()))
+            .with("range", ParamValue::Text("M2:N3".to_owned()))
+            .with("text", ParamValue::Text("B2".to_owned()));
+        let out = moved(&params, 3, -10);
+        assert_eq!(
+            out.get("cell"),
+            Some(&ParamValue::Cell("C5".parse().unwrap()))
+        );
+        assert_eq!(
+            out.get("range"),
+            Some(&ParamValue::Text("C5:D6".to_owned()))
+        );
+        // Text typed into a cell is not an address to move.
+        assert_eq!(out.get("text"), Some(&ParamValue::Text("B2".to_owned())));
+    }
+
+    #[test]
+    fn quoted_values_stay_together() {
+        assert_eq!(
+            words("cell.set cell=A1 text=\"Doanh thu\"").unwrap(),
+            vec!["cell.set", "cell=A1", "text=Doanh thu"]
+        );
+        assert!(words("cell.set text=\"open").is_none());
+    }
 }

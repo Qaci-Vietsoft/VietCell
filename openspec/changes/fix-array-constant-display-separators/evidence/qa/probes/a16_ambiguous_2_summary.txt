@@ -1,0 +1,3 @@
+rc=1 a16_ambiguous_2.txt
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "failed", "text": "Không thực hiện được: Invalid formula at position 11", "success": false}

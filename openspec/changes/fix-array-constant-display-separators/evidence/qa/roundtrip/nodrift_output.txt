@@ -1,0 +1,14 @@
+DIFF v05_spill_1x3 ={1\2\3} -> ={1,2,3} vs = 1,2,3
+DIFF v06_spill_3x1 ={1;2;3} -> ={1;2;3} vs = 1;2;3
+DIFF v07_spill_2x2 ={1\2;3\4} -> ={1,2;3,4} vs = 1,2;3,4
+DIFF v24_concat_braces =CONCAT("{";"1,2";"}") -> =CONCAT("{","1,2","}") vs = _xlfn.CONCAT("{","1,2","}")
+DIFF v27_textjoin_semicolon =TEXTJOIN(";";TRUE;{"a"\"b"}) -> =TEXTJOIN(";",TRUE,{"a","b"}) vs = _xlfn.TEXTJOIN(";",TRUE,{"a","b"})
+DIFF v28_textjoin_backslash =TEXTJOIN("\";TRUE;{"a";"b"}) -> =TEXTJOIN("\",TRUE,{"a";"b"}) vs = _xlfn.TEXTJOIN("\",TRUE,{"a";"b"})
+DIFF v29_textjoin_comma =TEXTJOIN(",";TRUE;{"a";"b"}) -> =TEXTJOIN(",",TRUE,{"a";"b"}) vs = _xlfn.TEXTJOIN(",",TRUE,{"a";"b"})
+DIFF v35_broadcast ={1\2\3}*{4;5} -> ={1,2,3}*{4;5} vs = 1,2,3}*{4;5
+DIFF v36_let =LET(x;{1\2\3};SUM(x)+COLUMNS(x)) -> =LET(x,{1,2,3},SUM(x)+COLUMNS(x)) vs = _xlfn.LET(_xlpm.x,{1,2,3},SUM(_xlpm.x)+COLUMNS(_xlpm.x))
+DIFF v39_stdev_dot =STDEV.S({1\2\3}) -> =STDEV.S({1,2,3}) vs = _xlfn.STDEV.S({1,2,3})
+DIFF v48_xlookup_arrays =XLOOKUP(3;{1\2\3};{"x"\"y"\"z"}) -> =XLOOKUP(3,{1,2,3},{"x","y","z"}) vs = _xlfn.XLOOKUP(3,{1,2,3},{"x","y","z"})
+DIFF v49_sort_array =INDEX(SORT({3;1;2});1) -> =INDEX(SORT({3;1;2}),1) vs = INDEX(_xlfn._xlws.SORT({3;1;2}),1)
+DIFF v50_lambda_array =LAMBDA(v;SUM(v))({1\2;3\4}) -> =LAMBDA(v,SUM(v))({1,2;3,4}) vs = _xlfn.LAMBDA(_xlpm.v,SUM(_xlpm.v))({1,2;3,4})
+only-separator-difference: 45 other: 13

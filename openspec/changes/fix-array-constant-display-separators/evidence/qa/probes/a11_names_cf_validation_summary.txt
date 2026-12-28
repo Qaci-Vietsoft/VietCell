@@ -1,0 +1,13 @@
+rc=0 a11_names_cf_validation.txt
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done-with-text", "text": "Arr [Workbook]: ={1,2,3;4,5,6}\nTxtArr [Workbook]: ={\"a;b\",\"c,d\"}", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done-with-text", "text": "0: formula (E1:E2)", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done-with-text", "text": "Đã bật hiển thị công thức:\nH1: =COLUMNS(Arr)*10+ROWS(Arr)\nH2: =INDEX(TxtArr;1;2)", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 2", "Không mang theo tên đã định nghĩa: Arr", "Không mang theo tên đã định nghĩa: TxtArr"]}

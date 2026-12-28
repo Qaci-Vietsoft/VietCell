@@ -293,3 +293,125 @@ Nhắc lại: đây là kết quả kiểm thử của agent, không phải nghi
   thử nghiệm ngoài kho; dựng lại bằng cách chép vào thư mục tạm, thêm `src/lib.rs` rỗng và
   `Cargo.lock` của kho, sửa đường dẫn `path` nếu cần
 - `engine-suite-summary.txt`: tóm tắt `cargo test -p vietcell-engine`
+
+---
+
+# Vòng 2 (2026-12-28, bản 09036c7)
+
+> **Vẫn là kiểm thử do agent thực hiện, không phải nghiệm thu của con người.** Phần vòng 1 ở trên
+> giữ nguyên, không sửa.
+
+- Bản được kiểm: HEAD `09036c76d6450e5a866bff3b9ca56849609cd84b`. Bản sửa mã nằm ở `930b9b5`;
+  `09036c7` chỉ thêm báo cáo vòng 1. Agent chỉ biết điều này qua tiêu đề commit trong `git log
+  --oneline`, không đọc diff hay mã nguồn.
+- Đầu vào: như vòng 1 (proposal, delta spec, tệp scenario test hiện có, chương trình đã dựng).
+  Không đọc `design.md`, `tasks.md`, `kiem-chung-cai-dat.md`, mã sản phẩm hay diff.
+- Dựng lại: `cargo build -p vietcell-cli` báo `Finished` (bản dựng đã khớp nguồn hiện tại). Crate
+  thử nghiệm ngoài kho dựng lại `vietcell-engine` từ nguồn mới (3m 21s). Cùng
+  `CARGO_TARGET_DIR=C:/Users/VUHUY/Desktop/vietcell-app/target/wt-protect`; trong lúc chạy bộ test
+  engine không có tiến trình cargo/rustc nào khác.
+
+## V2.1 Kết quả chạy lại
+
+| Hạng mục | Vòng 1 (876d0aa) | Vòng 2 (09036c7) |
+|---|---|---|
+| Scenario test `protection_enforcement_scenarios` | 36/36 | 36/36 đạt |
+| `cargo test -p vietcell-engine` | 633 đạt / 0 lỗi | 57 nhóm, 633 đạt, 0 lỗi, 0 bỏ qua; toàn bộ 55 s |
+| `qa_fuzz_large_data_stays_within_time_bounds` | — | Đạt cả hai lần: trong cả bộ (nhóm `qa_fuzz…` 8 test xong trong 10,00 s); chạy riêng 13,02 s. Giới hạn 120 s, không gần ngưỡng khi máy rảnh |
+| `cli_probe.py` (230 phép thử) | 167 ĐẠT / 19 LỖI | 169 ĐẠT / 17 LỖI / 19 QUAN-SÁT / 24 KHÔNG-KẾT-LUẬN / 1 SETUP-FAIL. Hai dòng đổi từ LỖI sang ĐẠT: `locked:importCsv`, `mixed:clearFormat`; mọi dòng khác giữ nguyên kết luận |
+| `wb_probe.py` (29 phép thử) | mọi kỳ vọng đạt | Kết luận giống hệt vòng 1. Hai ca nhập CSV nay bị từ chối với lý do bảo vệ |
+| Kịch bản `edge-*`, `mixed-clearformat`, `unlocked-clearformat` | xem vòng 1 | Vùng hỗn hợp nay bị từ chối; còn hiện tượng khoá lại ô mở (QA-PSE-05) |
+| Kịch bản `noop-*` | 11 "Đã hoàn tất" | CF trùng quy tắc nay bị từ chối; 11 ca còn lại vẫn "Đã hoàn tất" (không ghi gì) |
+| Kịch bản `cf-*` (5 ca) | 1 ca ghi thật | 5/5 bị từ chối với lý do bảo vệ |
+| Crate thử nghiệm `qa_extra.rs` (vòng 1, 11 test) | 10/11 | 11/11 đạt (test nhập CSV nay đạt) |
+| Crate thử nghiệm `qa_round2.rs` (mới, 6 test) | — | 6/6 đạt |
+| `r2_probe.py` (mới, 118 ca hồi quy) | — | 93 ĐẠT, 18 QUAN-SÁT, 7 LỖI. 6 LỖI là ca nhiều vùng không chạy được vì `selection.set` không nhận nhiều vùng (lỗi của kịch bản, không phải sản phẩm; xem V2.3). LỖI còn lại là `r1:clearFormat_spec_fixture` (QA-PSE-02 còn lại) |
+| repro-EDIT-13 / repro-EDIT-15 | đã sửa | Vẫn đã sửa (cùng kết quả) |
+
+## V2.2 Trạng thái từng lỗi vòng 1
+
+| Lỗi | Trạng thái | Bằng chứng |
+|---|---|---|
+| QA-PSE-01 nhập CSV ghi đè ô khoá | **Đã sửa** | `file.importCsv path=in.csv "sheet=Trang 1"` và không có `sheet` → `failed: Ô đang được bảo vệ, không thể chỉnh sửa.`; engine: `unchanged=true undo 2->2`. Không có hồi quy: nhập vào trang mới (`sheet=Nhap`) được, kể cả khi trang khác đang bảo vệ; nhập vào trang không bảo vệ được và hoàn tác được; nhập chỉ chạm ô mở khoá được (`A1=77`). Nhập phủ cả ô khoá và ô mở thì bị từ chối toàn bộ (`csv:protected_partly_unlocked`) |
+| QA-PSE-02 (1) clear formats trên đúng fixture của spec | **Còn mở**, đề xuất hạ xuống **Trung bình** (xem V2.4) | `home.clearFormat` trên A1 = 10 khoá, định dạng mặc định → `[done] Đã hoàn tất`; engine `unchanged=true undo 4->4` |
+| QA-PSE-02 (2) dạng không đổi gì của các lệnh khác trong danh sách | **Còn mở**, cùng gốc với (1), Trung bình | Vẫn "Đã hoàn tất", không ghi gì, không thêm bước hoàn tác: number format trùng, sort vùng đã sắp xếp, checkbox trên checkbox, note/hyperlink/validation trùng, clear/cut ô trống, merge vùng đã gộp, text to columns không có dấu tách (`r2_noop_on_locked_cells`, `r2-noop-cases-output.txt`) |
+| QA-PSE-02 (3) CF trùng quy tắc ghi thật | **Đã sửa** | `cf-same_rule_twice` → `failed: Ô đang được bảo vệ…`; engine `cf_same kind=failed unchanged=true undo 5->5` |
+| QA-PSE-02 (4) vùng hỗn hợp ghi phần mở khoá | **Đã sửa** | `home.clearFormat` trên A1:A2 → `failed`; engine `unchanged=true undo 4->4 A2.locked=false`; numberFormat trùng mã, alignBottom, cellStyle Normal trên vùng hỗn hợp đều bị từ chối |
+| QA-PSE-02, phần Thấp (lệnh ngoài danh sách không đổi gì) | **Còn mở**, Thấp | alignBottom, decreaseIndent, trimWhitespace, removeDuplicates, removeHyperlink/removeNote/clearRules, flashFill, translate ở dạng không đổi gì vẫn báo thành công |
+| QA-PSE-03 tùy chọn formatRows/formatColumns/autofilter không chặn gì | **Còn mở, không đổi**, Trung bình | `row.format` (cỡ, ẩn), `column.format`, `data.filter`, `data.group` vẫn thành công với bảo vệ mặc định |
+| QA-PSE-04 hoàn tác / khôi phục phiên bản vượt mật khẩu | **Còn mở, không đổi**, Trung bình | `protectWorkbook on=true password=xyz` → `history.undo` → `sheet.add` thành công; `history.versionRestore` gỡ bảo vệ trang |
+| QA-PSE-05 chép/đặt định dạng lên ô mở khoá làm ô bị khoá lại | **Còn mở, không đổi**, Thấp | `r2_unlocked_format_relock`: clearFormat, cellStyle, formatPainter → `A2.locked_after=true`; CLI: lệnh định dạng thành công, sau đó `cell.set cell=A2` bị từ chối |
+| Quan sát (sparkline/phương trình/hộp văn bản, bật lại bảo vệ sổ với mật khẩu mới, thông báo dán một phần) | Không đổi | `r1:sparkline` thành công; `r1:reprotect_workbook_newpw` giữ mật khẩu cũ; dán một phần vẫn `Chỉ hoàn tất một phần: 1. Chưa hoàn tất: A1` |
+
+## V2.3 Dò hồi quy (`r2_probe.py`, `qa_round2.rs`, `r2-multi-output.txt`)
+
+| Vùng thử | Kết quả | Bằng chứng |
+|---|---|---|
+| Vùng mở khoá hoàn toàn trên trang bảo vệ (33 kịch bản, gồm clearFormat, clearFormat không đổi gì, fill, fill series, clear, cut/copy/paste, pasteSpecial formats, replace, sort, merge/unmerge, text to columns, CF, CF hai lần, validation, hyperlink, note, checkbox + đổi trạng thái, table, format as table, AutoSum, flash fill, trim, remove duplicates, format painter, cell style, nhập CSV vào ô mở) | ĐẠT 33/33 | Mọi kịch bản chạy hết, CSV xuất ra đúng giá trị mới (vd. `sort` → `30/20/10`, `fill_series` → `…/40`, nhập CSV → `99;98`) |
+| Trang không bảo vệ (40 kịch bản, gồm dạng không đổi gì: CF trùng quy tắc hai lần, number format trùng, sort vùng đã sắp xếp, clear ô trống; nhập CSV có/không `sheet`/trang mới) | ĐẠT 40/40 | Không lệnh nào bị chặn nhầm |
+| Nhiều vùng | ĐẠT trong phạm vi kiểm được | `selection.set` chỉ nhận một vùng (`range=A1:A2,C1:C2` → `` `,` cannot appear at position 2 ``), nên không thử được lệnh ribbon trên lựa chọn nhiều vùng qua CLI (6 ca `multi:` của `r2_probe.py` là KHÔNG-KẾT-LUẬN vì lý do này). Qua tham số `range` nhiều vùng: CF và validation trên `C1:C2,A1:A2` (C mở, A khoá) → `failed: Ô đang được bảo vệ…`; cùng lệnh khi cả hai vùng mở khoá → `Đã hoàn tất`; trên trang không bảo vệ → `Đã hoàn tất`. `edit.replace range=` không nhận nhiều vùng |
+| Trang khác | ĐẠT 8/8 | Trang 1 bảo vệ: sửa/định dạng/fillDown/clearFormat trên S2 được. S2 bảo vệ: sửa/định dạng/CF/validation/table trên Trang 1 được, sửa S2 bị từ chối. Công thức trên S2 tham chiếu ô khoá Trang 1 được (`20`). Chép từ trang bảo vệ dán sang trang không bảo vệ được. Chép/cắt từ S2 dán vào ô khoá Trang 1 bị từ chối |
+| Dán một phần | ĐẠT | Văn bản qua A1 (khoá):B1 (mở) → `partial`, nêu A1. Dán nội bộ cũng `partial`. Toàn ô khoá → `failed`; toàn ô mở → ghi `7;8`. Engine: đúng 1 bước hoàn tác, undo gỡ A2, redo ghi lại A2=8, A1 giữ 10 |
+| Undo/redo quanh lệnh bị từ chối | ĐẠT | `r2_undo_redo_around_refusals`: sau ba lệnh bị từ chối (đậm ô khoá, clearFormat vùng hỗn hợp, nhập CSV) số bước hoàn tác không đổi; undo gỡ `A2=5`, redo khôi phục; lệnh bị từ chối giữa undo và redo không xoá ngăn redo; trang vẫn bảo vệ |
+| Nhập CSV vào trang mới khi **sổ** đang bảo vệ | **LỖI mới** (QA-PSE-06) | Xem dưới |
+| `edit.pasteSpecial` văn bản qua vùng hỗn hợp | Quan sát | `failed` toàn bộ, trong khi `edit.paste` cùng văn bản thì ghi một phần. Spec chỉ nói "dán"; ghi lại để người duyệt quyết định có coi dán đặc biệt là dán không |
+
+### QA-PSE-06 (mới) — Nhập CSV vào tên trang mới tạo được trang khi cấu trúc sổ đang bảo vệ — đề xuất mức **Trung bình**
+
+```
+review.protectWorkbook on=true password=x
+sheet.add name=Moi                          -> failed (đúng)
+file.importCsv path=in.csv sheet=Nhap       -> Đã nhập CSV (UTF-8) gồm 1 dòng, 2 cột
+```
+
+Engine: `sheets 1->2 ["Trang 1", "Nhap"]`. Nhập CSV thêm được một trang trong khi `sheet.add` bị
+chặn, trái với ý của scenario "adding a sheet is still refused" (requirement bảo vệ sổ). Không rõ
+lỗi có từ trước hay không, vì bản dựng vòng 1 đã bị ghi đè và vòng 1 không thử ca này. Agent không
+dựng lại bản cũ vì không được tạo thư mục build mới.
+
+## V2.4 Đánh giá: lệnh không đổi gì trên ô khoá vẫn báo thành công
+
+Scenario "Every write path refuses a locked cell" viết: GIVEN A1 = 10, khoá; WHEN *clear formats*
+(và các lệnh khác) "targets a range that includes A1"; THEN "the command fails with the protection
+reason …, A1 still holds 10 with its old format, and no undo step is added". Với đúng GIVEN đó, A1
+mang định dạng mặc định. `home.clearFormat` trả "Đã hoàn tất", nên vế "the command fails" không
+đạt theo đúng chữ. Hai vế còn lại (A1 giữ nguyên, không thêm bước hoàn tác) đạt. Proposal cũng nói
+lệnh bị từ chối "giống `cell.set` hiện nay", và `cell.set cell=A1 text=10` (cùng giá trị) bị từ chối
+(`scripts/noop-cellset_same.txt`). Như vậy các lệnh khác đang xử lý không nhất quán với `cell.set`.
+
+Đề xuất mức **Trung bình**, không phải Cao, không phải Thấp:
+- Không phải Cao: không có dữ liệu hay định dạng nào trên ô khoá bị đổi, không thêm bước hoàn tác.
+  Yêu cầu chính "No command SHALL write to a locked cell" vẫn được giữ.
+- Không phải Thấp: đây là sai lệch theo đúng chữ của một scenario đã duyệt, xảy ra trên đúng GIVEN
+  của scenario với một lệnh có tên trong danh sách (*clear formats*). Người dùng thấy "Đã hoàn
+  tất" trên ô đang khoá, trái với `cell.set`, nên dễ hiểu nhầm là thao tác có tác dụng.
+
+Hướng xử lý (do người quyết định): sửa để các lệnh này thất bại như `cell.set`, hoặc ghi nhận bằng
+văn bản quyết định của người duyệt rằng "không đổi gì thì không coi là ghi". Nếu chọn hướng thứ
+hai, cần làm rõ scenario qua một thay đổi spec có duyệt G1, không suy ra ngầm. Lệnh ngoài danh sách
+scenario ở dạng không đổi gì giữ mức Thấp.
+
+## V2.5 Kết luận vòng 2
+
+| Requirement | Kết luận của agent QA |
+|---|---|
+| Every cell write path honours sheet protection | **CHƯA ĐẠT (theo đúng chữ spec)**. Không còn lỗi mức Cao: nhập CSV (QA-PSE-01), CF trùng quy tắc và vùng hỗn hợp (QA-PSE-02 (3), (4)) đã sửa, không thấy hồi quy trên vùng mở khoá, trang không bảo vệ, trang khác, dán một phần, undo/redo. Còn một sai lệch scenario mức Trung bình: lệnh trong danh sách ở dạng không đổi gì vẫn báo thành công (QA-PSE-02 (1), (2), V2.4). Nếu người duyệt chấp nhận cách hiểu "không đổi gì thì không phải ghi" và ghi lại quyết định, requirement này đạt với các đường trong danh sách |
+| Workbook protection needs its password to turn off | **ĐẠT** cả ba scenario (không đổi so với vòng 1). Còn chờ người phân loại: QA-PSE-04 (hoàn tác vượt mật khẩu, Trung bình) và QA-PSE-06 mới (nhập CSV tạo trang khi sổ bảo vệ, Trung bình) |
+
+Lỗi còn mở: QA-PSE-02 phần không đổi gì (Trung bình; phần ngoài danh sách Thấp), QA-PSE-03
+(Trung bình), QA-PSE-04 (Trung bình), QA-PSE-05 (Thấp), QA-PSE-06 (Trung bình, mới). Không còn lỗi
+Chặn/Cao.
+
+Nhắc lại: đây là kết quả kiểm thử của agent, không phải nghiệm thu của con người.
+
+## V2.6 Tệp bằng chứng vòng 2 (`evidence/qa/`)
+
+- `r2_probe.py`, `r2_probe-output.txt`: 118 ca hồi quy qua CLI
+- `r2-multi-output.txt`, `scripts/multi-*.txt`: vùng nhiều phần qua tham số `range`
+- `scripts/noop-cellset_same.txt`: `cell.set` cùng giá trị trên ô khoá (đối chứng cho V2.4)
+- `r2-cli_probe-output.txt`, `r2-wb_probe-output.txt`, `r2-edge-cases-output.txt`,
+  `r2-noop-cases-output.txt`, `r2-cf-cases-output.txt`, `r2-repro-output.txt`: chạy lại các bộ dò và
+  kịch bản vòng 1 trên bản 09036c7
+- `rust-harness/tests/qa_round2.rs`, `r2-rust-harness-qa_round2-output.txt`,
+  `r2-rust-harness-qa_extra-output.txt`: crate thử nghiệm ngoài kho (vòng 2 và chạy lại vòng 1)
+- `r2-engine-suite-summary.txt`: tóm tắt `cargo test -p vietcell-engine` vòng 2

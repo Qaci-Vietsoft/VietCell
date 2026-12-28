@@ -1,0 +1,30 @@
+   Compiling vietcell-i18n v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-defined-names-on-row-column-edit\crates\i18n)
+   Compiling vietcell-core v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-defined-names-on-row-column-edit\crates\core)
+   Compiling vietcell-numfmt v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-defined-names-on-row-column-edit\crates\numfmt)
+   Compiling vietcell-pdf v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-defined-names-on-row-column-edit\crates\pdf)
+   Compiling vietcell-model v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-defined-names-on-row-column-edit\crates\model)
+   Compiling vietcell-io v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-defined-names-on-row-column-edit\crates\io)
+   Compiling vietcell-functions v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-defined-names-on-row-column-edit\crates\functions)
+   Compiling vietcell-engine v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-defined-names-on-row-column-edit\crates\engine)
+   Compiling vietcell-cli v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-defined-names-on-row-column-edit\apps\vietcell-cli)
+    Finished `dev` profile [optimized + debuginfo] target(s) in 4m 46s
+BUILD_RC=0
+   Compiling vietcell-core v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-defined-names-on-row-column-edit\crates\core)
+   Compiling vietcell-pdf v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-defined-names-on-row-column-edit\crates\pdf)
+   Compiling vietcell-model v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-defined-names-on-row-column-edit\crates\model)
+   Compiling vietcell-functions v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-defined-names-on-row-column-edit\crates\functions)
+   Compiling vietcell-io v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-defined-names-on-row-column-edit\crates\io)
+   Compiling vietcell-engine v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-defined-names-on-row-column-edit\crates\engine)
+    Finished `test` profile [optimized + debuginfo] target(s) in 4m 50s
+     Running tests\name_adjustment_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/9f633ef18315196e\out\name_adjustment_scenarios-9f633ef18315196e.exe)
+
+running 5 tests
+test row_delete_of_every_named_row_leaves_a_broken_name ... ok
+test row_delete_inside_a_named_range_shrinks_the_name ... ok
+test column_insert_before_a_named_range_shifts_the_name ... ok
+test scenario_sheet_scoped_names_and_other_sheets ... ok
+test scenario_names_follow_row_and_column_commands ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+TEST_RC=0

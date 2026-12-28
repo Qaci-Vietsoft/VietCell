@@ -1,0 +1,12 @@
+file.new
+data.setLocale locale=vi-VN
+cell.set cell=A1 text="0"
+cell.set cell=A2 text="0,5"
+cell.set cell=A3 text="0,5000058"
+cell.set cell=A4 text="1"
+cell.set cell=A5 text="1,5"
+cell.set cell=A6 text="1,5000058"
+cell.set cell=A7 text="7"
+selection.set cell=A1 range=A1:A7
+home.numberFormat code="mmmm"
+file.exportCsv path=x-01.csv

@@ -1,0 +1,14 @@
+data.setLocale locale=vi-VN
+cell.set cell=A1 text="1"
+cell.set cell=A2 text="2"
+cell.set cell=A3 text="3"
+cell.set cell=B1 text="10"
+cell.set cell=B2 text="20"
+cell.set cell=B3 text="30"
+formula.defineName name=Arr definition="={1\2\3;4\5\6}"
+cell.set cell=H1 text='=COLUMNS(Arr)+ROWS(Arr)'
+cell.set cell=H20 text='=COLUMNS(Arr)+ROWS(Arr)'
+formulas.showFormulas enabled=true
+file.saveAs path="C:\Users\VUHUY\AppData\Local\Temp\claude\s\079701148534\scratchpad\qa-calc\A\rt\v53_name_array_2.xlsx"
+file.exportCsv path="C:\Users\VUHUY\AppData\Local\Temp\claude\s\079701148534\scratchpad\qa-calc\A\rt\v53_name_array_2.csv"
+file.exportPdf path="C:\Users\VUHUY\AppData\Local\Temp\claude\s\079701148534\scratchpad\qa-calc\A\rt\v53_name_array_2.pdf"

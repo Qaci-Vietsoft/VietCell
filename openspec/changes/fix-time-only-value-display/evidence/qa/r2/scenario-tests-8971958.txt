@@ -1,0 +1,18 @@
+   Compiling vietcell-model v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-time-only-value-display\crates\model)
+   Compiling vietcell-engine v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-time-only-value-display\crates\engine)
+    Finished `test` profile [optimized + debuginfo] target(s) in 32.64s
+     Running tests\time_only_display_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-qa\debug\build\vietcell-engine/9d8f465665bb9a46\out\time_only_display_scenarios-9d8f465665bb9a46.exe)
+
+running 8 tests
+test day_zero_quarter_day_with_date_and_time_code_shows_00_01_1900_06_00 ... ok
+test control_one_and_a_half_days_with_hh_mm_shows_12_00 ... ok
+test time_only_half_day_with_hh_mm_shows_12_00 ... ok
+test time_only_typed_12_30_with_its_default_format_is_not_empty ... ok
+test time_only_0_999_with_hh_mm_shows_23_58 ... ok
+test time_only_half_day_with_hh_mm_ss_shows_12_00_00 ... ok
+test time_only_typed_12_30_with_hh_mm_shows_12_30 ... ok
+test time_only_half_day_with_h_mm_am_pm_shows_12_00_ch_under_vi_vn ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+rc=0

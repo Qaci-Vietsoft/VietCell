@@ -70,9 +70,24 @@ impl<'a> Borrowed<'a> {
 /// and `chrono` spells that `num_days_from_monday`. Getting this wrong is invisible: every date
 /// would render with a weekday name one day out, and no test on the format code could see it.
 pub fn moment(number: f64, system: DateSystem) -> Option<Moment> {
+    use chrono::{Datelike, Timelike};
+    // A time without a date: in the 1900 system the first real day is serial 1, so 0 <= x < 1
+    // is "day zero" plus a clock time. Excel shows it as 00/01/1900, a Saturday; without this
+    // the time part was lost with the date and the cell showed nothing.
+    if system == DateSystem::Y1900 && (0.0..1.0).contains(&number) {
+        let time = serial::time_from_serial(number).ok()?;
+        return Some(Moment {
+            year: 1900,
+            month: 1,
+            day: 0,
+            hour: time.hour(),
+            minute: time.minute(),
+            second: time.second(),
+            weekday: 5,
+        });
+    }
     let (date, time) = serial::split(number, system).ok()?;
     let date = date.date()?;
-    use chrono::{Datelike, Timelike};
     Some(Moment {
         year: date.year(),
         month: date.month(),
@@ -348,6 +363,27 @@ mod tests {
             shown(&Value::Number(serial), "dd/mm/yyyy HH:mm"),
             "01/09/2026 14:05",
         );
+    }
+
+    #[test]
+    fn a_time_without_a_date_keeps_its_clock() {
+        // RT-X-03: 0 <= serial < 1 in the 1900 system is day zero plus a time.
+        assert_eq!(shown(&Value::Number(0.5), "hh:mm"), "12:00");
+        assert_eq!(shown(&Value::Number(0.521), "hh:mm:ss"), "12:30:14");
+        assert_eq!(shown(&Value::Number(0.0), "hh:mm"), "00:00");
+        assert_eq!(shown(&Value::Number(0.5), "dd/mm/yyyy"), "00/01/1900");
+        let m = moment(0.75, DateSystem::Y1900).expect("a time is a moment");
+        assert_eq!((m.day, m.hour, m.minute, m.weekday), (0, 18, 0, 5));
+        assert!(
+            moment(-0.5, DateSystem::Y1900).is_none(),
+            "negatives stay unformatted"
+        );
+    }
+
+    #[test]
+    fn the_1904_system_has_a_real_day_at_serial_zero() {
+        let m = moment(0.25, DateSystem::Y1904).expect("1 January 1904");
+        assert_eq!((m.year, m.month, m.day, m.hour), (1904, 1, 1, 6));
     }
 
     #[test]

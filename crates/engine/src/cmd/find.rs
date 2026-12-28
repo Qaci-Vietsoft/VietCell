@@ -42,7 +42,7 @@ const SEARCH_PARAMS: &[ParamSpec] = &[
         "ignoreAccents",
         ParamKind::Logical,
         t!("Ignore Vietnamese accents"),
-        "true",
+        "false",
     ),
     ParamSpec::optional(
         "searchFormulas",
@@ -65,7 +65,7 @@ const REPLACE_PARAMS: &[ParamSpec] = &[
         "ignoreAccents",
         ParamKind::Logical,
         t!("Ignore Vietnamese accents"),
-        "true",
+        "false",
     ),
 ];
 

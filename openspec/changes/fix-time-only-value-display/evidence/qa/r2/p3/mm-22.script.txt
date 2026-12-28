@@ -1,0 +1,11 @@
+file.new
+data.setLocale locale=vi-VN
+cell.set cell=A1 text="0:05:30"
+cell.set cell=A2 text="46070,0038194444"
+cell.set cell=A3 text="46070,5"
+cell.set cell=A4 text="1,0038194444"
+cell.set cell=A5 text="0"
+cell.set cell=A6 text="0,5"
+selection.set cell=A1 range=A1:A6
+home.numberFormat code="h:mm:ss"
+file.exportCsv path=mm-22.csv

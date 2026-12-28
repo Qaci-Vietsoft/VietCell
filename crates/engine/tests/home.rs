@@ -221,7 +221,9 @@ fn find_wraps_in_row_order_preserves_history_and_can_distinguish_accents() {
     }
     let before = book(&s).clone();
     let undo = s.active_document().unwrap().history().undo_len();
-    let params = ParamValues::new().with("query", ParamValue::Text("nguyen".into()));
+    let params = ParamValues::new()
+        .with("query", ParamValue::Text("nguyen".into()))
+        .with("ignoreAccents", ParamValue::Logical(true));
     for expected in ["B1", "C1", "A65", "B1"] {
         assert!(s.execute("edit.find", params.clone()).outcome.is_complete());
         assert_eq!(

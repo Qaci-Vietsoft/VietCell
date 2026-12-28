@@ -190,7 +190,7 @@ fn reaches_edit_find() {
     h.run();
     h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::F);
     h.run();
-    field(&mut h, "Search text", "nguyen");
+    field(&mut h, "Search text", "nguyễn");
     assert_eq!(
         h.state()
             .session()

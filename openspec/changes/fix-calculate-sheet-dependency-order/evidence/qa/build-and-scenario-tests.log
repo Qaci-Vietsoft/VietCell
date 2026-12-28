@@ -1,0 +1,21 @@
+Tue Dec 29 04:34:03 SEAST 2026
+    Finished `test` profile [optimized + debuginfo] target(s) in 3m 25s
+     Running tests\calculate_sheet_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/2b4c9a2fb6631efb\out\calculate_sheet_scenarios-2b4c9a2fb6631efb.exe)
+
+running 9 tests
+test scenario_calculate_sheet_evaluates_two_link_chain_in_order ... ok
+test control_full_recalculation_on_single_sheet_chain ... ok
+test scenario_calculate_sheet_zigzag_chain_across_rows_and_columns ... ok
+test scenario_calculate_sheet_long_chain_entered_out_of_dependency_order ... ok
+test scenario_calculate_sheet_leaves_other_sheets_and_reads_their_stored_values ... ok
+test scenario_calculate_second_sheet_only_uses_stored_values_of_first_sheet ... ok
+test derived_other_sheet_formulas_remain_stale_after_calculating_active_sheet ... ok
+test control_full_recalculation_gives_fresh_results_everywhere ... ok
+test scenario_calculate_sheet_range_aggregate_over_dependent_formulas ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+RC_A_TEST=0
+Tue Dec 29 04:37:29 SEAST 2026
+    Finished `dev` profile [optimized + debuginfo] target(s) in 6m 10s
+RC_A_CLI=0

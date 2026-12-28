@@ -113,7 +113,7 @@ fn reaches_edit_find_all() {
     field(&mut h, "edit.findAll", "query", "ha noi");
     apply(&mut h);
     let result = &h.state().last_outcome().unwrap().outcome;
-    assert!(matches!(result, cmd::Outcome::DoneWithText { text, .. } if text == "2 A1 A2"));
+    assert!(matches!(result, cmd::Outcome::DoneWithText { text, .. } if text == "1 A2"));
     assert!(before.same_content(h.state().session().active_document().unwrap().content()));
 }
 
@@ -143,7 +143,8 @@ fn reaches_edit_replace() {
     field(&mut h, "edit.replace", "query", "ha noi");
     field(&mut h, "edit.replace", "replacement", "HN");
     apply(&mut h);
-    assert_eq!(value_at(h.state(), "A1"), Value::text("HN"));
+    // Accents count by default: only the unaccented cell is replaced.
+    assert_eq!(value_at(h.state(), "A1"), Value::text("Hà Nội"));
     assert_eq!(value_at(h.state(), "A2"), Value::text("HN"));
     assert_eq!(value_at(h.state(), "A3"), Value::text("Huế"));
     undo(&mut h);

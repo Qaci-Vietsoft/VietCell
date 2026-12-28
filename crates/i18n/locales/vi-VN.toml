@@ -306,6 +306,7 @@
 "Outline groups that touch or overlap cannot be kept apart in XLSX and were joined" = "Các nhóm phân cấp liền kề hoặc chồng lên nhau không tách riêng được trong XLSX nên đã được gộp lại"
 "Outline groups nested deeper than 7 levels were saved at level 7 in XLSX" = "Nhóm phân cấp lồng sâu hơn 7 cấp đã được lưu ở cấp 7 trong XLSX"
 "Outline groups covering more than 100000 lines were not saved in XLSX" = "Nhóm phân cấp phủ hơn 100000 hàng hoặc cột chưa được lưu vào XLSX"
+"Outline groups that share a summary line keep a single collapsed state in XLSX" = "Các nhóm phân cấp dùng chung một hàng tổng chỉ giữ được một trạng thái thu gọn trong XLSX"
 "Select at most 100000 cells for this operation" = "Hãy chọn tối đa 100000 ô cho thao tác này"
 "Enter a six-digit hexadecimal colour" = "Hãy nhập màu bằng sáu chữ số thập lục phân"
 "Font size must be between 1 and 409 points" = "Cỡ chữ phải từ 1 đến 409 điểm"

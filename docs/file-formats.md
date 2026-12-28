@@ -44,8 +44,10 @@ children. See [formula support](formulas.md) for calculation limits and unsuppor
 Data validation is written as the format's own `<dataValidations>`: list (inline items or a
 same-sheet range), whole number, decimal, date and time (bounds as serial numbers), text
 length and custom formula rules, with their error style, error title and message, input
-message and drop-down setting. Custom formulas use the interchange spelling, as cell formulas
-do. A list item containing a comma, or a list longer than 255 characters, cannot be stored
+message and drop-down setting. A custom formula is typed under the session's entry
+conventions (`;` and decimal comma in vi-VN); it is saved in the interchange spelling (`,` and
+decimal point) and shown in the session's conventions again on open. Text that parses under
+neither convention is saved as typed. A list item containing a comma, or a list longer than 255 characters, cannot be stored
 inline: that rule is left out and the save result reports it by sheet and range. Titles longer
 than 32 characters and messages longer than 255 are shortened, with a loss warning. On open,
 a rule VietCell cannot model (a rule type without a VietCell form, such as `none`, an operator
@@ -58,7 +60,8 @@ headings. A split view is modelled as frozen panes, so a file's split pane opens
 first scrolled cell. Outlines are stored as the format's per-line levels (at most 7) with the
 collapsed marker on the summary line and the summary-below/right setting; opening rebuilds
 the groups from the runs of lines at each level. Groups that touch or partly overlap cannot be
-told apart in that form and are joined, groups deeper than 7 levels are saved at level 7, and
+told apart in that form and are joined, nested groups that share a summary line keep one
+collapsed state, groups deeper than 7 levels are saved at level 7, and
 outlines covering more than 100,000 lines are not saved; each is reported on save. An outline
 level that cannot be read is ignored with a warning naming the sheet and line.
 

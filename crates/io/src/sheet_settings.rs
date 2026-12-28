@@ -396,7 +396,7 @@ fn interpret(rule: &Pending, sqref: &str) -> Option<FileValidation> {
     let ranges = sqref
         .split(' ')
         .filter(|s| !s.is_empty())
-        .map(|s| s.parse::<RangeAddr>().ok())
+        .map(|s| s.replace('$', "").parse::<RangeAddr>().ok())
         .collect::<Option<Vec<_>>>()?;
     if ranges.is_empty() {
         return None;
@@ -527,10 +527,11 @@ pub(crate) fn validations_xml(
     }
     let mut written = Vec::new();
     for rule in rules {
+        // `sqref` takes plain references; anchors mean nothing for the cells a rule covers.
         let sqref = rule
             .ranges
             .iter()
-            .map(|r| r.to_a1())
+            .map(|r| r.to_a1().replace('$', ""))
             .collect::<Vec<_>>()
             .join(" ");
         let location = located(sheet, &sqref);

@@ -246,3 +246,24 @@ fn a_rule_the_format_cannot_hold_is_reported_on_save() {
     assert_eq!(losses[0].location, "Dữ liệu!A1:A3");
     assert!(!sheet_xml(&bytes, "xl/worksheets/sheet1.xml").contains("dataValidation"));
 }
+
+#[test]
+fn rule_ranges_are_written_without_anchors() {
+    let layout = FileLayout {
+        validations: vec![rule(
+            "$B$2:$B$10",
+            FileValidationRule::Whole {
+                min: Some(1.0),
+                max: Some(10.0),
+            },
+        )],
+        ..FileLayout::default()
+    };
+    let bytes = spreadsheet::write(&book(layout)).unwrap();
+    assert!(sheet_xml(&bytes, "xl/worksheets/sheet1.xml").contains(r#"sqref="B2:B10""#));
+    let read = spreadsheet::read(&bytes).unwrap();
+    assert_eq!(
+        read.workbook.sheets[0].layout.validations[0].ranges,
+        vec!["B2:B10".parse().unwrap()]
+    );
+}

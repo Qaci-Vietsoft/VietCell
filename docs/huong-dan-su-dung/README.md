@@ -430,7 +430,8 @@ nhóm phân cấp (kể cả trạng thái thu gọn) **được lưu** vào XLS
 không chứa được thì app **báo khi lưu**, kèm tên trang và vùng: mục danh sách có dấu phẩy hoặc
 danh sách dài hơn 255 ký tự (ràng buộc đó không được lưu), tiêu đề thông báo dài hơn 32 ký tự
 hoặc nội dung dài hơn 255 ký tự (bị cắt ngắn), các nhóm liền kề hoặc chồng một phần lên nhau (bị
-gộp), nhóm lồng sâu hơn 7 cấp (lưu ở cấp 7). Khung chia được lưu như khung cố định.
+gộp), các nhóm lồng nhau dùng chung một hàng tổng (chỉ giữ một trạng thái thu gọn), nhóm lồng sâu
+hơn 7 cấp (lưu ở cấp 7). Khung chia được lưu như khung cố định.
 
 Ngoài ra, sổ tính có dữ liệu ở rất xa nhau (ví dụ ô `A1` và một ô ở hàng 100 000 trở đi) hiện
 **không lưu được**: app báo lỗi và không ghi tệp. Hãy dồn dữ liệu lại gần nhau.

@@ -5,8 +5,9 @@
 - Người thực hiện: agent cài đặt
 - Trạng thái: **tạm thời (provisional), bằng chứng của agent**. Đây không phải QA độc lập.
   Agent kiểm thử độc lập (task 3.3) và người duyệt vẫn phải xem lại.
-- Commit được kiểm chứng: `5334471` (mã), `ccdd306` (tài liệu), nhánh
-  `fix-xlsx-sheet-settings-round-trip`.
+- Commit được kiểm chứng: `5334471` (mã), `ccdd306` (tài liệu), và commit sửa tiếp theo
+  (dấu phân cách công thức, `sqref` không có `$`, hàng tổng dùng chung), nhánh
+  `fix-xlsx-sheet-settings-round-trip`. Số liệu ở bảng dưới là của lần chạy cuối, sau commit sửa.
 
 ## Đã thay đổi gì
 
@@ -40,19 +41,29 @@
 
 ### Chuyển đổi mô hình ↔ tệp (`crates/engine/src/cmd/file.rs`, `file/sheet_settings.rs` mới)
 
-- Ràng buộc: chuyển hai chiều. Công thức tự đặt ghi ở dạng trao đổi (`text_to_file`), đọc lại
-  bằng `from_file` rồi thêm `=`. `message.authored` = có tiêu đề hoặc nội dung lỗi.
+- Ràng buộc: chuyển hai chiều. `message.authored` = có tiêu đề hoặc nội dung lỗi.
+- Công thức tự đặt: lệnh `data.validation` lưu công thức như người dùng gõ, theo quy ước nhập
+  của phiên (vi-VN dùng `;` và dấu phẩy thập phân).
+  - Khi lưu: đổi sang dạng trao đổi bằng `calculation::parse_entry`, thử quy ước của phiên
+    trước rồi quy ước kia, giống cách định dạng có điều kiện đang làm. Sau đó qua
+    `xlsx_formula::text_to_file`. Ví dụ `=AND(A2>0;A2<10)` ghi thành `AND(A2>0,A2<10)`,
+    `=A2>0,5` ghi thành `A2>0.5`.
+  - Khi mở: dùng `from_file`, rồi `calculation::display_formula` theo quy ước của phiên, kèm `=`.
 - Khung nhìn: `freeze`, `view_zoom`, `show_gridlines`, `show_headings`.
 - Phân cấp:
   - Khi lưu: cấp của một dòng là số nhóm chứa dòng đó. Nhóm thu gọn đánh dấu `collapsed` ở dòng
     tổng (dòng sau nhóm nếu tổng ở dưới/phải, dòng trước nhóm nếu tổng ở trên/trái).
   - Khi mở: dựng lại nhóm từ các dải dòng liên tiếp có cấp ≥ k (k = 1..7). Dòng ẩn nằm trong
     nhóm thu gọn được ẩn kiểu `ByFilter`, như lệnh thu gọn, để lệnh mở rộng vẫn hiện được dòng.
-  - Báo mất dữ liệu khi lưu nếu nhóm liền kề hoặc chồng một phần bị gộp, nhóm sâu hơn 7 cấp,
-    hoặc nhóm phủ hơn 100 000 dòng.
+  - Báo mất dữ liệu khi lưu nếu:
+    - nhóm liền kề hoặc chồng một phần bị gộp;
+    - các nhóm lồng nhau dùng chung một dòng tổng mà trạng thái thu gọn khác nhau;
+    - nhóm sâu hơn 7 cấp;
+    - nhóm phủ hơn 100 000 dòng.
 - `file.save`/`file.saveAs` đưa các cảnh báo mất dữ liệu (từ bước chuyển đổi và bộ ghi) vào kết
   quả lưu.
-- `crates/i18n/locales/vi-VN.toml`: thêm bản dịch cho 7 cảnh báo mới.
+- `crates/i18n/locales/vi-VN.toml`: thêm bản dịch cho 8 cảnh báo mới.
+- `sqref` ghi không có `$`. Khi đọc thì bỏ `$`, vì `sqref` chỉ nhận tham chiếu thường.
 
 ### Test và tài liệu
 
@@ -62,6 +73,7 @@
   - Đọc lại cho đúng mô hình tệp; trang thứ hai không bị lẫn thiết lập; hai lần ghi giống nhau
     từng byte.
   - Quy tắc không ghi được thì báo `Loss`.
+  - Vùng có `$` được ghi thành `sqref` không có `$`.
 - Unit test trong `crates/io/src/sheet_settings.rs` và `crates/engine/src/cmd/file/sheet_settings.rs`.
 - `docs/file-formats.md`, `docs/huong-dan-su-dung/README.md`: cập nhật những gì được lưu và
   những trường hợp còn báo mất dữ liệu. Bộ lọc tự động vẫn ghi là "Mất".
@@ -76,11 +88,11 @@ Tất cả dùng `CARGO_TARGET_DIR=C:/Users/VUHUY/Desktop/vietcell-app/target/wt
 | Lệnh | Kết quả |
 |---|---|
 | `cargo test -p vietcell-engine --test xlsx_sheet_settings_round_trip_scenarios` | `13 passed; 0 failed` (trước cài đặt: 2 passed, 11 failed) |
-| `cargo test -p vietcell-io -p vietcell-engine --no-fail-fast` | 70 tệp kết quả, tổng `677 passed; 0 failed; 0 ignored`, exit 0 |
+| `cargo test -p vietcell-io -p vietcell-engine --no-fail-fast` | 70 tệp kết quả, tổng `680 passed; 0 failed; 0 ignored`, exit 0. Lần chạy trước commit sửa: 677 passed, 0 failed; 3 test thêm là test của agent |
 | `cargo test -p vietcell-i18n` | `42 + 12 + 1 passed; 0 failed` |
 | `cargo fmt --all --check` | sạch |
 | `cargo clippy --workspace --all-targets -- -D warnings` | sạch, exit 0 |
-| `cargo xtask i18n-report` | 7 khoá mới đều có bản dịch vi-VN. Lệnh vẫn exit 1 vì các mục có sẵn trên nhánh (10 khoá thiếu bản dịch có dấu `"` thoát, 330 chuỗi viết cứng ở `crates/ui`), không do change này |
+| `cargo xtask i18n-report` (chạy trước commit sửa) | 7 khoá mới lúc đó đều có bản dịch vi-VN; khoá thứ 8 thêm ở commit sửa cũng đã có bản dịch. Lệnh vẫn exit 1 vì các mục có sẵn trên nhánh (10 khoá thiếu bản dịch có dấu `"` thoát, 330 chuỗi viết cứng ở `crates/ui`), không do change này |
 | `sha256sum crates/engine/tests/xlsx_sheet_settings_round_trip_scenarios.rs` | không đổi |
 
 ### Chạy lại bước tái hiện bằng CLI (task 3.2)
@@ -90,8 +102,10 @@ CLI: `target/wt-xlsx/debug/vietcell-cli.exe script --json`. Thư mục làm vi�
 - **RT-ANA-07**: chạy `qa/retest-2026-12-21/repro/phan-tich/R04.vcs` (thêm `file.new` ở đầu).
   - Tệp `R04.xlsx` có `<row hidden="1" outlineLevel="1">` cho hàng 2–3, `<row collapsed="1" r="4">`
     và `outlineLevelRow="1"`.
-  - Phiên mới `file.open path=R04.xlsx` rồi `data.showDetail rows=2:3` trả `done`, tức nhóm còn
-    sau khi mở lại.
+  - Không dùng kết quả `done` của `data.showDetail` làm bằng chứng: chạy thử trên trang không có
+    nhóm, lệnh cũng trả `done`. Bằng chứng nhóm còn sau khi mở lại là XML ở trên cùng scenario
+    test `scenario_outlines_survive_with_levels_collapsed_state_and_summary_position`. Test đó
+    đọc lại nhóm, cấp, trạng thái thu gọn và hàng ẩn qua `file.open`.
 - **RT-X-04, phần khung**: chạy `qa/retest-2026-12-21/repro/tep/X01.vcs`.
   - `x01.xlsx` có `<pane ySplit="1" … state="frozen"/>`.
   - Mở lại ở phiên mới, sửa một ô, lưu `x01c.xlsx`: khung cố định vẫn còn.
@@ -105,6 +119,17 @@ CLI: `target/wt-xlsx/debug/vietcell-cli.exe script --json`. Thư mục làm vi�
     - `cell.set B3=7`: `done`.
   - Mở lại, sửa, lưu `rt2.xlsx`: vẫn còn `showGridLines="0" showRowColHeaders="0"
     zoomScale="135"`, `pane xSplit="2" ySplit="3" state="frozen"`, hai ràng buộc, nhóm thu gọn.
+- **Kiểm tra thêm theo góp ý của advisor**: kịch bản tạm có ba lệnh:
+  - `data.validation range=$B$2:$B$10 kind=custom formula="=AND(A2>0;A2<10)"`;
+  - `data.validation range=C2:C10 kind=custom formula="=A2>0,5"`;
+  - `cell.set A1 "=SUM(B1:B3;2,5)"`.
+
+  Trước commit sửa, tệp ghi `formula1` là `AND(A2>0;A2<10)` và `A2>0,5` (sai dạng trao đổi) và
+  `sqref="$B$2:$B$10"`. Ô công thức thì đã đúng (`SUM(B1:B3,2.5)`).
+
+  Sau commit sửa, tệp ghi `sqref="B2:B10"` với `<formula1>AND(A2&gt;0,A2&lt;10)</formula1>`, và
+  `<formula1>A2&gt;0.5</formula1>`. Mở lại ở phiên mới, sửa một ô, lưu `f2.xlsx`: hai quy tắc
+  ghi ra y hệt.
 
 ## Agent đã chọn, PIC cần xác nhận
 
@@ -125,11 +150,17 @@ CLI: `target/wt-xlsx/debug/vietcell-cli.exe script --json`. Thư mục làm vi�
 3. **Quy tắc số/ngày/giờ/độ dài không có cận nào** được ghi chỉ có `type`, không có
    `operator`/`formula1` (hợp lệ theo lược đồ, `formula1` là tuỳ chọn). Chưa kiểm Excel xử lý
    thế nào vì không mở bằng Excel.
-4. **Công thức tự đặt luôn có `=` ở đầu khi mở**, vì lệnh `data.validation` lưu công thức như
-   người dùng gõ (`=A2>0`). Công thức không có `=` trước khi lưu sẽ có `=` sau khi mở lại.
-   Công thức sai cú pháp trong quy tắc công thức được giữ nguyên văn bản, như công thức ô (mô
-   hình chưa thực thi quy tắc công thức). Bỏ qua kèm cảnh báo chỉ áp dụng cho cận không phải số
-   và kiểu/toán tử lạ.
+4. **Công thức tự đặt.**
+   - Mô hình giữ công thức theo quy ước nhập của phiên, có `=` (như lệnh `data.validation` lưu).
+   - Khi lưu: thử quy ước của phiên trước rồi quy ước kia (cách của định dạng có điều kiện), rồi
+     ghi dạng trao đổi.
+   - Khi mở: hiện theo quy ước của phiên, luôn có `=`. Công thức không có `=` trước khi lưu sẽ có
+     `=` sau khi mở lại.
+   - `export_book` (không có phiên, dùng cho bản chụp phiên bản và test) mặc định vi-VN.
+   - Công thức không phân tích được theo quy ước nào thì giữ nguyên văn bản (mô hình chưa thực thi
+     quy tắc công thức). Bỏ qua kèm cảnh báo chỉ áp dụng cho cận không phải số và kiểu/toán tử lạ.
+   - Một công thức đọc được theo cả hai quy ước nhưng khác nghĩa (ví dụ `IF(A1,1,2)`) được hiểu
+     theo quy ước của phiên.
 5. **Ràng buộc tắt thông báo lỗi (`showErrorMessage` vắng hoặc `0`)** mở thành kiểu Thông tin
    (Information), vì Excel nhận mọi giá trị khi tắt thông báo. Mô hình không có cờ "không thực
    thi".
@@ -138,7 +169,9 @@ CLI: `target/wt-xlsx/debug/vietcell-cli.exe script --json`. Thư mục làm vi�
    - Với số thập phân, ngày, giờ thì chúng bị bỏ qua kèm cảnh báo, cùng `notBetween`/`notEqual`.
    - `type="none"` (chỉ có lời nhắc) cũng bị bỏ qua kèm cảnh báo, vì mô hình không có kiểu này.
 7. **Nguồn danh sách là vùng**: ghi dạng tuyệt đối `$H$1:$H$3`. Khi đọc thì bỏ `$`, nên dấu
-   tuyệt đối người dùng gõ không được giữ. Vùng sang trang khác bị bỏ qua kèm cảnh báo.
+   tuyệt đối người dùng gõ không được giữ. Vùng sang trang khác bị bỏ qua kèm cảnh báo. Tương
+   tự, vùng áp dụng của quy tắc (`sqref`) ghi và đọc không có `$`: `range=$B$2:$B$10` mở lại
+   thành `B2:B10`.
 8. **Khung chia (`state="split"`, đơn vị twip)** mở thành khung cố định tại ô đầu của khung dưới
    phải (`topLeftCell`). Nếu thiếu `topLeftCell` thì không cố định. Mô hình coi chia khung là
    cố định khung.

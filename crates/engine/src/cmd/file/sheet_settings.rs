@@ -20,6 +20,8 @@ const JOINED_GROUPS: &str =
     t!("Outline groups that touch or overlap cannot be kept apart in XLSX and were joined");
 const SHALLOWER_GROUPS: &str =
     t!("Outline groups nested deeper than 7 levels were saved at level 7 in XLSX");
+const SHARED_SUMMARY: &str =
+    t!("Outline groups that share a summary line keep a single collapsed state in XLSX");
 const OUTLINE_TOO_LARGE: &str =
     t!("Outline groups covering more than 100000 lines were not saved in XLSX");
 
@@ -28,7 +30,18 @@ const MAX_LEVEL: u8 = 7;
 /// Outline entries one sheet may write, matching the reader's budget.
 const MAX_LINES: usize = 100_000;
 
-pub(super) fn export_validation(v: &Validation) -> FileValidation {
+/// A custom rule's formula, typed under the session's entry conventions, in the interchange
+/// form the file stores. Text that parses under neither convention is kept as it is, as
+/// conditional formatting formulas are.
+fn formula_to_file(formula: &str, vietnamese: bool) -> String {
+    let body = formula.trim_start_matches('=');
+    let canonical = crate::calculation::parse_entry(body, vietnamese)
+        .or_else(|_| crate::calculation::parse_entry(body, !vietnamese))
+        .unwrap_or_else(|_| body.to_owned());
+    crate::xlsx_formula::text_to_file(&canonical)
+}
+
+pub(super) fn export_validation(v: &Validation, vietnamese: bool) -> FileValidation {
     let rule = match &v.kind {
         ValidationKind::List { items } => FileValidationRule::List(items.clone()),
         ValidationKind::Range { source } => FileValidationRule::Range(*source),
@@ -53,7 +66,7 @@ pub(super) fn export_validation(v: &Validation) -> FileValidation {
             max: *max,
         },
         ValidationKind::Custom { formula } => {
-            FileValidationRule::Custom(crate::xlsx_formula::text_to_file(formula))
+            FileValidationRule::Custom(formula_to_file(formula, vietnamese))
         }
     };
     let (error_title, error_message) = if v.message.authored {
@@ -78,7 +91,7 @@ pub(super) fn export_validation(v: &Validation) -> FileValidation {
     }
 }
 
-pub(super) fn import_validation(f: &FileValidation) -> Validation {
+pub(super) fn import_validation(f: &FileValidation, vietnamese: bool) -> Validation {
     let kind = match &f.rule {
         FileValidationRule::List(items) => ValidationKind::List {
             items: items.clone(),
@@ -104,9 +117,13 @@ pub(super) fn import_validation(f: &FileValidation) -> Validation {
             min: *min,
             max: *max,
         },
-        // The model keeps a custom rule's formula as it is entered, with its `=`.
+        // The model keeps a custom rule's formula as it is entered: with its `=`, under the
+        // session's entry conventions.
         FileValidationRule::Custom(formula) => ValidationKind::Custom {
-            formula: format!("={}", crate::xlsx_formula::from_file(formula)),
+            formula: crate::calculation::display_formula(
+                &crate::xlsx_formula::from_file(formula),
+                vietnamese,
+            ),
         },
     };
     Validation {
@@ -193,14 +210,33 @@ fn export_axis(
             }
         }
     }
-    for group in axis.iter().filter(|g| g.collapsed) {
+    // Each group's summary line, and the collapsed states of the groups that use it.
+    let mut markers: BTreeMap<u32, (bool, bool)> = BTreeMap::new();
+    for group in axis.iter() {
         let marker = if summary_after {
             group.end.checked_add(1)
         } else {
             group.start.checked_sub(1)
         };
         if let Some(marker) = marker.filter(|m| (1..=limit).contains(m)) {
+            let states = markers.entry(marker).or_default();
+            if group.collapsed {
+                states.0 = true;
+            } else {
+                states.1 = true;
+            }
+        }
+    }
+    for (&marker, &(collapsed, expanded)) in &markers {
+        if collapsed {
             lines.entry(marker).or_default().1 = true;
+        }
+        if collapsed && expanded {
+            losses.push(Warning {
+                location: sheet.to_owned(),
+                kind: WarningKind::Loss,
+                detail_key: SHARED_SUMMARY,
+            });
         }
     }
     if lines.values().any(|(level, _)| *level > MAX_LEVEL) {
@@ -352,6 +388,47 @@ mod tests {
         assert!(losses.is_empty());
         let levels = lines.iter().map(|l| (l.index, l.level)).collect();
         assert_eq!(runs(&levels), vec![(2, 9), (3, 5)]);
+    }
+
+    #[test]
+    fn custom_formulas_travel_in_the_interchange_form() {
+        assert_eq!(formula_to_file("=AND(A2>0;A2<10)", true), "AND(A2>0,A2<10)");
+        assert_eq!(formula_to_file("=A2>0,5", true), "A2>0.5");
+        assert_eq!(
+            formula_to_file("=AND(A2>0,A2<10)", false),
+            "AND(A2>0,A2<10)"
+        );
+        let file = FileValidation {
+            ranges: vec!["A2:A9".parse().unwrap()],
+            rule: FileValidationRule::Custom("AND(A2>0,A2<10.5)".to_owned()),
+            error_style: FileErrorStyle::Stop,
+            error_title: String::new(),
+            error_message: String::new(),
+            show_input: false,
+            input_title: String::new(),
+            input_message: String::new(),
+            show_dropdown: true,
+        };
+        let shown = |vietnamese| match import_validation(&file, vietnamese).kind {
+            ValidationKind::Custom { formula } => formula,
+            other => panic!("{other:?}"),
+        };
+        assert_eq!(shown(true), "=AND(A2>0;A2<10,5)");
+        assert_eq!(shown(false), "=AND(A2>0,A2<10.5)");
+    }
+
+    #[test]
+    fn groups_sharing_a_summary_line_with_different_states_are_reported() {
+        let mut axis = OutlineAxis::default();
+        axis.add(2, 9).unwrap();
+        axis.add(5, 9).unwrap();
+        axis.set_collapsed(5, 9, true).unwrap();
+        let mut losses = Vec::new();
+        export_axis(&axis, true, MAX_ROW, "S", &mut losses).unwrap();
+        assert_eq!(
+            losses.iter().map(|l| l.detail_key).collect::<Vec<_>>(),
+            vec![SHARED_SUMMARY]
+        );
     }
 
     #[test]

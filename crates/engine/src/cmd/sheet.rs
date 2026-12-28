@@ -192,9 +192,14 @@ fn rename(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
 fn retarget_stored_objects(book: &mut Workbook, old: &str, new: &str) {
     fn walk(value: &mut serde_json::Value, old: &str, new: &str) -> bool {
         match value {
-            serde_json::Value::Array(items) => items
-                .iter_mut()
-                .fold(false, |changed, v| walk(v, old, new) || changed),
+            serde_json::Value::Array(items) => {
+                // Visit every element: a short-circuiting `any` would stop at the first match.
+                let mut changed = false;
+                for v in items.iter_mut() {
+                    changed |= walk(v, old, new);
+                }
+                changed
+            }
             serde_json::Value::Object(map) => {
                 let mut changed = false;
                 for (key, v) in map.iter_mut() {

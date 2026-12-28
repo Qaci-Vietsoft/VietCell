@@ -259,9 +259,7 @@ impl G<'_> {
         let tips = [(0.0_f32, -1.0_f32), (1.0, 0.0), (0.0, 1.0), (-1.0, 0.0)];
         let waist = 0.16;
         const STEPS: u32 = 10;
-        for i in 0..4 {
-            let (ax, ay) = tips[i];
-            let (bx, by) = tips[(i + 1) % 4];
+        for (&(ax, ay), &(bx, by)) in tips.iter().zip(tips.iter().cycle().skip(1)) {
             // Quadratic curve from tip to tip, pulled in towards the centre.
             let (kx, ky) = ((ax + bx) * waist, (ay + by) * waist);
             for step in 0..STEPS {

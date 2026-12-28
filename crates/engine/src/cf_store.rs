@@ -415,55 +415,6 @@ fn read_effect(v: &Json) -> Effect {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn rules_survive_encoding_and_decoding() {
-        let mut book = Workbook::default();
-        let id = book.sheets()[0].id();
-        let rule = |kind, fill| Rule {
-            ranges: vec!["A2:H16".parse().unwrap()],
-            kind,
-            effect: Effect {
-                fill: Some(Color::Rgb(fill)),
-                bold: Some(true),
-                ..Effect::default()
-            },
-            stop_if_true: false,
-        };
-        let sheet = book.sheet_mut(id).unwrap();
-        sheet.cf_rules.add(rule(
-            RuleKind::Condition(Kind::Formula {
-                source: "$H2>=7".to_owned(),
-            }),
-            0xC6EFCE,
-        ));
-        sheet.cf_rules.add(rule(
-            RuleKind::Condition(Kind::Comparison {
-                op: Compare::Between,
-                first: Value::Number(1.0),
-                second: Some(Value::Number(5.0)),
-            }),
-            0xFFC7CE,
-        ));
-        sheet
-            .cf_rules
-            .add(rule(RuleKind::ColorScale(ColorScale::three_point()), 0));
-        let expected = sheet.cf_rules.clone();
-        let text = encode(&book).unwrap();
-        book.sheet_mut(id).unwrap().cf_rules = Rules::default();
-        decode(&mut book, &text);
-        assert_eq!(book.sheet(id).unwrap().cf_rules, expected);
-    }
-
-    #[test]
-    fn a_book_without_rules_writes_nothing() {
-        assert!(encode(&Workbook::default()).is_none());
-    }
-}
-
 /// A sheet's rules in the form Excel stores them, colours resolved against the theme. Rules
 /// Excel has no equivalent for (date periods) are left to the `_vc_cf` copy.
 pub fn file_rules(
@@ -577,4 +528,53 @@ pub fn file_rules(
         });
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rules_survive_encoding_and_decoding() {
+        let mut book = Workbook::default();
+        let id = book.sheets()[0].id();
+        let rule = |kind, fill| Rule {
+            ranges: vec!["A2:H16".parse().unwrap()],
+            kind,
+            effect: Effect {
+                fill: Some(Color::Rgb(fill)),
+                bold: Some(true),
+                ..Effect::default()
+            },
+            stop_if_true: false,
+        };
+        let sheet = book.sheet_mut(id).unwrap();
+        sheet.cf_rules.add(rule(
+            RuleKind::Condition(Kind::Formula {
+                source: "$H2>=7".to_owned(),
+            }),
+            0xC6EFCE,
+        ));
+        sheet.cf_rules.add(rule(
+            RuleKind::Condition(Kind::Comparison {
+                op: Compare::Between,
+                first: Value::Number(1.0),
+                second: Some(Value::Number(5.0)),
+            }),
+            0xFFC7CE,
+        ));
+        sheet
+            .cf_rules
+            .add(rule(RuleKind::ColorScale(ColorScale::three_point()), 0));
+        let expected = sheet.cf_rules.clone();
+        let text = encode(&book).unwrap();
+        book.sheet_mut(id).unwrap().cf_rules = Rules::default();
+        decode(&mut book, &text);
+        assert_eq!(book.sheet(id).unwrap().cf_rules, expected);
+    }
+
+    #[test]
+    fn a_book_without_rules_writes_nothing() {
+        assert!(encode(&Workbook::default()).is_none());
+    }
 }

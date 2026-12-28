@@ -151,9 +151,7 @@ fn fill_polygon(
     while y < bottom {
         let mid = y + step / 2.0;
         let mut xs = Vec::new();
-        for i in 0..points.len() {
-            let a = points[i];
-            let b = points[(i + 1) % points.len()];
+        for (&a, &b) in points.iter().zip(points.iter().cycle().skip(1)) {
             if (a[1] <= mid && b[1] > mid) || (b[1] <= mid && a[1] > mid) {
                 let t = (mid - a[1]) / (b[1] - a[1]);
                 xs.push(a[0] + t * (b[0] - a[0]));
@@ -183,8 +181,8 @@ fn outline(
     width: f32,
     rgb: [u8; 3],
 ) -> Result<(), vietcell_pdf::Error> {
-    for i in 0..points.len() {
-        out.line(points[i], points[(i + 1) % points.len()], width, rgb)?;
+    for (&a, &b) in points.iter().zip(points.iter().cycle().skip(1)) {
+        out.line(a, b, width, rgb)?;
     }
     Ok(())
 }
@@ -311,7 +309,9 @@ fn sparklines(
                     })
                     .collect();
                 for pair in points.windows(2) {
-                    out.line(pair[0], pair[1], 0.9 * layout.scale, layout.ink(TINT))?;
+                    if let [a, b] = *pair {
+                        out.line(a, b, 0.9 * layout.scale, layout.ink(TINT))?;
+                    }
                 }
             }
         }
@@ -577,7 +577,7 @@ fn charts(
                         width: w,
                         height: 18.0 * s,
                     },
-                    layout.ink(PALETTE[k % PALETTE.len()]),
+                    layout.ink(series_colour(k)),
                 )?;
                 x += w;
             }
@@ -590,7 +590,7 @@ fn charts(
                         width: 6.0 * s,
                         height: 6.0 * s,
                     },
-                    layout.ink(PALETTE[k % PALETTE.len()]),
+                    layout.ink(series_colour(k)),
                 )?;
                 let share = v.abs() / total * 100.0;
                 let line = format!("{label} – {share:.0}%");

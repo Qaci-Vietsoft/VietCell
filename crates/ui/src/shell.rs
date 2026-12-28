@@ -3147,14 +3147,14 @@ impl Shell {
                         open = false;
                     }
                 });
-            if let Some(id) = restore {
-                if self.execute(
+            if let Some(id) = restore
+                && self.execute(
                     "history.versionRestore",
                     ParamValues::new()
                         .with("id", vietcell_engine::cmd::ParamValue::Number(id as f64)),
-                ) {
-                    self.sync_editor();
-                }
+                )
+            {
+                self.sync_editor();
             }
             self.versions_open = open;
         }

@@ -252,7 +252,7 @@ pub fn registry() -> Result<Registry, RegistryError> {
             "ignoreAccents",
             ParamKind::Logical,
             t!("Ignore Vietnamese accents"),
-            "true",
+            "false",
         ),
     ];
     let entries: [Entry; 4] = [

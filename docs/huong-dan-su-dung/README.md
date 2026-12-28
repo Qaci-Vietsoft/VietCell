@@ -191,9 +191,6 @@ Nút có màu xám là lệnh chưa dùng được trong tình huống hiện t�
 | **Ô và trang tính** | Chèn/Xoá hàng, cột; định dạng chiều cao hàng, độ rộng cột; ẩn/hiện; thêm, sao chép, xóa, đổi tên trang. |
 | **Chỉnh sửa** | Tính tổng (Alt+=), Điền xuống, Điền sang phải, Điền chuỗi, Xoá định dạng, Xoá, Sắp xếp, Tìm kiếm, Thay thế, Đi tới. |
 
-> ⚠️ **Thay thế** hiện mặc định **bỏ qua dấu**: thay `Ma` bằng `Bo` sẽ đổi cả `Má`, `Mà`. Hãy bỏ chọn
-> **Bỏ qua dấu tiếng Việt** trước khi thay, rồi kiểm tra lại kết quả (có thể **Ctrl+Z**).
->
 > ⚠️ **Gộp ô** chỉ giữ nội dung ô trên cùng bên trái và xoá các ô còn lại mà không hỏi.
 
 **Ví dụ định dạng tùy chỉnh:** chọn ô điểm, bấm **Tùy chỉnh**, nhập `0.00" điểm"`. Ô `8,75`
@@ -533,7 +530,6 @@ Có thể dán nội dung kịch bản đó vào cửa sổ **Tự động hoá 
 - Tên vùng, biểu đồ, hình, PivotTable chưa tự cập nhật khi chèn/xoá hàng, cột. PivotTable nên
   được tạo lại thay vì **Làm mới** sau khi đổi cấu trúc dữ liệu nguồn.
 - Bảo vệ sổ tính chưa được ghi vào tệp (xem [mục 5.8](#58-kiểm-tra)).
-- **Thay thế** mặc định bỏ qua dấu (xem [mục 5.2](#52-trang-chủ)).
 - Chèn hàng/cột khi hàng/cột cuối cùng của lưới có dữ liệu làm mất dữ liệu đó mà không báo.
 - Một số thông báo lỗi còn tiếng Anh.
 

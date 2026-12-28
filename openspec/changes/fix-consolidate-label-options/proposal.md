@@ -25,6 +25,10 @@ App: VietCell. Mã lỗi: RT-ANA-04. PIC: HuyNV99. Nhánh: `fix-consolidate-labe
 
 Không **BREAKING** với cách gọi không nêu `topRow`/`leftColumn`.
 
+- Bổ sung 29/12/2026 (sau khi agent kiểm thử chỉ ra): requirement được viết lại nguyên văn có scenario
+  "Non-numeric cells are reported, not coerced", là lỗi mở RT-ANA-22. Change này sửa luôn: ô văn bản
+  trong vùng giá trị không được tính và được nêu tên (ô, kèm tên trang nếu khác trang đích) trong kết quả.
+
 ## Agent đã chọn, PIC cần xác nhận
 
 - Giữ `byLabels=true` đứng một mình nghĩa là "cả hai" để không đổi kịch bản cũ; nêu `topRow`/`leftColumn`

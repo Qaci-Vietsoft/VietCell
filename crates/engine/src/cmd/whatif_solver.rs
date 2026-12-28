@@ -3033,8 +3033,18 @@ fn data_consolidate(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     }
 
     let by_labels = p.logical("byLabels").is_ok_and(|v| v.value());
-    let top = by_labels || p.logical("topRow").is_ok_and(|v| v.value());
-    let left = by_labels || p.logical("leftColumn").is_ok_and(|v| v.value());
+    // Stated top-row/left-column options decide which labels are used; byLabels alone means both.
+    let stated = !has_default(p, "topRow") || !has_default(p, "leftColumn");
+    let top = if stated {
+        p.logical("topRow").is_ok_and(|v| v.value())
+    } else {
+        by_labels
+    };
+    let left = if stated {
+        p.logical("leftColumn").is_ok_and(|v| v.value())
+    } else {
+        by_labels
+    };
     let create_links = p.logical("createLinks").is_ok_and(|v| v.value());
 
     let (book, selection, dest_sheet_id) = match active_book(w) {
@@ -3066,6 +3076,10 @@ fn data_consolidate(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let mut aggs: HashMap<(usize, usize), Agg> = HashMap::new();
     let mut linked_refs: HashMap<(usize, usize), Vec<(usize, CellAddr)>> = HashMap::new();
     let mut total: u64 = 0;
+    // For each label, the sources it appears in, to report labels missing from some sources.
+    let mut label_sources: HashMap<ConsolidateKey, (String, HashSet<usize>)> = HashMap::new();
+    let mut used_sources = 0usize;
+    let mut skipped_text: Vec<String> = Vec::new();
 
     let index_of = |keys: &mut Vec<ConsolidateKey>,
                     index: &mut HashMap<ConsolidateKey, usize>,
@@ -3097,6 +3111,8 @@ fn data_consolidate(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         if r0 > r.bottom_row() || c0 > r.right_column() {
             continue;
         }
+        let source_no = used_sources;
+        used_sources += 1;
         let label_at = |row: u32, col: u32| -> String {
             CellAddr::new(row, col)
                 .ok()
@@ -3115,6 +3131,11 @@ fn data_consolidate(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
                     continue;
                 }
                 let k = ConsolidateKey::Label(l.to_lowercase());
+                label_sources
+                    .entry(k.clone())
+                    .or_insert_with(|| (l.clone(), HashSet::new()))
+                    .1
+                    .insert(source_no);
                 col_label.entry(k.clone()).or_insert(l);
                 k
             } else {
@@ -3129,6 +3150,11 @@ fn data_consolidate(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
                     continue;
                 }
                 let k = ConsolidateKey::Label(l.to_lowercase());
+                label_sources
+                    .entry(k.clone())
+                    .or_insert_with(|| (l.clone(), HashSet::new()))
+                    .1
+                    .insert(source_no);
                 row_label.entry(k.clone()).or_insert(l);
                 k
             } else {
@@ -3138,6 +3164,15 @@ fn data_consolidate(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
             for (col, ci) in &cols {
                 if let Ok(addr) = CellAddr::new(row, *col) {
                     let val = sh.cells.get(addr).cached_value();
+                    // Text in a value cell is left out of the result and reported, not coerced.
+                    if matches!(val, Value::Text(_)) {
+                        let at = addr.to_a1();
+                        skipped_text.push(if si == dest_idx {
+                            at
+                        } else {
+                            format!("{}!{at}", sh.name())
+                        });
+                    }
                     aggs.entry((ri, *ci)).or_default().add(val);
                     if create_links {
                         linked_refs.entry((ri, *ci)).or_default().push((si, addr));
@@ -3243,7 +3278,35 @@ fn data_consolidate(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
             }
         }
     }
-    Outcome::Done
+    let mut partial: Vec<String> = label_sources
+        .into_values()
+        .filter(|(_, seen)| seen.len() < used_sources)
+        .map(|(label, _)| label)
+        .collect();
+    partial.sort();
+    let mut warnings: Vec<outcome::Warning> = partial
+        .iter()
+        .map(|l| outcome::Warning::about(t!("This label appears in only some sources"), l.clone()))
+        .collect();
+    warnings.extend(skipped_text.iter().map(|at| {
+        outcome::Warning::about(
+            t!("Non-numeric cell left out of the consolidation"),
+            at.clone(),
+        )
+    }));
+    match (partial.is_empty(), skipped_text.is_empty()) {
+        (true, true) => Outcome::Done,
+        (false, _) => Outcome::DoneWithContext {
+            message: t!("Consolidated; some labels appear in only some sources: {labels}"),
+            arguments: vec![("labels", partial.join(", "))],
+            warnings,
+        },
+        (true, false) => Outcome::DoneWithContext {
+            message: t!("Consolidated; non-numeric cells were left out: {cells}"),
+            arguments: vec![("cells", skipped_text.join(", "))],
+            warnings,
+        },
+    }
 }
 
 // ---------------------------------------------------------------- relationships

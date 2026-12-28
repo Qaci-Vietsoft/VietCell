@@ -1416,3 +1416,7 @@
 "Both sides of a constraint must have the same size or a single-cell right side" = "Hai vế của ràng buộc phải cùng kích thước, hoặc vế phải là một ô"
 "The one-side key column must contain unique values" = "Cột khoá bên một phải có giá trị duy nhất"
 "Cannot insert: cell {cell} holds data that would be pushed off the worksheet. Clear or move that data first." = "Không thể chèn: ô {cell} có dữ liệu sẽ bị đẩy ra ngoài trang tính. Hãy xoá hoặc di chuyển dữ liệu đó trước."
+"Consolidated; some labels appear in only some sources: {labels}" = "Đã hợp nhất; có nhãn chỉ có ở một số vùng nguồn: {labels}"
+"This label appears in only some sources" = "Nhãn này chỉ có ở một số vùng nguồn"
+"Non-numeric cell left out of the consolidation" = "Ô không phải số, không đưa vào kết quả hợp nhất"
+"Consolidated; non-numeric cells were left out: {cells}" = "Đã hợp nhất; các ô không phải số không được tính: {cells}"

@@ -155,6 +155,10 @@ fn reaches_whatif_goal_seek() {
     h.get_by_role_and_label(egui::Role::TextInput, &label("Target formula cell"))
         .click();
     h.run();
+    // The field may already have focus with its prefilled text; select it so
+    // typing replaces the text wherever the click put the caret.
+    h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
+    h.run();
     h.get_by_role_and_label(egui::Role::TextInput, &label("Target formula cell"))
         .type_text("A1");
     h.run();
@@ -254,6 +258,10 @@ fn reaches_analysis_describe() {
     h.get_by_role_and_label(egui::Role::TextInput, &field)
         .click();
     h.run();
+    // The field may already have focus with its prefilled text; select it so
+    // typing replaces the text wherever the click put the caret.
+    h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
+    h.run();
     h.get_by_role_and_label(egui::Role::TextInput, &field)
         .type_text("A1:A3");
     h.run();
@@ -274,6 +282,10 @@ fn reaches_whatif_data_table() {
     let range_field = label("Data table range");
     h.get_by_role_and_label(egui::Role::TextInput, &range_field)
         .click();
+    h.run();
+    // The field may already have focus with its prefilled text; select it so
+    // typing replaces the text wherever the click put the caret.
+    h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
     h.run();
     h.get_by_role_and_label(egui::Role::TextInput, &range_field)
         .type_text("C1:D2");

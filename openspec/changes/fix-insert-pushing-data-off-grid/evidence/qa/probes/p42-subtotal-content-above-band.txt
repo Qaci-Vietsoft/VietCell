@@ -1,0 +1,14 @@
+# EXPECT: tổng phụ chèn 3 hàng, nội dung ở A1048573 (ngoài 3 hàng cuối) -> done; A1048573 -> A1048576
+cell.set cell=A1 text=Vùng
+cell.set cell=B1 text=Số
+cell.set cell=A2 text=Bắc
+cell.set cell=B2 text=1
+cell.set cell=A3 text=Bắc
+cell.set cell=B3 text=2
+cell.set cell=A4 text=Nam
+cell.set cell=B4 text=3
+cell.set cell=A5 text=Nam
+cell.set cell=B5 text=4
+cell.set cell=A1048573 text="sát dải"
+data.subtotal range=A1:B5 groupBy=A function=sum columns=B
+edit.findAll query="sát dải"

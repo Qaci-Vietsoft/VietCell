@@ -1,0 +1,4 @@
+# EXPECT: mở lại file: A5 -> A6, A1048575 -> A1048576
+file.open path=OUTDIR/p70.xlsx
+edit.findAll query=năm
+edit.findAll query="gần cuối"

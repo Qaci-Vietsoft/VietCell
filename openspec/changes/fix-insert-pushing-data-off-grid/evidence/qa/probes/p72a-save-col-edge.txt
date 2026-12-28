@@ -1,0 +1,3 @@
+# EXPECT: lưu sổ có XFD1 (mở lại ở p72b, tiến trình khác)
+cell.set cell=XFD1 text=phải
+file.saveAs path=OUTDIR/p72.xlsx

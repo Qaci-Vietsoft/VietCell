@@ -1,0 +1,3 @@
+# EXPECT: XFD1048576 có nội dung, column.insert -> failed, nêu XFD1048576
+cell.set cell=XFD1048576 text=góc
+column.insert at=C

@@ -1,0 +1,4 @@
+# GHI NHẬN: hai ô ở hàng cuối (C1048576, A1048576) — ô nào được nêu
+cell.set cell=C1048576 text=c
+cell.set cell=A1048576 text=a
+row.insert at=5

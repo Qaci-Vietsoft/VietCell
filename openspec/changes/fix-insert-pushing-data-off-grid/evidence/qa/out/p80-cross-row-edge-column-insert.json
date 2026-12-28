@@ -1,0 +1,4 @@
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done-with-text","text":"Đã chèn 1 cột","success":true,"warnings":["Đã dùng mặc định: count = 1"]}
+{"status":"done-with-text","text":"1 B1048576","success":true,"warnings":["Đã dùng mặc định: range = ","Đã dùng mặc định: ignoreAccents = true","Đã dùng mặc định: searchFormulas = false"]}
+exit=0

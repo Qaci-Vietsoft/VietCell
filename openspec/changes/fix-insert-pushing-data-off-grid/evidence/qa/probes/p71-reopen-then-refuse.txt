@@ -1,0 +1,3 @@
+# EXPECT: mở lại p70.xlsx (A1048576 có nội dung) rồi chèn hàng -> failed, nêu A1048576
+file.open path=OUTDIR/p70.xlsx
+row.insert at=1

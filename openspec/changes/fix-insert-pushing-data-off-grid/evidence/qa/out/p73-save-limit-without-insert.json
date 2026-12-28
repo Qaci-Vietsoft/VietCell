@@ -1,0 +1,4 @@
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"failed","text":"Không thực hiện được: Tệp vượt quá giới hạn hỗ trợ: 2000000 cells in dense import rectangle","success":false,"warnings":["Đã dùng mặc định: allowCaseOverwrite = false","Đã dùng mặc định: allowConversion = false"]}
+exit=1

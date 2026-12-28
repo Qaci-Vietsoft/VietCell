@@ -85,6 +85,12 @@ impl Session {
         );
         if outcome.is_complete()
             && spec.undo == Undo::Undoable
+            && let Err(refused) = protection_check(spec.id.as_str(), &before, &self.state)
+        {
+            outcome = refused;
+        }
+        if outcome.is_complete()
+            && spec.undo == Undo::Undoable
             && spec.id.as_str() != "formula.recalculate"
         {
             let mut warnings = outcome.warnings().to_vec();
@@ -282,4 +288,60 @@ impl Session {
         }
         result
     }
+}
+
+/// Commands that rewrite cells for a reason sheet protection does not cover: history replays
+/// steps already taken, files and recovery replace the document, and row/column insertion or
+/// deletion shifts cells after its own check of the sheet's insert/delete options.
+const PROTECTION_EXEMPT: &[&str] = &[
+    "history.undo",
+    "history.redo",
+    "history.groupRollback",
+    "history.versionRestore",
+    "row.insert",
+    "row.delete",
+    "column.insert",
+    "column.delete",
+];
+
+/// Every cell write, by any command and from any caller, must leave the locked cells of a
+/// protected sheet as they were (`model/workbook-structure`).
+fn protection_check(
+    id: &str,
+    before: &super::SessionState,
+    after: &super::SessionState,
+) -> Result<(), Outcome> {
+    // `file.*` replaces or saves whole documents; importing text writes into the open sheet, so
+    // it is checked like any other write.
+    let whole_document = id.starts_with("file.") && id != "file.importCsv";
+    if PROTECTION_EXEMPT.contains(&id) || whole_document || id.starts_with("recovery.") {
+        return Ok(());
+    }
+    for (doc_id, old) in &before.documents {
+        let Some(new) = after.documents.get(doc_id) else {
+            continue;
+        };
+        if old.content.same_content(new.content.as_ref()) {
+            continue;
+        }
+        let (Some(was), Some(is)) = (
+            old.content
+                .as_any()
+                .downcast_ref::<vietcell_model::Workbook>(),
+            new.content
+                .as_any()
+                .downcast_ref::<vietcell_model::Workbook>(),
+        ) else {
+            continue;
+        };
+        // Paste writes the unlocked cells of a mixed target itself and reports the rest, so only
+        // its locked cells are checked here.
+        let target = (id != "edit.paste").then_some(&old.selection);
+        crate::cmd::review_protect::check_protected_writes(
+            was,
+            is,
+            target.map(|s| (s.sheet.as_str(), s.areas.as_slice(), s.active_cell)),
+        )?;
+    }
+    Ok(())
 }

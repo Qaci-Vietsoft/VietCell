@@ -1,0 +1,28 @@
+PASS H1-row.insert-setup: hoàn tác D20 trước khi thử: D20=<trống>
+PASS H1-row.insert-refused: kind=failed msg=`Không thực hiện được: Không thể chèn: ô A1048576 có dữ liệu sẽ bị đẩy ra ngoài trang tính. Hãy xoá hoặc di chuyển dữ liệu đó trước.`
+PASS H1-row.insert-unchanged: same_content=true undo_len 1->1
+PASS H1-row.insert-redo-preserved: redo kind=done D20=bước cuối
+PASS H2-row.insert-undo-after-refusal: undo kind=done D20=<trống> A1048576=biên
+PASS H3-row.insert-repeated-refusals: all_failed=true undo_len 1->1
+PASS H1-column.insert-setup: hoàn tác D20 trước khi thử: D20=<trống>
+PASS H1-column.insert-refused: kind=failed msg=`Không thực hiện được: Không thể chèn: ô XFD1 có dữ liệu sẽ bị đẩy ra ngoài trang tính. Hãy xoá hoặc di chuyển dữ liệu đó trước.`
+PASS H1-column.insert-unchanged: same_content=true undo_len 1->1
+PASS H1-column.insert-redo-preserved: redo kind=done D20=bước cuối
+PASS H2-column.insert-undo-after-refusal: undo kind=done D20=<trống> XFD1=biên
+PASS H3-column.insert-repeated-refusals: all_failed=true undo_len 1->1
+PASS H1-data.subtotal-setup: hoàn tác D20 trước khi thử: D20=<trống>
+PASS H1-data.subtotal-refused: kind=failed msg=`Không thực hiện được: Không thể chèn: ô A1048576 có dữ liệu sẽ bị đẩy ra ngoài trang tính. Hãy xoá hoặc di chuyển dữ liệu đó trước.`
+PASS H1-data.subtotal-unchanged: same_content=true undo_len 11->11
+PASS H1-data.subtotal-redo-preserved: redo kind=done D20=bước cuối
+PASS H2-data.subtotal-undo-after-refusal: undo kind=done D20=<trống> A1048576=biên
+PASS H3-data.subtotal-repeated-refusals: all_failed=true undo_len 11->11
+PASS H4-refusal-all-sheets-unchanged: kind=failed same=true Khác!B5=khác Khác!A1048576=cuối khác
+PASS H4-other-sheet-edge-does-not-block: row=done-with-text col=done-with-text Trang1!A6=năm Khác!A1048576=cuối khác Khác!XFD1=phải khác
+PASS H5-row.insert-allowed-one-step: kind=done-with-text undo_len 2->3
+PASS H5-row.insert-undo-redo-exact: undo==before true, redo==after true
+PASS H5-column.insert-allowed-one-step: kind=done-with-text undo_len 2->3
+PASS H5-column.insert-undo-redo-exact: undo==before true, redo==after true
+PASS H5-data.subtotal-allowed-one-step: kind=done undo_len 12->13
+PASS H5-data.subtotal-undo-redo-exact: undo==before true, redo==after true
+PASS H6-format-edge-dropped-and-shifted: kind=done-with-text A1048576 formatted=false B1048576 formatted=true C11=x
+TỔNG: 27 PASS, 0 FAIL

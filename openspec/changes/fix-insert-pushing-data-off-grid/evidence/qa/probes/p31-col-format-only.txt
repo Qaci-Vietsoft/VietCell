@@ -1,0 +1,8 @@
+# EXPECT: cột cuối chỉ có định dạng -> column.insert done; D1 -> E1; XFC2 -> XFD2
+cell.set cell=D1 text="nội dung"
+cell.set cell=XFC2 text="gần phải"
+selection.set cell=XFD2
+home.bold
+column.insert at=B
+edit.findAll query="nội dung"
+edit.findAll query="gần phải"

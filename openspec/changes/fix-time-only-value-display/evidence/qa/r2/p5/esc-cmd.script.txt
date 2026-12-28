@@ -1,0 +1,27 @@
+file.new
+data.setLocale locale=vi-VN
+cell.set cell=A1 text="46070,0038194444"
+selection.set cell=A1
+home.numberFormat code="dd\/mm\/yyyy"
+cell.set cell=A2 text="0,0038194444"
+selection.set cell=A2
+home.numberFormat code="hh\:mm"
+cell.set cell=A3 text="0,0038194444"
+selection.set cell=A3
+home.numberFormat code="mm\:ss"
+cell.set cell=A4 text="1500000"
+selection.set cell=A4
+home.numberFormat code="#,##0\ \"₫\""
+cell.set cell=A5 text="1500000"
+selection.set cell=A5
+home.numberFormat code="#,##0\ ₫"
+cell.set cell=A6 text="0,5"
+selection.set cell=A6
+home.numberFormat code="h:mm:ss\ AM/PM"
+cell.set cell=A7 text="46070"
+selection.set cell=A7
+home.numberFormat code="d\-m\-yyyy"
+cell.set cell=A8 text="1234,5"
+selection.set cell=A8
+home.numberFormat code="0.0\x"
+file.exportCsv path=esc-cmd.csv

@@ -27,6 +27,9 @@
 
 - [x] 3.1 Test scenario và test registry đạt; `cargo test -p vietcell-engine` không có test mới đỏ.
 - [x] 3.2 Chạy lại `qa/retest-2026-12-21/repro/chinh-sua/repro-EDIT-13.txt` và `repro-EDIT-15.txt`.
-- [ ] 3.3 Agent kiểm thử độc lập chạy trên bản build của nhánh, ghi `test-report.md`.
-- [ ] 3.4 Gỡ cảnh báo bảo vệ trong `docs/huong-dan-su-dung/README.md`; cập nhật `defects.csv`
+- [x] 3.3 Agent kiểm thử độc lập chạy trên bản build của nhánh, ghi `test-report.md`.
+      (Vòng 1 trên 876d0aa: CHƯA ĐẠT, 2 lỗi Cao QA-PSE-01/02, đã sửa ở 930b9b5. Vòng 2 trên 09036c7:
+      không còn lỗi Cao/Chặn; còn Trung bình QA-PSE-02 (lệnh không đổi gì trên ô khoá vẫn báo xong),
+      QA-PSE-03, 04, 06 và Thấp QA-PSE-05, ghi vào `defects.csv`, chờ PIC phân loại.)
+- [x] 3.4 Gỡ cảnh báo bảo vệ trong `docs/huong-dan-su-dung/README.md`; cập nhật `defects.csv`
       (RT-EDIT-13, RT-EDIT-15), `changes.csv`, `tests.csv`, `daily.csv`.

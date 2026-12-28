@@ -1,11 +1,12 @@
 use super::{
     alloc::{AllocationBudget, StorageError, reserve},
     band::{BAND_COLUMNS, BAND_ROWS, Band, BandRef, Slot},
-    cell::{BLANK_CELL, Cell, ClearKind},
+    cell::{BLANK_CELL, Cell, CellContent, ClearKind},
     used_range::UsedRange,
 };
 use std::sync::{Arc, OnceLock};
 use vietcell_core::addr::{CellAddr, MAX_ROW};
+use vietcell_core::value::Value;
 
 #[derive(Debug, Default)]
 pub(crate) struct Root {
@@ -136,6 +137,7 @@ impl SheetCells {
             })
     }
     pub fn set(&mut self, address: CellAddr, cell: Cell) -> Result<WriteStats, StorageError> {
+        let cell = nfc_cell(cell);
         cell.validate()?;
         let old = self.get(address);
         if old == &cell || (old.is_empty() && cell.is_empty()) {
@@ -439,4 +441,24 @@ fn include(used: &mut Option<UsedRange>, address: CellAddr) {
             })
         }
     }
+}
+
+/// Text and formula sources are stored in Unicode NFC, whichever path wrote them (typing,
+/// paste, fill, file import, scripts). Text already in NFC is returned untouched.
+fn nfc_cell(mut cell: Cell) -> Cell {
+    use unicode_normalization::{IsNormalized, UnicodeNormalization, is_nfc_quick};
+    let nfc = |text: &mut String| {
+        if is_nfc_quick(text.chars()) != IsNormalized::Yes {
+            let normalized: String = text.nfc().collect();
+            if normalized != *text {
+                *text = normalized;
+            }
+        }
+    };
+    match &mut cell.content {
+        CellContent::Value(Value::Text(text)) => nfc(text),
+        CellContent::Formula { source, .. } => nfc(source),
+        _ => {}
+    }
+    cell
 }

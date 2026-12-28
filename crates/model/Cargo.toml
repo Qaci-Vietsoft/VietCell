@@ -17,6 +17,8 @@ vietcell-i18n = { path = "../i18n" }
 vietcell-numfmt = { path = "../numfmt" }
 # Calendar maths belongs to chrono; this crate decomposes a date serial for display.
 chrono = { version = "0.4.45", default-features = false }
+# Text entering a cell is stored in one Unicode form (NFC), so equal words compare equal.
+unicode-normalization = "=0.1.26"
 
 [[bench]]
 name = "cells"

@@ -6020,6 +6020,7 @@ name = "vietcell-model"
 version = "0.1.0"
 dependencies = [
  "chrono",
+ "unicode-normalization",
  "vietcell-core",
  "vietcell-i18n",
  "vietcell-numfmt",

@@ -1,3 +1,4 @@
+#![cfg(test)]
 //! Registry walk for `fix-sheet-protection-enforcement` (task 2.6).
 //!
 //! Every undoable command in the registry runs against a protected sheet whose cells are all

@@ -1,0 +1,16 @@
+rc=0 a10_crosslocale_1.txt
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done-with-text", "text": "Đã bật hiển thị công thức:\nH1: =COLUMNS({1,2,3})\nH2: =SUM({1,2;3,4},5)\nH3: =INDEX({\"a;b\",\"c,d\"},1,2)", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done-with-text", "text": "Đã bật hiển thị công thức:\nH1: =COLUMNS({1,2,3})\nH2: =SUM({1,2;3,4},5)\nH3: =INDEX({\"a;b\",\"c,d\"},1,2)\nH10: =COLUMNS({1,2,3})\nH11: =SUM({1,2;3,4},5)\nH12: =INDEX({\"a;b\",\"c,d\"},1,2)", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done-with-text", "text": "Đã bật hiển thị công thức:\nH1: =COLUMNS({1\\2\\3})\nH2: =SUM({1\\2;3\\4};5)\nH3: =INDEX({\"a;b\"\\\"c,d\"};1;2)\nH10: =COLUMNS({1\\2\\3})\nH11: =SUM({1\\2;3\\4};5)\nH12: =INDEX({\"a;b\"\\\"c,d\"};1;2)", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Tệp ODS chứa giá trị của trang tính hiện tại. Ngày được xuất dưới dạng số sê-ri, lỗi dưới dạng văn bản. Tệp xuất không chứa công thức, định dạng hoặc các trang tính khác.: Trang 1"]}
+{"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 6"]}

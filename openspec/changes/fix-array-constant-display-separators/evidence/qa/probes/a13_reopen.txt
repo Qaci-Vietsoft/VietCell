@@ -1,0 +1,4 @@
+file.open path="C:\Users\VUHUY\AppData\Local\Temp\claude\s\079701148534\scratchpad\qa-calc\A\a02.xlsx"
+formula.recalculate
+formulas.showFormulas enabled=true
+formulas.evaluateFormula cell=B1

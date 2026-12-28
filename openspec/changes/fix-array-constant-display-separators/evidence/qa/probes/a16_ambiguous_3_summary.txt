@@ -1,0 +1,4 @@
+rc=0 a16_ambiguous_3.txt
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done-with-text", "text": "Đã bật hiển thị công thức:\nH1: =SUM({1,2})", "success": true}

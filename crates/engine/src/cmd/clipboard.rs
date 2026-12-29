@@ -36,6 +36,8 @@ pub struct Clipboard {
     widths: Vec<f32>,
     /// The validation rules over the copied cells, cut to the copied range.
     validations: Vec<vietcell_model::validation::Validation>,
+    /// For a cut: the sheet and range the next paste moves, which stay intact until then.
+    cut_from: Option<(vietcell_model::sheet::SheetId, RangeAddr)>,
 }
 impl Clipboard {
     pub fn text(&self) -> &str {
@@ -103,6 +105,18 @@ fn copy_block(w: &mut dyn Workspace, cut: bool) -> Outcome {
     };
     let sheet_id = sheet.id();
     let sheet_name = sheet.name().to_owned();
+    // Cutting locked cells of a protected sheet is refused: the paste would empty them.
+    if cut {
+        for row in range.top_row()..=range.bottom_row() {
+            for col in range.left_column()..=range.right_column() {
+                if let Ok(a) = CellAddr::new(row, col)
+                    && let Err(refused) = super::review_protect::check_cell_write(book, sheet, a)
+                {
+                    return refused;
+                }
+            }
+        }
+    }
     let widths: Vec<f32> = (range.left_column()..=range.right_column())
         .map(|column| sheet.get_col(column))
         .collect();
@@ -125,9 +139,7 @@ fn copy_block(w: &mut dyn Workspace, cut: bool) -> Outcome {
     let mut styles = StyleTable::default();
     let mut mapped = HashMap::new();
     let mut rows = Vec::new();
-    let mut addresses = Vec::new();
     let mut bytes = 0usize;
-    let mut formulas = false;
     let borrowed = w
         .locale()
         .map(|l| vietcell_model::display::Borrowed::new(&l.locale));
@@ -141,7 +153,6 @@ fn copy_block(w: &mut dyn Workspace, cut: bool) -> Outcome {
                 Err(e) => return Outcome::failed(e.to_string()),
             };
             let cell = sheet.cells.get(address);
-            formulas |= matches!(cell.content, CellContent::Formula { .. });
             let value = cell.cached_value();
             let hyperlink = sheet.hyperlinks.get(&address);
             let text = match &conventions {
@@ -186,17 +197,11 @@ fn copy_block(w: &mut dyn Workspace, cut: bool) -> Outcome {
                 hyperlink: hyperlink.cloned(),
             });
             fields.push(text);
-            addresses.push(address);
         }
         rows.push(fields);
     }
     if bytes.saturating_add(styles.estimated_bytes()) > 16 * 1024 * 1024 {
         return Outcome::failed(t!("Clipboard content exceeds 16 MiB"));
-    }
-    if cut && formulas {
-        return Outcome::Unsupported {
-            what: t!("cutting formula cells"),
-        };
     }
     let text = match vietcell_io::text::clipboard_text(&rows) {
         Ok(t) => t,
@@ -212,29 +217,9 @@ fn copy_block(w: &mut dyn Workspace, cut: bool) -> Outcome {
         sheet: sheet_name,
         widths,
         validations,
+        cut_from: cut.then_some((sheet_id, range)),
     });
-    if cut {
-        let Some(book) = w
-            .command_content_mut()
-            .and_then(|c| c.as_any_mut().downcast_mut::<Workbook>())
-        else {
-            return Outcome::failed(t!("No workbook is open"));
-        };
-        let Some(sheet) = book.sheet_mut(sheet_id) else {
-            return Outcome::failed(t!("No worksheet is available"));
-        };
-        if let Err(e) = sheet.cells.write_batch(
-            addresses
-                .iter()
-                .map(|a| (*a, Cell::default()))
-                .collect::<Vec<_>>(),
-        ) {
-            return Outcome::failed(e.to_string());
-        }
-        for address in addresses {
-            sheet.hyperlinks.remove(&address);
-        }
-    }
+    // A cut changes nothing until it is pasted: the source stays intact.
     if let Err(e) = w.command_set_clipboard(clipboard) {
         return Outcome::failed(e);
     }
@@ -258,6 +243,11 @@ fn paste(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     });
     if (use_internal || text.is_empty()) && clip.is_none() {
         return Outcome::failed(t!("Copy cells before pasting"));
+    }
+    if let Some(c) = &clip
+        && let Some((from_sheet, from)) = c.cut_from
+    {
+        return paste_cut(w, c, from_sheet, from);
     }
     let rows = if clip.is_none() {
         match vietcell_io::text::clipboard_rows(text) {
@@ -444,6 +434,244 @@ fn paste(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     }
     Outcome::Done
 }
+/// Paste a cut block: move its cells, links, notes and comments from the source to the
+/// selection, empty the source, and point every reference into the source at the destination.
+fn paste_cut(
+    w: &mut dyn Workspace,
+    clip: &Clipboard,
+    from_sheet: vietcell_model::sheet::SheetId,
+    from: RangeAddr,
+) -> Outcome {
+    let Some(selection) = w.selection().cloned() else {
+        return Outcome::failed(t!("No worksheet is available"));
+    };
+    if selection.areas.len() > 1 {
+        return Outcome::failed(t!("Select one rectangular range for clipboard operations"));
+    }
+    let anchor = selection
+        .areas
+        .first()
+        .map_or(selection.active_cell, |r| r.first());
+    let (height, width) = (from.row_count(), from.column_count());
+    let (Ok(dest_last), true) = (
+        CellAddr::new(
+            anchor.row().saturating_add(height - 1).min(MAX_ROW),
+            anchor.column().saturating_add(width - 1).min(MAX_COLUMN),
+        ),
+        anchor.row().saturating_add(height - 1) <= MAX_ROW
+            && anchor.column().saturating_add(width - 1) <= MAX_COLUMN,
+    ) else {
+        return Outcome::failed(t!("The pasted range exceeds the worksheet boundary"));
+    };
+    let dest = RangeAddr::new(anchor, dest_last);
+    let Some(book) = w
+        .command_content_mut()
+        .and_then(|c| c.as_any_mut().downcast_mut::<Workbook>())
+    else {
+        return Outcome::failed(t!("No workbook is open"));
+    };
+    let Some(src_name) = book.sheet(from_sheet).map(|s| s.name().to_owned()) else {
+        return Outcome::failed(t!("The cut cells are no longer available; cut them again"));
+    };
+    let Some(dest_sheet) = book.sheet_named(&selection.sheet).map(|s| s.id()) else {
+        return Outcome::failed(t!("No worksheet is available"));
+    };
+    let dest_name = book
+        .sheet(dest_sheet)
+        .map(|s| s.name().to_owned())
+        .unwrap_or_default();
+    let same_sheet = dest_sheet == from_sheet;
+    if same_sheet && dest.first() == from.first() {
+        return Outcome::Done;
+    }
+    // A move into or out of locked cells of a protected sheet is refused as a whole.
+    for (sid, range) in [(from_sheet, from), (dest_sheet, dest)] {
+        let Some(sheet) = book.sheet(sid) else {
+            return Outcome::failed(t!("No worksheet is available"));
+        };
+        for row in range.top_row()..=range.bottom_row() {
+            for col in range.left_column()..=range.right_column() {
+                if let Ok(a) = CellAddr::new(row, col)
+                    && let Err(refused) = super::review_protect::check_cell_write(book, sheet, a)
+                {
+                    return refused;
+                }
+            }
+        }
+    }
+    // References into the source are repointed while the moved formulas still live there, so
+    // their own references into the block follow it too.
+    let g_from = gridcraft_core::RangeRef {
+        start: gridcraft_core::CellRef::new(from.top_row() - 1, from.left_column() - 1),
+        end: gridcraft_core::CellRef::new(from.bottom_row() - 1, from.right_column() - 1),
+    };
+    let edit = if same_sheet {
+        gridcraft_formula::adjust::Edit::Move {
+            from: g_from,
+            to_row: anchor.row() - 1,
+            to_col: anchor.column() - 1,
+        }
+    } else {
+        gridcraft_formula::adjust::Edit::MoveToSheet {
+            from: g_from,
+            to_sheet: dest_name.clone(),
+            to_row: anchor.row() - 1,
+            to_col: anchor.column() - 1,
+        }
+    };
+    if let Err(e) = super::row_col_ops::rewrite_formulas(book, &src_name, &edit) {
+        return Outcome::failed(e);
+    }
+    // Take everything the source holds.
+    type Taken = (
+        u32,
+        u32,
+        Cell,
+        Option<String>,
+        Option<vietcell_model::annotation::note::Note>,
+        Option<vietcell_model::annotation::thread::CommentThread>,
+    );
+    let mut taken: Vec<Taken> = Vec::new();
+    {
+        let Some(sheet) = book.sheet_mut(from_sheet) else {
+            return Outcome::failed(t!("No worksheet is available"));
+        };
+        let mut cleared = Vec::new();
+        for row in from.top_row()..=from.bottom_row() {
+            for col in from.left_column()..=from.right_column() {
+                let Ok(a) = CellAddr::new(row, col) else {
+                    continue;
+                };
+                let mut cell = match sheet.cells.get(a).try_clone() {
+                    Ok(c) => c,
+                    Err(e) => return Outcome::failed(e.to_string()),
+                };
+                match &cell.content {
+                    // A spilled child is recreated by its anchor wherever that lands.
+                    CellContent::Spill { .. } => cell.content = CellContent::Value(Value::Blank),
+                    CellContent::Formula { source, cached, .. } if !same_sheet => {
+                        // Unqualified references outside the block keep meaning the source sheet.
+                        if let Ok(expr) = gridcraft_formula::parse(source) {
+                            let qualified = expr.map(&mut |x| match x {
+                                gridcraft_formula::Expr::Ref(mut r)
+                                    if r.sheet == gridcraft_formula::SheetSel::Current =>
+                                {
+                                    r.sheet = gridcraft_formula::SheetSel::Named(src_name.clone());
+                                    gridcraft_formula::Expr::Ref(r)
+                                }
+                                other => other,
+                            });
+                            let source = gridcraft_formula::print(&qualified);
+                            let source = rehost(&source, &dest_name);
+                            cell.content = CellContent::Formula {
+                                source,
+                                cached: cached.clone(),
+                                dirty: true,
+                            };
+                        }
+                    }
+                    CellContent::Formula { source, cached, .. } => {
+                        cell.content = CellContent::Formula {
+                            source: source.clone(),
+                            cached: cached.clone(),
+                            dirty: true,
+                        };
+                    }
+                    _ => {}
+                }
+                taken.push((
+                    row - from.top_row(),
+                    col - from.left_column(),
+                    cell,
+                    sheet.hyperlinks.remove(&a),
+                    sheet.notes.remove(&a),
+                    sheet.threads.remove(&a),
+                ));
+                cleared.push((a, Cell::default()));
+            }
+        }
+        if let Err(e) = sheet.cells.write_batch(cleared) {
+            return Outcome::failed(e.to_string());
+        }
+    }
+    let Some(sheet) = book.sheet_mut(dest_sheet) else {
+        return Outcome::failed(t!("No worksheet is available"));
+    };
+    let mut written = Vec::with_capacity(taken.len());
+    for (r, c, mut cell, link, note, thread) in taken {
+        let Ok(a) = CellAddr::new(anchor.row() + r, anchor.column() + c) else {
+            continue;
+        };
+        if let Some(attributes) = cell.attributes.as_mut()
+            && attributes.hyperlink.is_some()
+        {
+            attributes.hyperlink = Some((u64::from(a.row()) << 16) | u64::from(a.column()));
+        }
+        match link {
+            Some(url) => {
+                sheet.hyperlinks.insert(a, url);
+            }
+            None => {
+                sheet.hyperlinks.remove(&a);
+            }
+        }
+        match note {
+            Some(n) => {
+                sheet.notes.insert(a, n);
+            }
+            None => {
+                sheet.notes.remove(&a);
+            }
+        }
+        match thread {
+            Some(t) => {
+                sheet.threads.insert(a, t);
+            }
+            None => {
+                sheet.threads.remove(&a);
+            }
+        }
+        written.push((a, cell));
+    }
+    if let Err(e) = sheet.cells.write_batch(written) {
+        return Outcome::failed(e.to_string());
+    }
+    // The block has moved: a second paste is a copy of what now sits at the destination.
+    let mut copy = clip.clone();
+    copy.cut_from = None;
+    copy.sheet = dest_name;
+    for cell in &mut copy.cells {
+        if let Ok(a) = CellAddr::new(
+            anchor.row() + (cell.address.row() - from.top_row()),
+            anchor.column() + (cell.address.column() - from.left_column()),
+        ) {
+            cell.address = a;
+        }
+    }
+    if let Err(e) = w.command_set_clipboard(Arc::new(copy)) {
+        return Outcome::failed(e);
+    }
+    Outcome::Done
+}
+
+/// A formula fully qualified with sheet names, printed for a cell on `host`: references to
+/// `host` itself lose their qualifier.
+fn rehost(source: &str, host: &str) -> String {
+    let Ok(expr) = gridcraft_formula::parse(source) else {
+        return source.to_owned();
+    };
+    let local = expr.map(&mut |x| match x {
+        gridcraft_formula::Expr::Ref(mut r)
+            if matches!(&r.sheet, gridcraft_formula::SheetSel::Named(n) if n.eq_ignore_ascii_case(host)) =>
+        {
+            r.sheet = gridcraft_formula::SheetSel::Current;
+            gridcraft_formula::Expr::Ref(r)
+        }
+        other => other,
+    });
+    gridcraft_formula::print(&local)
+}
+
 /// The overlap of two ranges, or `None` when they do not meet.
 fn intersection(a: RangeAddr, b: RangeAddr) -> Option<RangeAddr> {
     let top = a.top_row().max(b.top_row());
@@ -546,6 +774,11 @@ fn paste_special(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         .filter(|c| text.is_empty() || c.text.replace("\r\n", "\n") == text.replace("\r\n", "\n"));
     if clip.is_none() && text.is_empty() {
         return Outcome::failed(t!("There is nothing to paste yet; copy cells first"));
+    }
+    if clip.as_ref().is_some_and(|c| c.cut_from.is_some()) {
+        return Outcome::failed(t!(
+            "Cut cells can only be pasted with Paste; use Copy for Paste Special"
+        ));
     }
     if clip.is_none() && !matches!(what, "all" | "values") {
         return Outcome::Unsupported {

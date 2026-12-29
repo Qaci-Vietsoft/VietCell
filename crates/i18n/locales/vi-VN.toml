@@ -1416,3 +1416,5 @@
 "Both sides of a constraint must have the same size or a single-cell right side" = "Hai vế của ràng buộc phải cùng kích thước, hoặc vế phải là một ô"
 "The one-side key column must contain unique values" = "Cột khoá bên một phải có giá trị duy nhất"
 "Cannot insert: cell {cell} holds data that would be pushed off the worksheet. Clear or move that data first." = "Không thể chèn: ô {cell} có dữ liệu sẽ bị đẩy ra ngoài trang tính. Hãy xoá hoặc di chuyển dữ liệu đó trước."
+"Cut cells can only be pasted with Paste; use Copy for Paste Special" = "Ô đã cắt chỉ dán được bằng lệnh Dán; hãy dùng Sao chép nếu muốn Dán đặc biệt"
+"The cut cells are no longer available; cut them again" = "Không còn các ô đã cắt; hãy cắt lại"

@@ -122,7 +122,7 @@ fn overlapping_internal_copy_keeps_snapshot_styles_and_rebases_hyperlinks() {
     );
 }
 #[test]
-fn cut_clears_only_after_copy_succeeds_and_undo_restores_source() {
+fn cut_leaves_the_source_until_paste_moves_it_and_undo_restores_it() {
     let mut s = session();
     paste(&mut s, "Tiếng Việt\t0123456789");
     select(&mut s, "A1:B1");
@@ -131,17 +131,20 @@ fn cut_clears_only_after_copy_succeeds_and_undo_restores_source() {
             .outcome
             .is_complete()
     );
-    assert_eq!(value(&s, "A1"), Value::Blank);
-    assert!(s.clipboard().unwrap().text().contains("Tiếng Việt"));
-    s.execute("history.undo", ParamValues::new());
     assert_eq!(value(&s, "A1"), Value::text("Tiếng Việt"));
+    assert!(s.clipboard().unwrap().text().contains("Tiếng Việt"));
     select(&mut s, "D1");
     assert!(
         s.execute("edit.paste", ParamValues::new())
             .outcome
             .is_complete()
     );
+    assert_eq!(value(&s, "D1"), Value::text("Tiếng Việt"));
     assert_eq!(value(&s, "E1"), Value::text("0123456789"));
+    assert_eq!(value(&s, "A1"), Value::Blank);
+    s.execute("history.undo", ParamValues::new());
+    assert_eq!(value(&s, "A1"), Value::text("Tiếng Việt"));
+    assert_eq!(value(&s, "D1"), Value::Blank);
 }
 #[test]
 fn refused_clipboard_operations_preserve_workbook_history_and_the_previous_copy() {
@@ -229,11 +232,12 @@ fn formula_copy_preserves_formula_and_cut_preserves_the_source() {
     assert!(copied.is_complete());
     let before = book(&s).clone();
     assert!(
-        !s.execute("edit.cut", ParamValues::new())
+        s.execute("edit.cut", ParamValues::new())
             .outcome
             .is_complete()
     );
     assert_eq!(book(&s), &before);
+    s.execute("edit.copy", ParamValues::new());
     select(&mut s, "B1");
     assert!(
         s.execute("edit.paste", ParamValues::new())

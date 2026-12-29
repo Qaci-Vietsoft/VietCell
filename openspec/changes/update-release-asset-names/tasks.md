@@ -22,4 +22,6 @@
 
 ## 4. Xác minh
 
-- [ ] 4.1 Sau merge: rehearsal `Release` dry run trên main, kiểm tra đủ 3 ZIP đúng tên và chạy được
+- [x] 4.1 Sau merge: rehearsal `Release` dry run trên main, kiểm tra đủ 3 ZIP đúng tên và chạy được
+      (2026-12-29: dry run 52549390744 trên b232a18 đạt cả 3 nền tảng; tên đúng `vietcell-0.1.0-<platform>.zip`;
+      "chạy được" = demo CLI chạy trong bước đóng gói của từng nền tảng; chưa ai mở ứng dụng giao diện bằng tay)

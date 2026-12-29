@@ -1,0 +1,24 @@
+# Tasks
+
+## 1. Tên asset
+
+- [ ] 1.1 `release_policy.py`: `archive_name`, `manifest_name`, `names()` trả đủ 7 asset theo format `vietcell-<version>-<platform>.zip`
+- [ ] 1.2 `release_package.py`: kiểm tra theo nền tảng (binary, bit thực thi Unix, `platform` trong BUILD-INFO), chế độ `--platform`, manifest schema 2
+- [ ] 1.3 `publish_release.py`: release notes liệt kê SHA-256 từng nền tảng
+- [ ] 1.4 `test_release.py`: ghim tên literal, fixture 3 nền tảng, thiếu nền tảng / mất bit thực thi bị từ chối
+
+## 2. Đóng gói
+
+- [ ] 2.1 Đổi `tools/package-windows-preview.ps1` thành `tools/package-release.ps1`, nhận nền tảng từ `rustc -vV`, `.exe` chỉ trên Windows, nén giữ quyền thực thi trên Unix
+- [ ] 2.2 Profile `release` từ chối working tree bẩn kể cả khi có `-AllowDirty`
+- [ ] 2.3 Thêm `docs/unix-release.md`; cập nhật `docs/windows-release.md`, `docs/windows-preview.md`, `docs/ci-cd.md`
+
+## 3. Workflow
+
+- [ ] 3.1 `release.yml`: job `package` matrix 3 nền tảng, job `assemble` ghi manifest, `deliver` đọc artifact của `assemble`
+- [ ] 3.2 `preview.yml`: dùng script mới
+- [ ] 3.3 Chạy actionlint ghim phiên bản và `python -m unittest discover -s tools/ci -p 'test_*.py'`
+
+## 4. Xác minh
+
+- [ ] 4.1 Sau merge: rehearsal `Release` dry run trên main, kiểm tra đủ 3 ZIP đúng tên và chạy được

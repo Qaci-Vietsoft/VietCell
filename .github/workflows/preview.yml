@@ -68,7 +68,7 @@ jobs:
           PREVIEW_REVISION: ${{ needs.resolve.outputs.revision }}
         run: |
           $version = "v0.0.0-main." + $env:PREVIEW_REVISION.Substring(0, 7)
-          ./tools/package-windows-preview.ps1 -BuildProfile release -Version $version -OutputDirectory "${{ runner.temp }}/vietcell-preview"
+          ./tools/package-release.ps1 -BuildProfile release -Version $version -OutputDirectory "${{ runner.temp }}/vietcell-preview"
       - name: Upload verified Windows preview
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

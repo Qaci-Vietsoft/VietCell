@@ -10,6 +10,7 @@ use super::{
 use egui::{
     Align2, Color32, Pos2, Rect, Response, Sense, Shape, Stroke, StrokeKind, Ui, pos2, vec2,
 };
+use vietcell_i18n::{Catalogue, t};
 fn tr<'a>(_: &Ui, text: &'a str) -> &'a str {
     text
 }
@@ -236,6 +237,7 @@ fn paint_down_triangle(painter: &egui::Painter, center: Pos2, color: Color32) {
 /// Returns `(main_clicked, arrow_response)`.
 pub fn split_button(
     ui: &mut Ui,
+    cat: &Catalogue,
     icon: Icon,
     bar_color: Option<Color32>,
     tip: &str,
@@ -294,7 +296,11 @@ pub fn split_button(
     let enabled = ui.is_enabled();
     main_resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, tip));
     arrow_resp.widget_info(|| {
-        egui::WidgetInfo::labeled(egui::Role::Button, enabled, format!("{tip} options"))
+        egui::WidgetInfo::labeled(
+            egui::Role::Button,
+            enabled,
+            t!(cat, "{tip} options", tip = tip).text,
+        )
     });
     let main_clicked = main_resp.on_hover_text(tip_str.clone()).clicked();
     let arrow_resp = arrow_resp.on_hover_text(tip_str);
@@ -403,7 +409,7 @@ fn paint_swatch(ui: &mut Ui, rgb: [u8; 3], t: &Tokens) -> bool {
 
 /// Clean 10-column GridCraft theme colour palette + 10 standard colours + `none_label` button.
 /// Returns `Some(None)` on none/auto click, `Some(Some([r, g, b]))` on swatch click, `None` otherwise.
-pub fn color_palette(ui: &mut Ui, none_label: &str) -> Option<Option<[u8; 3]>> {
+pub fn color_palette(ui: &mut Ui, cat: &Catalogue, none_label: &str) -> Option<Option<[u8; 3]>> {
     let t = Tokens::get(ui.ctx());
     let mut picked: Option<Option<[u8; 3]>> = None;
 
@@ -432,7 +438,7 @@ pub fn color_palette(ui: &mut Ui, none_label: &str) -> Option<Option<[u8; 3]>> {
 
     ui.add_space(4.0);
     ui.label(
-        egui::RichText::new("Theme Colors")
+        egui::RichText::new(t!(cat, "Theme Colors"))
             .size(11.0)
             .color(t.text_dim),
     );
@@ -453,7 +459,7 @@ pub fn color_palette(ui: &mut Ui, none_label: &str) -> Option<Option<[u8; 3]>> {
 
     ui.add_space(4.0);
     ui.label(
-        egui::RichText::new("Standard Colors")
+        egui::RichText::new(t!(cat, "Standard Colors"))
             .size(11.0)
             .color(t.text_dim),
     );

@@ -187,9 +187,9 @@ impl Dialog {
                     "sheet" if command == "analysis.forecastSheet" => (1..)
                         .map(|n: u32| {
                             if n == 1 {
-                                "Dự báo".to_owned()
+                                t!(cat, "Forecast").to_owned()
                             } else {
-                                format!("Dự báo {n}")
+                                t!(cat, "Forecast {n}", n = n).text
                             }
                         })
                         .find(|name| book.sheet_named(name).is_none())
@@ -498,7 +498,7 @@ impl Dialog {
                         if let Some(kind) = picker(command, field.spec.name)
                             && !columns.is_empty()
                         {
-                            column_picker(ui, command, field, kind, &columns);
+                            column_picker(ui, cat, command, field, kind, &columns);
                         }
                     }
                     if field.spec.name == "colour" {
@@ -847,6 +847,7 @@ fn put_token(value: &mut String, token: &str, many: bool, same_column: Option<&s
 /// header names or column letters.
 fn column_picker(
     ui: &mut egui::Ui,
+    cat: &Catalogue,
     command: &str,
     field: &mut Field,
     kind: Picker,
@@ -855,15 +856,17 @@ fn column_picker(
     let mut chosen: Option<(String, Option<String>)> = None;
     let caption = |c: &HeaderColumn| {
         if c.title.is_empty() {
-            format!("Cột {}", c.letters)
+            t!(cat, "Column {letters}", letters = &c.letters).text
         } else {
             format!("{} – {}", c.letters, c.title)
         }
     };
     egui::ComboBox::from_id_salt((command, field.spec.name, "column-picker"))
         .selected_text(match kind {
-            Picker::Names | Picker::Letters | Picker::SortKeys => "+ Thêm cột từ dữ liệu…",
-            Picker::Name | Picker::Letter => "Chọn cột từ dữ liệu…",
+            Picker::Names | Picker::Letters | Picker::SortKeys => {
+                t!(cat, "+ Add a column from the data…")
+            }
+            Picker::Name | Picker::Letter => t!(cat, "Choose a column from the data…"),
         })
         .width(260.0)
         .show_ui(ui, |ui| {
@@ -871,13 +874,19 @@ fn column_picker(
                 match kind {
                     Picker::SortKeys => {
                         if ui
-                            .selectable_label(false, format!("{} – tăng dần (A-Z)", caption(c)))
+                            .selectable_label(
+                                false,
+                                t!(cat, "{column} – ascending (A-Z)", column = caption(c)).text,
+                            )
                             .clicked()
                         {
                             chosen = Some((format!("{}:asc", c.letters), Some(c.letters.clone())));
                         }
                         if ui
-                            .selectable_label(false, format!("{} – giảm dần (Z-A)", caption(c)))
+                            .selectable_label(
+                                false,
+                                t!(cat, "{column} – descending (Z-A)", column = caption(c)).text,
+                            )
                             .clicked()
                         {
                             chosen = Some((format!("{}:desc", c.letters), Some(c.letters.clone())));
@@ -897,7 +906,9 @@ fn column_picker(
             }
             if matches!(kind, Picker::Names | Picker::Letters | Picker::SortKeys)
                 && !field.value.is_empty()
-                && ui.selectable_label(false, "Xoá lựa chọn").clicked()
+                && ui
+                    .selectable_label(false, t!(cat, "Clear the choice"))
+                    .clicked()
             {
                 chosen = Some((String::new(), None));
             }
@@ -963,28 +974,28 @@ impl SortDialog {
             .join(",")
     }
 
-    fn caption(&self, index: usize) -> String {
+    fn caption(&self, cat: &Catalogue, index: usize) -> String {
         self.columns
             .get(index)
             .map_or_else(String::new, |(letters, title)| {
                 if self.header && !title.is_empty() {
-                    format!("{letters} – {title}")
+                    format!("{} – {}", letters, title)
                 } else {
-                    format!("Cột {letters}")
+                    t!(cat, "Column {letters}", letters = letters).text
                 }
             })
     }
 
     /// Draw the dialog; `Some(true)` when the user chose Sort, `Some(false)` on Cancel.
-    pub fn show(&mut self, ctx: &egui::Context) -> Option<bool> {
+    pub fn show(&mut self, ctx: &egui::Context, cat: &Catalogue) -> Option<bool> {
         let mut result = None;
-        egui::Window::new("Sắp xếp")
+        egui::Window::new(t!(cat, "Sort"))
             .collapsible(false)
             .resizable(false)
             .default_width(460.0)
             .show(ctx, |ui| {
-                ui.label(format!("Vùng dữ liệu: {}", self.range.to_a1()));
-                ui.checkbox(&mut self.header, "Dữ liệu có hàng tiêu đề");
+                ui.label(t!(cat, "Data range: {range}", range = self.range.to_a1()).text);
+                ui.checkbox(&mut self.header, t!(cat, "My data has headers"));
                 ui.add_space(4.0);
                 let mut remove = None;
                 egui::Grid::new("sort-levels")
@@ -992,21 +1003,21 @@ impl SortDialog {
                     .show(ui, |ui| {
                         for (at, level) in self.levels.clone().iter().enumerate() {
                             ui.label(if at == 0 {
-                                "Sắp xếp theo"
+                                t!(cat, "Sort by")
                             } else {
-                                "Rồi theo"
+                                t!(cat, "Then by")
                             });
                             let mut chosen = level.0;
                             egui::ComboBox::from_id_salt(("sort-column", at))
                                 .width(200.0)
                                 .height(320.0)
-                                .selected_text(self.caption(chosen))
+                                .selected_text(self.caption(cat, chosen))
                                 .show_ui(ui, |ui| {
                                     for index in 0..self.columns.len() {
                                         ui.selectable_value(
                                             &mut chosen,
                                             index,
-                                            self.caption(index),
+                                            self.caption(cat, index),
                                         );
                                     }
                                 });
@@ -1014,20 +1025,20 @@ impl SortDialog {
                             egui::ComboBox::from_id_salt(("sort-order", at))
                                 .width(130.0)
                                 .selected_text(if ascending {
-                                    "Tăng dần"
+                                    t!(cat, "Ascending")
                                 } else {
-                                    "Giảm dần"
+                                    t!(cat, "Descending")
                                 })
                                 .show_ui(ui, |ui| {
                                     ui.selectable_value(
                                         &mut ascending,
                                         true,
-                                        "Tăng dần (A-Z, nhỏ đến lớn)",
+                                        t!(cat, "Ascending (A-Z, smallest to largest)"),
                                     );
                                     ui.selectable_value(
                                         &mut ascending,
                                         false,
-                                        "Giảm dần (Z-A, lớn đến nhỏ)",
+                                        t!(cat, "Descending (Z-A, largest to smallest)"),
                                     );
                                 });
                             if let Some(slot) = self.levels.get_mut(at) {
@@ -1042,7 +1053,7 @@ impl SortDialog {
                 if let Some(at) = remove {
                     self.levels.remove(at);
                 }
-                if self.levels.len() < 8 && ui.button("Thêm mức").clicked() {
+                if self.levels.len() < 8 && ui.button(t!(cat, "Add level")).clicked() {
                     let next = self
                         .levels
                         .last()
@@ -1051,7 +1062,7 @@ impl SortDialog {
                 }
                 ui.add_space(6.0);
                 ui.horizontal(|ui| {
-                    if ui.button("Sắp xếp").clicked() {
+                    if ui.button(t!(cat, "Sort")).clicked() {
                         result = Some(true);
                     }
                     if ui.button("Huỷ").clicked() {

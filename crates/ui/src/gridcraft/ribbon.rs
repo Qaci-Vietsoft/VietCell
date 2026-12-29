@@ -958,7 +958,10 @@ fn draw_insert_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                     }
                     ui.close();
                 }
-                if ui.button(cat.translate(t!("Customize..."))).clicked() {
+                if ui
+                    .button(cat.translate(t!("Customize options...")))
+                    .clicked()
+                {
                     *ctx.action = Some(Action::Configure("pivot.create"));
                     ui.close();
                 }
@@ -1151,7 +1154,10 @@ PivotTables")),
                         }
                     }
                     ui.separator();
-                    if ui.button(cat.translate(t!("Customize..."))).clicked() {
+                    if ui
+                        .button(cat.translate(t!("Customize options...")))
+                        .clicked()
+                    {
                         *ctx.action = Some(Action::Configure("object.insertSmartChip"));
                         ui.close();
                     }
@@ -1320,7 +1326,10 @@ PivotTables")),
                             }
                         }
                         ui.separator();
-                        if ui.button(cat.translate(t!("Customize..."))).clicked() {
+                        if ui
+                            .button(cat.translate(t!("Customize options...")))
+                            .clicked()
+                        {
                             *ctx.action = Some(Action::Configure("sparkline.insert"));
                             ui.close();
                         }
@@ -1398,7 +1407,10 @@ PivotTables")),
                     }
                 }
                 ui.separator();
-                if ui.button(cat.translate(t!("Customize..."))).clicked() {
+                if ui
+                    .button(cat.translate(t!("Customize options...")))
+                    .clicked()
+                {
                     *ctx.action = Some(Action::Configure("data.validation"));
                     ui.close();
                 }
@@ -1437,7 +1449,10 @@ PivotTables")),
                         }
                     }
                     ui.separator();
-                    if ui.button(cat.translate(t!("Customize..."))).clicked() {
+                    if ui
+                        .button(cat.translate(t!("Customize options...")))
+                        .clicked()
+                    {
                         *ctx.action = Some(Action::Configure("object.insertTextBox"));
                         ui.close();
                     }
@@ -1472,7 +1487,10 @@ PivotTables")),
                         }
                     }
                     ui.separator();
-                    if ui.button(cat.translate(t!("Customize..."))).clicked() {
+                    if ui
+                        .button(cat.translate(t!("Customize options...")))
+                        .clicked()
+                    {
                         *ctx.action = Some(Action::Configure("object.insertWordArt"));
                         ui.close();
                     }
@@ -1522,7 +1540,10 @@ PivotTables")),
                         }
                     }
                     ui.separator();
-                    if ui.button(cat.translate(t!("Customize..."))).clicked() {
+                    if ui
+                        .button(cat.translate(t!("Customize options...")))
+                        .clicked()
+                    {
                         *ctx.action = Some(Action::Configure("page.setHeaderFooter"));
                         ui.close();
                     }
@@ -1556,7 +1577,10 @@ PivotTables")),
                         }
                     }
                     ui.separator();
-                    if ui.button(cat.translate(t!("Customize..."))).clicked() {
+                    if ui
+                        .button(cat.translate(t!("Customize options...")))
+                        .clicked()
+                    {
                         *ctx.action = Some(Action::Configure("insert.equation"));
                         ui.close();
                     }
@@ -2283,7 +2307,10 @@ fn draw_data_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                     ui.close();
                 }
                 ui.separator();
-                if ui.button(cat.translate(t!("Customize..."))).clicked() {
+                if ui
+                    .button(cat.translate(t!("Customize options...")))
+                    .clicked()
+                {
                     *ctx.action = Some(Action::Configure("data.sort"));
                     ui.close();
                 }
@@ -2551,7 +2578,10 @@ fn draw_data_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                     }
                 }
                 ui.separator();
-                if ui.button(cat.translate(t!("Customize..."))).clicked() {
+                if ui
+                    .button(cat.translate(t!("Customize options...")))
+                    .clicked()
+                {
                     *ctx.action = Some(Action::Configure("data.subtotal"));
                     ui.close();
                 }
@@ -2703,7 +2733,10 @@ fn draw_review_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                 }
             }
             ui.separator();
-            if ui.button(cat.translate(t!("Customize..."))).clicked() {
+            if ui
+                .button(cat.translate(t!("Customize options...")))
+                .clicked()
+            {
                 *ctx.action = Some(Action::Configure("review.translate"));
                 ui.close();
             }
@@ -2922,7 +2955,10 @@ fn draw_view_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                     }
                 }
                 ui.separator();
-                if ui.button(cat.translate(t!("Customize..."))).clicked() {
+                if ui
+                    .button(cat.translate(t!("Customize options...")))
+                    .clicked()
+                {
                     *ctx.action = Some(Action::Configure("view.zoom"));
                     ui.close();
                 }
@@ -3019,7 +3055,10 @@ fn draw_view_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                         ));
                         ui.close();
                     }
-                    if ui.button(cat.translate(t!("Customize..."))).clicked() {
+                    if ui
+                        .button(cat.translate(t!("Customize options...")))
+                        .clicked()
+                    {
                         *ctx.action = Some(Action::Configure("view.customViews"));
                         ui.close();
                     }
@@ -3224,7 +3263,10 @@ fn draw_table_design_tab(
             })
             .inner;
         egui::Popup::menu(&fn_resp).show(|ui| {
-            if ui.button(cat.translate(t!("Customize..."))).clicked() {
+            if ui
+                .button(cat.translate(t!("Customize options...")))
+                .clicked()
+            {
                 *ctx.action = Some(Action::Configure("table.totalFunction"));
                 ui.close();
             }
@@ -3420,7 +3462,10 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                     }
                 }
                 ui.separator();
-                if ui.button(cat.translate(t!("Customize..."))).clicked() {
+                if ui
+                    .button(cat.translate(t!("Customize options...")))
+                    .clicked()
+                {
                     *ctx.action = Some(Action::Configure("home.numberFormat"));
                     ui.close();
                 }
@@ -3800,9 +3845,9 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                 );
                 egui::Popup::menu(&find_resp).show(|ui| {
                     for (label, id) in [
-                        (t!("Find..."), "edit.find"),
+                        (t!("Find text..."), "edit.find"),
                         (t!("Find all..."), "edit.findAll"),
-                        (t!("Replace..."), "edit.replace"),
+                        (t!("Replace text..."), "edit.replace"),
                     ] {
                         if ui.button(cat.translate(label)).clicked() {
                             *ctx.action = Some(Action::Configure(id));

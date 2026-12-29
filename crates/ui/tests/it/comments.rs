@@ -114,6 +114,9 @@ fn reaches_review_convert_to_comments() {
         .click();
     h.run();
     h.get_by_role_and_label(egui::Role::Button, &label("Edit note"))
+        .scroll_to_me();
+    h.run();
+    h.get_by_role_and_label(egui::Role::Button, &label("Edit note"))
         .click();
     h.run();
     h.get_by_role_and_label(egui::Role::MultilineTextInput, &label("Note text"))

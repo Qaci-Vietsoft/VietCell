@@ -1569,6 +1569,22 @@ fn draw_insert_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
             );
         });
         ui.vertical(|ui| {
+            draw_cmd_small(
+                ui,
+                &mut ctx,
+                "insert.removeHyperlink",
+                Icon::Link,
+                t!("Remove link"),
+                false,
+            );
+            draw_cmd_small(
+                ui,
+                &mut ctx,
+                "insert.removeNote",
+                Icon::Note,
+                t!("Remove note"),
+                false,
+            );
             let sym_enabled = is_enabled(ctx.session, "insert.symbol");
             let sym_resp = ui
                 .add_enabled_ui(sym_enabled, |ui| {
@@ -2180,6 +2196,26 @@ fn draw_formulas_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &m
                 t!("Calculate Sheet"),
                 false,
             );
+            // Whole-workbook recalculation and the calculation-mode dialog, as Excel's
+            // Calculate Now beside Calculate Sheet.
+            ui.vertical(|ui| {
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "formula.recalculate",
+                    Icon::Calc,
+                    t!("Recalculate workbook"),
+                    false,
+                );
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "formula.calculationMode",
+                    Icon::Calc,
+                    t!("Calculation mode"),
+                    false,
+                );
+            });
         });
     });
 }

@@ -2141,7 +2141,7 @@ fn draw_visual_rules(
                                 } else {
                                     0.0
                                 };
-                                fill = egui::Color32::from_rgb(
+                                fill = crate::theme::document_rgb(
                                     (f32::from(ca.r())
                                         + (f32::from(cb.r()) - f32::from(ca.r())) * t)
                                         as u8,
@@ -2216,11 +2216,11 @@ fn draw_visual_rules(
                 };
                 let good = level as f32 / (count - 1).max(1) as f32;
                 let tint = if good >= 0.66 {
-                    egui::Color32::from_rgb(0x63, 0xBE, 0x7B)
+                    crate::theme::ICON_SET_GOOD
                 } else if good >= 0.33 {
-                    egui::Color32::from_rgb(0xFF, 0xC0, 0x00)
+                    crate::theme::ICON_SET_MIDDLE
                 } else {
-                    egui::Color32::from_rgb(0xF8, 0x69, 0x6B)
+                    crate::theme::ICON_SET_POOR
                 };
                 let size = (rect.height() * 0.55).min(14.0);
                 let centre = pos2(rect.left() + 3.0 + size / 2.0, rect.center().y);
@@ -2461,7 +2461,7 @@ fn draw_page_breaks(
         return;
     }
     let painter = ui.painter().with_clip_rect(clip);
-    let blue = egui::Color32::from_rgb(0x1F, 0x4E, 0xD8);
+    let blue = crate::theme::PAGE_BREAK;
     for (range, number) in &view.pages {
         let page = cell_rect(range.top_row(), range.left_column())
             .union(cell_rect(range.bottom_row(), range.right_column()));
@@ -2476,10 +2476,10 @@ fn draw_page_breaks(
                 Align2::CENTER_CENTER,
                 format!("Trang {number}"),
                 FontId::proportional(size),
-                egui::Color32::from_rgba_unmultiplied(0x80, 0x80, 0x80, 70),
+                crate::theme::PAGE_WATERMARK,
             );
         } else {
-            let stroke = Stroke::new(1.0, egui::Color32::from_rgb(0x60, 0x60, 0x60));
+            let stroke = Stroke::new(1.0, crate::theme::PAGE_BREAK_AUTO);
             for (a, b) in [
                 (page.right_top(), page.right_bottom()),
                 (page.left_bottom(), page.right_bottom()),
@@ -2538,7 +2538,7 @@ fn draw_trace_arrows(
     zoom: f32,
 ) {
     let painter = ui.painter().with_clip_rect(clip);
-    let blue = egui::Color32::from_rgb(0x1F, 0x4E, 0xD8);
+    let blue = crate::theme::PAGE_BREAK;
     let stroke = Stroke::new(1.5 * zoom.max(0.75), blue);
     for (from, to) in &view.arrows {
         let source = cell_rect(from.top_row(), from.left_column())
@@ -4009,7 +4009,7 @@ fn paint_chip_glyph(painter: &egui::Painter, rect: Rect, kind: &str, colour: egu
                 Stroke::NONE,
             ));
             painter.circle_filled(head, s * 0.3, colour);
-            painter.circle_filled(head, s * 0.11, egui::Color32::WHITE);
+            painter.circle_filled(head, s * 0.11, crate::theme::ON_TINT);
         }
         "file" => crate::gridcraft::icons::paint(
             painter,

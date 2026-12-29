@@ -3171,6 +3171,9 @@ impl Shell {
                         ui.add(
                             egui::TextEdit::multiline(&mut text)
                                 .id(Id::unique("command-script"))
+                                // The editor's accessible name: a screen reader otherwise
+                                // announces an unnamed text area inside the window.
+                                .hint_text(t!(&self.catalogue, "Command script"))
                                 .code_editor()
                                 .desired_rows(10)
                                 .desired_width(f32::INFINITY),

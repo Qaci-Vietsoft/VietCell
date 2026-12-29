@@ -1279,18 +1279,53 @@ fn reaches_history_version_save() {
     h.run();
     h.get_by_label(&label("Save version")).click();
     h.run();
+    // Saving asks for the version's name first; the default is accepted here.
+    h.get_by_label(&label("Apply")).click();
+    h.run();
     ok(&h);
 }
-#[test]
-fn reaches_history_version_list() {
-    let mut h = harness_over(shell_with("A1", "8,75"));
+fn save_version(h: &mut egui_kittest::Harness<'static, vietcell_ui::Shell>) {
+    h.get_by_label(&label("File")).click();
+    h.run();
+    h.get_by_label(&label("Save version")).scroll_to_me();
+    h.run();
+    h.get_by_label(&label("Save version")).click();
+    h.run();
+    h.get_by_label(&label("Apply")).click();
+    h.run();
+}
+fn open_version_history(h: &mut egui_kittest::Harness<'static, vietcell_ui::Shell>) {
     h.get_by_label(&label("File")).click();
     h.run();
     h.get_by_label(&label("Version history")).scroll_to_me();
     h.run();
     h.get_by_label(&label("Version history")).click();
     h.run();
+}
+#[test]
+fn reaches_history_version_list() {
+    let mut h = harness_over(shell_with("A1", "8,75"));
+    save_version(&mut h);
+    open_version_history(&mut h);
+    // The list opens in its own window, one row per saved version.
+    assert!(
+        h.query_by_role_and_label(egui::Role::Window, &label("Version history"))
+            .is_some()
+    );
+    assert!(h.query_by_label("#1").is_some());
+}
+#[test]
+fn reaches_history_version_restore() {
+    let mut h = harness_over(shell_with("A1", "8,75"));
+    save_version(&mut h);
+    crate::support::type_and_commit(&mut h, "1");
+    assert_eq!(value_at(h.state(), "A1"), Value::Number(1.0));
+    open_version_history(&mut h);
+    h.get_by_role_and_label(egui::Role::Button, &label("Restore version"))
+        .click();
+    h.run();
     ok(&h);
+    assert_eq!(value_at(h.state(), "A1"), Value::Number(8.75));
 }
 #[test]
 fn reaches_collab_share() {

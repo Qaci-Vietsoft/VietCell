@@ -716,10 +716,10 @@ fn paint_with(p: &Painter, rect: Rect, icon: Icon, c: Color32, pal: &Palette) {
             // ribbon's flat single-colour icons. In a disabled state `c` is faded, so follow it.
             let fade = c.a() as f32 / 255.0;
             let tone = |col: Color32| col.gamma_multiply(fade.max(0.35));
-            let indigo = tone(Color32::from_rgb(79, 70, 229));
-            let violet = tone(Color32::from_rgb(147, 51, 234));
-            let pink = tone(Color32::from_rgb(219, 39, 119));
-            let glow = tone(Color32::from_rgb(196, 181, 253));
+            let indigo = tone(crate::theme::ASSIST_INDIGO);
+            let violet = tone(crate::theme::ASSIST_VIOLET);
+            let pink = tone(crate::theme::ASSIST_PINK);
+            let glow = tone(crate::theme::ASSIST_GLOW);
             g.sparkle(6.6, 9.2, 6.4, glow, indigo);
             g.sparkle(12.6, 3.6, 3.1, glow, violet);
             g.circle(13.0, 12.6, 1.25, Some(pink), None);
@@ -1339,7 +1339,7 @@ fn paint_alignment(g: &G<'_>, icon: Icon, c: Color32, light: Color32, blue: Colo
 fn lerp_colour(a: Color32, b: Color32, t: f32) -> Color32 {
     let t = t.clamp(0.0, 1.0);
     let mix = |x: u8, y: u8| (f32::from(x) + (f32::from(y) - f32::from(x)) * t).round() as u8;
-    Color32::from_rgba_unmultiplied(
+    crate::theme::document_rgba(
         mix(a.r(), b.r()),
         mix(a.g(), b.g()),
         mix(a.b(), b.b()),

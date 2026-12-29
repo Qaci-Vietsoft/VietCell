@@ -7,12 +7,19 @@ use vietcell_ui::Shell;
 fn label(key: &str) -> String {
     Catalogue::vietnamese().unwrap().translate(key).to_owned()
 }
+/// Brings a ribbon control into view (the Insert tab scrolls sideways) and presses it.
+fn press(h: &mut Harness<'static, Shell>, name: &str) {
+    h.get_by_role_and_label(egui::Role::Button, name)
+        .scroll_to_me();
+    h.run();
+    h.get_by_role_and_label(egui::Role::Button, name).click();
+    h.run();
+}
 fn insert(h: &mut Harness<'static, Shell>) {
     h.get_by_role_and_label(egui::Role::Tab, &label("Insert"))
         .click();
     h.run();
-    h.get_by_label(&label("Link")).click();
-    h.run();
+    press(h, &label("Link"));
     h.get_by_role_and_label(egui::Role::TextInput, &label("Link address"))
         .click();
     h.run();
@@ -62,8 +69,7 @@ fn reaches_insert_hyperlink() {
 fn reaches_insert_remove_hyperlink() {
     let mut h = harness();
     insert(&mut h);
-    h.get_by_label(&label("Remove link")).click();
-    h.run();
+    press(&mut h, &label("Remove link"));
     assert_eq!(count(&h), 0);
     assert_eq!(value_at(h.state(), "A1"), Value::text("Bảng điểm"));
 }
@@ -75,11 +81,9 @@ fn reaches_insert_symbol() {
     h.get_by_role_and_label(egui::Role::Tab, &label("Insert"))
         .click();
     h.run();
-    h.get_by_label(&label("Insert symbol")).click();
-    h.run();
+    press(&mut h, &label("Insert symbol"));
+    // Picking a symbol from the ribbon's list inserts it at once.
     h.get_by_label("²").click();
-    h.run();
-    h.get_by_label(&label("Apply")).click();
     h.run();
     assert_eq!(value_at(h.state(), "A1"), Value::text("Diện tích m²"));
     h.get_by_label(&label("Undo")).click();
@@ -109,9 +113,7 @@ fn add_note(h: &mut Harness<'static, Shell>) {
     h.get_by_role_and_label(egui::Role::Tab, &label("Insert"))
         .click();
     h.run();
-    h.get_by_role_and_label(egui::Role::Button, &label("Edit note"))
-        .click();
-    h.run();
+    press(h, &label("Edit note"));
     h.get_by_role_and_label(egui::Role::MultilineTextInput, &label("Note text"))
         .type_text("Kiểm tra lại điểm học kỳ");
     h.run();
@@ -136,9 +138,7 @@ fn reaches_insert_note() {
 fn reaches_insert_remove_note() {
     let mut h = harness();
     add_note(&mut h);
-    h.get_by_role_and_label(egui::Role::Button, &label("Remove note"))
-        .click();
-    h.run();
+    press(&mut h, &label("Remove note"));
     assert_eq!(note_count(&h), 0);
     h.get_by_label(&label("Undo")).click();
     h.run();

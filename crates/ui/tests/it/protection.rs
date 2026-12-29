@@ -14,6 +14,9 @@ fn open_review_tab(h: &mut Harness<'static, Shell>) {
     h.run();
 }
 fn click(h: &mut Harness<'static, Shell>, key: &str) {
+    // The Review tab is wider than the window, so bring the control into view first.
+    h.get_by_label(&label(key)).scroll_to_me();
+    h.run();
     h.get_by_label(&label(key)).click();
     h.run();
 }
@@ -42,9 +45,12 @@ fn a1_locked(h: &Harness<'static, Shell>) -> bool {
 fn reaches_review_unprotect_sheet() {
     let mut h = harness();
     open_review_tab(&mut h);
+    // Both ask for the password in a dialog first; none is set here.
     click(&mut h, "Protect sheet");
+    click(&mut h, "Apply");
     assert!(sheet_protected(&h));
     click(&mut h, "Unprotect sheet");
+    click(&mut h, "Apply");
     assert!(!sheet_protected(&h));
 }
 #[test]
@@ -52,6 +58,7 @@ fn reaches_review_allow_edit_ranges() {
     let mut h = harness();
     open_review_tab(&mut h);
     click(&mut h, "Allow edit ranges");
+    click(&mut h, "Apply");
     ok(&h);
     assert_eq!(value_at(h.state(), "A1"), Value::Blank);
 }

@@ -498,7 +498,7 @@ impl Dialog {
                         if let Some(kind) = picker(command, field.spec.name)
                             && !columns.is_empty()
                         {
-                            column_picker(ui, command, field, kind, &columns);
+                            column_picker(ui, command, field, kind, &columns, label.id);
                         }
                     }
                     if field.spec.name == "colour" {
@@ -851,6 +851,7 @@ fn column_picker(
     field: &mut Field,
     kind: Picker,
     columns: &[HeaderColumn],
+    label_id: Id,
 ) {
     let mut chosen: Option<(String, Option<String>)> = None;
     let caption = |c: &HeaderColumn| {
@@ -860,7 +861,8 @@ fn column_picker(
             format!("{} – {}", c.letters, c.title)
         }
     };
-    egui::ComboBox::from_id_salt((command, field.spec.name, "column-picker"))
+    // Named by the field it fills, so a screen reader says which column list this is.
+    let _picker = egui::ComboBox::from_id_salt((command, field.spec.name, "column-picker"))
         .selected_text(match kind {
             Picker::Names | Picker::Letters | Picker::SortKeys => "+ Thêm cột từ dữ liệu…",
             Picker::Name | Picker::Letter => "Chọn cột từ dữ liệu…",
@@ -901,7 +903,9 @@ fn column_picker(
             {
                 chosen = Some((String::new(), None));
             }
-        });
+        })
+        .response
+        .labelled_by(label_id);
     if let Some((token, same_column)) = chosen {
         if token.is_empty() {
             field.value.clear();
@@ -991,13 +995,14 @@ impl SortDialog {
                     .num_columns(4)
                     .show(ui, |ui| {
                         for (at, level) in self.levels.clone().iter().enumerate() {
-                            ui.label(if at == 0 {
+                            // Both drop-downs on the row are named by its caption.
+                            let row = ui.label(if at == 0 {
                                 "Sắp xếp theo"
                             } else {
                                 "Rồi theo"
                             });
                             let mut chosen = level.0;
-                            egui::ComboBox::from_id_salt(("sort-column", at))
+                            let _column = egui::ComboBox::from_id_salt(("sort-column", at))
                                 .width(200.0)
                                 .height(320.0)
                                 .selected_text(self.caption(chosen))
@@ -1009,9 +1014,11 @@ impl SortDialog {
                                             self.caption(index),
                                         );
                                     }
-                                });
+                                })
+                                .response
+                                .labelled_by(row.id);
                             let mut ascending = level.1;
-                            egui::ComboBox::from_id_salt(("sort-order", at))
+                            let _order = egui::ComboBox::from_id_salt(("sort-order", at))
                                 .width(130.0)
                                 .selected_text(if ascending {
                                     "Tăng dần"
@@ -1029,7 +1036,9 @@ impl SortDialog {
                                         false,
                                         "Giảm dần (Z-A, lớn đến nhỏ)",
                                     );
-                                });
+                                })
+                                .response
+                                .labelled_by(row.id);
                             if let Some(slot) = self.levels.get_mut(at) {
                                 *slot = (chosen, ascending);
                             }

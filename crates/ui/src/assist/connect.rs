@@ -236,7 +236,7 @@ impl ConnectPanel {
                     ui,
                     t!(cat, "Connected. The assistant is now enabled."),
                     theme::SUCCESS,
-                    egui::Color32::from_rgb(236, 253, 243),
+                    theme::SUCCESS_BACKGROUND,
                 );
             }
             Some(Err(reason)) => {

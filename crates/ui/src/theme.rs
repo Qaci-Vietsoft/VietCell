@@ -279,3 +279,33 @@ mod tests {
         );
     }
 }
+
+/// Icon-set traffic lights for conditional formatting: good, middling and poor.
+pub const ICON_SET_GOOD: Color32 = Color32::from_rgb(0x63, 0xBE, 0x7B);
+pub const ICON_SET_MIDDLE: Color32 = Color32::from_rgb(0xFF, 0xC0, 0x00);
+pub const ICON_SET_POOR: Color32 = Color32::from_rgb(0xF8, 0x69, 0x6B);
+/// Page-break preview outlines and formula-auditing arrows.
+pub const PAGE_BREAK: Color32 = Color32::from_rgb(0x1F, 0x4E, 0xD8);
+/// The faint "Trang n" watermark drawn over each page in page-break preview.
+pub const PAGE_WATERMARK: Color32 = Color32::from_rgba_unmultiplied_const(0x80, 0x80, 0x80, 70);
+/// Dashed automatic page breaks in normal view.
+pub const PAGE_BREAK_AUTO: Color32 = Color32::from_rgb(0x60, 0x60, 0x60);
+/// The light fill behind a "connected" success chip.
+pub const SUCCESS_BACKGROUND: Color32 = Color32::from_rgb(236, 253, 243);
+/// The assistant icon's gradient stops: indigo, violet, pink and the glow around them.
+pub const ASSIST_INDIGO: Color32 = Color32::from_rgb(79, 70, 229);
+pub const ASSIST_VIOLET: Color32 = Color32::from_rgb(147, 51, 234);
+pub const ASSIST_PINK: Color32 = Color32::from_rgb(219, 39, 119);
+pub const ASSIST_GLOW: Color32 = Color32::from_rgb(196, 181, 253);
+
+/// A colour that comes from the document (a cell fill, a colour-scale stop), not from the
+/// interface's palette. Document colours are data, so they are built here rather than spelled
+/// as literals elsewhere.
+pub fn document_rgb(r: u8, g: u8, b: u8) -> Color32 {
+    Color32::from_rgb(r, g, b)
+}
+
+/// The straight-alpha form of [`document_rgb`].
+pub fn document_rgba(r: u8, g: u8, b: u8, a: u8) -> Color32 {
+    Color32::from_rgba_unmultiplied(r, g, b, a)
+}

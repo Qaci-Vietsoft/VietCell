@@ -1,0 +1,46 @@
+
+### X7 cut A2, delete row 1, paste E5
+> cell.set cell=A1 text="1"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A2 text="2"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A3 text="3"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=C1 text="=A2*10"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=C2 text="=A3*10"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A2 range=A2
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> row.delete at=1
+  < {"status": "done-with-text", "text": "Đã xoá 1 hàng", "success": true, "warnings": ["Đã dùng mặc định: count = 1"]}
+> selection.set cell=E5 range=E5
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.paste
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A4/x7.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+[NOTE] X7 state -- paste={"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]} A1=2 A2=None E5=3 B1(C1)=None C1='=E5*10'=30 C2=None=None
+
+### X8 copy of merged block (control)
+> cell.set cell=A1 text="5"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A1 range=A1:B1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> home.mergeCells
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A1 range=A1:B1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.copy
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=D5 range=D5
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.paste
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A4/x8.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+[NOTE] X8 copy merged -- merged=['A1:B1']
+
+TOTAL PASS=0 FAIL=0 NOTE=2

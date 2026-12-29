@@ -3694,8 +3694,8 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
             );
             egui::Popup::menu(&ins_resp).show(|ui| {
                 for (label, id) in [
-                    (t!("Insert row"), "row.insert"),
-                    (t!("Insert column"), "column.insert"),
+                    (t!("Insert rows"), "row.insert"),
+                    (t!("Insert columns"), "column.insert"),
                     (t!("Insert sheet"), "sheet.add"),
                 ] {
                     if ui.button(cat.translate(label)).clicked() {
@@ -3723,8 +3723,8 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
             );
             egui::Popup::menu(&del_resp).show(|ui| {
                 for (label, id) in [
-                    (t!("Delete row"), "row.delete"),
-                    (t!("Delete column"), "column.delete"),
+                    (t!("Delete rows"), "row.delete"),
+                    (t!("Delete columns"), "column.delete"),
                     (t!("Delete sheet"), "sheet.delete"),
                 ] {
                     if ui.button(cat.translate(label)).clicked() {

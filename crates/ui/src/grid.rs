@@ -963,19 +963,19 @@ pub fn draw(
                                     ui.close();
                                 }
                                 ui.separator();
-                                if ui.button(t!(cat, "Insert row")).clicked() {
+                                if ui.button(t!(cat, "Insert rows")).clicked() {
                                     action = Some(Action::InsertRowAt(row));
                                     ui.close();
                                 }
-                                if ui.button(t!(cat, "Delete row")).clicked() {
+                                if ui.button(t!(cat, "Delete rows")).clicked() {
                                     action = Some(Action::DeleteRowAt(row));
                                     ui.close();
                                 }
-                                if ui.button(t!(cat, "Insert column")).clicked() {
+                                if ui.button(t!(cat, "Insert columns")).clicked() {
                                     action = Some(Action::InsertColumnAt(col));
                                     ui.close();
                                 }
-                                if ui.button(t!(cat, "Delete column")).clicked() {
+                                if ui.button(t!(cat, "Delete columns")).clicked() {
                                     action = Some(Action::DeleteColumnAt(col));
                                     ui.close();
                                 }
@@ -2434,11 +2434,11 @@ fn header_menu(
     pick(ui, "Dán", Action::RunSimple("edit.paste"));
     ui.separator();
     if rows {
-        pick(ui, t!(cat, "Insert row"), Action::InsertRowAt(index));
-        pick(ui, t!(cat, "Delete row"), Action::DeleteRowAt(index));
+        pick(ui, t!(cat, "Insert rows"), Action::InsertRowAt(index));
+        pick(ui, t!(cat, "Delete rows"), Action::DeleteRowAt(index));
     } else {
-        pick(ui, t!(cat, "Insert column"), Action::InsertColumnAt(index));
-        pick(ui, t!(cat, "Delete column"), Action::DeleteColumnAt(index));
+        pick(ui, t!(cat, "Insert columns"), Action::InsertColumnAt(index));
+        pick(ui, t!(cat, "Delete columns"), Action::DeleteColumnAt(index));
     }
     pick(
         ui,

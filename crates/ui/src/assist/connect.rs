@@ -107,7 +107,11 @@ impl ConnectPanel {
                 .color(theme::TEXT),
         );
         ui.add_space(10.0);
-        ui.label(RichText::new("Nhà cung cấp").strong().color(theme::TEXT));
+        ui.label(
+            RichText::new(t!(cat, "Provider"))
+                .strong()
+                .color(theme::TEXT),
+        );
         ui.add_space(2.0);
         ui.horizontal(|ui| {
             for kind in [ProviderKind::OpenAiCompatible, ProviderKind::Anthropic] {
@@ -175,9 +179,12 @@ impl ConnectPanel {
             })
             .inner;
         ui.label(
-            RichText::new("Khoá chỉ được lưu trên máy này, không nằm trong file bảng tính.")
-                .small()
-                .color(theme::MUTED_TEXT),
+            RichText::new(t!(
+                cat,
+                "The key is stored only on this computer, not in the workbook file."
+            ))
+            .small()
+            .color(theme::MUTED_TEXT),
         );
         key_response.widget_info(|| {
             egui::WidgetInfo::labeled(egui::Role::TextInput, true, &key_field_name)

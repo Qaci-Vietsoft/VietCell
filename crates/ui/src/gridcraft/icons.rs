@@ -11,20 +11,23 @@ use egui::epaint::{CubicBezierShape, PathShape, PathStroke};
 use egui::{Color32, Painter, Pos2, Rect, Stroke, pos2, vec2};
 
 use super::theme::{Cat, Tokens};
+use vietcell_i18n::t;
 
+/// The icons a person can insert, each under a catalogue key. The inserted object keeps the
+/// name in the interface language, which is how a sheet finds its icon again.
 pub const LIBRARY: &[(&str, Icon)] = &[
-    ("Bảng tính", Icon::Table),
-    ("Biểu đồ", Icon::Chart),
-    ("Kiểm tra", Icon::Check),
-    ("Tìm kiếm", Icon::Find),
-    ("Lưu", Icon::Save),
-    ("Trang chủ", Icon::Home),
-    ("Tổng", Icon::Sum),
-    ("Công thức", Icon::Fx),
-    ("Định dạng", Icon::Format),
-    ("Bảng tổng hợp", Icon::PivotTable),
-    ("Thêm", Icon::Plus),
-    ("Lọc", Icon::SortFilter),
+    (t!("Spreadsheet"), Icon::Table),
+    (t!("Chart"), Icon::Chart),
+    (t!("Check"), Icon::Check),
+    (t!("Find"), Icon::Find),
+    (t!("Save"), Icon::Save),
+    (t!("Home"), Icon::Home),
+    (t!("Total"), Icon::Sum),
+    (t!("Formula"), Icon::Fx),
+    (t!("Format"), Icon::Format),
+    (t!("Pivot table"), Icon::PivotTable),
+    (t!("Add"), Icon::Plus),
+    (t!("Filter"), Icon::SortFilter),
 ];
 
 /// The glyph on a Function Library book ([`Icon::FnBook`]).

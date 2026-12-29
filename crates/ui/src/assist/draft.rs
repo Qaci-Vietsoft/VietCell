@@ -95,10 +95,14 @@ pub fn show_draft(ctx: &egui::Context, popup: &DraftPopup, cat: &Catalogue) -> O
         ui.add_space(4.0);
         if popup.overwrites {
             ui.label(
-                RichText::new(format!(
-                    "Ô {} đang có dữ liệu; Chấp nhận sẽ ghi đè lên dữ liệu đó.",
-                    popup.cell
-                ))
+                RichText::new(
+                    t!(
+                        cat,
+                        "Cell {cell} already holds data; Accept will overwrite it.",
+                        cell = popup.cell,
+                    )
+                    .text,
+                )
                 .color(crate::theme::ERROR),
             );
         }

@@ -104,9 +104,10 @@ pub const FOREGROUNDS: [(&str, Color32); 7] = [
 
 /// Text on a filled surface, checked pair by pair: these are not legible on the light grounds
 /// above, and are never drawn there.
-pub const ON_FILLED: [(&str, Color32, Color32); 2] = [
-    ("ON_TINT on APP_TINT", ON_TINT, APP_TINT),
-    ("ON_TINT on PRIMARY", ON_TINT, PRIMARY),
+/// Each pair is named by its two tokens: the foreground, then the surface it is drawn on.
+pub const ON_FILLED: [((&str, &str), Color32, Color32); 2] = [
+    (("ON_TINT", "APP_TINT"), ON_TINT, APP_TINT),
+    (("ON_TINT", "PRIMARY"), ON_TINT, PRIMARY),
 ];
 
 /// Every colour a foreground is drawn on.
@@ -172,9 +173,12 @@ mod tests {
 
     #[test]
     fn text_on_a_filled_surface_is_legible() {
-        for (name, fg, bg) in ON_FILLED {
+        for ((text, surface), fg, bg) in ON_FILLED {
             let ratio = contrast(fg, bg);
-            assert!(ratio >= 4.5, "{name} is {ratio:.2}:1, below 4.5:1");
+            assert!(
+                ratio >= 4.5,
+                "{text} on {surface} is {ratio:.2}:1, below 4.5:1"
+            );
         }
     }
 
@@ -267,9 +271,7 @@ mod tests {
                 !FOREGROUNDS.iter().any(|(listed, _)| listed == *name)
                     && !BACKGROUNDS.iter().any(|(listed, _)| listed == *name)
                     && !NOT_A_TEXT_PAIR.contains(name)
-                    && !ON_FILLED
-                        .iter()
-                        .any(|(pair, _, _)| pair.starts_with(&format!("{name} ")))
+                    && !ON_FILLED.iter().any(|((text, _), _, _)| text == *name)
             })
             .collect();
         assert!(

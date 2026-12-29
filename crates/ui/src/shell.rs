@@ -129,13 +129,14 @@ struct ChipDraft {
     focus: bool,
 }
 
+/// Each chip kind with its name as a catalogue key.
 const CHIP_KINDS: [(&str, &str); 6] = [
-    ("person", "Người"),
-    ("file", "Tệp"),
-    ("date", "Ngày"),
-    ("place", "Địa điểm"),
-    ("stock", "Cổ phiếu"),
-    ("currency", "Tiền tệ"),
+    ("person", t!("Person")),
+    ("file", t!("File")),
+    ("date", t!("Date")),
+    ("place", t!("Place")),
+    ("stock", t!("Stock")),
+    ("currency", t!("Currency")),
 ];
 
 /// An automatic draft request running on a background thread.
@@ -588,7 +589,13 @@ impl Shell {
             self.update_trace_arrows(id);
         }
         if id == "formulas.showFormulas" && success {
-            let on = !outcome.format(&self.catalogue).text.starts_with("Đã tắt");
+            // The engine reports the switch in Vietnamese: "Đã tắt …" when it turned off.
+            let on = outcome
+                .format(&self.catalogue)
+                .text
+                .split_whitespace()
+                .nth(1)
+                != Some("tắt");
             if let (Some(doc), Some(sheet)) = (
                 self.session.active_id(),
                 self.session
@@ -605,9 +612,12 @@ impl Shell {
             self.last = Some(
                 vietcell_engine::cmd::Outcome::done_with_text(
                     if on {
-                        "Đang hiện công thức thay cho kết quả (Ctrl+` để tắt)"
+                        t!(
+                            &self.catalogue,
+                            "Showing formulas instead of results (Ctrl+` to turn off)"
+                        )
                     } else {
-                        "Đã tắt hiện công thức"
+                        t!(&self.catalogue, "Show formulas turned off")
                     },
                     Vec::new(),
                 )
@@ -631,16 +641,23 @@ impl Shell {
         if self.macro_recording {
             self.macro_recording = false;
             let n = self.macro_steps.len();
-            self.macro_note(format!(
-                "Đã dừng ghi macro: {n} thao tác. Bấm \"Phát lại\" để chạy lại."
-            ));
+            let note = t!(
+                &self.catalogue,
+                r#"Macro recording stopped: {n} actions. Click "Play back" to run it again."#,
+                n = n,
+            )
+            .text;
+            self.macro_note(note);
         } else {
             self.macro_steps.clear();
             self.macro_origin = self.active().map(|(_, cell)| cell);
             self.macro_recording = true;
-            self.macro_note(
-                "Đang ghi macro: mọi thao tác ghi được sẽ được lưu. Bấm lại để dừng.".to_owned(),
-            );
+            let note = t!(
+                &self.catalogue,
+                "Recording a macro: every recordable action is kept. Click again to stop."
+            )
+            .to_owned();
+            self.macro_note(note);
         }
     }
     /// Run a command script, one command per line, as one undo step; stops at the first line
@@ -656,7 +673,7 @@ impl Shell {
             if line.is_empty() || line.starts_with('#') {
                 continue;
             }
-            match crate::script::parse(&self.session, line) {
+            match crate::script::parse(&self.session, &self.catalogue, line) {
                 Ok((id, params)) => {
                     if self.execute(&id, params) {
                         done += 1;
@@ -666,12 +683,28 @@ impl Shell {
                             .as_ref()
                             .map(|o| o.format(&self.catalogue).text)
                             .unwrap_or_default();
-                        failure = Some(format!("dòng {}: {reason}", number + 1));
+                        failure = Some(
+                            t!(
+                                &self.catalogue,
+                                "line {number}: {reason}",
+                                number = number + 1,
+                                reason = reason,
+                            )
+                            .text,
+                        );
                         break;
                     }
                 }
                 Err(reason) => {
-                    failure = Some(format!("dòng {}: {reason}", number + 1));
+                    failure = Some(
+                        t!(
+                            &self.catalogue,
+                            "line {number}: {reason}",
+                            number = number + 1,
+                            reason = reason,
+                        )
+                        .text,
+                    );
                     break;
                 }
             }
@@ -679,8 +712,16 @@ impl Shell {
         let _ = self.session.execute("history.groupEnd", ParamValues::new());
         self.sync_editor();
         let note = match failure {
-            Some(why) => format!("Kịch bản dừng sau {done} lệnh – {why}"),
-            None => format!("Đã chạy kịch bản: {done} lệnh"),
+            Some(why) => {
+                t!(
+                    &self.catalogue,
+                    "Script stopped after {done} commands – {why}",
+                    done = done,
+                    why = why,
+                )
+                .text
+            }
+            None => t!(&self.catalogue, "Script ran: {done} commands", done = done).text,
         };
         self.macro_note(note);
     }
@@ -733,11 +774,17 @@ impl Shell {
     }
     fn macro_play(&mut self) {
         if self.macro_recording {
-            self.macro_note("Hãy dừng ghi macro trước khi phát lại.".to_owned());
+            let note = t!(
+                &self.catalogue,
+                "Stop recording the macro before playing it back."
+            )
+            .to_owned();
+            self.macro_note(note);
             return;
         }
         if self.macro_steps.is_empty() {
-            self.macro_note("Chưa có macro nào được ghi.".to_owned());
+            let note = t!(&self.catalogue, "No macro has been recorded yet.").to_owned();
+            self.macro_note(note);
             return;
         }
         // Relative references: replay where the active cell is now, not where recording began.
@@ -767,7 +814,14 @@ impl Shell {
         }
         let _ = self.session.execute("history.groupEnd", ParamValues::new());
         self.sync_editor();
-        self.macro_note(format!("Đã phát lại macro: {done}/{total} thao tác."));
+        let note = t!(
+            &self.catalogue,
+            "Macro played back: {done}/{total} actions.",
+            done = done,
+            total = total,
+        )
+        .text;
+        self.macro_note(note);
     }
     pub fn recovery_unavailable(&mut self, detail: String) {
         self.last = Some(
@@ -928,23 +982,20 @@ impl Shell {
     /// headline ("No usable formula was drafted (reason: NAME)"), which the catalogue cannot
     /// look up whole, so the known pieces are translated one by one.
     fn assist_reason(&self, text: String) -> String {
-        const PIECES: [&str; 7] = [
-            "No usable formula was drafted",
-            "The drafted formula calls a function VietCell does not have",
-            "The drafted formula refers outside the grid",
-            "The drafted formula uses a name this workbook does not define",
-            "The answer was more than one formula",
-            "Invalid formula at position",
-            "The AI assistant is not configured",
+        const PIECES: [&str; 9] = [
+            t!("No usable formula was drafted"),
+            t!("The drafted formula calls a function VietCell does not have"),
+            t!("The drafted formula refers outside the grid"),
+            t!("The drafted formula uses a name this workbook does not define"),
+            t!("The answer was more than one formula"),
+            t!("Invalid formula at position"),
+            t!("The AI assistant is not configured"),
+            t!("the AI provider reported:"),
+            t!("the AI assistant is not configured"),
         ];
-        let text = PIECES.iter().fold(text, |acc, piece| {
+        PIECES.iter().fold(text, |acc, piece| {
             acc.replace(piece, self.catalogue.translate(piece))
-        });
-        text.replace("the AI provider reported:", "nhà cung cấp AI báo lỗi:")
-            .replace(
-                "the AI assistant is not configured",
-                "trợ lý AI chưa được kết nối",
-            )
+        })
     }
     /// Ask for a suggestion on a background thread, so the interface stays responsive while
     /// the provider answers. Used when typing pauses; the result shows under the formula bar.
@@ -1052,13 +1103,17 @@ impl Shell {
                         match &suggestion {
                             _ if working => {
                                 ui.label(
-                                    RichText::new("Đang gợi ý công thức…").color(theme::MUTED_TEXT),
+                                    RichText::new(t!(&self.catalogue, "Suggesting a formula…"))
+                                        .color(theme::MUTED_TEXT),
                                 );
                             }
                             Some((cell, Ok(formula))) => {
                                 ui.label(
-                                    RichText::new(format!("Gợi ý cho {cell}:"))
-                                        .color(theme::MUTED_TEXT),
+                                    RichText::new(
+                                        t!(&self.catalogue, "Suggestion for {cell}:", cell = cell)
+                                            .text,
+                                    )
+                                    .color(theme::MUTED_TEXT),
                                 );
                                 ui.label(
                                     RichText::new(formula)
@@ -1070,7 +1125,7 @@ impl Shell {
                                 if ui
                                     .add(
                                         egui::Button::new(
-                                            RichText::new("Chèn  (Tab)")
+                                            RichText::new(t!(&self.catalogue, "Insert  (Tab)"))
                                                 .color(theme::ON_TINT)
                                                 .strong(),
                                         )
@@ -1080,13 +1135,19 @@ impl Shell {
                                 {
                                     insert = true;
                                 }
-                                if ui.button("Sửa trước khi chèn").clicked() {
+                                if ui
+                                    .button(t!(&self.catalogue, "Edit before inserting"))
+                                    .clicked()
+                                {
                                     edit = Some(formula.clone());
                                 }
                                 ui.label(
-                                    RichText::new("Kết quả AI, hãy xem lại trước khi chèn")
-                                        .small()
-                                        .color(theme::WARNING),
+                                    RichText::new(t!(
+                                        &self.catalogue,
+                                        "AI output; review it before inserting"
+                                    ))
+                                    .small()
+                                    .color(theme::WARNING),
                                 );
                             }
                             Some((_, Err(reason))) => {
@@ -1145,7 +1206,7 @@ impl Shell {
             let modal = egui::Modal::new(Id::unique("object-text")).show(ui.ctx(), |ui| {
                 ui.set_width(380.0);
                 ui.label(
-                    RichText::new("Sửa chữ trên đối tượng")
+                    RichText::new(t!(&self.catalogue, "Edit the object's text"))
                         .size(17.0)
                         .strong()
                         .color(theme::TEXT),
@@ -1192,20 +1253,24 @@ impl Shell {
             let modal = egui::Modal::new(Id::unique("chip-dialog")).show(ui.ctx(), |ui| {
                 ui.set_width(420.0);
                 ui.label(
-                    RichText::new("Chèn Smart Chip")
+                    RichText::new(t!(&self.catalogue, "Insert Smart Chip"))
                         .size(17.0)
                         .strong()
                         .color(theme::TEXT),
                 );
                 ui.label(
-                    RichText::new("Chip hiện trên ô đang chọn; bấm vào chip có liên kết để mở.")
-                        .color(theme::MUTED_TEXT),
+                    RichText::new(t!(
+                        &self.catalogue,
+                        "The chip shows on the selected cell; click a chip with a link to open it."
+                    ))
+                    .color(theme::MUTED_TEXT),
                 );
                 ui.add_space(8.0);
                 ui.label(RichText::new("Loại").strong().color(theme::TEXT));
                 ui.horizontal_wrapped(|ui| {
                     for (kind, name) in CHIP_KINDS {
                         let on = draft.kind == kind;
+                        let name = self.catalogue.translate(name);
                         let button = egui::Button::new(RichText::new(name).color(if on {
                             theme::ON_TINT
                         } else {
@@ -1223,19 +1288,16 @@ impl Shell {
                     }
                 });
                 ui.add_space(8.0);
-                ui.label(
-                    RichText::new("Nội dung hiển thị")
-                        .strong()
-                        .color(theme::TEXT),
-                );
-                let hint = match draft.kind {
-                    "person" => "Ví dụ: Nguyễn Văn An",
-                    "file" => "Ví dụ: BaoCao-Quy4.xlsx",
-                    "date" => "Ví dụ: 20/12/2026",
-                    "place" => "Ví dụ: Hà Nội",
-                    "stock" => "Ví dụ: VNM",
-                    _ => "Ví dụ: USD/VND",
-                };
+                let display_text = t!(&self.catalogue, "Display text");
+                ui.label(RichText::new(display_text).strong().color(theme::TEXT));
+                let hint = self.catalogue.translate(match draft.kind {
+                    "person" => t!("Example: Jane Smith"),
+                    "file" => t!("Example: Report-Q4.xlsx"),
+                    "date" => t!("Example: 20/12/2026"),
+                    "place" => t!("Example: Hanoi"),
+                    "stock" => t!("Example: VNM"),
+                    _ => t!("Example: USD/VND"),
+                });
                 let label = text_box(ui, |ui| {
                     ui.add(
                         egui::TextEdit::singleline(&mut draft.label)
@@ -1246,16 +1308,16 @@ impl Shell {
                     )
                 });
                 label.widget_info(|| {
-                    egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Nội dung hiển thị")
+                    egui::WidgetInfo::labeled(egui::Role::TextInput, true, display_text)
                 });
                 if std::mem::take(&mut draft.focus) {
                     label.request_focus();
                 }
                 ui.add_space(6.0);
                 let target_name = match draft.kind {
-                    "person" => "Email (tuỳ chọn)",
-                    "place" => "Địa chỉ để mở bản đồ (tuỳ chọn)",
-                    _ => "Liên kết web (tuỳ chọn)",
+                    "person" => t!(&self.catalogue, "Email (optional)"),
+                    "place" => t!(&self.catalogue, "Address to open on a map (optional)"),
+                    _ => t!(&self.catalogue, "Web link (optional)"),
                 };
                 ui.label(RichText::new(target_name).strong().color(theme::TEXT));
                 text_box(ui, |ui| {
@@ -1263,7 +1325,7 @@ impl Shell {
                         egui::TextEdit::singleline(&mut draft.target)
                             .hint_text(match draft.kind {
                                 "person" => "ten@congty.vn",
-                                "place" => "Số 1 Tràng Tiền, Hà Nội",
+                                "place" => t!(&self.catalogue, "1 Trang Tien Street, Hanoi"),
                                 _ => "https://…",
                             })
                             .desired_width(f32::INFINITY)
@@ -1277,7 +1339,9 @@ impl Shell {
                         .add_enabled(
                             !draft.label.trim().is_empty(),
                             egui::Button::new(
-                                RichText::new("Chèn chip").color(theme::ON_TINT).strong(),
+                                RichText::new(t!(&self.catalogue, "Insert chip"))
+                                    .color(theme::ON_TINT)
+                                    .strong(),
                             )
                             .fill(theme::PRIMARY)
                             .min_size(egui::vec2(100.0, 30.0)),
@@ -1432,12 +1496,11 @@ impl Shell {
                         }
                         let mut auto = self.assist_auto;
                         if ui
-                            .checkbox(&mut auto, "Tự gợi ý")
-                            .on_hover_text(
-                                "Khi bạn ngừng gõ khoảng 1 giây, mô tả được gửi tới trợ lý AI \
-                                 và gợi ý hiện ngay dưới thanh công thức. Chỉ gửi sau khi bạn \
-                                 đã đồng ý gửi tới AI trong phiên này.",
-                            )
+                            .checkbox(&mut auto, t!(&self.catalogue, "Suggest automatically"))
+                            .on_hover_text(t!(
+                                &self.catalogue,
+                                "About a second after you stop typing, the description is sent to the AI assistant and a suggestion appears just below the formula bar. Sent only after you have agreed to send to AI in this session."
+                            ))
                             .changed()
                         {
                             auto_changed = Some(auto);
@@ -1445,10 +1508,11 @@ impl Shell {
                         // The key and provider can be changed from here, not only from the
                         // File menu: once connected, the AI button opens this field instead.
                         if ui
-                            .button("Đổi khoá API")
-                            .on_hover_text(
-                                "Kết nối trợ lý AI: chọn nhà cung cấp, nhập hoặc đổi khoá API",
-                            )
+                            .button(t!(&self.catalogue, "Change API key"))
+                            .on_hover_text(t!(
+                                &self.catalogue,
+                                "Connect the AI assistant: choose a provider, enter or change the API key"
+                            ))
                             .clicked()
                         {
                             reconnect = true;
@@ -1866,7 +1930,8 @@ impl Shell {
         }
         if command == "automation.script" {
             if self.script_text.is_none() {
-                self.script_text = Some(crate::script::EXAMPLE.to_owned());
+                self.script_text =
+                    Some(self.catalogue.translate(crate::script::EXAMPLE).to_owned());
             }
             return;
         }
@@ -3022,7 +3087,7 @@ impl Shell {
             None => {}
         }
         if let Some(mut dialog) = self.sort_dialog.take() {
-            match dialog.show(ui.ctx()) {
+            match dialog.show(ui.ctx(), &self.catalogue) {
                 Some(true) => {
                     if self.execute(
                         "data.sort",
@@ -3045,21 +3110,21 @@ impl Shell {
                     sheet
                         .cf_rules
                         .iter()
-                        .map(|(_, rule)| crate::script::rule_label(rule))
+                        .map(|(_, rule)| crate::script::rule_label(&self.catalogue, rule))
                         .collect()
                 })
                 .unwrap_or_default();
             let mut open = true;
             let mut chosen: Option<(&'static str, usize)> = None;
-            egui::Window::new("Quản lý quy tắc định dạng có điều kiện")
+            egui::Window::new(t!(&self.catalogue, "Manage conditional formatting rules"))
                 .collapsible(false)
                 .resizable(false)
                 .default_width(460.0)
                 .show(ui.ctx(), |ui| {
                     if rules.is_empty() {
-                        ui.label("Trang này chưa có quy tắc nào.");
+                        ui.label(t!(&self.catalogue, "This sheet has no rules yet."));
                     } else {
-                        ui.label("Quy tắc ở trên được ưu tiên trước.");
+                        ui.label(t!(&self.catalogue, "Rules higher up take priority."));
                     }
                     egui::ScrollArea::vertical()
                         .max_height(300.0)
@@ -3122,20 +3187,20 @@ impl Shell {
                 .default_width(420.0)
                 .show(ui.ctx(), |ui| {
                     if entries.is_empty() {
-                        ui.label("Chưa có phiên bản nào. Dùng “Lưu phiên bản” để lưu trạng thái hiện tại.");
+                        ui.label(t!(&self.catalogue, "No versions yet. Use “Save version” to save the current state."));
                     }
                     egui::ScrollArea::vertical().max_height(280.0).show(ui, |ui| {
                         egui::Grid::new("version-history").striped(true).num_columns(3).show(ui, |ui| {
                             for (id, label, author, held) in entries.iter().rev() {
                                 ui.label(format!("#{id}"));
-                                ui.label(format!("{label} – {author}"));
+                                ui.label(format!("{} – {}", label, author));
                                 if *held {
-                                    if ui.button("Khôi phục").clicked() {
+                                    if ui.button(t!(&self.catalogue, "Restore version")).clicked() {
                                         restore = Some(*id);
                                     }
                                 } else {
-                                    ui.label("Chỉ còn tên").on_hover_text(
-                                        "Phiên bản này được lưu trong một phiên làm việc trước nên không còn dữ liệu để khôi phục.",
+                                    ui.label(t!(&self.catalogue, "Name only")).on_hover_text(
+                                        t!(&self.catalogue, "This version was saved in an earlier session, so there is no data left to restore."),
                                     );
                                 }
                                 ui.end_row();
@@ -3166,7 +3231,7 @@ impl Shell {
                 .resizable(true)
                 .default_width(520.0)
                 .show(ui.ctx(), |ui| {
-                    ui.label("Mỗi dòng một lệnh: tên lệnh rồi tham số=giá trị. Dòng bắt đầu bằng # là ghi chú. Danh sách lệnh: vietcell-cli list.");
+                    ui.label(t!(&self.catalogue, "One command per line: the command name, then parameter=value. A line starting with # is a comment. List of commands: vietcell-cli list."));
                     egui::ScrollArea::vertical().max_height(260.0).show(ui, |ui| {
                         ui.add(
                             egui::TextEdit::multiline(&mut text)
@@ -3180,7 +3245,7 @@ impl Shell {
                         );
                     });
                     ui.horizontal(|ui| {
-                        if ui.button("Chạy kịch bản").clicked() {
+                        if ui.button(t!(&self.catalogue, "Run script")).clicked() {
                             run = true;
                         }
                         if ui.button(t!(&self.catalogue, "Close")).clicked() {
@@ -3951,16 +4016,16 @@ impl Shell {
         }
         let mut open = true;
         let mut action: Option<&'static str> = None;
-        egui::Window::new("Chính tả")
+        egui::Window::new(t!(&self.catalogue, "Spelling"))
             .collapsible(false)
             .resizable(false)
             .default_width(380.0)
             .show(ctx, |ui| match &current {
                 None => {
                     ui.label(if state.issues.is_empty() {
-                        "Không thấy lỗi chính tả trên trang này."
+                        t!(&self.catalogue, "No spelling errors found on this sheet.")
                     } else {
-                        "Đã kiểm tra xong chính tả."
+                        t!(&self.catalogue, "The spelling check is complete.")
                     });
                     if ui.button("Đóng").clicked() {
                         open = false;
@@ -3968,11 +4033,18 @@ impl Shell {
                 }
                 Some((cell, word, suggestions)) => {
                     let a1 = vietcell_core::addr::RangeAddr::new(*cell, *cell).to_a1();
-                    ui.label(format!("Không có trong từ điển (ô {a1}):"));
+                    ui.label(
+                        t!(
+                            &self.catalogue,
+                            "Not in the dictionary (cell {a1}):",
+                            a1 = a1
+                        )
+                        .text,
+                    );
                     ui.label(egui::RichText::new(word).strong().size(16.0));
                     ui.add_space(4.0);
                     ui.horizontal(|ui| {
-                        ui.label("Đổi thành:");
+                        ui.label(t!(&self.catalogue, "Change to:"));
                         ui.add(
                             egui::TextEdit::singleline(&mut state.replacement).desired_width(220.0),
                         );
@@ -3982,7 +4054,7 @@ impl Shell {
                         .max_height(120.0)
                         .show(ui, |ui| {
                             if suggestions.is_empty() {
-                                ui.weak("(Không có gợi ý)");
+                                ui.weak(t!(&self.catalogue, "(No suggestions)"));
                             }
                             for s in suggestions {
                                 let picked = state.replacement == *s;
@@ -4001,18 +4073,24 @@ impl Shell {
                             action = Some("change");
                         }
                         if ui
-                            .add_enabled(can_change, egui::Button::new("Đổi tất cả"))
+                            .add_enabled(
+                                can_change,
+                                egui::Button::new(t!(&self.catalogue, "Change all")),
+                            )
                             .clicked()
                         {
                             action = Some("changeAll");
                         }
-                        if ui.button("Bỏ qua").clicked() {
+                        if ui.button(t!(&self.catalogue, "Ignore")).clicked() {
                             action = Some("ignore");
                         }
-                        if ui.button("Bỏ qua tất cả").clicked() {
+                        if ui.button(t!(&self.catalogue, "Ignore all")).clicked() {
                             action = Some("ignoreAll");
                         }
-                        if ui.button("Thêm vào từ điển").clicked() {
+                        if ui
+                            .button(t!(&self.catalogue, "Add to dictionary"))
+                            .clicked()
+                        {
                             action = Some("add");
                         }
                         if ui.button("Đóng").clicked() {

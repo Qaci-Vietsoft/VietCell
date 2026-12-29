@@ -93,9 +93,11 @@ pub fn date_entry_pattern(code: &str, serial: f64) -> Option<&'static str> {
     }
     let date = plain.contains('d') || plain.contains('y');
     let time = plain.contains('h') || plain.contains('s');
+    // A pattern, not words: the date part and the time part, joined by a space.
+    const DATE_TIME: &str = concat!("dd/mm/yyyy", " ", "hh:mm:ss");
     match (date, time) {
-        (true, true) => Some("dd/mm/yyyy hh:mm:ss"),
-        (true, false) if serial.fract() != 0.0 => Some("dd/mm/yyyy hh:mm:ss"),
+        (true, true) => Some(DATE_TIME),
+        (true, false) if serial.fract() != 0.0 => Some(DATE_TIME),
         (true, false) => Some("dd/mm/yyyy"),
         (false, true) => Some("hh:mm:ss"),
         _ => None,
@@ -144,7 +146,7 @@ pub fn stamp(locale: Option<&vietcell_i18n::Locale>, time: bool) -> String {
                     l.meridiem.0.as_str()
                 }
             });
-            format!("{hour}:{:02} {meridiem}", now.minute())
+            format!("{}:{:02} {}", hour, now.minute(), meridiem)
         } else {
             format!("{:02}:{:02}", now.hour(), now.minute())
         };

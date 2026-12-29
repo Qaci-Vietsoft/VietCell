@@ -31,7 +31,7 @@ trigger and an outcome.
 | Capability | Req | Scen | Introduced by |
 |---|---|---|---|
 | [`localization/locale-data`](#localizationlocale-data) | 6 | 15 | `locale-and-number-formats` |
-| [`localization/number-format-codes`](#localizationnumber-format-codes) | 11 | 29 | `locale-and-number-formats` |
+| [`localization/number-format-codes`](#localizationnumber-format-codes) | 11 | 29 | `fix-time-only-value-display` |
 | [`localization/text-services`](#localizationtext-services) | 6 | 15 | `add-spelling-and-accessibility-checks` |
 | [`localization/translation-system`](#localizationtranslation-system) | 7 | 16 | `foundation-core-and-command-model` |
 
@@ -63,12 +63,12 @@ trigger and an outcome.
 | [`calc/dependency-recalculation`](#calcdependency-recalculation) | 9 | 25 | `add-formula-auditing-tools` |
 | [`calc/dynamic-arrays`](#calcdynamic-arrays) | 8 | 23 | `formula-engine` |
 | [`calc/evaluation`](#calcevaluation) | 8 | 25 | `formula-engine` |
-| [`calc/formula-printing`](#calcformula-printing) | 6 | 14 | `formula-engine` |
-| [`calc/formula-syntax`](#calcformula-syntax) | 8 | 28 | `formula-engine` |
+| [`calc/formula-printing`](#calcformula-printing) | 6 | 14 | `fix-array-constant-display-separators` |
+| [`calc/formula-syntax`](#calcformula-syntax) | 8 | 28 | `fix-array-constant-display-separators` |
 | [`calc/function-coverage`](#calcfunction-coverage) | 8 | 19 | `function-library` |
 | [`calc/function-help-and-discovery`](#calcfunction-help-and-discovery) | 6 | 15 | `function-library` |
 | [`calc/function-registry`](#calcfunction-registry) | 9 | 29 | `function-library` |
-| [`calc/reference-adjustment`](#calcreference-adjustment) | 9 | 26 | `formula-engine` |
+| [`calc/reference-adjustment`](#calcreference-adjustment) | 9 | 26 | `fix-defined-names-on-row-column-edit` |
 
 **`render/`** — Toolkit-free drawing: chart layout, sparklines, rasterization
 
@@ -766,7 +766,7 @@ used, rather than appearing to support it.
 
 ## `localization/number-format-codes`
 
-*11 requirements · 29 scenarios · introduced by `locale-and-number-formats`*
+*11 requirements · 29 scenarios · introduced by `fix-time-only-value-display`*
 
 > Turns a stored value and a format code into the text a user reads, so a number can show as a
 > Vietnamese đồng amount, a day-month-year date, a percentage or an elapsed duration without
@@ -3647,7 +3647,7 @@ including hostile input, SHALL cause a panic, a stack overflow or an unbounded a
 
 ## `calc/formula-printing`
 
-*6 requirements · 14 scenarios · introduced by `formula-engine`*
+*6 requirements · 14 scenarios · introduced by `fix-array-constant-display-separators`*
 
 > Turns a parsed formula back into text, in the notation and dialect the caller asks for, so the
 > formula bar, the file writers, the command line and the agent interface never disagree about how
@@ -3760,7 +3760,7 @@ overflow while printing.
 
 ## `calc/formula-syntax`
 
-*8 requirements · 28 scenarios · introduced by `formula-engine`*
+*8 requirements · 28 scenarios · introduced by `fix-array-constant-display-separators`*
 
 > Defines the formula language VietCell accepts and stores — its tokens, its grammar and its
 > precedence — so a formula typed by a Vietnamese user, a formula read from a file written
@@ -4457,7 +4457,7 @@ bound.
 
 ## `calc/reference-adjustment`
 
-*9 requirements · 26 scenarios · introduced by `formula-engine`*
+*9 requirements · 26 scenarios · introduced by `fix-defined-names-on-row-column-edit`*
 
 > Decides what happens to the references inside a formula when the formula moves or when the sheet
 > around it changes shape, so copying a column of formulas does the obvious thing and deleting a

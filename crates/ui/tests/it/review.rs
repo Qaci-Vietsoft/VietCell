@@ -30,6 +30,9 @@ fn open_review_tab(h: &mut Harness<'static, Shell>) {
     h.run();
 }
 fn click(h: &mut Harness<'static, Shell>, key: &str) {
+    // The Review tab is wider than the window, so bring the control into view first.
+    h.get_by_label(&label(key)).scroll_to_me();
+    h.run();
     h.get_by_label(&label(key)).click();
     h.run();
 }
@@ -45,7 +48,11 @@ fn reaches_review_spelling() {
     let mut h = harness();
     open_review_tab(&mut h);
     click(&mut h, "Spelling");
-    ok(&h);
+    // The check opens the spelling window, which walks the sheet's unknown words.
+    assert!(
+        h.query_by_role_and_label(egui::Role::Window, "Chính tả")
+            .is_some()
+    );
 }
 #[test]
 fn reaches_review_workbook_statistics() {
@@ -92,7 +99,9 @@ fn reaches_review_new_comment() {
 fn reaches_review_protect_sheet() {
     let mut h = harness();
     open_review_tab(&mut h);
+    // Protecting asks for its options (password, allowed actions) before it applies.
     click(&mut h, "Protect sheet");
+    click(&mut h, "Apply");
     ok(&h);
 }
 #[test]

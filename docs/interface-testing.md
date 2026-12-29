@@ -414,6 +414,281 @@ delta before implementation; see `openspec/changes/add-paste-special/test-report
   plain text "1\t2" and nothing was copied inside VietCell, the dialog offers "Giá trị", shows
   "Định dạng" locked with a reason, and does not paste the text straight away.
 
+## Asserted per ribbon tab and dialog
+
+Each `reaches_*` test below presses the control a person would use (opening its ribbon menu
+or dialog first where the Excel-style ribbon puts it behind one) and asserts the document or
+the session outcome changed; the others assert the named behaviour of that tab or dialog. They
+are grouped by the file that holds them.
+
+### `bigfeatures.rs`
+
+- `reaches_chart_insert` — the control for chart insert reaches its command.
+- `reaches_sparkline_insert` — the control for sparkline insert reaches its command.
+- `reaches_pivot_create` — the control for pivot create reaches its command.
+- `reaches_pivot_recommend` — the control for pivot recommend reaches its command.
+- `reaches_home_analyze_data` — the control for home analyze data reaches its command.
+- `reaches_whatif_goal_seek` — the control for whatif goal seek reaches its command.
+- `reaches_analysis_forecast_sheet` — the control for analysis forecast sheet reaches its command.
+- `reaches_analysis_describe` — the control for analysis describe reaches its command.
+- `reaches_whatif_data_table` — the control for whatif data table reaches its command.
+- `reaches_whatif_scenario_save` — the control for whatif scenario save reaches its command.
+- `reaches_whatif_scenario_apply` — the control for whatif scenario apply reaches its command.
+- `reaches_whatif_scenario_delete` — the control for whatif scenario delete reaches its command.
+- `reaches_solver_run` — the control for solver run reaches its command.
+- `reaches_pivot_refresh` — the control for pivot refresh reaches its command.
+- `reaches_pivot_update` — the control for pivot update reaches its command.
+- `reaches_pivot_insert_chart` — the control for pivot insert chart reaches its command.
+- `reaches_pivot_delete` — the control for pivot delete reaches its command.
+
+### `comments.rs`
+
+- `reaches_review_reply_comment` — the control for review reply comment reaches its command.
+- `reaches_review_resolve_comment` — the control for review resolve comment reaches its command.
+- `reaches_review_delete_comment` — the control for review delete comment reaches its command.
+- `reaches_review_show_comments` — the control for review show comments reaches its command.
+- `reaches_review_convert_to_comments` — the control for review convert to comments reaches its command.
+- `reaches_review_next_comment` — the control for review next comment reaches its command.
+- `reaches_review_previous_comment` — the control for review previous comment reaches its command.
+
+### `data.rs`
+
+- `reaches_data_filter` — the control for data filter reaches its command.
+- `reaches_data_clear_filter` — the control for data clear filter reaches its command.
+- `reaches_data_reapply` — the control for data reapply reaches its command.
+- `reaches_data_text_to_columns` — the control for data text to columns reaches its command.
+- `reaches_data_flash_fill` — the control for data flash fill reaches its command.
+- `reaches_data_trim_whitespace` — the control for data trim whitespace reaches its command.
+- `reaches_data_column_stats` — the control for data column stats reaches its command.
+- `reaches_data_validation` — the control for data validation reaches its command.
+- `reaches_data_group` — the control for data group reaches its command.
+- `reaches_data_ungroup` — the control for data ungroup reaches its command.
+- `reaches_data_subtotal` — the control for data subtotal reaches its command.
+
+### `data_outline.rs`
+
+- `reaches_data_hide_detail` — the control for data hide detail reaches its command.
+- `reaches_data_show_detail` — the control for data show detail reaches its command.
+- `reaches_data_show_levels` — the control for data show levels reaches its command.
+- `reaches_data_outline_settings` — the control for data outline settings reaches its command.
+- `reaches_data_advanced_filter` — the control for data advanced filter reaches its command.
+- `reaches_data_filter_by` — the control for data filter by reaches its command.
+- `reaches_data_filter_view` — the control for data filter view reaches its command.
+- `reaches_data_cleanup_suggestions` — the control for data cleanup suggestions reaches its command.
+- `reaches_data_consolidate` — the control for data consolidate reaches its command.
+- `reaches_data_relationship` — the control for data relationship reaches its command.
+
+### `files.rs`
+
+- `reaches_workbook_settings` — the control for workbook settings reaches its command.
+- `reaches_history_version_save` — the control for history version save reaches its command.
+- `reaches_history_version_list` — the control for history version list reaches its command.
+- `reaches_history_version_restore` — the control for history version restore reaches its command.
+- `reaches_collab_share` — the control for collab share reaches its command.
+- `reaches_collab_lock_range` — the control for collab lock range reaches its command.
+
+### `formulas_audit.rs`
+
+- `reaches_formulas_trace_precedents` — the control for formulas trace precedents reaches its command.
+- `reaches_formulas_trace_dependents` — the control for formulas trace dependents reaches its command.
+- `reaches_formulas_remove_arrows` — the control for formulas remove arrows reaches its command.
+- `reaches_formulas_show_formulas` — the control for formulas show formulas reaches its command.
+- `reaches_formulas_error_checking` — the control for formulas error checking reaches its command.
+- `reaches_formulas_evaluate_formula` — the control for formulas evaluate formula reaches its command.
+- `reaches_formulas_watch_window` — the control for formulas watch window reaches its command.
+- `reaches_formulas_calculation_options` — the control for formulas calculation options reaches its command.
+- `reaches_formulas_calculate_sheet` — the control for formulas calculate sheet reaches its command.
+- `reaches_formulas_list_names` — the control for formulas list names reaches its command.
+- `reaches_formulas_select_precedents` — the control for formulas select precedents reaches its command.
+- `reaches_formulas_select_dependents` — the control for formulas select dependents reaches its command.
+- `reaches_formulas_trace_error` — the control for formulas trace error reaches its command.
+- `reaches_formulas_define_lambda` — the control for formulas define lambda reaches its command.
+- `reaches_formulas_eval_let` — the control for formulas eval let reaches its command.
+- `reaches_formulas_vn_function` — the control for formulas vn function reaches its command.
+
+### `grid_context_menu.rs`
+
+- `right_clicking_a_cell_opens_a_menu_with_insert_and_delete_row` — right clicking a cell opens a menu with insert and delete row.
+- `insert_row_from_the_context_menu_shifts_data_down` — insert row from the context menu shifts data down.
+- `clear_contents_from_the_context_menu_blanks_the_selected_cell` — clear contents from the context menu blanks the selected cell.
+
+### `grid_filter_values.rs`
+
+- `filter_arrow_menu_lists_each_distinct_value_as_a_checkbox` — filter arrow menu lists each distinct value as a checkbox.
+- `unchecking_a_value_then_confirming_hides_only_its_rows` — unchecking a value then confirming hides only its rows.
+- `cancel_leaves_the_filter_unchanged` — cancel leaves the filter unchanged.
+
+### `grid_selection.rs`
+
+- `clicking_a_column_header_selects_the_whole_column` — clicking a column header selects the whole column.
+- `clicking_a_row_header_selects_the_whole_row` — clicking a row header selects the whole row.
+
+### `home.rs`
+
+- `reaches_home_align_top` — the control for home align top reaches its command.
+- `reaches_home_align_middle` — the control for home align middle reaches its command.
+- `reaches_home_align_bottom` — the control for home align bottom reaches its command.
+- `reaches_home_merge_cells` — the control for home merge cells reaches its command.
+- `reaches_home_merge_across` — the control for home merge across reaches its command.
+- `reaches_home_merge_center` — the control for home merge center reaches its command.
+- `reaches_home_unmerge_cells` — the control for home unmerge cells reaches its command.
+- `reaches_home_orientation` — the control for home orientation reaches its command.
+- `reaches_home_conditional_format` — the control for home conditional format reaches its command.
+- `reaches_home_clear_rules` — the control for home clear rules reaches its command.
+- `reaches_home_format_as_table` — the control for home format as table reaches its command.
+- `reaches_home_cell_style` — the control for home cell style reaches its command.
+- `reaches_home_increase_font_size` — the control for home increase font size reaches its command.
+- `reaches_home_decrease_font_size` — the control for home decrease font size reaches its command.
+- `reaches_home_strikethrough` — the control for home strikethrough reaches its command.
+- `reaches_row_insert` — the control for row insert reaches its command.
+- `reaches_row_delete` — the control for row delete reaches its command.
+- `reaches_column_insert` — the control for column insert reaches its command.
+- `reaches_column_delete` — the control for column delete reaches its command.
+- `reaches_home_increase_indent` — the control for home increase indent reaches its command.
+- `reaches_home_decrease_indent` — the control for home decrease indent reaches its command.
+- `reaches_home_double_underline` — the control for home double underline reaches its command.
+- `reaches_home_shrink_to_fit` — the control for home shrink to fit reaches its command.
+- `reaches_home_manage_rules` — the control for home manage rules reaches its command.
+- `reaches_home_new_cell_style` — the control for home new cell style reaches its command.
+
+### `insert.rs`
+
+- `reaches_insert_checkbox` — the control for insert checkbox reaches its command.
+- `reaches_insert_table` — the control for insert table reaches its command.
+- `reaches_cell_toggle_checkbox` — the control for cell toggle checkbox reaches its command.
+- `reaches_insert_equation` — the control for insert equation reaches its command.
+
+### `keyboard_shortcuts.rs`
+
+- `ctrl_b_toggles_bold` — ctrl b toggles bold.
+- `ctrl_i_toggles_italic` — ctrl i toggles italic.
+- `ctrl_u_toggles_underline` — ctrl u toggles underline.
+- `the_shortcuts_do_not_fire_while_editing_a_cells_text` — the shortcuts do not fire while editing a cells text.
+- `ctrl_d_fills_down_from_the_cell_above` — ctrl d fills down from the cell above.
+- `ctrl_r_fills_right_from_the_cell_to_the_left` — ctrl r fills right from the cell to the left.
+- `ctrl_9_hides_the_selected_row_and_ctrl_shift_9_unhides_it` — ctrl 9 hides the selected row and ctrl shift 9 unhides it.
+- `ctrl_0_hides_the_selected_column_and_ctrl_shift_0_unhides_it` — ctrl 0 hides the selected column and ctrl shift 0 unhides it.
+- `ctrl_plus_inserts_a_whole_row_above_the_selected_row` — ctrl plus inserts a whole row above the selected row.
+- `ctrl_minus_deletes_the_selected_whole_row` — ctrl minus deletes the selected whole row.
+- `ctrl_shift_l_toggles_autofilter_on_the_selection` — ctrl shift l toggles autofilter on the selection.
+- `ctrl_backtick_toggles_show_formulas` — ctrl backtick toggles show formulas.
+
+### `macro_record.rs`
+
+- `reaches_macro_record` — the control for macro record reaches its command.
+- `reaches_macro_play` — the control for macro play reaches its command.
+- `reaches_automation_script` — the control for automation script reaches its command.
+
+### `objects.rs`
+
+- `reaches_object_insert_image` — the control for object insert image reaches its command.
+- `reaches_object_insert_shape` — the control for object insert shape reaches its command.
+- `reaches_object_insert_icon` — the control for object insert icon reaches its command.
+- `reaches_object_insert_smart_chip` — the control for object insert smart chip reaches its command.
+- `reaches_object_insert_text_box` — the control for object insert text box reaches its command.
+- `reaches_page_set_header_footer` — the control for page set header footer reaches its command.
+- `reaches_object_insert_word_art` — the control for object insert word art reaches its command.
+- `reaches_object_update` — the control for object update reaches its command.
+- `reaches_object_delete` — the control for object delete reaches its command.
+- `reaches_chart_update` — the control for chart update reaches its command.
+- `reaches_chart_delete` — the control for chart delete reaches its command.
+- `reaches_sparkline_clear` — the control for sparkline clear reaches its command.
+
+### `pagelayout.rs`
+
+- `reaches_page_layout_theme` — the control for page layout theme reaches its command.
+- `reaches_page_layout_breaks` — the control for page layout breaks reaches its command.
+- `reaches_page_set_background` — the control for page set background reaches its command.
+- `reaches_page_clear_background` — the control for page clear background reaches its command.
+
+### `prefill_selection_qa.rs`
+
+- `goal_seek_first_field_is_replaced_by_typing_and_the_command_uses_the_typed_cell` — goal seek first field is replaced by typing and the command uses the typed cell.
+- `data_table_consolidate_and_describe_first_fields_are_replaced_by_typing` — data table consolidate and describe first fields are replaced by typing.
+- `clear_sparkline_field_is_replaced_by_typing` — clear sparkline field is replaced by typing.
+- `lock_range_multi_cell_prefill_is_replaced_character_by_character` — lock range multi cell prefill is replaced character by character.
+- `home_or_end_before_typing_inserts_at_the_caret_like_an_ordinary_field` — home or end before typing inserts at the caret like an ordinary field.
+- `shift_tab_back_into_the_prefilled_first_field_selects_it_whole_again` — shift tab back into the prefilled first field selects it whole again.
+- `clicking_back_into_the_prefilled_goal_seek_field_from_outside_selects_it_whole` — clicking back into the prefilled goal seek field from outside selects it whole.
+- `clicking_inside_the_focused_consolidate_field_edits_in_place` — clicking inside the focused consolidate field edits in place.
+- `reopening_a_dialog_with_a_new_selection_selects_the_new_prefill_whole` — reopening a dialog with a new selection selects the new prefill whole.
+- `tabbing_to_the_multi_cell_changing_cells_field_replaces_it_character_by_character` — tabbing to the multi cell changing cells field replaces it character by character.
+- `tabbing_into_an_empty_field_keeps_exactly_the_typed_text` — tabbing into an empty field keeps exactly the typed text.
+
+### `prefill_selection_scenarios.rs`
+
+- `typing_into_initially_focused_prefilled_field_replaces_the_suggestion` — typing into initially focused prefilled field replaces the suggestion.
+- `tabbing_to_a_prefilled_field_and_typing_replaces_the_suggestion` — tabbing to a prefilled field and typing replaces the suggestion.
+- `clicking_into_an_unfocused_prefilled_field_and_typing_replaces_the_suggestion` — clicking into an unfocused prefilled field and typing replaces the suggestion.
+- `clicking_inside_the_focused_prefilled_field_places_the_caret_for_in_place_editing` — clicking inside the focused prefilled field places the caret for in place editing.
+- `typing_into_an_empty_first_field_keeps_exactly_the_typed_text` — typing into an empty first field keeps exactly the typed text.
+
+### `protection.rs`
+
+- `reaches_review_unprotect_sheet` — the control for review unprotect sheet reaches its command.
+- `reaches_review_allow_edit_ranges` — the control for review allow edit ranges reaches its command.
+- `reaches_review_lock_cell` — the control for review lock cell reaches its command.
+
+### `reachability.rs`
+
+- `reaches_assist_connect` — the control for assist connect reaches its command.
+
+### `review.rs`
+
+- `reaches_review_spelling` — the control for review spelling reaches its command.
+- `reaches_review_workbook_statistics` — the control for review workbook statistics reaches its command.
+- `reaches_review_check_accessibility` — the control for review check accessibility reaches its command.
+- `reaches_review_translate` — the control for review translate reaches its command.
+- `reaches_review_new_comment` — the control for review new comment reaches its command.
+- `reaches_review_protect_sheet` — the control for review protect sheet reaches its command.
+- `reaches_review_protect_workbook` — the control for review protect workbook reaches its command.
+- `reaches_review_add_to_dictionary` — the control for review add to dictionary reaches its command.
+- `reaches_review_change_spelling` — the control for review change spelling reaches its command.
+
+### `ribbon.rs`
+
+- `formula_bar_has_a_visible_ai_assistant_button_that_opens_the_connect_dialog` — formula bar has a visible ai assistant button that opens the connect dialog.
+
+### `status.rs`
+
+- `a_failure_draws_a_warning_mark_that_no_other_outcome_draws` — a failure draws a warning mark that no other outcome draws.
+
+### `table_design.rs`
+
+- `reaches_table_header_row` — the control for table header row reaches its command.
+- `reaches_table_total_row` — the control for table total row reaches its command.
+- `reaches_table_first_column` — the control for table first column reaches its command.
+- `reaches_table_last_column` — the control for table last column reaches its command.
+- `reaches_table_banded_rows` — the control for table banded rows reaches its command.
+- `reaches_table_banded_columns` — the control for table banded columns reaches its command.
+- `reaches_table_style` — the control for table style reaches its command.
+- `reaches_table_rename` — the control for table rename reaches its command.
+- `reaches_table_resize` — the control for table resize reaches its command.
+- `reaches_table_convert_to_range` — the control for table convert to range reaches its command.
+- `reaches_table_total_function` — the control for table total function reaches its command.
+
+### `table_filter_arrow.rs`
+
+- `the_header_row_draws_a_filter_arrow_per_column` — the header row draws a filter arrow per column.
+- `clicking_the_filter_arrow_and_sort_a_to_z_sorts_the_table_body` — clicking the filter arrow and sort a to z sorts the table body.
+
+### `view.rs`
+
+- `reaches_view_gridlines` — the control for view gridlines reaches its command.
+- `reaches_view_headings` — the control for view headings reaches its command.
+- `reaches_view_zoom100` — the control for view zoom100 reaches its command.
+- `reaches_view_zoom` — the control for view zoom reaches its command.
+- `reaches_view_freeze_top_row` — the control for view freeze top row reaches its command.
+- `reaches_view_freeze_first_column` — the control for view freeze first column reaches its command.
+- `reaches_view_unfreeze_panes` — the control for view unfreeze panes reaches its command.
+- `reaches_view_normal` — the control for view normal reaches its command.
+- `reaches_view_page_break_preview` — the control for view page break preview reaches its command.
+- `reaches_view_page_layout` — the control for view page layout reaches its command.
+- `reaches_view_freeze_panes` — the control for view freeze panes reaches its command.
+- `reaches_view_split` — the control for view split reaches its command.
+- `reaches_view_sheet_view` — the control for view sheet view reaches its command.
+- `reaches_view_custom_views` — the control for view custom views reaches its command.
+
 ## Checked by hand
 No automated test in this repository covers these. A contributor changing the interface is
 responsible for them.

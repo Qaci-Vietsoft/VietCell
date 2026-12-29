@@ -57,3 +57,21 @@ fn reaches_macro_play() {
     click(&mut h, "Replay action");
     assert!(style_at(&h, "B1").font.bold);
 }
+#[test]
+fn reaches_automation_script() {
+    let mut h = harness();
+    open_tab(&mut h, "Automate");
+    click(&mut h, "Command script");
+    // The window opens with a runnable example; running it writes through registered commands.
+    h.get_by_role_and_label(egui::Role::Button, "Chạy kịch bản")
+        .click();
+    h.run();
+    assert_eq!(
+        crate::support::value_at(h.state(), "A1"),
+        vietcell_core::value::Value::text("Doanh thu")
+    );
+    assert_eq!(
+        crate::support::value_at(h.state(), "A4"),
+        vietcell_core::value::Value::Number(200.0)
+    );
+}

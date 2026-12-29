@@ -1,0 +1,12 @@
+$ vietcell-cli run edit.find query=Ma --json
+{"status":"failed","text":"Không thực hiện được: Không tìm thấy ô phù hợp","success":false,"warnings":["Đã dùng mặc định: ignoreAccents = false"]}
+exit=1
+$ vietcell-cli run edit.findAll query=Ma --json
+{"status":"failed","text":"Không thực hiện được: Không có ô nào khớp Ma","success":false,"warnings":["Đã dùng mặc định: range = ","Đã dùng mặc định: ignoreAccents = false","Đã dùng mặc định: searchFormulas = false"]}
+exit=1
+$ vietcell-cli run edit.replace query=Ma replacement=Bo --json
+{"status":"failed","text":"Không thực hiện được: Không có ô nào khớp Ma","success":false,"warnings":["Đã dùng mặc định: range = ","Đã dùng mặc định: ignoreAccents = false"]}
+exit=1
+$ vietcell-cli run edit.findAll query=Ma ignoreAccents=true --json
+{"status":"failed","text":"Không thực hiện được: Không có ô nào khớp Ma","success":false,"warnings":["Đã dùng mặc định: range = ","Đã dùng mặc định: searchFormulas = false"]}
+exit=1

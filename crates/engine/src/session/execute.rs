@@ -91,7 +91,12 @@ impl Session {
         }
         if outcome.is_complete()
             && spec.undo == Undo::Undoable
-            && spec.id.as_str() != "formula.recalculate"
+            && !matches!(
+                spec.id.as_str(),
+                // Both compute what they change; marking their results stale again in manual mode
+                // would undo them.
+                "formula.recalculate" | "formulas.calculateSheet"
+            )
         {
             let mut warnings = outcome.warnings().to_vec();
             for (id, old) in &before.documents {

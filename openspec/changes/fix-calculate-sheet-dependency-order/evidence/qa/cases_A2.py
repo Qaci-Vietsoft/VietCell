@@ -1,0 +1,22 @@
+CHAIN = ['file.new', 'cell.set cell=A1 text=1', 'cell.set cell=B1 text="=A1*10"', 'cell.set cell=C1 text="=B1+1"']
+CASES = [
+ ("A19_rand_determinism", ['file.new', 'cell.set cell=A1 text="=RAND()"', 'cell.set cell=B1 text="=RAND()"',
+  'cell.set cell=C1 text="=RANDBETWEEN(1;1000000)"', 'file.exportCsv path=r0.csv', 'cell.set cell=E1 text=5',
+  'file.exportCsv path=r1.csv', 'formula.recalculate', 'file.exportCsv path=r2.csv', 'formula.recalculate',
+  'file.exportCsv path=r3.csv', 'formula.calculationMode mode=manual', 'formulas.calculateSheet',
+  'file.exportCsv path=r4.csv', 'cell.set cell=E1 text=6', 'formulas.calculateSheet', 'file.exportCsv path=r5.csv',
+  'formula.recalculate', 'file.exportCsv path=r6.csv'], ["r%d.csv" % i for i in range(7)]),
+ ("A20_double_undo", CHAIN + ['formula.calculationMode mode=manual', 'cell.set cell=A1 text=3', 'formulas.calculateSheet',
+  'history.undo', 'file.exportCsv path=u1.csv', 'history.undo', 'file.exportCsv path=u2.csv', 'formulas.calculateSheet',
+  'file.exportCsv path=u3.csv', 'history.redo', 'file.exportCsv path=u4.csv'], ["u1.csv", "u2.csv", "u3.csv", "u4.csv"]),
+ ("A21_undo_redo_calc", CHAIN + ['formula.calculationMode mode=manual', 'cell.set cell=A1 text=3', 'formulas.calculateSheet',
+  'history.undo', 'history.redo', 'file.exportCsv path=v1.csv'], ["v1.csv"]),
+ ("A22_stale_report", CHAIN + ['sheet.add name="Trang 2"', 'sheet.activate sheet="Trang 2"', 'cell.set cell=A1 text="=\'Trang 1\'!C1+1"',
+  'sheet.activate sheet="Trang 1"', 'formula.calculationMode mode=manual', 'cell.set cell=A1 text=3', 'formulas.calculateSheet',
+  'formulas.watchWindow action=add sheet="Trang 2" cell=A1', 'formulas.watchWindow action=add sheet="Trang 1" cell=C1',
+  'formulas.watchWindow', 'cell.set cell=H9 text=x', 'formulas.calculationMode', 'formulas.calculationOptions'], []),
+ ("A23_reopen_new_process", ['file.open path=a17.xlsx', 'file.exportCsv path=a23.csv'], ["a23.csv"]),
+ ("A24_empty_sheet_and_text", ['file.new', 'formula.calculationMode mode=manual', 'formulas.calculateSheet',
+  'cell.set cell=A1 text=abc', 'cell.set cell=B1 text="=A1&\\"!\\""', 'cell.set cell=A1 text=xyz', 'formulas.calculateSheet',
+  'file.exportCsv path=e1.csv'], ["e1.csv"]),
+]

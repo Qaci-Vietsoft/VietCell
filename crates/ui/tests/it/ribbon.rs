@@ -7,7 +7,8 @@ fn borrowed_ribbon_switches_tabs_and_reports_unavailable_controls_as_disabled() 
     let mut h = harness();
     h.set_size(egui::vec2(1440.0, 800.0));
     h.run();
-    assert!(h.get_by_label("Gộp ô").accesskit_node().is_disabled());
+    // Nothing has been done yet, so there is nothing to undo.
+    assert!(h.get_by_label("Hoàn tác").accesskit_node().is_disabled());
     for label in [
         "Chèn",
         "Vẽ",
@@ -35,15 +36,18 @@ fn borrowed_ribbon_dispatches_sheet_commands_and_can_collapse_for_editing() {
     let mut h = harness();
     h.get_by_role_and_label(egui::Role::Tab, "Hiển thị").click();
     h.run();
+    // The tab colour opens a palette; "no colour" dispatches the sheet command at once.
+    h.get_by_label("Màu thẻ trang").scroll_to_me();
+    h.run();
     h.get_by_label("Màu thẻ trang").click();
     h.run();
-    h.get_by_label(
-        vietcell_i18n::Catalogue::vietnamese()
-            .unwrap()
-            .translate("Cancel"),
-    )
-    .click();
+    h.query_all_by_label("Không màu").last().unwrap().click();
     h.run();
+    assert!(
+        h.state().last_outcome().unwrap().outcome.is_complete(),
+        "{:?}",
+        h.state().last_outcome()
+    );
     h.get_by_label("Thu thanh công cụ").click();
     h.run();
     assert!(h.query_by_label("Màu thẻ trang").is_none());
@@ -78,7 +82,7 @@ fn compact_home_keeps_fourteen_readable_rows_and_named_controls_on_small_windows
         assert!(h.state().grid_state().visible_rows >= 14, "width={width}");
         assert_eq!(
             h.get_by_label("Tên phông chữ").accesskit_node().role(),
-            egui::Role::Button
+            egui::Role::ComboBox
         );
         assert_eq!(
             h.get_by_label("Đậm").accesskit_node().is_selected(),

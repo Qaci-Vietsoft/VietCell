@@ -10,6 +10,7 @@ use super::{
 use egui::{
     Align2, Color32, Pos2, Rect, Response, Sense, Shape, Stroke, StrokeKind, Ui, pos2, vec2,
 };
+use vietcell_i18n::{Catalogue, t};
 fn tr<'a>(_: &Ui, text: &'a str) -> &'a str {
     text
 }
@@ -236,6 +237,7 @@ fn paint_down_triangle(painter: &egui::Painter, center: Pos2, color: Color32) {
 /// Returns `(main_clicked, arrow_response)`.
 pub fn split_button(
     ui: &mut Ui,
+    cat: &Catalogue,
     icon: Icon,
     bar_color: Option<Color32>,
     tip: &str,
@@ -294,7 +296,11 @@ pub fn split_button(
     let enabled = ui.is_enabled();
     main_resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, tip));
     arrow_resp.widget_info(|| {
-        egui::WidgetInfo::labeled(egui::Role::Button, enabled, format!("{tip} options"))
+        egui::WidgetInfo::labeled(
+            egui::Role::Button,
+            enabled,
+            t!(cat, "{tip} options", tip = tip).text,
+        )
     });
     let main_clicked = main_resp.on_hover_text(tip_str.clone()).clicked();
     let arrow_resp = arrow_resp.on_hover_text(tip_str);
@@ -339,7 +345,14 @@ pub fn combo_button(ui: &mut Ui, text: &str, width: f32, tip: &str) -> Response 
     );
 
     let enabled = ui.is_enabled();
-    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, enabled, text));
+    // Named by what it chooses (the tooltip, e.g. "Font name"), with the shown choice as its
+    // value, so a screen reader says "Font name, Be Vietnam Pro" rather than only the value.
+    let name = tr(ui, tip);
+    resp.widget_info(|| {
+        let mut info = egui::WidgetInfo::labeled(egui::Role::ComboBox, enabled, name);
+        info.current_text_value = Some(text.to_owned());
+        info
+    });
     resp.on_hover_text(tip_text(ui, tip))
 }
 
@@ -387,6 +400,10 @@ fn paint_swatch(ui: &mut Ui, rgb: [u8; 3], t: &Tokens) -> bool {
     let [r, g, b] = rgb;
     let color = crate::theme::user_colour(r, g, b);
     let (rect, resp) = ui.allocate_exact_size(vec2(16.0, 14.0), Sense::click());
+    // Named by its hex code so a screen reader (and a test) can tell the swatches apart.
+    resp.widget_info(|| {
+        egui::WidgetInfo::labeled(egui::Role::Button, true, format!("#{r:02X}{g:02X}{b:02X}"))
+    });
     ui.painter().rect_filled(rect, 1.0, color);
     ui.painter()
         .rect_stroke(rect, 1.0, Stroke::new(1.0, t.separator), StrokeKind::Inside);
@@ -403,11 +420,12 @@ fn paint_swatch(ui: &mut Ui, rgb: [u8; 3], t: &Tokens) -> bool {
 
 /// Clean 10-column GridCraft theme colour palette + 10 standard colours + `none_label` button.
 /// Returns `Some(None)` on none/auto click, `Some(Some([r, g, b]))` on swatch click, `None` otherwise.
-pub fn color_palette(ui: &mut Ui, none_label: &str) -> Option<Option<[u8; 3]>> {
+pub fn color_palette(ui: &mut Ui, cat: &Catalogue, none_label: &str) -> Option<Option<[u8; 3]>> {
     let t = Tokens::get(ui.ctx());
     let mut picked: Option<Option<[u8; 3]>> = None;
 
     let (none_rect, none_resp) = ui.allocate_exact_size(vec2(178.0, 22.0), Sense::click());
+    none_resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, none_label));
     if none_resp.is_pointer_button_down_on() {
         ui.painter().rect_filled(none_rect, 3.0, t.pressed);
     } else if none_resp.hovered() {
@@ -432,7 +450,7 @@ pub fn color_palette(ui: &mut Ui, none_label: &str) -> Option<Option<[u8; 3]>> {
 
     ui.add_space(4.0);
     ui.label(
-        egui::RichText::new("Theme Colors")
+        egui::RichText::new(t!(cat, "Theme Colors"))
             .size(11.0)
             .color(t.text_dim),
     );
@@ -453,7 +471,7 @@ pub fn color_palette(ui: &mut Ui, none_label: &str) -> Option<Option<[u8; 3]>> {
 
     ui.add_space(4.0);
     ui.label(
-        egui::RichText::new("Standard Colors")
+        egui::RichText::new(t!(cat, "Standard Colors"))
             .size(11.0)
             .color(t.text_dim),
     );

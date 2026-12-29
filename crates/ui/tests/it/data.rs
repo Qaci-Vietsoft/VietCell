@@ -18,6 +18,9 @@ fn open_data_tab(h: &mut Harness<'static, Shell>) {
     h.run();
 }
 fn click(h: &mut Harness<'static, Shell>, key: &str) {
+    // The Data tab is wider than the window, so bring the control into view first.
+    h.get_by_label(&label(key)).scroll_to_me();
+    h.run();
     h.get_by_label(&label(key)).click();
     h.run();
 }
@@ -63,7 +66,9 @@ fn reaches_data_reapply() {
 fn reaches_data_text_to_columns() {
     let mut h = harness();
     open_data_tab(&mut h);
+    // Splitting asks for its delimiter first; the default is accepted here.
     click(&mut h, "Text to Columns");
+    click(&mut h, "Apply");
     ok(&h);
 }
 #[test]
@@ -146,9 +151,6 @@ fn reaches_data_subtotal() {
     h.key_press_modifiers(egui::Modifiers::SHIFT, egui::Key::ArrowDown);
     h.run();
     open_data_tab(&mut h);
-    h.get_by_label(&label("Subtotal")).click();
-    h.run();
-    h.get_by_label("Tổng (SUM)").click();
-    h.run();
+    crate::support::choose(&mut h, &label("Subtotal"), "Tổng (SUM)");
     ok(&h);
 }

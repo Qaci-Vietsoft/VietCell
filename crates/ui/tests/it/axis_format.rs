@@ -36,6 +36,12 @@ fn book<'a>(h: &'a Harness<'static, Shell>) -> &'a Workbook {
         .unwrap()
 }
 fn open(h: &mut Harness<'static, Shell>, key: &str) {
+    // Row and column formatting sit in the Home tab's Cells > Format menu.
+    match key {
+        "Format columns" => return crate::support::choose(h, "Định dạng", "Độ rộng cột..."),
+        "Format rows" => return crate::support::choose(h, "Định dạng", "Chiều cao hàng..."),
+        _ => {}
+    }
     h.get_by_role_and_label(egui::Role::Button, &label(key))
         .scroll_to_me();
     h.run();

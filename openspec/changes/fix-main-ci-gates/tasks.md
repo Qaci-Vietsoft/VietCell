@@ -17,5 +17,7 @@
 ## 3. Kiểm chứng
 
 - [x] 3.1 `cargo test -p vietcell-ui --test it` 366/366 đạt trên Windows.
-- [ ] 3.2 `cargo xtask ci --no-skips` đạt trên máy và `ci-gate` xanh trên PR.
+- [x] 3.2 `cargo xtask ci --no-skips` đạt trên máy và `ci-gate` xanh trên PR. (2026-12-29: `ci-gate` xanh
+      trên PR #101 tại 7988c49, Linux và Windows chạy đủ 10 cổng; trên máy, lần chạy đủ đầu tiên đỏ ở
+      clippy/test theme, sau khi sửa chạy lại clippy, fmt, test UI lib và it, chưa chạy lại đủ 10 cổng.)
 - [x] 3.3 Cập nhật `defects.csv` (RT-CI-02/03/04), `changes.csv`, `daily.csv`.

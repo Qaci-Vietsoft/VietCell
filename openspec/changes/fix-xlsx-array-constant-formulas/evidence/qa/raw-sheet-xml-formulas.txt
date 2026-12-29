@@ -1,0 +1,18 @@
+== b-en1.xlsx
+<c r="A1" s="1" cm="1"><f t="array" ref="A1:C1">{1,2,3}</f>
+<c r="A3" s="1" cm="1"><f t="array" ref="A3:C4">{1,2,3}*{4;5}</f>
+<c r="A6" s="1" cm="1"><f t="array" ref="A6">SUM({1,2})+{3}</f>
+<c r="A8" s="1" cm="1"><f t="array" ref="A8">{5}</f>
+<c r="A9" s="1" cm="1" t="str"><f t="array" ref="A9:B9">{"{","}"}</f>
+<c r="A10" s="1" cm="1" t="str"><f t="array" ref="A10:B10">"{"&amp;{1,2}</f>
+<c r="A11" s="1" t="str"><f>"}x{"</f>
+<c r="A12" s="1"><f>LEN("{}")</f>
+<c r="A13" s="1"><f>SUM(A1:C1)</f>
+<c r="A14" s="1"><f>1+2</f>
+<c r="A15" s="1" cm="1" t="str"><f t="array" ref="A15:A16">{"a";"b"}&amp;"}"</f>
+== b-vi.xlsx
+<c r="A1" s="1" cm="1"><f t="array" ref="A1:C1">{1,2,3}</f>
+<c r="A3" s="1" cm="1"><f t="array" ref="A3:C4">{1,2,3}*{4;5}</f>
+<c r="A6" s="1" cm="1"><f t="array" ref="A6">SUM({1,2})+{3}</f>
+<c r="A8" s="1" cm="1"><f t="array" ref="A8:B8">{1.5,2.5}</f>
+<c r="A10" s="1"><f>SUM(A1:C1,1)</f>

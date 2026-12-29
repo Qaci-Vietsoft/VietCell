@@ -1,0 +1,3 @@
+01d0ea01d27d49dc936699dea18774d6325ecd5fdfa183be024ec1c020dceab0 *cli-B.exe
+a64eec001674ff9ed09959247c9b30967ed33de17ed647eed68078a8760146a1 *../qa-calc0305/cli-main.exe
+1f1949e2023b592333499a4fb77a4c51e3e91662c471deb84b550c297b6e9c24 *crates/engine/tests/xlsx_array_constant_scenarios.rs

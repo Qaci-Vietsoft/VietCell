@@ -7,12 +7,12 @@
 
 ## 2. Cài đặt
 
-- [ ] 2.1 Bọc công thức `{=…}` khi tạo `Formula`; test đơn vị ở `crates/io`.
+- [x] 2.1 Bọc công thức `{=…}` khi tạo `Formula`; test đơn vị ở `crates/io`.
 
 ## 3. Kiểm chứng
 
-- [ ] 3.1 Scenario test đạt; `cargo test -p vietcell-io -p vietcell-engine` không có test mới đỏ;
+- [x] 3.1 Scenario test đạt; `cargo test -p vietcell-io -p vietcell-engine` không có test mới đỏ;
       clippy, fmt sạch.
-- [ ] 3.2 Chạy lại tái hiện QA-A-01 bằng CLI.
-- [ ] 3.3 Agent kiểm thử độc lập chạy trên bản build của nhánh, ghi `test-report.md`.
-- [ ] 3.4 Cập nhật `defects.csv` (QA-A-01), `changes.csv`, `tests.csv`, `daily.csv`.
+- [x] 3.2 Chạy lại tái hiện QA-A-01 bằng CLI.
+- [x] 3.3 Agent kiểm thử độc lập chạy trên bản build của nhánh, ghi `test-report.md`.
+- [x] 3.4 Cập nhật `defects.csv` (QA-A-01), `changes.csv`, `tests.csv`, `daily.csv`.

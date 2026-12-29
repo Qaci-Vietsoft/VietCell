@@ -4,6 +4,10 @@ Giải nén toàn bộ thư mục, mở terminal trong thư mục `VietCell` r�
 `./vietcell Demo.xlsx` để mở workbook mẫu. `./vietcell-cli` là giao diện dòng lệnh;
 `demo-formulas.vcs` là kịch bản đã chạy khi đóng gói.
 
+VietCell chọn locale theo `LC_ALL`/`LANG`. Kịch bản mẫu viết theo quy ước Việt Nam (dấu `;`
+giữa đối số, `9,25`), nên khi máy đặt `en_US` hãy chạy
+`LC_ALL=vi_VN.UTF-8 ./vietcell-cli script < demo-formulas.vcs`.
+
 - **macOS (Apple Silicon)**: gói chưa ký số và chưa notarize. Nếu macOS chặn mở, chạy
   `xattr -dr com.apple.quarantine VietCell` trên thư mục đã giải nén rồi mở lại.
 - **Linux x64**: cần trình điều khiển đồ họa hỗ trợ Vulkan hoặc OpenGL và phiên Wayland

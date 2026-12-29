@@ -37,6 +37,10 @@ artifact `VietCell-release-<tag>-<sha>-<attempt>` để tag sau đó promote mà
    được), build cả ba nền tảng với tag giả `v0.0.0-smoke.<run>`, không publish, giữ ZIP 7
    ngày để thử tay. Không thêm vào `ci-gate` để PR thường không tốn phút macOS.
 
+9. **Locale của demo**: CLI chọn locale theo `LC_ALL`/`LANG`; runner macOS là `en_US` nên
+   kịch bản vi-VN (`LAMBDA(x;x*2)`) lỗi (Package smoke lần 1). Script đóng gói đặt
+   `LC_ALL=vi_VN.UTF-8` cho riêng tiến trình demo trên mọi nền tảng.
+
 ## Rủi ro
 
 - macOS arm64 chưa có trong `ci-gate` (`assurance.yml` chỉ build macOS Intel bản debug);

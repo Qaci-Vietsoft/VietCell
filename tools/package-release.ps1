@@ -69,6 +69,9 @@ try {
     $start.RedirectStandardError = $true
     $start.StandardOutputEncoding = $utf8
     $start.StandardErrorEncoding = $utf8
+    # The scenario is written in vi-VN conventions (';' separators, '9,25'). The CLI follows
+    # LC_ALL/LANG, and macOS runners say en_US, so pin the demo's locale on every platform.
+    $start.EnvironmentVariables['LC_ALL'] = 'vi_VN.UTF-8'
     $demo = New-Object System.Diagnostics.Process
     $demo.StartInfo = $start
     try {

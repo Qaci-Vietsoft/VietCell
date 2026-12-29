@@ -17,6 +17,7 @@
 
 - [x] 3.1 `release.yml`: job `package` matrix 3 nền tảng, job `assemble` ghi manifest, `deliver` đọc artifact của `assemble`
 - [x] 3.2 `preview.yml`: dùng script mới
+- [x] 3.4 Composite action `package-release` dùng chung; workflow `Package smoke` build 3 nền tảng trên PR
 - [x] 3.3 Chạy actionlint ghim phiên bản và `python -m unittest discover -s tools/ci -p 'test_*.py'`
 
 ## 4. Xác minh

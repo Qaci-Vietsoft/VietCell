@@ -31,9 +31,15 @@ artifact `VietCell-release-<tag>-<sha>-<attempt>` để tag sau đó promote mà
 7. **README trong gói**: Windows giữ `docs/windows-release.md`; Linux/macOS dùng
    `docs/unix-release.md` (cách chạy, gỡ quarantine trên macOS, yêu cầu driver đồ họa).
 
+8. **Kiểm chứng trước merge**: các bước build/đóng gói/kiểm tra theo nền tảng nằm trong
+   composite action `.github/actions/package-release`, dùng chung cho `Release` và workflow
+   mới `Package smoke`. `Package smoke` chạy trên PR chạm vào tooling đóng gói (và chạy tay
+   được), build cả ba nền tảng với tag giả `v0.0.0-smoke.<run>`, không publish, giữ ZIP 7
+   ngày để thử tay. Không thêm vào `ci-gate` để PR thường không tốn phút macOS.
+
 ## Rủi ro
 
-- macOS chưa từng được build trong CI; lỗi biên dịch riêng macOS chỉ lộ ra ở lần rehearsal
-  `Release` đầu tiên (dry run trên main). Dry run không tạo tag/release nên an toàn.
+- macOS arm64 chưa có trong `ci-gate` (`assurance.yml` chỉ build macOS Intel bản debug);
+  `Package smoke` là nơi duy nhất build macOS arm64 trước khi merge.
 - Gói macOS chưa ký/notarize: người dùng phải gỡ quarantine thủ công; ghi trong README.
 - Thời gian release tăng (3 runner song song, macOS tính phút cao hơn).

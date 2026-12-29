@@ -99,8 +99,11 @@ A successful rehearsal builds only the desktop and CLI with `cargo build --locke
 each with `tools/package-release.ps1` (which refuses a dirty tree for the release profile), runs
 the actual CLI demo, and checks notices, binary/ZIP hashes and Unix executable bits. The
 `assemble` job reverifies all three archives, writes the manifest and uploads one versioned
-artifact for 30 days; a missing or failed platform stops the release. macOS is built only here,
-not in `ci-gate`, so rehearse before tagging. The tag workflow selects an
+artifact for 30 days; a missing or failed platform stops the release. The per-platform steps
+live in `.github/actions/package-release`, which `Package smoke` also runs on pull requests that
+touch packaging: it builds, packages and verifies all three platforms (including macOS arm64,
+which `ci-gate` does not build) and keeps the ZIPs as 7-day run artifacts. It publishes nothing
+and is not part of `ci-gate`; still rehearse `Release` before tagging. The tag workflow selects an
 unexpired successful same-repository main rehearsal for that exact tag and SHA, downloads it by
 artifact ID, verifies its digest and rechecks its contents and original CI run. Promotion skips
 all platform builds. If no suitable artifact remains, the workflow builds and verifies it once.

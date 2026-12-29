@@ -1,0 +1,1065 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling vietcell-core v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-cut-paste-moves-cells\crates\core)
+   Compiling vietcell-pdf v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-cut-paste-moves-cells\crates\pdf)
+   Compiling vietcell-io v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-cut-paste-moves-cells\crates\io)
+   Compiling vietcell-functions v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-cut-paste-moves-cells\crates\functions)
+   Compiling vietcell-model v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-cut-paste-moves-cells\crates\model)
+   Compiling vietcell-engine v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-cut-paste-moves-cells\crates\engine)
+    Finished `test` profile [optimized + debuginfo] target(s) in 13m 15s
+     Running unittests src\lib.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/5e260302ee567e34\out\vietcell_engine-5e260302ee567e34.exe)
+
+running 76 tests
+test assist_hook::tests::a_disabled_hook_names_itself_rather_than_a_provider_reason ... ok
+test assist_hook::tests::each_connect_error_names_its_own_reason ... ok
+test assist_hook::tests::the_connect_hook_is_usable_as_a_trait_object ... ok
+test cf_store::tests::a_book_without_rules_writes_nothing ... ok
+test cmd::file::paths::tests::windows_filename_rules_allow_vietnamese_and_refuse_devices_and_illegal_components ... ok
+test cmd::find::tests::a_decomposed_spelling_is_cut_whole_rather_than_leaving_its_marks_behind ... ok
+test cf_store::tests::rules_survive_encoding_and_decoding ... ok
+test cmd::find::tests::replacing_accent_insensitively_cuts_the_original_spelling ... ok
+test cmd::outcome::tests::unsupported_is_not_a_failure_and_not_a_success ... ok
+test cmd::outcome::tests::a_partial_outcome_says_what_was_done_and_what_was_not ... ok
+test cmd::outcome::tests::a_success_with_no_warnings_is_a_plain_success ... ok
+test assist_hook::tests::the_hook_is_usable_as_a_trait_object ... ok
+test cmd::find::tests::text_with_no_match_comes_back_unchanged ... ok
+test cmd::find::tests::every_occurrence_is_replaced_not_only_the_first ... ok
+test cmd::params::tests::a_cell_is_not_silently_widened_into_a_range ... ok
+test cmd::params::tests::a_choice_reads_as_text_too ... ok
+test cmd::outcome::tests::a_warning_about_a_range_quotes_it_in_a1_notation ... ok
+test cmd::outcome::tests::there_are_six_outcomes_and_each_has_a_stable_name ... ok
+test cmd::outcome::tests::warnings_are_carried_only_where_they_belong ... ok
+test cmd::outcome::tests::a_warnings_subject_is_not_translated_while_its_message_is ... ok
+test cmd::outcome::tests::only_a_completed_command_reports_as_complete ... ok
+test cmd::params::tests::a_later_value_replaces_an_earlier_one_under_the_same_name ... ok
+test cmd::params::tests::a_value_reports_its_kind_without_translation ... ok
+test cmd::params::tests::an_accessor_does_not_coerce ... ok
+test cmd::params::tests::nothing_supplied_is_how_a_parameterless_invocation_arrives ... ok
+test cmd::params::tests::values_are_the_same_however_they_were_built ... ok
+test cmd::registry::tests::a_command_is_findable_by_its_identifier_as_text ... ok
+test cmd::registry::tests::a_listing_resolves_enablement_for_the_state_it_is_asked_about ... ok
+test cmd::spec::tests::a_choice_parameter_lists_what_it_accepts ... ok
+test cmd::spec::tests::a_shortcut_is_written_the_same_way_in_every_language ... ok
+test cmd::registry::tests::the_registry_reports_every_string_a_catalogue_must_cover ... ok
+test cmd::registry::tests::an_untranslated_label_falls_back_to_english_in_a_listing ... ok
+test cmd::spec::tests::a_specs_debug_shows_its_identity_rather_than_a_function_address ... ok
+test cmd::registry::tests::every_registered_identifier_is_unique ... ok
+test cmd::registry::tests::registering_a_duplicate_is_refused_and_the_first_command_is_kept ... ok
+test cmd::registry::tests::the_registry_can_be_listed_with_labels_and_parameters ... ok
+test cmd::spec::tests::a_command_with_no_menu_placement_is_expressible ... ok
+test cmd::spec::tests::a_malformed_identifier_is_refused_with_what_is_wrong ... ok
+test cmd::spec::tests::a_required_parameter_has_no_default_and_an_optional_one_does ... ok
+test cmd::spec::tests::an_identifier_is_namespaced_and_lowercase_started ... ok
+test cmd::spec::tests::an_identifier_is_the_same_whatever_the_language ... ok
+test cmd::registry::tests::a_listing_translates_the_label_and_leaves_the_identifier_alone ... ok
+test cmd::sheet::tests::a_tab_colour_is_six_hexadecimal_digits_and_an_empty_value_clears_it ... ok
+test cmd::spec::tests::an_identifier_reports_the_area_it_belongs_to ... ok
+test cmd::spec::tests::a_selection_predicate_reports_the_first_thing_that_is_wrong ... ok
+test cmd::registry::tests::registering_several_stops_at_the_first_duplicate_and_keeps_the_rest ... ok
+test cmd::spec::tests::a_menu_path_is_translation_keys_not_text ... ok
+test cmd::spec::tests::a_parameter_kind_has_a_stable_untranslated_name ... ok
+test cmd::registry::tests::an_empty_registry_is_empty_rather_than_broken ... ok
+test cmd::registry::tests::commands_can_be_listed_by_area ... ok
+test cmd::spec::tests::an_identifier_that_is_not_namespaced_is_refused ... ok
+test cmd::spec::tests::enablement_reports_a_reason_a_person_can_read ... ok
+test cmd::spelling_a11y::tests::default_sheet_names_are_detected_precisely ... ok
+test cmd::spec::tests::undo_and_recording_default_to_the_safe_answer ... ok
+test cmd::spelling_a11y::tests::edits1_is_capped_for_very_long_words ... ok
+test cmd::spelling_a11y::tests::nfc_normalizes_vietnamese_combining_sequences ... ok
+test function_help_vi::tests::signatures_read_in_vietnamese ... ok
+test history::budget::tests::documented_budgets_match_the_actual_constants ... ok
+test io::autosave::tests::internal_snapshot_preserves_full_current_content_without_recalculating_or_converting_xlsx ... ok
+test io::autosave::tests::hostile_snapshot_identifiers_styles_lines_and_versions_are_rejected ... ok
+test io::autosave::tests::documented_recovery_interval_and_retention_match_the_store ... ok
+test locale::tests::an_explicit_locale_we_do_not_ship_is_substituted_and_said_so ... ok
+test locale::tests::an_unknown_system_locale_activates_the_default_and_the_report_names_both ... ok
+test locale::tests::a_region_we_do_not_ship_still_reaches_its_language ... ok
+test cmd::file::atomic_tests::interrupted_precommit_keeps_original_and_removes_temporary_file ... ok
+test locale::tests::a_posix_environment_value_is_read_as_a_tag ... ok
+test locale::tests::the_system_locale_is_used_when_the_user_set_nothing ... ok
+test locale::tests::the_posix_c_locale_is_not_a_regional_setting ... ok
+test locale::tests::what_the_user_set_beats_what_the_machine_says ... ok
+test locale::tests::the_available_list_and_the_definitions_are_the_same_list ... ok
+test locale::tests::nothing_asked_for_at_all_is_the_default_and_is_not_a_substitution ... ok
+test locale::tests::a_locale_that_is_supplied_is_used_with_nothing_to_report ... ok
+test io::autosave::tests::live_instances_are_excluded_and_a_terminated_instance_is_recoverable ... ok
+test io::autosave::tests::declining_keeps_data_for_seven_more_days_and_cleanup_never_touches_the_source ... ok
+test io::autosave::tests::recovery_count_is_bounded_without_removing_any_existing_copy ... ok
+test io::autosave::tests::bad_ids_truncated_records_and_bad_metadata_do_not_hide_other_records ... ok
+
+test result: ok. 76 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.52s
+
+     Running tests\analyze_data_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/7b2f6f7024e3f26c\out\analyze_data_scenarios-7b2f6f7024e3f26c.exe)
+
+running 5 tests
+test scenario_analyze_data_makes_no_edit ... ok
+test scenario_no_numeric_column_is_reported_as_a_warning ... ok
+test scenario_text_and_numeric_columns_summarize_and_suggest_a_bar_chart ... ok
+test scenario_two_numeric_columns_suggest_a_line_chart ... ok
+test scenario_header_only_range_is_rejected ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\array_constant_display_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/20882ca86c868659\out\array_constant_display_scenarios-20882ca86c868659.exe)
+
+running 9 tests
+test scenario_stored_array_constants_display_in_vi_vn_entry_form ... ok
+test scenario_round_trip_two_by_two_array_in_sum ... ok
+test scenario_array_constant_entry_under_vi_vn_columns_and_rows ... ok
+test scenario_function_arguments_and_decimals_outside_arrays_keep_vi_vn_display ... ok
+test scenario_typed_array_formulas_display_as_typed_under_vi_vn ... ok
+test scenario_round_trip_decimals_inside_array ... ok
+test scenario_round_trip_function_arguments_and_array ... ok
+test scenario_round_trip_without_arrays_is_unchanged ... ok
+test scenario_round_trip_shape_sensitive_arrays ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests\assist_connect.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/7d5d28a31d736c80\out\assist_connect-7d5d28a31d736c80.exe)
+
+running 7 tests
+test a_blank_api_key_is_refused_before_the_hook_is_called ... ok
+test a_rejected_credential_is_reported_with_its_reason ... ok
+test a_storage_failure_is_reported_rather_than_silently_connected ... ok
+test a_successful_connection_is_done_and_touches_no_document ... ok
+test connecting_without_a_configured_hook_is_unsupported_not_failed ... ok
+test no_resolvable_storage_location_is_reported ... ok
+test an_unknown_provider_is_named_in_the_failure ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\assist_formula.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/38782b406b135bce\out\assist_formula-38782b406b135bce.exe)
+
+running 5 tests
+test drafting_without_a_configured_assistant_is_unsupported_not_failed ... ok
+test the_active_locale_decides_the_drafts_dialect ... ok
+test a_valid_draft_is_returned_as_text_and_writes_nothing ... ok
+test a_syntactically_broken_draft_is_reported_as_no_usable_formula ... ok
+test a_draft_calling_an_invented_function_is_named_and_refused ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\auditing_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/9aa9018a066771cb\out\auditing_scenarios-9aa9018a066771cb.exe)
+
+running 14 tests
+test scenario_all_auditing_commands_registered ... ok
+test scenario_cell_without_links ... ok
+test scenario_evaluate_formula_cell_without_formula ... ok
+test scenario_watch_window_duplicate_watch ... ok
+test scenario_watch_window_remove_watch ... ok
+test scenario_cross_sheet_precedents ... ok
+test scenario_show_formulas_toggle_under_vi_vn ... ok
+test scenario_watch_window_watched_value_updates ... ok
+test scenario_error_checking_divide_by_zero_explanation ... ok
+test scenario_precedents_of_a_formula ... ok
+test scenario_evaluate_formula_two_step_evaluation ... ok
+test scenario_error_checking_sheet_without_errors ... ok
+test scenario_arrows_not_persisted ... ok
+test scenario_dependents_of_a_value ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests\autofit_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/bbac136dfafb5556\out\autofit_scenarios-bbac136dfafb5556.exe)
+
+running 4 tests
+test column_format_autofit_of_5000_characters_is_clamped_to_the_documented_maximum ... ok
+test column_format_autofit_from_the_command_line_widens_beyond_standard_and_succeeds ... ok
+test one_undo_restores_the_width_before_a_command_autofit ... ok
+test row_format_accepts_autofit_and_fits_a_wrapped_multi_line_row ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\axis_format.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/c40b101079ed77e5\out\axis_format-c40b101079ed77e5.exe)
+
+running 6 tests
+test axis_formatting_limits_match_the_documented_contract ... ok
+test invalid_conflicting_and_oversized_requests_leave_all_metadata_and_values_untouched ... ok
+test omitted_ranges_follow_the_selected_rows_and_preserve_the_selection ... ok
+test overlapping_row_ranges_use_locale_sizes_and_undo_together_without_changing_cells ... ok
+test zero_hides_without_losing_column_width_and_explicit_show_and_reset_are_undoable ... ok
+test english_locale_and_the_last_grid_column_use_the_same_validation_contract ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests\cf_styles_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/185698bb6f8ca0f4\out\cf_styles_scenarios-185698bb6f8ca0f4.exe)
+
+running 13 tests
+test scenario_add_a_vietnamese_text_containment_rule_and_undo ... ok
+test scenario_apply_a_built_in_style_without_overwriting_custom_number_format ... ok
+test scenario_color_scale_validates_stops_and_clamps_percentages ... ok
+test scenario_create_and_reuse_a_custom_cell_style ... ok
+test scenario_format_a_range_as_a_banded_table_then_restyle_it ... ok
+test scenario_malformed_color_scale_stops_are_rejected_in_vietnamese ... ok
+test scenario_overlapping_table_creation_is_rejected_in_vietnamese ... ok
+test scenario_reordering_rules_changes_winning_fill_without_modifying_stored_style ... ok
+test scenario_stop_if_true_halts_lower_priority_conditional_rules ... ok
+test scenario_explicit_cell_fill_survives_table_banding ... ok
+test scenario_unknown_cell_style_name_is_rejected_in_vietnamese ... ok
+test scenario_out_of_range_rule_index_is_rejected_in_vietnamese ... ok
+test scenario_invalid_formula_rule_is_rejected_in_vietnamese ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+
+     Running tests\charts_sparklines_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/27c3df926c24fb1f\out\charts_sparklines_scenarios-27c3df926c24fb1f.exe)
+
+running 18 tests
+test scenario_delete_a_missing_chart ... ok
+test scenario_mismatched_sparkline_shapes_are_rejected_in_vietnamese ... ok
+test scenario_sparkline_destination_overlapping_source_is_rejected ... ok
+test scenario_unsupported_chart_type_is_refused ... ok
+test scenario_range_with_no_numeric_data_is_rejected_in_vietnamese ... ok
+test scenario_sparkline_clear_on_empty_cell_is_noop ... ok
+test scenario_axis_min_not_below_max_is_rejected ... ok
+test scenario_insert_a_column_chart_from_a_labelled_range ... ok
+test scenario_one_sparkline_per_source_row ... ok
+test scenario_pie_chart_uses_a_single_series ... ok
+test scenario_pie_chart_with_several_numeric_columns_warns_in_vietnamese ... ok
+test scenario_error_bar_is_stored_and_clearable ... ok
+test scenario_single_numeric_column_becomes_one_series ... ok
+test scenario_non_numeric_axis_value_is_rejected ... ok
+test scenario_sparkline_clear_leaves_cell_values_intact ... ok
+test scenario_update_series_range_then_undo ... ok
+test scenario_manual_axis_bounds_are_stored_and_clearable ... ok
+test scenario_save_and_reopen_keeps_the_chart_definition ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.61s
+
+     Running tests\clipboard.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/aa0c5e5b31dee9d4\out\clipboard-aa0c5e5b31dee9d4.exe)
+
+running 6 tests
+test cut_leaves_the_source_until_paste_moves_it_and_undo_restores_it ... ok
+test external_tsv_preserves_identifiers_blank_fields_and_inert_formulas_in_one_undo_step ... ok
+test copying_between_workbooks_remaps_styles_and_text_columns_override_inference ... ok
+test refused_clipboard_operations_preserve_workbook_history_and_the_previous_copy ... ok
+test overlapping_internal_copy_keeps_snapshot_styles_and_rebases_hyperlinks ... ok
+test formula_copy_preserves_formula_and_cut_preserves_the_source ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests\command_contract.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/4af4f3b5b91cd01d\out\command_contract-4af4f3b5b91cd01d.exe)
+
+running 6 tests
+test aliases_cannot_shadow_commands_form_chains_or_dangle ... ok
+test formatter_translates_explanations_and_preserves_machine_ids_addresses_and_defaults ... ok
+test invalid_schemas_fail_even_if_the_caller_supplies_a_value ... ok
+test required_type_and_default_are_validated_before_a_body_can_run ... ok
+test shared_formatter_never_calls_partial_unsupported_or_a_dialog_successful ... ok
+test transport_parsing_is_typed_and_rejects_unknown_duplicate_and_hostile_values ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests\comments_protection_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/183a3a28f116e0e3\out\comments_protection_scenarios-183a3a28f116e0e3.exe)
+
+running 17 tests
+test scenario_add_comment_and_reply ... ok
+test scenario_cell_has_both_note_and_threaded_comment ... ok
+test scenario_comment_navigation_and_note_conversion_commands_registered ... ok
+test scenario_delete_comment_on_cell ... ok
+test scenario_empty_comment_is_rejected ... ok
+test scenario_resolve_and_reopen ... ok
+test scenario_unprotected_sheet_ignores_lock_flag ... ok
+test scenario_delete_sheet_on_protected_workbook ... ok
+test scenario_delete_on_cell_without_comment ... ok
+test scenario_edit_locked_cell_on_protected_sheet ... ok
+test scenario_wrong_password_on_unprotect ... ok
+test scenario_insert_rows_not_allowed_on_protected_sheet ... ok
+test scenario_unprotect_without_password_is_undoable ... ok
+test scenario_edit_unlocked_cell_on_protected_sheet ... ok
+test scenario_edit_inside_allowed_range_with_password ... ok
+test scenario_round_trip_preserves_vietnamese_comment_text ... ok
+test scenario_protection_round_trip_keeps_flags_and_edit_ranges ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+
+     Running tests\cut_paste_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/aa3386647c67018d\out\cut_paste_scenarios-aa3386647c67018d.exe)
+
+running 10 tests
+test comment_thread_moves_with_the_cut_cell ... ok
+test scenario_cut_source_survives_when_cut_is_cancelled ... ok
+test cut_changes_nothing_and_adds_no_undo_step ... ok
+test paste_special_with_a_cut_block_is_refused_and_changes_nothing ... ok
+test scenario_cut_alone_leaves_a1_and_its_dependent_unchanged ... ok
+test scenario_cut_source_survives_when_another_block_is_copied ... ok
+test scenario_cut_formula_block_moves_to_another_sheet_with_its_references ... ok
+test defined_name_referring_to_the_cut_source_follows_the_move ... ok
+test second_paste_after_move_pastes_a_copy_without_clearing_again ... ok
+test scenario_paste_after_cut_moves_value_note_and_reference_in_one_undo_step ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests\files.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/576e2b64607cbbcb\out\files-576e2b64607cbbcb.exe)
+
+running 32 tests
+test csv_apostrophe_prefixed_fields_stay_exact_text_even_with_formula_opt_in ... ok
+test classroom_templates_open_with_filled_sample_rows ... ok
+test failed_save_and_corrupt_open_leave_document_and_existing_file_intact ... ok
+test csv_formula_interpretation_is_explicit_and_does_not_evaluate_or_resolve_links ... ok
+test preview_and_commit_share_column_types_and_identifier_preservation ... ok
+test malformed_column_choices_fail_without_opening_or_modifying_a_document ... ok
+test csv_formula_interpretation_respects_forced_column_types ... ok
+test legacy_preview_redecodes_on_override_and_commit_reports_the_selected_encoding ... ok
+test ordered_csv_columns_override_session_locale_and_preview_matches_commit ... ok
+test csv_formula_is_calculated_only_after_an_explicit_command ... ok
+test csv_import_does_not_overwrite_source_when_saved_as_xlsx ... ok
+test preview_windows_reach_late_columns_and_accept_choices_for_the_full_sheet_width ... ok
+test csv_formula_syntax_failures_remain_text_without_panicking ... ok
+test format_listing_matches_import_only_save_refusals ... ok
+test failed_delimited_open_keeps_the_document_selection_and_history ... ok
+test native_vietnamese_directories_with_spaces_save_and_reopen_with_their_paths_intact ... ok
+test read_only_save_target_fails_without_changing_file_path_history_or_values ... ok
+test read_only_imports_cannot_overwrite_their_source_through_export ... ok
+test renamed_and_extension_free_text_open_by_content_and_bad_content_keeps_the_session ... ok
+test reopening_an_imported_csv_keeps_its_unsaved_changes_without_a_second_document ... ok
+test skipping_every_column_retains_preview_controls_and_imports_a_valid_empty_sheet ... ok
+test hostile_package_refusals_preserve_the_open_document_selection_history_and_save_state ... ok
+test classroom_templates_have_real_styles_and_survive_exchange ... ok
+test locked_files_require_explicit_read_only_open_and_keep_the_source_protected ... ok
+test case_only_save_obeys_the_actual_filesystem_and_requires_explicit_replacement ... ok
+test open_edit_save_undo_and_conversion_keep_original_bytes_until_explicitly_converted ... ok
+test reopening_a_canonical_file_activates_its_existing_unsaved_document ... ok
+test strict_form_notice_reaches_the_command_result_with_vietnamese_data_intact ... ok
+test renamed_ods_with_a_long_tab_name_opens_and_saves_as_a_real_xlsx ... ok
+test truncated_package_locations_reach_translated_command_failures ... ok
+test unusable_paths_report_localized_reasons_without_mutating_or_creating_files ... ok
+test csv_formula_candidate_limit_preserves_the_open_session ... ok
+
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.38s
+
+     Running tests\fill.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/9f5453714a9b55f8\out\fill-9f5453714a9b55f8.exe)
+
+running 19 tests
+test a_block_with_no_seeds_anywhere_fails_and_writes_nothing ... ok
+test a_fill_of_many_cells_undoes_in_one_step ... ok
+test a_line_with_no_seed_is_reported_rather_than_passed_over_in_silence ... ok
+test a_month_step_from_a_day_the_next_month_does_not_have_lands_on_its_last_day ... ok
+test a_block_too_large_is_refused_before_anything_is_written ... ok
+test a_single_number_is_copied_rather_than_turned_into_a_series ... ok
+test a_vietnamese_weekday_list_extends_and_wraps ... ok
+test all_four_directions_fill_from_their_own_leading_edge ... ok
+test each_column_of_a_block_is_filled_from_its_own_seeds ... ok
+test filling_without_formatting_keeps_the_destination_format ... ok
+test numbers_without_a_date_format_are_stepped_as_numbers ... ok
+test text_outside_every_list_repeats_rather_than_being_guessed_at ... ok
+test a_list_entry_typed_without_diacritics_still_walks_the_list ... ok
+test month_start_dates_continue_by_month_and_not_by_thirty_days ... ok
+test the_step_is_the_distance_between_the_seeds_whichever_way_it_runs ... ok
+test filling_with_formatting_carries_the_seed_format ... ok
+test two_seeds_of_two_and_four_continue_six_eight_ten ... ok
+test a_filled_formula_has_its_relative_references_shifted ... ok
+test an_absolute_reference_stays_where_it_was_pinned ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+     Running tests\filter_outline_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/9ff842628a4feb2d\out\filter_outline_scenarios-9ff842628a4feb2d.exe)
+
+running 12 tests
+test scenario_diacritic_sensitive_vietnamese_filtering_distinguishes_tones ... ok
+test scenario_advanced_filter_copies_unique_matching_rows_to_destination ... ok
+test scenario_advanced_filter_with_invalid_destination_overlap_is_rejected_in_vietnamese ... ok
+test scenario_expanding_an_outer_group_keeps_an_independently_collapsed_inner_group_hidden ... ok
+test scenario_filter_vietnamese_values_and_preserve_hand_hidden_rows ... ok
+test scenario_show_outline_levels_displays_only_up_to_chosen_depth ... ok
+test scenario_group_rows_and_refuse_exceeding_depth_limit_in_vietnamese ... ok
+test scenario_ungroup_reveals_group_hidden_lines_while_preserving_hand_hidden_lines ... ok
+test scenario_invalid_outline_level_is_rejected_in_vietnamese ... ok
+test scenario_filter_overlapping_part_of_a_table_is_rejected_in_vietnamese ... ok
+test scenario_subtotal_warns_when_grouping_column_is_unsorted ... ok
+test scenario_subtotal_creates_vietnamese_aggregate_rows_and_outline_levels ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests\find_replace.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/a1317724fdee1ac4\out\find_replace-a1317724fdee1ac4.exe)
+
+running 7 tests
+test a_search_matching_nothing_is_not_reported_as_success ... ok
+test a_range_confines_the_replace_to_itself ... ok
+test an_empty_query_is_refused_rather_than_matching_everything ... ok
+test ignoring_accents_changes_which_vietnamese_spellings_match ... ok
+test searching_formulas_finds_a_function_name_the_displayed_value_lacks ... ok
+test a_formula_matching_its_displayed_value_is_reported_rather_than_rewritten ... ok
+test replacing_two_hundred_cells_undoes_in_one_step ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+
+     Running tests\flash_fill_t2c_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/376122b50bf7d9b3\out\flash_fill_t2c_scenarios-376122b50bf7d9b3.exe)
+
+running 14 tests
+test scenario_edit_flash_fill_alias_registered ... ok
+test scenario_column_stats_on_a_blank_range_reports_zero_not_an_error ... ok
+test scenario_column_stats_reports_counts_and_numeric_aggregates ... ok
+test scenario_fixed_width_split_on_vietnamese_text ... ok
+test scenario_flash_fill_case_transform_keeps_diacritics ... ok
+test scenario_destination_overwrite_is_rejected ... ok
+test scenario_flash_fill_extract_given_name ... ok
+test scenario_flash_fill_inconsistent_examples_refuse_to_fill ... ok
+test scenario_keep_as_text ... ok
+test scenario_flash_fill_no_examples ... ok
+test scenario_numbers_detected_under_vi_vn ... ok
+test scenario_quoted_delimiter_is_kept ... ok
+test scenario_split_full_name_by_comma ... ok
+test scenario_invalid_break_positions ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests\forecast_sheet_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/d4213ceb07f30bfd\out\forecast_sheet_scenarios-d4213ceb07f30bfd.exe)
+
+running 5 tests
+test scenario_perfectly_linear_series_forecasts_on_the_line ... ok
+test scenario_season_length_zero_is_unchanged_from_plain_linear_forecast ... ok
+test scenario_seasonal_cycle_too_long_for_the_data_is_rejected ... ok
+test scenario_seasonal_component_narrows_the_confidence_band ... ok
+test scenario_out_of_range_inputs_are_rejected ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests\formulas.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/62506c0e435fd4f7\out\formulas-62506c0e435fd4f7.exe)
+
+running 21 tests
+test syntax_errors_and_hostile_nesting_leave_the_previous_cell_and_history_intact ... ok
+test autosum_on_a_single_cell_falls_back_to_the_row_to_the_left ... ok
+test autosum_on_a_single_cell_with_nothing_adjacent_reports_in_vietnamese ... ok
+test autosum_places_total_below_selection_and_can_be_undone ... ok
+test english_and_vietnamese_entry_share_canonical_storage ... ok
+test calling_a_named_lambda_with_the_wrong_argument_count_errors_without_panicking ... ok
+test defined_name_validation_and_named_lambdas_use_the_pinned_parser ... ok
+test arrays_spill_resize_protect_children_and_clear_with_the_anchor ... ok
+test copying_a_complete_dynamic_array_recreates_its_children ... ok
+test blocked_arrays_preserve_obstructions_and_unblock_after_clear ... ok
+test renamed_and_deleted_sheets_rewrite_formula_references_and_undo_restores_them ... ok
+test calling_a_name_that_is_not_a_lambda_reports_unknown_name ... ok
+test fill_and_copy_adjust_mixed_references ... ok
+test vietnamese_formulas_recalculate_dependencies_and_undo_as_one_edit ... ok
+test defined_ranges_update_dependents_and_delete_and_undo_restore_them ... ok
+test formulas_and_arrays_survive_xlsx_save_open_and_recalculation ... ok
+test manual_mode_marks_stale_results_and_f9_refreshes_without_changing_the_mode ... ok
+test xlsx_defined_names_keep_scopes_and_renamed_references ... ok
+test scoped_names_shadow_global_names_and_follow_sheet_identity_through_copy_and_delete ... ok
+test xlsx_let_lambda_and_spill_operators_use_excel_file_spellings_and_reopen ... ok
+test function_library_handles_lazy_if_let_lambda_errors_and_financial_functions ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+
+     Running tests\goto_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/1145eada0e1fb137\out\goto_scenarios-1145eada0e1fb137.exe)
+
+running 12 tests
+test requirement_current_region_selects_the_data_block_around_the_active_cell ... ok
+test requirement_notes_select_cells_carrying_a_note ... ok
+test scenario_blanks_inside_the_selection_select_exactly_a3_and_b2 ... ok
+test scenario_go_to_a_cell_makes_it_the_active_cell ... ok
+test scenario_go_to_an_unknown_name_is_refused_and_keeps_the_selection ... ok
+test scenario_last_cell_is_the_farthest_used_row_and_column ... ok
+test requirement_go_to_a_sheet_qualified_range_activates_the_sheet ... ok
+test scenario_no_error_cells_keeps_the_selection_and_reports_nothing_found ... ok
+test scenario_go_to_a_name_on_another_sheet_activates_that_sheet_and_selects_the_range ... ok
+test requirement_errors_select_cells_holding_an_error ... ok
+test requirement_constants_select_values_but_not_formulas_or_blanks ... ok
+test scenario_formulas_from_a_single_cell_selection_search_the_used_range ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests\home.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/b339913c499f5e3c\out\home-b339913c499f5e3c.exe)
+
+running 9 tests
+test excessive_range_and_invalid_font_size_are_atomic_failures ... ok
+test fill_down_copies_values_and_styles_and_clear_keeps_formatting ... ok
+test find_wraps_in_row_order_preserves_history_and_can_distinguish_accents ... ok
+test invalid_number_format_does_not_change_style_or_history ... ok
+test vietnamese_date_time_and_percent_entry_apply_display_formats_without_losing_font ... ok
+test fill_right_keeps_each_destinations_hyperlink_and_undo_restores_values ... ok
+test copy_and_clear_formats_preserve_content_and_round_trip ... ok
+test formats_apply_to_whole_range_undo_atomically_and_survive_xlsx_exchange ... ok
+test text_formatted_cells_preserve_identifiers_dates_and_formula_like_input ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running tests\insert.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/2eef2809a92e6f10\out\insert-2eef2809a92e6f10.exe)
+
+running 3 tests
+test attaching_a_link_without_a_caption_keeps_numeric_cell_type ... ok
+test hyperlinks_survive_undo_sheet_copy_xlsx_exchange_and_removal ... ok
+test notes_preserve_contents_geometry_and_author_through_xlsx_and_engine_import ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests\insert_off_grid_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/878859f1563d1c89\out\insert_off_grid_scenarios-878859f1563d1c89.exe)
+
+running 17 tests
+test scenario_column_insert_allowed_when_content_is_not_in_last_column ... ok
+test scenario_formatting_only_last_column_does_not_block_column_insert ... ok
+test scenario_formatting_only_last_row_does_not_block_row_insert ... ok
+test scenario_multi_row_insert_allowed_when_content_is_above_the_band ... ok
+test scenario_row_insert_refused_when_last_row_holds_a_comment ... ok
+test scenario_column_insert_pushing_value_off_grid_is_refused ... ok
+test scenario_row_insert_refused_when_last_row_holds_a_note ... ok
+test scenario_subtotal_pushing_value_off_grid_is_refused ... ok
+test scenario_row_insert_pushing_value_off_grid_is_refused ... ok
+test scenario_column_insert_refused_when_last_column_holds_a_note ... ok
+test scenario_multi_column_insert_refused_when_content_is_in_last_count_columns ... ok
+test scenario_row_insert_refused_when_last_row_holds_a_hyperlink ... ok
+test scenario_multi_row_insert_refused_when_content_is_in_last_count_rows ... ok
+test scenario_subtotal_refusal_uses_the_same_message_as_row_insert ... ok
+test control_subtotal_without_edge_content_succeeds ... ok
+test scenario_row_insert_refused_at_first_row_and_at_last_row ... ok
+test scenario_row_insert_refused_when_last_row_holds_a_formula ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests\it\main.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/f1c5305ec3d73a49\out\it-f1c5305ec3d73a49.exe)
+
+running 5 tests
+test scenarios::empty_session_rejects_unknown_commands_without_creating_a_document ... ok
+test scenarios::panic_rolls_back_the_outermost_explicit_group_and_preserves_prior_undo_and_other_documents ... ok
+test scenarios::predicate_and_grouped_caller_panics_are_contained_too ... ok
+test scenarios::typed_entry_grouped_edits_panic_recovery_and_undo_restore_initial_bytes_in_both_epochs ... ok
+test file_workflow::vietnamese_file_roundtrip_legacy_import_and_a4_pdf_preserve_extractable_text ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.73s
+
+     Running tests\locale_command.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/be8b73eb5a0dc641\out\locale_command-be8b73eb5a0dc641.exe)
+
+running 6 tests
+test tests::a_locale_with_no_definition_is_refused_and_the_active_one_does_not_move ... ok
+test tests::switching_the_locale_rewrites_no_value_and_adds_no_undo_step ... ok
+test tests::the_command_is_declared_view_only ... ok
+test tests::the_locale_is_session_state_and_outlives_the_document ... ok
+test tests::the_command_is_reachable_without_a_document ... ok
+test tests::undo_after_a_locale_change_undoes_the_edit_before_it ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\merge_borders_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/98558024cd246861\out\merge_borders_scenarios-98558024cd246861.exe)
+
+running 16 tests
+test scenario_double_underline_replaces_single_underline ... ok
+test scenario_invalid_orientation_value_is_rejected_in_vietnamese ... ok
+test scenario_merge_across_creates_one_merged_range_per_row ... ok
+test scenario_merge_and_center_a_title_row ... ok
+test scenario_merge_and_center_unmerges_when_already_merged ... ok
+test scenario_merge_cells_keeps_only_the_top_left_value ... ok
+test scenario_none_preset_clears_borders_including_shared_neighbor_edges ... ok
+test scenario_orientation_accepts_preset_directions_and_numeric_degrees ... ok
+test scenario_outside_preset_formats_only_outer_edges ... ok
+test scenario_partial_overlap_with_existing_merge_is_rejected_in_vietnamese ... ok
+test scenario_set_vertical_alignment_and_indent ... ok
+test scenario_single_cell_merge_or_unmerge_is_refused_or_noop_safely ... ok
+test scenario_strikethrough_toggles_on_vietnamese_text ... ok
+test scenario_unknown_border_preset_is_rejected_in_vietnamese ... ok
+test scenario_full_containment_absorbs_existing_merge ... ok
+test scenario_indent_is_bounded_between_0_and_250 ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+     Running tests\name_adjustment_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/9f633ef18315196e\out\name_adjustment_scenarios-9f633ef18315196e.exe)
+
+running 5 tests
+test row_delete_of_every_named_row_leaves_a_broken_name ... ok
+test row_delete_inside_a_named_range_shrinks_the_name ... ok
+test column_insert_before_a_named_range_shifts_the_name ... ok
+test scenario_names_follow_row_and_column_commands ... ok
+test scenario_sheet_scoped_names_and_other_sheets ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests\paste_special_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/eca289e6d0f8a367\out\paste_special_scenarios-eca289e6d0f8a367.exe)
+
+running 7 tests
+test scenario_one_undo_restores_the_whole_multiplied_range ... ok
+test scenario_arithmetic_paste_combines_with_the_destination ... ok
+test scenario_nothing_copied_changes_no_cell_and_reports ... ok
+test scenario_skip_blanks_leaves_destinations_alone ... ok
+test scenario_text_from_another_application_pastes_values_only ... ok
+test scenario_transpose_turns_rows_into_columns ... ok
+test scenario_values_only_drops_formulas ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests\paste_special_variants.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/19e85ed74b1dc8ab\out\paste_special_variants-19e85ed74b1dc8ab.exe)
+
+running 7 tests
+test all_except_borders_keeps_the_destination_borders ... ok
+test column_widths_only_sets_the_widths_and_no_cell ... ok
+test formats_only_takes_the_style_and_keeps_the_destination_value ... ok
+test number_formats_only_takes_the_format_code_alone ... ok
+test validation_only_carries_the_rule_to_the_destination ... ok
+test subtract_and_divide_by_zero_follow_the_destination ... ok
+test link_writes_an_absolute_reference_to_the_source ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests\pivot_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/c16dad6a67669db9\out\pivot_scenarios-c16dad6a67669db9.exe)
+
+running 24 tests
+test scenario_calculated_field_with_unknown_reference_is_rejected ... ok
+test scenario_invalid_show_as_keyword_is_rejected ... ok
+test scenario_recommend_includes_an_explanation ... ok
+test scenario_pivot_output_overwrite_is_rejected ... ok
+test scenario_blank_or_duplicate_header_is_rejected_in_vietnamese ... ok
+test scenario_recommend_without_numeric_columns_notifies_in_vietnamese ... ok
+test scenario_unknown_filter_field_is_rejected ... ok
+test scenario_calculated_field_division_by_zero_reports_error ... ok
+test scenario_date_grouping_buckets_rows_by_month ... ok
+test scenario_filter_field_restricts_which_rows_are_aggregated ... ok
+test scenario_show_values_as_rank_descending ... ok
+test scenario_text_and_numeric_columns_produce_deterministic_recommendation ... ok
+test scenario_filter_on_a_date_grouped_field_matches_the_group_bucket ... ok
+test scenario_show_values_as_percent_of_grand_total ... ok
+test scenario_create_a_pivot_summing_sales_by_region ... ok
+test scenario_date_grouping_on_a_non_date_field_falls_back_to_plain_value ... ok
+test scenario_show_values_as_running_total ... ok
+test scenario_calculated_field_computes_per_cell ... ok
+test scenario_pivot_update_adds_row_field_and_undoes ... ok
+test scenario_chart_for_a_deleted_pivot_is_rejected ... ok
+test scenario_refresh_after_source_deleted_is_rejected ... ok
+test scenario_source_edit_waits_for_refresh_then_updates_and_undoes ... ok
+test scenario_refresh_reapplies_filter_and_date_grouping ... ok
+test scenario_pivot_chart_follows_refresh ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+
+     Running tests\printing.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/b65829bbe49df396\out\printing-b65829bbe49df396.exe)
+
+running 15 tests
+test fit_scale_is_reported_and_clamped_without_splitting_columns ... ok
+test hidden_axes_and_wrapped_vietnamese_use_the_shared_rendered_measurements ... ok
+test locale_paper_defaults_per_sheet_settings_and_undo_are_real_commands ... ok
+test printing_documentation_agrees_with_minimum_scale_and_note_limits ... ok
+test translated_presets_and_fields_honour_locale_page_numbers_and_explicit_time ... ok
+test invalid_page_settings_never_change_the_document ... ok
+test titles_manual_breaks_multiple_areas_and_empty_areas_have_deterministic_ranges ... ok
+test missing_and_failed_printer_services_are_honest_non_success_outcomes ... ok
+test long_vietnamese_header_sections_elide_inside_independent_slots ... ok
+test printer_commands_submit_the_identical_pdf_and_options_without_changing_the_workbook ... ok
+test shown_notes_respect_visibility_geometry_hidden_axes_and_report_clipping ... ok
+test background_image_never_reaches_pagination_or_pdf_output ... ok
+test page_order_changes_sequence_and_export_preserves_workbook_and_existing_file_on_failure ... ok
+test printed_extras_keep_values_and_append_notes_with_references_after_content ... ok
+test note_only_sheets_and_long_notes_paginate_without_losing_text_or_references ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+
+     Running tests\protection_enforcement_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/dc9e8be199ca8e9e\out\protection_enforcement_scenarios-dc9e8be199ca8e9e.exe)
+
+running 36 tests
+test every_write_path_refuses_a_locked_cell_fill_down ... ok
+test every_write_path_refuses_a_locked_cell_fill_series ... ok
+test every_write_path_refuses_a_locked_cell_merge ... ok
+test every_write_path_refuses_a_locked_cell_note ... ok
+test every_write_path_refuses_a_locked_cell_replace ... ok
+test every_write_path_refuses_a_locked_cell_sort ... ok
+test every_write_path_refuses_a_locked_cell_bold ... ok
+test every_write_path_refuses_a_locked_cell_clear_contents ... ok
+test every_write_path_refuses_a_locked_cell_data_validation ... ok
+test every_write_path_refuses_a_locked_cell_fill_up_into_a1 ... ok
+test every_write_path_refuses_a_locked_cell_merge_and_centre ... ok
+test every_write_path_refuses_a_locked_cell_replace_whole_sheet ... ok
+test every_write_path_refuses_a_locked_cell_conditional_format ... ok
+test every_write_path_refuses_a_locked_cell_hyperlink ... ok
+test every_write_path_refuses_a_locked_cell_number_format ... ok
+test every_write_path_refuses_a_locked_cell_fill_down_ribbon ... ok
+test every_write_path_refuses_a_locked_cell_cut ... ok
+test every_write_path_refuses_a_locked_cell_format_as_table ... ok
+test every_write_path_refuses_a_locked_cell_cell_set_baseline ... ok
+test every_write_path_refuses_a_locked_cell_clear_formats ... ok
+test every_write_path_refuses_a_locked_cell_checkbox ... ok
+test every_write_path_refuses_a_locked_cell_table_creation ... ok
+test every_write_path_refuses_a_locked_cell_text_to_columns ... ok
+test workbook_password_protection_without_password_turns_off_freely ... ok
+test mixed_range_is_refused_as_a_whole_bold ... ok
+test mixed_range_is_refused_as_a_whole_clear ... ok
+test mixed_range_paste_still_writes_the_unlocked_part ... ok
+test mixed_range_is_refused_as_a_whole_number_format ... ok
+test protection_option_allows_the_matching_action_only ... ok
+test mixed_range_is_refused_as_a_whole_fill_down ... ok
+test mixed_range_is_refused_as_a_whole_fill_up ... ok
+test protection_option_allows_the_matching_action_only_clear_contents_still_refused ... ok
+test workbook_password_wrong_password_keeps_the_workbook_protected ... ok
+test workbook_password_empty_password_keeps_the_workbook_protected ... ok
+test workbook_password_correct_password_turns_protection_off ... ok
+test automation_write_paths_are_checked_too ... ok
+
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.87s
+
+     Running tests\protection_registry_walk.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/cefd346b03df80a8\out\protection_registry_walk-cefd346b03df80a8.exe)
+
+running 1 test
+test no_undoable_command_changes_a_locked_cell_of_a_protected_sheet ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 44.45s
+
+     Running tests\qa_assist.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/635d78dcf6d5c3ae\out\qa_assist-635d78dcf6d5c3ae.exe)
+
+running 12 tests
+test qa_ai_unusable_answers_are_refused ... ok
+test qa_ai_catalogue_offers_the_vietnamese_extension_functions ... ok
+test qa_ai_drafting_never_writes_to_the_workbook ... ok
+test qa_ai_prompt_injection_from_cells_has_no_path_into_the_request ... ok
+test qa_ai_provider_failures_are_reported_and_distinguishable ... ok
+test qa_ai_request_carries_the_catalogue_and_no_cell_content ... ok
+test qa_ai_unknown_names_and_out_of_grid_references_are_refused ... ok
+test qa_ai_a_formula_spread_over_lines_is_one_formula ... ok
+test qa_ai_multi_sheet_draft_evaluates_against_the_other_sheet ... ok
+test qa_ai_valid_draft_is_shown_in_dialect_and_computes ... ok
+test qa_ai_request_includes_the_workbooks_defined_names ... ok
+test qa_ai_without_an_assistant_everything_else_still_works ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.18s
+
+     Running tests\qa_differential.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/1ed89a891e32a4e2\out\qa_differential-1ed89a891e32a4e2.exe)
+
+running 4 tests
+test qa_diff_manual_mode_defers_until_recalculate ... ok
+test qa_diff_dependents_follow_an_edit_in_automatic_mode ... ok
+test qa_diff_circular_reference_is_reported_not_computed ... ok
+test qa_diff_golden_dataset_matches_documented_function_behaviour ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.99s
+
+     Running tests\qa_fuzz.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/8ffe986cf5cb86a2\out\qa_fuzz-8ffe986cf5cb86a2.exe)
+
+running 8 tests
+test qa_fuzz_unusual_unicode_survives_storage ... ok
+test qa_fuzz_whole_sheet_ranges_are_scanned_only_where_there_is_data ... ok
+test qa_fuzz_csv_with_wrong_or_invalid_encodings ... ok
+test qa_fuzz_deeply_nested_formulas_do_not_crash ... ok
+test qa_fuzz_invalid_formulas_are_refused_cleanly ... ok
+test qa_fuzz_truncated_and_random_files_are_refused ... ok
+test qa_fuzz_every_command_with_random_parameters_never_panics ... ok
+test qa_fuzz_large_data_stays_within_time_bounds has been running for over 60 seconds
+test qa_fuzz_large_data_stays_within_time_bounds ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 78.70s
+
+     Running tests\qa_localization.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/79272f167b72f1ac\out\qa_localization-79272f167b72f1ac.exe)
+
+running 14 tests
+test qa_l10n_byte_order_marks_are_detected ... ok
+test qa_l10n_every_supported_encoding_round_trips_vietnamese_text ... ok
+test qa_l10n_find_ignores_accents_including_d_with_stroke ... ok
+test qa_l10n_invalid_utf8_is_reported_not_silently_accepted ... ok
+test qa_l10n_sort_follows_the_vietnamese_alphabet ... ok
+test qa_l10n_vi_vn_number_and_date_entry_and_display ... ok
+test qa_l10n_vietnamese_functions_are_in_the_function_registry ... ok
+test qa_l10n_vn_name_in_a_cell ... ok
+test qa_l10n_vn_lunar_in_a_cell ... ok
+test qa_l10n_semicolon_argument_separator_and_decimal_comma ... ok
+test qa_l10n_vn_words_in_a_cell ... ok
+test qa_l10n_vn_functions_survive_save_and_reopen ... ok
+test qa_l10n_vn_functions_feed_dependents_and_lift_over_ranges ... ok
+test qa_l10n_vn_function_options_and_refusals ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.08s
+
+     Running tests\qa_properties.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/11a6de0d92f8ea90\out\qa_properties-11a6de0d92f8ea90.exe)
+
+running 5 tests
+test qa_prop_sort_keeps_every_record_exactly_once ... ok
+test qa_prop_save_open_never_loses_a_value ... ok
+test qa_prop_undo_after_any_operation_sequence_restores_the_original ... ok
+test qa_prop_recalculation_follows_the_calculation_mode ... ok
+test qa_prop_row_insert_delete_rewrites_references ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.37s
+
+     Running tests\qa_roundtrip.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/c1853cbfcac29634\out\qa_roundtrip-c1853cbfcac29634.exe)
+
+running 8 tests
+test qa_rt_a_formatted_blank_cell_keeps_its_format ... ok
+test qa_rt_csv_round_trip_keeps_values ... ok
+test qa_rt_reopening_does_not_fill_the_used_rectangle_with_blank_cells ... ok
+test qa_rt_cached_formula_values_are_written_to_the_file ... ok
+test qa_rt_ods_export_keeps_the_active_sheets_values ... ok
+test qa_rt_formulas_recompute_to_the_same_results_after_reopen ... ok
+test qa_rt_xlsx_second_save_changes_nothing ... ok
+test qa_rt_xlsx_round_trip_keeps_the_fixture_intact ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests\recovery.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/edadef7dbe632fc4\out\recovery-edadef7dbe632fc4.exe)
+
+running 6 tests
+test crash_writer_child ... ok
+test unchanged_unsaved_content_is_refreshed_before_retention_expires ... ok
+test failed_restore_and_live_other_instances_leave_the_current_document_untouched ... ok
+test abnormal_exit_offers_records_and_restoring_creates_an_unsaved_copy ... ok
+test records_are_periodic_do_not_add_history_and_normal_save_clears_them ... ok
+test full_recovery_storage_still_allows_restoration_without_a_spare_record ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.56s
+
+     Running tests\remove_duplicates.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/f813993b94f0864c\out\remove_duplicates-f813993b94f0864c.exe)
+
+running 14 tests
+test blanks_are_compared_as_blanks_rather_than_ignored ... ok
+test case_is_folded_and_accents_are_kept_in_the_same_column ... ok
+test a_number_and_the_text_that_looks_like_it_are_not_duplicates ... ok
+test a_header_row_is_left_where_it_is ... ok
+test a_compared_column_outside_the_block_is_refused ... ok
+test a_block_too_large_is_refused_before_anything_is_written ... ok
+test values_differing_in_a_tone_mark_are_not_duplicates ... ok
+test values_differing_only_in_letter_case_are_duplicates ... ok
+test a_row_differing_in_any_compared_column_is_kept ... ok
+test a_block_with_nothing_repeated_says_so_and_changes_nothing ... ok
+test comparing_only_the_named_columns_changes_what_counts_as_a_duplicate ... ok
+test the_removed_and_remaining_counts_are_reported ... ok
+test formulas_compare_by_result_and_have_their_references_shifted_when_they_move ... ok
+test a_two_hundred_row_removal_undoes_in_one_step ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests\row_col_insert_delete.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/0baa4e3f87dd369a\out\row_col_insert_delete-0baa4e3f87dd369a.exe)
+
+running 24 tests
+test column_delete_is_undoable ... ok
+test column_insert_is_undoable ... ok
+test column_ops_accept_column_letter_strings ... ok
+test delete_row_shifts_data_up ... ok
+test deleting_a_column_through_a_cf_rules_middle_shrinks_it ... ok
+test deleting_a_row_entirely_above_a_table_shifts_it_up ... ok
+test deleting_a_row_through_a_tables_middle_shrinks_it ... ok
+test insert_column_shifts_data_right ... ok
+test inserting_a_column_right_of_a_table_leaves_it_unchanged ... ok
+test inserting_a_column_through_a_tables_middle_grows_it ... ok
+test inserting_a_row_entirely_above_a_table_shifts_it_without_growing ... ok
+test inserting_a_row_through_a_tables_middle_grows_it ... ok
+test delete_column_shifts_data_left ... ok
+test deleting_a_column_through_a_tables_middle_shrinks_it ... ok
+test insert_2_rows_shifts_data_down ... ok
+test inserting_a_column_through_a_cf_rules_middle_grows_it ... ok
+test inserting_a_row_through_a_cf_rules_middle_grows_it ... ok
+test deleting_a_column_entirely_left_of_a_table_shifts_it_left ... ok
+test inserting_a_column_entirely_left_of_a_table_shifts_it_without_growing ... ok
+test notes_move_with_their_row_on_row_insert ... ok
+test inserting_a_row_below_a_table_leaves_it_unchanged ... ok
+test deleting_a_row_through_a_cf_rules_middle_shrinks_it ... ok
+test row_delete_is_undoable ... ok
+test row_insert_is_undoable ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests\row_col_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/a00c7e0c6b08e062\out\row_col_scenarios-a00c7e0c6b08e062.exe)
+
+running 3 tests
+test scenario_out_of_bounds_insert_or_delete_count_is_rejected_in_vietnamese ... ok
+test scenario_insert_row_shifts_cells_notes_and_formulas_in_one_undo_step ... ok
+test scenario_delete_referenced_column_turns_broken_references_into_reference_error ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+     Running tests\row_tools.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/5033dc3d59905726\out\row_tools-5033dc3d59905726.exe)
+
+running 3 tests
+test row_reordering_refuses_intersecting_array_results_without_changing_content ... ok
+test sorting_keeps_notes_links_and_relative_formulas_with_their_rows_and_undo_restores_them ... ok
+test deduplication_moves_survivor_annotations_and_removes_only_discarded_row_metadata ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests\session_contract.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/728522bc749194c3\out\session_contract-728522bc749194c3.exe)
+
+running 11 tests
+test a_partial_group_is_reported_as_rolled_back_instead_of_claiming_that_some_edits_remain ... ok
+test documents_and_their_histories_are_independent_and_can_be_targeted_without_switching ... ok
+test execution_checks_enablement_and_parameters_before_mutating_and_reports_defaults_aliases ... ok
+test failed_and_misdeclared_commands_restore_their_mutations_before_returning ... ok
+test nested_groups_commit_one_step_and_inner_rollback_preserves_outer_edits ... ok
+test retention_trims_old_steps_but_a_single_oversize_step_stays_undoable ... ok
+test saving_and_close_decisions_do_not_silently_discard_content ... ok
+test selection_does_not_dirty_saved_content_and_undo_restores_content_and_selection ... ok
+test shipped_vietnamese_covers_discovery_parameter_errors_and_unsaved_close_requests ... ok
+test stopping_an_abandoned_group_is_translated_and_not_recorded ... ok
+test twenty_grouped_edits_undo_as_one_and_a_failed_tenth_edit_reverts_all ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests\sheet_commands.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/bf22c0bf1b7e1f97\out\sheet_commands-bf22c0bf1b7e1f97.exe)
+
+running 6 tests
+test tests::a_sheet_that_does_not_exist_is_refused_rather_than_ignored ... ok
+test tests::a_tab_colour_is_set_and_cleared_and_a_bad_one_is_refused ... ok
+test tests::a_copy_is_independent_of_the_sheet_it_came_from ... ok
+test tests::an_undone_delete_restores_the_sheet_with_its_content_and_its_position ... ok
+test tests::deleting_the_only_visible_sheet_is_refused ... ok
+test tests::the_unhide_list_shows_only_hidden_sheets_and_a_very_hidden_one_can_be_made_visible ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests\sheet_selection.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/21facf9165b8be24\out\sheet_selection-21facf9165b8be24.exe)
+
+running 2 tests
+test tests::rename_hide_delete_and_undo_keep_a_visible_selection ... ok
+test tests::invalid_names_are_translated_with_the_conflict_and_leave_the_document_unchanged ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests\sort.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/b698f3cc655aeeae\out\sort-b698f3cc655aeeae.exe)
+
+running 10 tests
+test a_column_inside_a_wider_block_prompts_instead_of_sorting_silently ... ok
+test a_direction_that_is_not_asc_or_desc_is_refused ... ok
+test a_header_row_stays_where_it_is ... ok
+test a_sort_undoes_in_one_step ... ok
+test each_key_carries_its_own_direction ... ok
+test keys_apply_in_order_with_ties_broken_by_the_next ... ok
+test a_key_outside_the_block_is_refused_by_name ... ok
+test expanding_moves_whole_rows ... ok
+test declining_to_expand_sorts_the_column_alone_and_reports_the_effect ... ok
+test vietnamese_names_order_by_vietnamese_collation_and_the_locale_is_reported ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests\spelling_a11y_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/4d723d6130123859\out\spelling_a11y_scenarios-4d723d6130123859.exe)
+
+running 8 tests
+test scenario_change_spelling_updates_all_and_undoes_in_one_step ... ok
+test scenario_add_to_dictionary_suppresses_repeat_warning ... ok
+test scenario_check_accessibility_clean_sheet_returns_pass_in_vietnamese ... ok
+test scenario_unavailable_dictionary_is_reported_honestly_in_vietnamese ... ok
+test scenario_workbook_statistics_empty_workbook_reports_zero_safely ... ok
+test scenario_spelling_detects_misspelled_words_and_skips_formulas ... ok
+test scenario_check_accessibility_finds_issues_in_vietnamese ... ok
+test scenario_workbook_statistics_reflect_sheet_and_workbook_totals ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
+
+     Running tests\storage_budget.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/87f1a31dc685d610\out\storage_budget-87f1a31dc685d610.exe)
+
+running 1 test
+test tests::storage_failure_crosses_the_real_command_boundary_without_dirtying_or_breaking_the_session ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\tables_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/437f17c7df98e55d\out\tables_scenarios-437f17c7df98e55d.exe)
+
+running 12 tests
+test scenario_header_row_missing_text_generates_column_names ... ok
+test scenario_create_a_table_with_header_row ... ok
+test scenario_overlapping_table_is_rejected_in_vietnamese ... ok
+test scenario_rename_to_duplicate_name ... ok
+test scenario_rename_to_cell_like_name ... ok
+test scenario_resize_that_drops_the_header_row_is_rejected ... ok
+test scenario_column_reference_in_sum ... ok
+test scenario_toggle_total_row ... ok
+test scenario_unknown_column_yields_reference_error ... ok
+test scenario_rename_with_vietnamese_letters ... ok
+test scenario_convert_table_to_range_keeps_values ... ok
+test scenario_structured_references_and_xlsx_roundtrip ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests\text_export.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/4b39de5f60830330\out\text_export-4b39de5f60830330.exe)
+
+running 6 tests
+test csv_export_defaults_report_utf8_semicolon_and_preserve_the_session ... ok
+test csv_export_refuses_each_unrepresentable_cell_without_replacing_existing_file ... ok
+test csv_export_uses_active_locale_tsv_rules_and_reports_legacy_normalization ... ok
+test csv_export_does_not_evaluate_imported_formulas_and_bounds_sparse_rectangles ... ok
+test csv_export_applies_number_formats_and_reports_only_actual_losses_for_all_clients ... ok
+test csv_export_six_encodings_and_unicode_boms_reopen_through_file_open ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s
+
+     Running tests\time_only_display_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/8fa381c8d973cce7\out\time_only_display_scenarios-8fa381c8d973cce7.exe)
+
+running 8 tests
+test day_zero_quarter_day_with_date_and_time_code_shows_00_01_1900_06_00 ... ok
+test time_only_0_999_with_hh_mm_shows_23_58 ... ok
+test time_only_half_day_with_hh_mm_shows_12_00 ... ok
+test time_only_half_day_with_h_mm_am_pm_shows_12_00_ch_under_vi_vn ... ok
+test time_only_half_day_with_hh_mm_ss_shows_12_00_00 ... ok
+test control_one_and_a_half_days_with_hh_mm_shows_12_00 ... ok
+test time_only_typed_12_30_with_its_default_format_is_not_empty ... ok
+test time_only_typed_12_30_with_hh_mm_shows_12_30 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests\validation_bounded_kinds.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/7b171347aa927e6c\out\validation_bounded_kinds-7b171347aa927e6c.exe)
+
+running 5 tests
+test scenario_date_rule_blocks_a_date_before_the_lower_bound ... ok
+test scenario_decimal_rule_accepts_a_fraction_within_bounds ... ok
+test scenario_integer_rule_rejects_a_fraction_and_an_out_of_range_whole_number ... ok
+test scenario_length_rule_rejects_text_outside_bounds ... ok
+test scenario_bound_text_that_is_not_a_number_is_rejected_when_the_rule_is_set ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\validation_error_style_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/93e2b488355bab53\out\validation_error_style_scenarios-93e2b488355bab53.exe)
+
+running 4 tests
+test scenario_stop_refuses_an_invalid_value ... ok
+test scenario_info_keeps_the_value_with_informational_wording ... ok
+test scenario_matching_value_produces_no_warning ... ok
+test scenario_warning_keeps_the_value_and_reports_a_warning ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests\visual_objects_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/55914097afea80cc\out\visual_objects_scenarios-55914097afea80cc.exe)
+
+running 15 tests
+test scenario_empty_chip_label_is_rejected ... ok
+test scenario_empty_equation_is_rejected ... ok
+test scenario_file_with_image_extension_but_wrong_content_is_rejected ... ok
+test scenario_unknown_header_footer_field_code_is_rejected ... ok
+test scenario_unknown_shape_kind_is_refused ... ok
+test scenario_update_a_missing_object ... ok
+test scenario_unsupported_chip_kind_is_rejected ... ok
+test scenario_insert_a_linear_equation ... ok
+test scenario_insert_a_png_at_a_cell ... ok
+test scenario_object_update_anchor_and_alt_text_undoable ... ok
+test scenario_move_and_resize_then_undo ... ok
+test scenario_insert_a_text_box_with_vietnamese_text ... ok
+test scenario_oversized_image_exceeds_the_declared_limit ... ok
+test scenario_insert_smart_chip_of_each_supported_kind ... ok
+test scenario_footer_with_page_number_field ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests\whatif_solver_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/097643e9e4a7c8ac\out\whatif_solver_scenarios-097643e9e4a7c8ac.exe)
+
+running 18 tests
+test scenario_analysis_describe_numeric_column_and_undo ... ok
+test scenario_analysis_describe_single_value_handles_sample_deviation ... ok
+test scenario_analysis_describe_without_numbers_is_rejected ... ok
+test scenario_apply_missing_scenario_is_rejected ... ok
+test scenario_consolidate_no_sources_is_rejected ... ok
+test scenario_goal_seek_non_formula_target_is_rejected ... ok
+test scenario_create_valid_table_relationship_and_undo ... ok
+test scenario_save_apply_and_delete_scenario ... ok
+test scenario_duplicate_scenario_name_is_rejected ... ok
+test scenario_data_table_exceeding_limit_is_rejected ... ok
+test scenario_solver_infeasible_constraints_restores_inputs ... ok
+test scenario_solver_time_limit_reached_restores_inputs ... ok
+test scenario_goal_seek_converges_and_undoes ... ok
+test scenario_linked_consolidation_updates_with_source ... ok
+test scenario_data_table_one_variable ... ok
+test scenario_goal_seek_unreachable_target_restores_input ... ok
+test scenario_solver_feasible_linear_problem ... ok
+test scenario_relationship_duplicate_key_on_one_side_is_rejected ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests\workbook_commands.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/f73b881d0b6af9a7\out\workbook_commands-f73b881d0b6af9a7.exe)
+
+running 1 test
+test tests::real_workbook_edits_use_vietnamese_input_and_shared_history ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\workbook_settings_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/9e136331b7b0977c\out\workbook_settings_scenarios-9e136331b7b0977c.exe)
+
+running 4 tests
+test scenario_setting_time_zone_leaves_locale_and_recalculation_alone ... ok
+test scenario_changing_recalculation_leaves_time_zone_alone ... ok
+test scenario_time_zone_defaults_to_asia_ho_chi_minh ... ok
+test scenario_empty_time_zone_is_refused ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests vietcell_engine
+
+running 1 test
+test crates\engine\src\../../../docs/commands.md - command_contract (line 44) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+all doctests ran in 9.02s; merged doctests compilation took 8.49s

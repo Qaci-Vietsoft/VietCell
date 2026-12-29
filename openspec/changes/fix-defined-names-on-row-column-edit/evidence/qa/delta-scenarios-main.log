@@ -1,0 +1,186 @@
+cli: C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-calc04/cli-main.exe
+
+=== S1-names-follow-row-and-column-commands (rc=0)
+> file.new
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A1 text=10
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A2 text=20
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A3 text=30
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A1 range=A1:A3
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> formula.defineName name=Qual
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: scope = ", "Đã dùng mặc định: definition = ", "Đã dùng mặc định: replace = false"]}
+> formula.defineName name=CotB definition="='Trang 1'!$B$1"
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: scope = ", "Đã dùng mặc định: replace = false"]}
+> cell.set cell=C1 text="=SUM(Qual)"
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=C2 text="=CotB"
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=B1 text=7
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=C3 text=99
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> formulas.listNames
+  [done-with-text] {"status": "done-with-text", "text": "Qual [Workbook]: ='Trang 1'!$A$1:$A$3\nCotB [Workbook]: ='Trang 1'!$B$1", "success": true, "warnings": []}
+> row.insert at=2
+  [done-with-text] {"status": "done-with-text", "text": "Đã chèn 1 hàng", "success": true, "warnings": ["Đã dùng mặc định: count = 1"]}
+> cell.set cell=A2 text=5
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> formulas.listNames
+  [done-with-text] {"status": "done-with-text", "text": "Qual [Workbook]: ='Trang 1'!$A$1:$A$3\nCotB [Workbook]: ='Trang 1'!$B$1", "success": true, "warnings": []}
+> file.saveAs path=s1-after-insert.xlsx
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+> column.delete at=B
+  [done-with-text] {"status": "done-with-text", "text": "Đã xoá 1 cột", "success": true, "warnings": ["Đã dùng mặc định: count = 1"]}
+> formulas.listNames
+  [done-with-text] {"status": "done-with-text", "text": "Qual [Workbook]: ='Trang 1'!$A$1:$A$3\nCotB [Workbook]: ='Trang 1'!$B$1", "success": true, "warnings": []}
+> file.saveAs path=s1-after-delete.xlsx
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+> file.exportCsv path=s1-after-delete.csv
+  [done-with-text] {"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 2", "Không mang theo tên đã định nghĩa: Qual", "Không mang theo tên đã định nghĩa: CotB", "Đã dùng mặc định: encoding = utf8", "Đã dùng mặc định: delimiter = locale", "Đã dùng mặc định: bom = false"]}
+> history.undo
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> formulas.listNames
+  [done-with-text] {"status": "done-with-text", "text": "Qual [Workbook]: ='Trang 1'!$A$1:$A$3\nCotB [Workbook]: ='Trang 1'!$B$1", "success": true, "warnings": []}
+> file.saveAs path=s1-undo1.xlsx
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+> history.redo
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> formulas.listNames
+  [done-with-text] {"status": "done-with-text", "text": "Qual [Workbook]: ='Trang 1'!$A$1:$A$3\nCotB [Workbook]: ='Trang 1'!$B$1", "success": true, "warnings": []}
+> file.saveAs path=s1-redo1.xlsx
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+> file.open path=s1-after-delete.xlsx
+  [done-with-warnings] {"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Chỉ nhập giá trị ô và định dạng cơ bản. Hãy giữ tệp gốc để bảo toàn toàn bộ nội dung.", "Kiểu sổ XLSX: Transitional", "Công thức nhập từ tệp ban đầu hiển thị kết quả đã lưu. Chọn Tính lại để cập nhật.", "Đã dùng mặc định: readOnly = false", "Đã dùng mặc định: encoding = auto", "Đã dùng mặc định: delimiter = auto", "Đã dùng mặc định: allText = false", "Đã dùng mặc định: interpretFormulas = false", "Đã dùng mặc định: textColumns = ", "Đã dùng mặc định: columnTypes = "]}
+> formulas.listNames
+  [done-with-text] {"status": "done-with-text", "text": "Qual [Workbook]: ='Trang 1'!$A$1:$A$3\nCotB [Workbook]: ='Trang 1'!$B$1", "success": true, "warnings": []}
+> formula.recalculate
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.saveAs path=s1-reopen.xlsx allowConversion=true
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false"]}
+> cell.set cell=A3 text=1000
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> formula.recalculate
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.saveAs path=s1-reopen-edit.xlsx allowConversion=true
+  [done-with-warnings] {"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Sổ tính đã lưu chỉ chứa giá trị ô và định dạng cơ bản", "Đã dùng mặc định: allowCaseOverwrite = false"]}
+> formulas.listNames
+  [done-with-text] {"status": "done-with-text", "text": "Qual [Workbook]: ='Trang 1'!$A$1:$A$3\nCotB [Workbook]: ='Trang 1'!$B$1", "success": true, "warnings": []}
+  s1-after-delete.xlsx: names=[('name="Qual"', "'Trang 1'!$A$1:$A$3"), ('name="CotB"', "'Trang 1'!$B$1")]
+    Trang 1: {'A1': (None, '10'), 'B1': ('SUM(Qual)', '35'), 'A2': (None, '5'), 'A3': (None, '20'), 'B3': ('CotB', '35'), 'A4': (None, '30'), 'B4': (None, '99')}
+  s1-after-insert.xlsx: names=[('name="Qual"', "'Trang 1'!$A$1:$A$3"), ('name="CotB"', "'Trang 1'!$B$1")]
+    Trang 1: {'A1': (None, '10'), 'B1': (None, '7'), 'C1': ('SUM(Qual)', '35'), 'A2': (None, '5'), 'A3': (None, '20'), 'C3': ('CotB', '7'), 'A4': (None, '30'), 'C4': (None, '99')}
+  s1-redo1.xlsx: names=[('name="Qual"', "'Trang 1'!$A$1:$A$3"), ('name="CotB"', "'Trang 1'!$B$1")]
+    Trang 1: {'A1': (None, '10'), 'B1': ('SUM(Qual)', '35'), 'A2': (None, '5'), 'A3': (None, '20'), 'B3': ('CotB', '35'), 'A4': (None, '30'), 'B4': (None, '99')}
+  s1-reopen-edit.xlsx: names=[('name="Qual"', "'Trang 1'!$A$1:$A$3"), ('name="CotB"', "'Trang 1'!$B$1")]
+    Trang 1: {'A1': (None, '10'), 'B1': ('SUM(Qual)', '1015'), 'A2': (None, '5'), 'A3': (None, '1000'), 'B3': ('CotB', '1015'), 'A4': (None, '30'), 'B4': (None, '99')}
+  s1-reopen.xlsx: names=[('name="Qual"', "'Trang 1'!$A$1:$A$3"), ('name="CotB"', "'Trang 1'!$B$1")]
+    Trang 1: {'A1': (None, '10'), 'B1': ('SUM(Qual)', '35'), 'A2': (None, '5'), 'A3': (None, '20'), 'B3': ('CotB', '35'), 'A4': (None, '30'), 'B4': (None, '99')}
+  s1-undo1.xlsx: names=[('name="Qual"', "'Trang 1'!$A$1:$A$3"), ('name="CotB"', "'Trang 1'!$B$1")]
+    Trang 1: {'A1': (None, '10'), 'B1': (None, '7'), 'C1': ('SUM(Qual)', '35'), 'A2': (None, '5'), 'A3': (None, '20'), 'C3': ('CotB', '7'), 'A4': (None, '30'), 'C4': (None, '99')}
+  s1-after-delete.csv: '"10";"35"\n"5";""\n"20";"35"\n"30";"99"\n'
+
+=== S2-insert-inside-and-delete-all (rc=0)
+> file.new
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A1 text=1
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A2 text=2
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A3 text=4
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A4 text=8
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> formula.defineName name=Vung definition="='Trang 1'!$A$1:$A$4"
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: scope = ", "Đã dùng mặc định: replace = false"]}
+> formula.defineName name=Mot definition="='Trang 1'!$A$3"
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: scope = ", "Đã dùng mặc định: replace = false"]}
+> cell.set cell=C1 text="=SUM(Vung)"
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=C2 text="=Mot"
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> row.insert at=3 count=2
+  [done-with-text] {"status": "done-with-text", "text": "Đã chèn 2 hàng", "success": true, "warnings": []}
+> cell.set cell=A3 text=100
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A4 text=200
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> formulas.listNames
+  [done-with-text] {"status": "done-with-text", "text": "Vung [Workbook]: ='Trang 1'!$A$1:$A$4\nMot [Workbook]: ='Trang 1'!$A$3", "success": true, "warnings": []}
+> file.saveAs path=s2-after-insert.xlsx
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+> row.delete at=5
+  [done-with-text] {"status": "done-with-text", "text": "Đã xoá 1 hàng", "success": true, "warnings": ["Đã dùng mặc định: count = 1"]}
+> formulas.listNames
+  [done-with-text] {"status": "done-with-text", "text": "Vung [Workbook]: ='Trang 1'!$A$1:$A$4\nMot [Workbook]: ='Trang 1'!$A$3", "success": true, "warnings": []}
+> file.saveAs path=s2-after-delete.xlsx
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+> history.undo
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> formulas.listNames
+  [done-with-text] {"status": "done-with-text", "text": "Vung [Workbook]: ='Trang 1'!$A$1:$A$4\nMot [Workbook]: ='Trang 1'!$A$3", "success": true, "warnings": []}
+> history.undo
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> formulas.listNames
+  [done-with-text] {"status": "done-with-text", "text": "Vung [Workbook]: ='Trang 1'!$A$1:$A$4\nMot [Workbook]: ='Trang 1'!$A$3", "success": true, "warnings": []}
+> file.saveAs path=s2-undo2.xlsx
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+  s2-after-delete.xlsx: names=[('name="Vung"', "'Trang 1'!$A$1:$A$4"), ('name="Mot"', "'Trang 1'!$A$3")]
+    Trang 1: {'A1': (None, '1'), 'C1': ('SUM(Vung)', '303'), 'A2': (None, '2'), 'C2': ('Mot', '100'), 'A3': (None, '100'), 'A4': (None, '200'), 'A5': (None, '8')}
+  s2-after-insert.xlsx: names=[('name="Vung"', "'Trang 1'!$A$1:$A$4"), ('name="Mot"', "'Trang 1'!$A$3")]
+    Trang 1: {'A1': (None, '1'), 'C1': ('SUM(Vung)', '303'), 'A2': (None, '2'), 'C2': ('Mot', '100'), 'A3': (None, '100'), 'A4': (None, '200'), 'A5': (None, '4'), 'A6': (None, '8')}
+  s2-undo2.xlsx: names=[('name="Vung"', "'Trang 1'!$A$1:$A$4"), ('name="Mot"', "'Trang 1'!$A$3")]
+    Trang 1: {'A1': (None, '1'), 'C1': ('SUM(Vung)', '103'), 'A2': (None, '2'), 'C2': ('Mot', '100'), 'A3': (None, '100'), 'A5': (None, '4'), 'A6': (None, '8')}
+
+=== S3-sheet-scoped-and-other-sheets (rc=0)
+> file.new
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> sheet.add name="Trang 2"
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> sheet.activate sheet="Trang 1"
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A3 text=mark
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> formula.defineName name=SoTinh_T1 definition="='Trang 1'!$A$1:$A$5"
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: scope = ", "Đã dùng mặc định: replace = false"]}
+> formula.defineName name=Pham_T1 scope="Trang 1" definition="='Trang 1'!$B$4"
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: replace = false"]}
+> formula.defineName name=Pham_T2_T1 scope="Trang 2" definition="='Trang 1'!$C$4"
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: replace = false"]}
+> formula.defineName name=SoTinh_T2 definition="='Trang 2'!$A$1:$A$5"
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: scope = ", "Đã dùng mặc định: replace = false"]}
+> formula.defineName name=Pham_T2 scope="Trang 2" definition="='Trang 2'!$B$4"
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: replace = false"]}
+> formula.defineName name=Pham_T1_T2 scope="Trang 1" definition="='Trang 2'!$D$3:$D$6"
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: replace = false"]}
+> formulas.listNames
+  [done-with-text] {"status": "done-with-text", "text": "SoTinh_T1 [Workbook]: ='Trang 1'!$A$1:$A$5\nPham_T1 [Trang 1]: ='Trang 1'!$B$4\nPham_T2_T1 [Trang 2]: ='Trang 1'!$C$4\nSoTinh_T2 [Workbook]: ='Trang 2'!$A$1:$A$5\nPham_T2 [Trang 2]: ='Trang 2'!$B$4\nPham_T1_T2 [Trang 1]: ='Trang 2'!$D$3:$D$6", "success": true, "warnings": []}
+> row.insert at=3 count=2
+  [done-with-text] {"status": "done-with-text", "text": "Đã chèn 2 hàng", "success": true, "warnings": []}
+> formulas.listNames
+  [done-with-text] {"status": "done-with-text", "text": "SoTinh_T1 [Workbook]: ='Trang 1'!$A$1:$A$5\nPham_T1 [Trang 1]: ='Trang 1'!$B$4\nPham_T2_T1 [Trang 2]: ='Trang 1'!$C$4\nSoTinh_T2 [Workbook]: ='Trang 2'!$A$1:$A$5\nPham_T2 [Trang 2]: ='Trang 2'!$B$4\nPham_T1_T2 [Trang 1]: ='Trang 2'!$D$3:$D$6", "success": true, "warnings": []}
+> history.undo
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> formulas.listNames
+  [done-with-text] {"status": "done-with-text", "text": "SoTinh_T1 [Workbook]: ='Trang 1'!$A$1:$A$5\nPham_T1 [Trang 1]: ='Trang 1'!$B$4\nPham_T2_T1 [Trang 2]: ='Trang 1'!$C$4\nSoTinh_T2 [Workbook]: ='Trang 2'!$A$1:$A$5\nPham_T2 [Trang 2]: ='Trang 2'!$B$4\nPham_T1_T2 [Trang 1]: ='Trang 2'!$D$3:$D$6", "success": true, "warnings": []}
+> history.redo
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> formulas.listNames
+  [done-with-text] {"status": "done-with-text", "text": "SoTinh_T1 [Workbook]: ='Trang 1'!$A$1:$A$5\nPham_T1 [Trang 1]: ='Trang 1'!$B$4\nPham_T2_T1 [Trang 2]: ='Trang 1'!$C$4\nSoTinh_T2 [Workbook]: ='Trang 2'!$A$1:$A$5\nPham_T2 [Trang 2]: ='Trang 2'!$B$4\nPham_T1_T2 [Trang 1]: ='Trang 2'!$D$3:$D$6", "success": true, "warnings": []}
+> file.saveAs path=s3-redo.xlsx
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+> file.saveAs path=s3-redo-copy.xlsx
+  [done] {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+> file.open path=s3-redo.xlsx
+  [done-with-warnings] {"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Chỉ nhập giá trị ô và định dạng cơ bản. Hãy giữ tệp gốc để bảo toàn toàn bộ nội dung.", "Kiểu sổ XLSX: Transitional", "Đã dùng mặc định: readOnly = false", "Đã dùng mặc định: encoding = auto", "Đã dùng mặc định: delimiter = auto", "Đã dùng mặc định: allText = false", "Đã dùng mặc định: interpretFormulas = false", "Đã dùng mặc định: textColumns = ", "Đã dùng mặc định: columnTypes = "]}
+> formulas.listNames
+  [done-with-text] {"status": "done-with-text", "text": "SoTinh_T1 [Workbook]: ='Trang 1'!$A$1:$A$5\nPham_T1 [Trang 1]: ='Trang 1'!$B$4\nPham_T2_T1 [Trang 2]: ='Trang 1'!$C$4\nSoTinh_T2 [Workbook]: ='Trang 2'!$A$1:$A$5\nPham_T2 [Trang 2]: ='Trang 2'!$B$4\nPham_T1_T2 [Trang 1]: ='Trang 2'!$D$3:$D$6", "success": true, "warnings": []}
+  s3-redo-copy.xlsx: names=[('name="SoTinh_T1"', "'Trang 1'!$A$1:$A$5"), ('name="Pham_T1" localSheetId="0"', "'Trang 1'!$B$4"), ('name="Pham_T2_T1" localSheetId="1"', "'Trang 1'!$C$4"), ('name="SoTinh_T2"', "'Trang 2'!$A$1:$A$5"), ('name="Pham_T2" localSheetId="1"', "'Trang 2'!$B$4"), ('name="Pham_T1_T2" localSheetId="0"', "'Trang 2'!$D$3:$D$6")]
+    Trang 1: {'A5': (None, 'mark')}
+    Trang 2: {}
+  s3-redo.xlsx: names=[('name="SoTinh_T1"', "'Trang 1'!$A$1:$A$5"), ('name="Pham_T1" localSheetId="0"', "'Trang 1'!$B$4"), ('name="Pham_T2_T1" localSheetId="1"', "'Trang 1'!$C$4"), ('name="SoTinh_T2"', "'Trang 2'!$A$1:$A$5"), ('name="Pham_T2" localSheetId="1"', "'Trang 2'!$B$4"), ('name="Pham_T1_T2" localSheetId="0"', "'Trang 2'!$D$3:$D$6")]
+    Trang 1: {'A5': (None, 'mark')}
+    Trang 2: {}

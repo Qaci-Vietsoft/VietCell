@@ -1,0 +1,3 @@
+cell.set cell=H1 text="giữ"
+cell.set cell=H1 text="=SUM({1,2})"
+formulas.showFormulas enabled=true

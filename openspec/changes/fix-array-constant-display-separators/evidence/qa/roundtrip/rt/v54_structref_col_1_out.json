@@ -1,0 +1,19 @@
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: style = TableStyleMedium2"]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done-with-text","text":"Đã bật hiển thị công thức:\nH1: =SUM(BangGia[Giá])","success":true,"warnings":[]}
+{"status":"done-with-text","text":"=SUM(BangGia[Giá])\n#REF!","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: allowCaseOverwrite = false","Đã dùng mặc định: allowConversion = false"]}
+{"status":"done-with-text","text":"Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.","success":true,"warnings":["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 1","Đã dùng mặc định: encoding = utf8","Đã dùng mặc định: delimiter = locale","Đã dùng mặc định: bom = false"]}

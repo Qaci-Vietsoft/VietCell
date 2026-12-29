@@ -1,0 +1,6 @@
+=== rowins A (0e5c117f3947)
+names {'Ten': '$A$1', 'Gia': "'Trang 1'!$A$2"}
+C2 value (expect 11) 10
+=== rowins main (a64eec001674)
+names {'Ten': '$A$1', 'Gia': "'Trang 1'!$A$1"}
+C2 value (expect 11) 0

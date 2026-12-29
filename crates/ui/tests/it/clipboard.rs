@@ -23,7 +23,8 @@ fn reaches_edit_cut() {
     let mut h = harness_over(shell_with("A1", "001 học sinh"));
     h.get_by_label(&label("Cut")).click();
     h.run();
-    assert_eq!(value_at(h.state(), "A1"), Value::Blank);
+    // Cut only marks the source; the cells move when they are pasted.
+    assert_eq!(value_at(h.state(), "A1"), Value::text("001 học sinh"));
     assert!(
         h.state()
             .session()
@@ -32,9 +33,6 @@ fn reaches_edit_cut() {
             .text()
             .contains("001 học sinh")
     );
-    h.get_by_label(&label("Undo")).click();
-    h.run();
-    assert_eq!(value_at(h.state(), "A1"), Value::text("001 học sinh"));
 }
 #[test]
 fn reaches_edit_paste() {

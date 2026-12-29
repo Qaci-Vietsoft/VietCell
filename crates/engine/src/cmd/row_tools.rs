@@ -128,6 +128,15 @@ pub(super) fn shift_range_for_col_delete(
 /// Grow or shift every table's range and every conditional-formatting rule's ranges for a column
 /// insert, the column-side counterpart of [`adjust_structural_ranges_for_row_insert`].
 pub(super) fn adjust_structural_ranges_for_col_insert(sheet: &mut Sheet, at: u32, count: u32) {
+    // Validation ranges, and a list's source range, follow like conditional-format ranges.
+    for rule in &mut sheet.validations {
+        for r in &mut rule.ranges {
+            *r = shift_range_for_col_insert(*r, at, count);
+        }
+        if let vietcell_model::validation::ValidationKind::Range { source } = &mut rule.kind {
+            *source = shift_range_for_col_insert(*source, at, count);
+        }
+    }
     for table in &mut sheet.tables {
         table.range = shift_range_for_col_insert(table.range, at, count);
     }
@@ -140,6 +149,21 @@ pub(super) fn adjust_structural_ranges_for_col_insert(sheet: &mut Sheet, at: u32
 
 /// The column-delete counterpart of [`adjust_structural_ranges_for_col_insert`].
 pub(super) fn adjust_structural_ranges_for_col_delete(sheet: &mut Sheet, at: u32, count: u32) {
+    // Validation ranges follow like conditional-format ranges; a rule whose every range was
+    // deleted goes, as in Excel.
+    for rule in &mut sheet.validations {
+        rule.ranges = rule
+            .ranges
+            .iter()
+            .filter_map(|r| shift_range_for_col_delete(*r, at, count))
+            .collect();
+        if let vietcell_model::validation::ValidationKind::Range { source } = &mut rule.kind
+            && let Some(shifted) = shift_range_for_col_delete(*source, at, count)
+        {
+            *source = shifted;
+        }
+    }
+    sheet.validations.retain(|rule| !rule.ranges.is_empty());
     for table in &mut sheet.tables {
         if let Some(shifted) = shift_range_for_col_delete(table.range, at, count) {
             table.range = shifted;
@@ -158,6 +182,15 @@ pub(super) fn adjust_structural_ranges_for_col_delete(sheet: &mut Sheet, at: u32
 /// insert, the structural-edit coverage a table and a CF rule need exactly like a formula
 /// reference does.
 pub(super) fn adjust_structural_ranges_for_row_insert(sheet: &mut Sheet, at: u32, count: u32) {
+    // Validation ranges, and a list's source range, follow like conditional-format ranges.
+    for rule in &mut sheet.validations {
+        for r in &mut rule.ranges {
+            *r = shift_range_for_row_insert(*r, at, count);
+        }
+        if let vietcell_model::validation::ValidationKind::Range { source } = &mut rule.kind {
+            *source = shift_range_for_row_insert(*source, at, count);
+        }
+    }
     for table in &mut sheet.tables {
         table.range = shift_range_for_row_insert(table.range, at, count);
     }
@@ -173,6 +206,21 @@ pub(super) fn adjust_structural_ranges_for_row_insert(sheet: &mut Sheet, at: u32
 /// still has to decide whether that is itself worth reporting; this function only computes the
 /// geometry, not the policy.
 pub(super) fn adjust_structural_ranges_for_row_delete(sheet: &mut Sheet, at: u32, count: u32) {
+    // Validation ranges follow like conditional-format ranges; a rule whose every range was
+    // deleted goes, as in Excel.
+    for rule in &mut sheet.validations {
+        rule.ranges = rule
+            .ranges
+            .iter()
+            .filter_map(|r| shift_range_for_row_delete(*r, at, count))
+            .collect();
+        if let vietcell_model::validation::ValidationKind::Range { source } = &mut rule.kind
+            && let Some(shifted) = shift_range_for_row_delete(*source, at, count)
+        {
+            *source = shifted;
+        }
+    }
+    sheet.validations.retain(|rule| !rule.ranges.is_empty());
     for table in &mut sheet.tables {
         if let Some(shifted) = shift_range_for_row_delete(table.range, at, count) {
             table.range = shifted;

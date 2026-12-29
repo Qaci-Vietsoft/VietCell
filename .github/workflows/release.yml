@@ -80,6 +80,8 @@ jobs:
             ln -s "$(command -v python3)" "$RUNNER_TEMP/python-shim/python"
             echo "$RUNNER_TEMP/python-shim" >> "$GITHUB_PATH"
           fi
+          # rust-env needs tomllib and release_package.py needs hashlib.file_digest.
+          python3 -c 'import sys; print(sys.version); sys.exit(sys.version_info < (3, 11))'
       - name: Install Linux windowing headers
         if: runner.os == 'Linux'
         run: |

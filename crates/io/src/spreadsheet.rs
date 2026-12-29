@@ -611,13 +611,16 @@ pub fn write(book: &FileWorkbook) -> Result<Vec<u8>, Error> {
                 if source.chars().count() > 8192 {
                     return Err(Error::Limit("8192 characters in an XLSX formula"));
                 }
-                let formula = Formula::new(source).set_result(match &cell.value {
-                    Value::Number(n) => n.to_string(),
-                    Value::Text(s) => s.clone(),
-                    Value::Logical(b) => if *b { "TRUE" } else { "FALSE" }.to_owned(),
-                    Value::Error(e) => e.interchange_text().to_owned(),
-                    Value::Blank => String::new(),
-                });
+                // `Formula::new` strips one leading `{` and one trailing `}` (the legacy `{=...}`
+                // array spelling); wrapping the source that way keeps the formula's own braces.
+                let formula =
+                    Formula::new(format!("{{={source}}}")).set_result(match &cell.value {
+                        Value::Number(n) => n.to_string(),
+                        Value::Text(s) => s.clone(),
+                        Value::Logical(b) => if *b { "TRUE" } else { "FALSE" }.to_owned(),
+                        Value::Error(e) => e.interchange_text().to_owned(),
+                        Value::Blank => String::new(),
+                    });
                 if let Some(range) = cell.array_range {
                     out.write_dynamic_array_formula_with_format(
                         row,

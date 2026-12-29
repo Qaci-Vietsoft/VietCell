@@ -1,0 +1,61 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling vietcell-i18n v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-xlsx-array-constant-formulas\crates\i18n)
+   Compiling vietcell-core v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-xlsx-array-constant-formulas\crates\core)
+   Compiling vietcell-numfmt v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-xlsx-array-constant-formulas\crates\numfmt)
+   Compiling vietcell-pdf v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-xlsx-array-constant-formulas\crates\pdf)
+   Compiling vietcell-functions v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-xlsx-array-constant-formulas\crates\functions)
+   Compiling vietcell-io v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-xlsx-array-constant-formulas\crates\io)
+   Compiling vietcell-model v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-xlsx-array-constant-formulas\crates\model)
+   Compiling vietcell-engine v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-xlsx-array-constant-formulas\crates\engine)
+    Finished `test` profile [optimized + debuginfo] target(s) in 8m 39s
+     Running tests\files.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/576e2b64607cbbcb\out\files-576e2b64607cbbcb.exe)
+
+running 32 tests
+test csv_apostrophe_prefixed_fields_stay_exact_text_even_with_formula_opt_in ... ok
+test csv_formula_interpretation_is_explicit_and_does_not_evaluate_or_resolve_links ... ok
+test classroom_templates_open_with_filled_sample_rows ... ok
+test csv_formula_interpretation_respects_forced_column_types ... ok
+test format_listing_matches_import_only_save_refusals ... ok
+test failed_save_and_corrupt_open_leave_document_and_existing_file_intact ... ok
+test failed_delimited_open_keeps_the_document_selection_and_history ... ok
+test csv_formula_syntax_failures_remain_text_without_panicking ... ok
+test malformed_column_choices_fail_without_opening_or_modifying_a_document ... ok
+test legacy_preview_redecodes_on_override_and_commit_reports_the_selected_encoding ... ok
+test preview_and_commit_share_column_types_and_identifier_preservation ... ok
+test csv_import_does_not_overwrite_source_when_saved_as_xlsx ... ok
+test case_only_save_obeys_the_actual_filesystem_and_requires_explicit_replacement ... ok
+test preview_windows_reach_late_columns_and_accept_choices_for_the_full_sheet_width ... ok
+test ordered_csv_columns_override_session_locale_and_preview_matches_commit ... ok
+test native_vietnamese_directories_with_spaces_save_and_reopen_with_their_paths_intact ... ok
+test classroom_templates_have_real_styles_and_survive_exchange ... ok
+test csv_formula_is_calculated_only_after_an_explicit_command ... ok
+test read_only_save_target_fails_without_changing_file_path_history_or_values ... ok
+test read_only_imports_cannot_overwrite_their_source_through_export ... ok
+test reopening_an_imported_csv_keeps_its_unsaved_changes_without_a_second_document ... ok
+test locked_files_require_explicit_read_only_open_and_keep_the_source_protected ... ok
+test skipping_every_column_retains_preview_controls_and_imports_a_valid_empty_sheet ... ok
+test strict_form_notice_reaches_the_command_result_with_vietnamese_data_intact ... ok
+test open_edit_save_undo_and_conversion_keep_original_bytes_until_explicitly_converted ... ok
+test unusable_paths_report_localized_reasons_without_mutating_or_creating_files ... ok
+test truncated_package_locations_reach_translated_command_failures ... ok
+test renamed_and_extension_free_text_open_by_content_and_bad_content_keeps_the_session ... ok
+test renamed_ods_with_a_long_tab_name_opens_and_saves_as_a_real_xlsx ... ok
+test reopening_a_canonical_file_activates_its_existing_unsaved_document ... ok
+test csv_formula_candidate_limit_preserves_the_open_session ... ok
+test hostile_package_refusals_preserve_the_open_document_selection_history_and_save_state ... ok
+
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.97s
+
+     Running tests\xlsx_array_constant_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/36ff4e96b5e8ddbb\out\xlsx_array_constant_scenarios-36ff4e96b5e8ddbb.exe)
+
+running 6 tests
+test a_spilling_array_constant_round_trips_with_its_braces ... ok
+test a_formula_ending_with_an_array_constant_round_trips ... ok
+test an_array_constant_formula_typed_under_vi_vn_round_trips ... ok
+test a_formula_starting_and_ending_with_array_constants_round_trips ... ok
+test an_ordinary_formula_round_trips_unchanged ... ok
+test all_three_array_constant_formulas_round_trip_in_one_workbook ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.05s
+

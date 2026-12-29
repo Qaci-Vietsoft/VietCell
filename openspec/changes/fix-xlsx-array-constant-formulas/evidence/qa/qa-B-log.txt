@@ -1,0 +1,159 @@
+
+### B1 en-US array constants saved
+> data.setLocale locale=en-US
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A1 text="={1,2,3}"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A3 text="={1,2,3}*{4;5}"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A6 text="=SUM({1,2})+{3}"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A8 text="={5}"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A9 text="={\"{\",\"}\"}"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A10 text="=\"{\"&{1,2}"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A11 text="=\"}x{\""
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A12 text="=LEN(\"{}\")"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A13 text="=SUM(A1:C1)"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A14 text="=1+2"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A15 text="={\"a\";\"b\"}&\"}\""
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/B/b-en1.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/B/b-en2.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+> file.exportCsv path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/B/b-en.csv
+  < {"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ,; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 11", "Không mang theo quan hệ mảng; đã ghi giá trị hiển thị: Trang 1", "Đã dùng mặc định: encoding = utf8", "Đã dùng mặc định: delimiter = locale", "Đã dùng mặc định: bom = false"]}
+[PASS] B1 raw XML A1 stores '{1,2,3}' -- ('t="array" ref="A1:C1"', '{1,2,3}')
+[PASS] B1 raw XML A1 spilling formula carries an array ref -- ('t="array" ref="A1:C1"', '{1,2,3}')
+[PASS] B1 raw XML A3 stores '{1,2,3}*{4;5}' -- ('t="array" ref="A3:C4"', '{1,2,3}*{4;5}')
+[PASS] B1 raw XML A3 spilling formula carries an array ref -- ('t="array" ref="A3:C4"', '{1,2,3}*{4;5}')
+[PASS] B1 raw XML A6 stores 'SUM({1,2})+{3}' -- ('t="array" ref="A6"', 'SUM({1,2})+{3}')
+[NOTE] B1 raw XML A6 non-spilling array-constant formula attrs -- ('t="array" ref="A6"', 'SUM({1,2})+{3}')
+[PASS] B1 raw XML A8 stores '{5}' -- ('t="array" ref="A8"', '{5}')
+[NOTE] B1 raw XML A8 non-spilling array-constant formula attrs -- ('t="array" ref="A8"', '{5}')
+[PASS] B1 raw XML A9 stores '{"{","}"}' -- ('t="array" ref="A9:B9"', '{"{","}"}')
+[PASS] B1 raw XML A9 spilling formula carries an array ref -- ('t="array" ref="A9:B9"', '{"{","}"}')
+[PASS] B1 raw XML A10 stores '"{"&{1,2}' -- ('t="array" ref="A10:B10"', '"{"&{1,2}')
+[PASS] B1 raw XML A10 spilling formula carries an array ref -- ('t="array" ref="A10:B10"', '"{"&{1,2}')
+[PASS] B1 raw XML A11 stores '"}x{"' -- ('', '"}x{"')
+[NOTE] B1 raw XML A11 non-spilling array-constant formula attrs -- ('', '"}x{"')
+[PASS] B1 raw XML A12 stores 'LEN("{}")' -- ('', 'LEN("{}")')
+[NOTE] B1 raw XML A12 non-spilling array-constant formula attrs -- ('', 'LEN("{}")')
+[PASS] B1 raw XML A13 stores 'SUM(A1:C1)' -- ('', 'SUM(A1:C1)')
+[PASS] B1 raw XML A13 non-array formula has no t="array" attribute -- ('', 'SUM(A1:C1)')
+[PASS] B1 raw XML A14 stores '1+2' -- ('', '1+2')
+[PASS] B1 raw XML A14 non-array formula has no t="array" attribute -- ('', '1+2')
+[PASS] B1 raw XML A15 stores '{"a";"b"}&"}"' -- ('t="array" ref="A15:A16"', '{"a";"b"}&"}"')
+[PASS] B1 raw XML A15 spilling formula carries an array ref -- ('t="array" ref="A15:A16"', '{"a";"b"}&"}"')
+[PASS] B1 no literal '{=' anywhere in package
+[PASS] B1 two saves byte-identical -- 595b4bb0d8c5 vs 595b4bb0d8c5
+[NOTE] B1 cached values -- A1=1 B1=2 C1=3 A3=4 C4=15 A6=6 A8=5 A9='{' B9='}' A10='{1' B10='{2' A11='}x{' A12=2 A13=6 A14=3 A15='a}' A16='b}'
+
+### B2 reopen en-US, recalc, re-save
+> file.open path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/B/b-en1.xlsx
+  < {"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Chỉ nhập giá trị ô và định dạng cơ bản. Hãy giữ tệp gốc để bảo toàn toàn bộ nội dung.", "Kiểu sổ XLSX: Transitional", "Công thức nhập từ tệp ban đầu hiển thị kết quả đã lưu. Chọn Tính lại để cập nhật.", "Đã dùng mặc định: readOnly = false", "Đã dùng mặc định: encoding = auto", "Đã dùng mặc định: delimiter = auto", "Đã dùng mặc định: allText = false", "Đã dùng mặc định: interpretFormulas = false", "Đã dùng mặc định: textColumns = ", "Đã dùng mặc định: columnTypes = "]}
+> formula.recalculate
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/B/b-en3.xlsx allowConversion=true
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false"]}
+> file.exportCsv path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/B/b-en3.csv
+  < {"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 11", "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 21", "Không mang theo quan hệ mảng; đã ghi giá trị hiển thị: Trang 1", "Đã dùng mặc định: encoding = utf8", "Đã dùng mặc định: delimiter = locale", "Đã dùng mặc định: bom = false"]}
+[PASS] B2 reopen success -- {"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Chỉ nhập giá trị ô và định dạng cơ bản. Hãy giữ tệp gốc để bảo toàn toàn bộ nội dung.", "Kiểu sổ XLSX: Transitional", "Công thức nhập từ tệp ban đầu hiển thị kết quả đã lưu. Chọn Tính lại để cập nhật.", "Đã dùng mặc định: readOnly = false", "Đã dùng mặc định: encoding = auto", "Đã dùng mặc định: delimiter = auto", "Đã dùng mặc định: allText = false", "Đã dùng mặc định: interpretFormulas = false", "Đã dùng mặc định: textColumns = ", "Đã dùng mặc định: columnTypes = "]}
+[PASS] B2 after reopen+resave A1 still '{1,2,3}' -- ('t="array" ref="A1:C1"', '{1,2,3}') vs ('t="array" ref="A1:C1"', '{1,2,3}')
+[PASS] B2 after reopen+resave A3 still '{1,2,3}*{4;5}' -- ('t="array" ref="A3:C4"', '{1,2,3}*{4;5}') vs ('t="array" ref="A3:C4"', '{1,2,3}*{4;5}')
+[PASS] B2 after reopen+resave A6 still 'SUM({1,2})+{3}' -- ('t="array" ref="A6"', 'SUM({1,2})+{3}') vs ('t="array" ref="A6"', 'SUM({1,2})+{3}')
+[PASS] B2 after reopen+resave A8 still '{5}' -- ('t="array" ref="A8"', '{5}') vs ('t="array" ref="A8"', '{5}')
+[PASS] B2 after reopen+resave A9 still '{"{","}"}' -- ('t="array" ref="A9:B9"', '{"{","}"}') vs ('t="array" ref="A9:B9"', '{"{","}"}')
+[PASS] B2 after reopen+resave A10 still '"{"&{1,2}' -- ('t="array" ref="A10:B10"', '"{"&{1,2}') vs ('t="array" ref="A10:B10"', '"{"&{1,2}')
+[PASS] B2 after reopen+resave A11 still '"}x{"' -- ('', '"}x{"') vs ('', '"}x{"')
+[PASS] B2 after reopen+resave A12 still 'LEN("{}")' -- ('', 'LEN("{}")') vs ('', 'LEN("{}")')
+[PASS] B2 after reopen+resave A13 still 'SUM(A1:C1)' -- ('', 'SUM(A1:C1)') vs ('', 'SUM(A1:C1)')
+[PASS] B2 after reopen+resave A14 still '1+2' -- ('', '1+2') vs ('', '1+2')
+[PASS] B2 after reopen+resave A15 still '{"a";"b"}&"}"' -- ('t="array" ref="A15:A16"', '{"a";"b"}&"}"') vs ('t="array" ref="A15:A16"', '{"a";"b"}&"}"')
+[PASS] B2 all results after reopen+recalc equal results before save (CSV) -- 
+before:
+[['1', '2', '3'], ['', '', ''], ['4', '8', '12'], ['5', '10', '15'], ['', '', ''], ['6', '', ''], ['', '', ''], ['5', '', ''], ['{', '}', ''], ['{1', '{2', ''], ['}x{', '', ''], ['2', '', ''], ['6', '', ''], ['3', '', ''], ['a}', '', ''], ['b}', '', '']]
+after:
+[['1', '2', '3'], ['', '', ''], ['4', '8', '12'], ['5', '10', '15'], ['', '', ''], ['6', '', ''], ['', '', ''], ['5', '', ''], ['{', '}', ''], ['{1', '{2', ''], ['}x{', '', ''], ['2', '', ''], ['6', '', ''], ['3', '', ''], ['a}', '', ''], ['b}', '', '']]
+[NOTE] B2 CSV after reopen -- [['1', '2', '3'], ['', '', ''], ['4', '8', '12'], ['5', '10', '15'], ['', '', ''], ['6', '', ''], ['', '', ''], ['5', '', ''], ['{', '}', ''], ['{1', '{2', ''], ['}x{', '', ''], ['2', '', ''], ['6', '', ''], ['3', '', ''], ['a}', '', ''], ['b}', '', '']]
+[NOTE] B2 cached values after reopen+recalc+save -- A1=1 B1=2 C1=3 A3=4 C4=15 A6=6 A8=5 A9='{' B9='}' A10='{1' B10='{2' A15='a}' A16='b}'
+
+### B3 vi-VN typed
+> data.setLocale locale=vi-VN
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A1 text="={1\2\3}"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A3 text="={1\2\3}*{4;5}"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A6 text="=SUM({1\2})+{3}"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A8 text="={1,5\2,5}"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A10 text="=SUM(A1:C1;1)"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/B/b-vi.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+> file.exportCsv path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/B/b-vi.csv
+  < {"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 5", "Không mang theo quan hệ mảng; đã ghi giá trị hiển thị: Trang 1", "Đã dùng mặc định: encoding = utf8", "Đã dùng mặc định: delimiter = locale", "Đã dùng mặc định: bom = false"]}
+[PASS] B3 vi-VN '={1\\2\\3}' stored as '{1,2,3}' -- ('t="array" ref="A1:C1"', '{1,2,3}')
+[PASS] B3 vi-VN '={1\\2\\3}*{4;5}' stored as '{1,2,3}*{4;5}' -- ('t="array" ref="A3:C4"', '{1,2,3}*{4;5}')
+[PASS] B3 vi-VN '=SUM({1\\2})+{3}' stored as 'SUM({1,2})+{3}' -- ('t="array" ref="A6"', 'SUM({1,2})+{3}')
+[PASS] B3 vi-VN '={1,5\\2,5}' stored as '{1.5,2.5}' -- ('t="array" ref="A8:B8"', '{1.5,2.5}')
+[PASS] B3 vi-VN '=SUM(A1:C1;1)' stored as 'SUM(A1:C1,1)' -- ('', 'SUM(A1:C1,1)')
+
+### B3b reopen vi-VN file
+> file.open path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/B/b-vi.xlsx
+  < {"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Chỉ nhập giá trị ô và định dạng cơ bản. Hãy giữ tệp gốc để bảo toàn toàn bộ nội dung.", "Kiểu sổ XLSX: Transitional", "Công thức nhập từ tệp ban đầu hiển thị kết quả đã lưu. Chọn Tính lại để cập nhật.", "Đã dùng mặc định: readOnly = false", "Đã dùng mặc định: encoding = auto", "Đã dùng mặc định: delimiter = auto", "Đã dùng mặc định: allText = false", "Đã dùng mặc định: interpretFormulas = false", "Đã dùng mặc định: textColumns = ", "Đã dùng mặc định: columnTypes = "]}
+> formula.recalculate
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.exportCsv path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/B/b-vi2.csv
+  < {"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 5", "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 13", "Không mang theo quan hệ mảng; đã ghi giá trị hiển thị: Trang 1", "Đã dùng mặc định: encoding = utf8", "Đã dùng mặc định: delimiter = locale", "Đã dùng mặc định: bom = false"]}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/B/b-vi2.xlsx allowConversion=true
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false"]}
+[PASS] B3b vi-VN results identical after reopen+recalc -- 
+before:
+[['1', '2', '3'], ['', '', ''], ['4', '8', '12'], ['5', '10', '15'], ['', '', ''], ['6', '', ''], ['', '', ''], ['1,5', '2,5', ''], ['', '', ''], ['7', '', '']]
+after:
+[['1', '2', '3'], ['', '', ''], ['4', '8', '12'], ['5', '10', '15'], ['', '', ''], ['6', '', ''], ['', '', ''], ['1,5', '2,5', ''], ['', '', ''], ['7', '', '']]
+[PASS] B3b vi-VN formulas identical after reopen+resave -- {'A1': (('t="array" ref="A1:C1"', '{1,2,3}'), ('t="array" ref="A1:C1"', '{1,2,3}')), 'A3': (('t="array" ref="A3:C4"', '{1,2,3}*{4;5}'), ('t="array" ref="A3:C4"', '{1,2,3}*{4;5}')), 'A6': (('t="array" ref="A6"', 'SUM({1,2})+{3}'), ('t="array" ref="A6"', 'SUM({1,2})+{3}')), 'A8': (('t="array" ref="A8:B8"', '{1.5,2.5}'), ('t="array" ref="A8:B8"', '{1.5,2.5}')), 'A10': (('', 'SUM(A1:C1,1)'), ('', 'SUM(A1:C1,1)'))}
+[NOTE] B4 foreign input formulas -- {'A1': ('t="array" ref="A1:A3"', 'B1:B3*2'), 'D1': ('t="array" ref="D1"', 'SUM(B1:B3*{1;2;3})'), 'E1': ('', 'SUM(B1:B3)')}
+
+### B4 legacy CSE array formula round trip
+> file.open path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/B/b-legacy-in.xlsx
+  < {"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Chỉ nhập giá trị ô và định dạng cơ bản. Hãy giữ tệp gốc để bảo toàn toàn bộ nội dung.", "Kiểu sổ XLSX: Transitional", "Đã dùng mặc định: readOnly = false", "Đã dùng mặc định: encoding = auto", "Đã dùng mặc định: delimiter = auto", "Đã dùng mặc định: allText = false", "Đã dùng mặc định: interpretFormulas = false", "Đã dùng mặc định: textColumns = ", "Đã dùng mặc định: columnTypes = "]}
+> formula.recalculate
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/B/b-legacy-out.xlsx allowConversion=true
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false"]}
+> file.exportCsv path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/B/b-legacy.csv
+  < {"status": "done-with-text", "text": "Đã xuất trang Sheet; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Sheet: 3", "Không mang theo bố cục hàng, cột, trang tính và in; đã xuất cả ô ẩn: Sheet", "Không mang theo quan hệ mảng; đã ghi giá trị hiển thị: Sheet", "Đã dùng mặc định: encoding = utf8", "Đã dùng mặc định: delimiter = locale", "Đã dùng mặc định: bom = false"]}
+[PASS] B4 open foreign legacy file -- {"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Chỉ nhập giá trị ô và định dạng cơ bản. Hãy giữ tệp gốc để bảo toàn toàn bộ nội dung.", "Kiểu sổ XLSX: Transitional", "Đã dùng mặc định: readOnly = false", "Đã dùng mặc định: encoding = auto", "Đã dùng mặc định: delimiter = auto", "Đã dùng mặc định: allText = false", "Đã dùng mặc định: interpretFormulas = false", "Đã dùng mặc định: textColumns = ", "Đã dùng mặc định: columnTypes = "]}
+[PASS] B4 A1 legacy array keeps text B1:B3*2 with t=array ref=A1:A3 -- ('t="array" ref="A1:A3"', 'B1:B3*2')
+[PASS] B4 D1 legacy array with inner constant keeps braces -- ('t="array" ref="D1"', 'SUM(B1:B3*{1;2;3})')
+[PASS] B4 E1 ordinary formula unchanged, no array attrs -- ('', 'SUM(B1:B3)')
+[PASS] B4 no '{=' leaked
+[NOTE] B4 CSV after open -- "2";"1";"";"14";"6" | "4";"2";"";"";"" | "6";"3";"";"";"" | 
+
+### B5 names / CF / validation with array constants
+> data.setLocale locale=en-US
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> formula.defineName name=Hang definition={1,2,3}
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: scope = ", "Đã dùng mặc định: replace = false"]}
+> cell.set cell=A1 text==SUM(Hang)
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=B1 text==SUM({1,2})
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/B/b-names.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+[NOTE] B5 definedNames XML -- ['<definedNames><definedName name="Hang">{1,2,3}</definedName>']
+[PASS] B5 no '{=' anywhere
+[PASS] B5 B1 =SUM({1,2}) stored intact -- ('', 'SUM({1,2})')
+
+TOTAL PASS=47 FAIL=0 NOTE=10

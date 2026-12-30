@@ -39,7 +39,7 @@ trigger and an outcome.
 
 | Capability | Req | Scen | Introduced by |
 |---|---|---|---|
-| [`engine/command-registry`](#enginecommand-registry) | 8 | 18 | `foundation-core-and-command-model` |
+| [`engine/command-registry`](#enginecommand-registry) | 8 | 18 | `fix-translate-reports-untranslated` |
 | [`engine/editing-operations`](#engineediting-operations) | 10 | 30 | `add-go-to-special` |
 | [`engine/session-and-history`](#enginesession-and-history) | 8 | 19 | `foundation-core-and-command-model` |
 
@@ -1269,7 +1269,7 @@ Session, documents, command registry, history, clipboard. 3 capabilities, 26 req
 
 ## `engine/command-registry`
 
-*8 requirements · 18 scenarios · introduced by `foundation-core-and-command-model`*
+*8 requirements · 18 scenarios · introduced by `fix-translate-reports-untranslated`*
 
 > Makes every user-visible action in VietCell one named, parameterized, discoverable command, so
 > the interface, the command line and the agent interface all reach the same behaviour and no

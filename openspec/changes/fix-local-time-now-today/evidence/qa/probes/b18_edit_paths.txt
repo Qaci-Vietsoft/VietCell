@@ -1,0 +1,19 @@
+cell.set cell=A1 text="=HOUR(NOW())"
+cell.set cell=A2 text="=TODAY()"
+row.insert at=1
+file.exportCsv path="C:\Users\VUHUY\AppData\Local\Temp\claude\s\079701148534\scratchpad\qa-calc\B\b18_rowinsert.csv"
+history.undo
+file.exportCsv path="C:\Users\VUHUY\AppData\Local\Temp\claude\s\079701148534\scratchpad\qa-calc\B\b18_undo.csv"
+history.redo
+file.exportCsv path="C:\Users\VUHUY\AppData\Local\Temp\claude\s\079701148534\scratchpad\qa-calc\B\b18_redo.csv"
+sheet.add name="T2"
+sheet.activate sheet="T2"
+cell.set cell=A1 text="=HOUR(NOW())"
+cell.set cell=A2 text="=TODAY()"
+file.exportCsv path="C:\Users\VUHUY\AppData\Local\Temp\claude\s\079701148534\scratchpad\qa-calc\B\b18_sheet2.csv"
+formula.calculationMode mode=manual
+formulas.calculateSheet
+file.exportCsv path="C:\Users\VUHUY\AppData\Local\Temp\claude\s\079701148534\scratchpad\qa-calc\B\b18_sheet2_manual_calcsheet.csv"
+formulas.calculationOptions mode=manual
+formula.calculationMode mode=automatic
+file.exportCsv path="C:\Users\VUHUY\AppData\Local\Temp\claude\s\079701148534\scratchpad\qa-calc\B\b18_back_to_auto.csv"

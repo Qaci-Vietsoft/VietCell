@@ -385,6 +385,7 @@ impl Trial {
             })
             .collect();
         let mut calc = Calc::new();
+        calc.fixed_now = Some(crate::calculation::local_now_serial());
         calc.recalc_all(&mut base);
         Self { base, calc }
     }

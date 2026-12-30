@@ -1,0 +1,5 @@
+data.validation range=D1:D3 kind=custom formula="=D1<=TODAY()" mode=stop
+cell.set cell=D1 text="46385"
+cell.set cell=D2 text="46384"
+cell.set cell=D3 text="46386"
+file.exportCsv path="C:\Users\VUHUY\AppData\Local\Temp\claude\s\079701148534\scratchpad\qa-calc\B\b07.csv"

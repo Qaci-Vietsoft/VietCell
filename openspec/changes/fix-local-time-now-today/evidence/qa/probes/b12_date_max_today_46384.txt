@@ -1,0 +1,2 @@
+data.validation range=D1 kind=date min=1 max="=TODAY()" mode=stop
+cell.set cell=D1 text="46384"

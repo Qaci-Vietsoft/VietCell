@@ -1,0 +1,1 @@
+{"status":"done-with-text","text":"DOCSO(số): Đọc số tiền bằng tiếng Việt\nBODAU(văn_bản): Loại bỏ dấu tiếng Việt\nTACHTEN(họ_tên): Tách tên từ họ và tên tiếng Việt\nTACHHO(họ_tên): Tách họ từ họ và tên tiếng Việt\nTHUETNCN(thu_nhập_tính_thuế): Tính thuế TNCN 7 bậc Việt Nam","success":true,"warnings":["Đã dùng mặc định: function = list","Đã dùng mặc định: input = "]}

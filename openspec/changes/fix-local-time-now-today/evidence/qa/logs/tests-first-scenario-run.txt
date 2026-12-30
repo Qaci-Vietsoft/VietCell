@@ -1,0 +1,14 @@
+local 2026-12-29 00:10:10
+utc 2026-12-28 17:10:10
+    Blocking waiting for file lock on build directory
+    Finished `test` profile [optimized + debuginfo] target(s) in 3m 33s
+     Running tests\local_time_now_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/6abe7b8b373d9098\out\local_time_now_scenarios-6abe7b8b373d9098.exe)
+
+running 2 tests
+test now_and_today_return_the_local_date_and_time_not_utc ... ok
+test every_now_cell_in_one_recalculation_shows_the_same_instant ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.06s
+
+local 2026-12-29 00:13:47
+utc 2026-12-28 17:13:47

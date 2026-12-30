@@ -77,6 +77,22 @@ pub fn functions() -> &'static [FunctionInfo] {
     })
 }
 
+/// The current local date and time as a 1900-system serial, for `NOW()` and `TODAY()`.
+///
+/// The evaluator's own clock is UTC; Excel reads the computer's local time, so a recalculation
+/// hands it this instead (read once, so every cell sees the same instant). If the platform gives
+/// no local offset, chrono's `Local` is UTC and the result is what the evaluator would have used.
+pub fn local_now_serial() -> f64 {
+    use chrono::Timelike;
+    let now = chrono::Local::now().naive_local();
+    let epoch = chrono::NaiveDate::from_ymd_opt(1899, 12, 30)
+        .and_then(|d| d.and_hms_opt(0, 0, 0))
+        .unwrap_or_default();
+    let days = (now.date() - epoch.date()).num_days() as f64;
+    let secs = f64::from(now.num_seconds_from_midnight()) + f64::from(now.nanosecond()) / 1e9;
+    days + secs / 86_400.0
+}
+
 pub fn parse_entry(source: &str, vietnamese: bool) -> Result<String, String> {
     if source.chars().count() > gridcraft_formula::MAX_FORMULA_LEN || source.contains('\0') {
         return Err(t!("Formula length exceeds 8192 characters or contains NUL").into());
@@ -414,6 +430,7 @@ pub fn recalculate(
         .stack_size(32 * 1024 * 1024)
         .spawn(move || {
             let mut calc = gridcraft_calc::Calc::new();
+            calc.fixed_now = Some(local_now_serial());
             calc.recalc_all(&mut shadow);
             let sites = crate::calc_vn::sites(vn_formulas);
             crate::calc_vn::resolve(&mut shadow, &mut calc, &sites);

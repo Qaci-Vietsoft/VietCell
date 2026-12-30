@@ -1,0 +1,2 @@
+d3e1e1e334069b1859d488cf0f4b8c7003d9a1784528eb091525cf92fa692d57 *vietcell-cli.exe
+Ban build cua lan QA truoc (5caddeb), ban sao vietcell-cli-clean.exe

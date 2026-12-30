@@ -1,0 +1,2 @@
+formulas.vnFunction function=docso input="=HOUR(NOW())"
+formulas.vnFunction function=docso input="HOUR(NOW())"

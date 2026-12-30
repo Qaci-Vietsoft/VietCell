@@ -62,7 +62,7 @@ trigger and an outcome.
 |---|---|---|---|
 | [`calc/dependency-recalculation`](#calcdependency-recalculation) | 9 | 25 | `add-formula-auditing-tools` |
 | [`calc/dynamic-arrays`](#calcdynamic-arrays) | 8 | 23 | `formula-engine` |
-| [`calc/evaluation`](#calcevaluation) | 8 | 25 | `formula-engine` |
+| [`calc/evaluation`](#calcevaluation) | 8 | 25 | `fix-local-time-now-today` |
 | [`calc/formula-printing`](#calcformula-printing) | 6 | 14 | `fix-array-constant-display-separators` |
 | [`calc/formula-syntax`](#calcformula-syntax) | 8 | 28 | `fix-array-constant-display-separators` |
 | [`calc/function-coverage`](#calcfunction-coverage) | 8 | 19 | `function-library` |
@@ -3459,7 +3459,7 @@ exceeding it SHALL produce an error naming the limit rather than attempting the 
 
 ## `calc/evaluation`
 
-*8 requirements · 25 scenarios · introduced by `formula-engine`*
+*8 requirements · 25 scenarios · introduced by `fix-local-time-now-today`*
 
 > Turns a parsed formula into a value: resolving what each reference contributes, applying the
 > documented coercion and error rules, looking up names and tables, and handling the forms whose

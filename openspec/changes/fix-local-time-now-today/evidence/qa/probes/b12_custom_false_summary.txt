@@ -1,0 +1,3 @@
+rc=0 b12_custom_false.txt
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}

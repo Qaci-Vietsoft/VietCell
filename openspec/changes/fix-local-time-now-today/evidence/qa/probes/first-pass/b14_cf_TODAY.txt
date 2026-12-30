@@ -1,0 +1,4 @@
+cell.set cell=E1 text="46385"
+cell.set cell=E2 text="46384"
+home.conditionalFormat kind=formula formula="=E1=TODAY()" range=E1:E2 fill=#FF0000
+file.exportPdf path="C:\Users\VUHUY\AppData\Local\Temp\claude\s\079701148534\scratchpad\qa-calc\B\b14_TODAY.pdf"

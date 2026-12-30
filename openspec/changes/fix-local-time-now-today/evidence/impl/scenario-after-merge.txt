@@ -1,0 +1,160 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.230
+   Compiling serde v1.0.230
+   Compiling memchr v2.8.4
+   Compiling cfg-if v1.0.5
+   Compiling typenum v1.20.1
+   Compiling windows-link v0.2.1
+   Compiling thiserror v2.0.21
+   Compiling autocfg v1.5.1
+   Compiling rustversion v1.0.23
+   Compiling simd-adler32 v0.3.10
+   Compiling crc32fast v1.5.6
+   Compiling log v0.4.35
+   Compiling adler2 v2.0.1
+   Compiling getrandom v0.4.4
+   Compiling siphasher v1.0.4
+   Compiling version_check v0.9.5
+   Compiling equivalent v1.0.3
+   Compiling hashbrown v0.17.2
+   Compiling zlib-rs v0.6.9
+   Compiling cmov v0.5.4
+   Compiling bumpalo v3.20.4
+   Compiling rand_core v0.6.4
+   Compiling windows-sys v0.61.2
+   Compiling const-oid v0.10.3
+   Compiling miniz_oxide v0.9.1
+   Compiling phf_shared v0.11.3
+   Compiling rand v0.8.8
+   Compiling typed-path v0.13.0
+   Compiling regex-syntax v0.8.12
+   Compiling itoa v1.0.19
+   Compiling ctutils v0.4.8
+   Compiling zmij v1.0.23
+   Compiling thiserror v1.0.69
+   Compiling zopfli v0.8.4
+   Compiling cpufeatures v0.3.1
+   Compiling aho-corasick v1.1.5
+   Compiling quick-xml v0.41.0
+   Compiling hybrid-array v0.4.15
+   Compiling indexmap v2.14.2
+   Compiling bit-vec v0.8.0
+   Compiling tinyvec v1.13.3
+   Compiling phf_generator v0.11.3
+   Compiling serde_json v1.0.157
+   Compiling winnow v1.0.5
+   Compiling generic-array v0.14.7
+   Compiling bit-set v0.8.0
+   Compiling unicode-normalization v0.1.26
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling smallvec v1.16.6
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling num-traits v0.2.19
+   Compiling toml_parser v1.1.7+spec-1.1.0
+   Compiling inout v0.2.6
+   Compiling arrayvec v0.7.9
+   Compiling vietcell-i18n v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-local-time-now-today\crates\i18n)
+   Compiling regex-lite v0.1.9
+   Compiling getrandom v0.3.4
+   Compiling toml_writer v1.2.0+spec-1.1.0
+   Compiling polycool v0.4.0
+   Compiling digest v0.11.3
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling cipher v0.5.2
+   Compiling regex-automata v0.4.19
+   Compiling digest v0.10.7
+   Compiling sha2 v0.11.1
+   Compiling sha1 v0.11.0
+   Compiling constant_time_eq v0.6.2
+   Compiling flate2 v1.1.11
+   Compiling encoding_rs v0.8.35
+   Compiling craft-sheet v0.1.0 (https://github.com/storytold/craft-libs?rev=8fa4db64a9bb943520259ea95331a303ba788f21#8fa4db64)
+   Compiling chrono v0.4.45
+   Compiling cpubits v0.1.1
+   Compiling once_cell v1.21.4
+   Compiling aes v0.9.4
+   Compiling serde_spanned v1.1.3
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling hmac v0.13.0
+   Compiling kurbo v0.13.1
+   Compiling fnv v1.0.7
+   Compiling uuid v1.29.3
+   Compiling web-time v1.1.0
+   Compiling toml v1.2.3+spec-1.1.0
+   Compiling debug_unsafe v0.1.4
+   Compiling cpufeatures v0.2.17
+   Compiling base64 v0.23.1
+   Compiling sha1 v0.10.7
+   Compiling atoi_simd v0.18.1
+   Compiling md-5 v0.10.6
+   Compiling csv-core v0.1.13
+   Compiling ryu v1.0.23
+   Compiling bitflags v2.13.2
+   Compiling cfb v0.17.0
+   Compiling fast-float2 v0.2.4
+   Compiling craft-cfb v0.1.0 (https://github.com/storytold/craft-libs?rev=8fa4db64a9bb943520259ea95331a303ba788f21#8fa4db64)
+   Compiling byteorder v1.5.1
+   Compiling csv v1.4.0
+   Compiling vietcell-numfmt v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-local-time-now-today\crates\numfmt)
+   Compiling quick-xml v0.42.0
+   Compiling codepage v0.1.3
+   Compiling regex v1.13.2
+   Compiling fancy-regex v0.14.0
+   Compiling serde_derive v1.0.230
+   Compiling thiserror-impl v2.0.21
+   Compiling bytemuck_derive v1.12.1
+   Compiling zeroize_derive v1.5.0
+   Compiling thiserror-impl v1.0.69
+   Compiling phf_macros v0.11.3
+   Compiling bytemuck v1.25.2
+   Compiling font-types v0.12.7
+   Compiling read-fonts v0.41.0
+   Compiling craft-csv v0.1.0 (https://github.com/storytold/craft-libs?rev=8fa4db64a9bb943520259ea95331a303ba788f21#8fa4db64)
+   Compiling craft-xls v0.1.0 (https://github.com/storytold/craft-libs?rev=8fa4db64a9bb943520259ea95331a303ba788f21#8fa4db64)
+   Compiling zeroize v1.9.2
+   Compiling phf v0.11.3
+   Compiling zip v9.9.0
+   Compiling ratex-types v0.1.14
+   Compiling craft-xml v0.1.0 (https://github.com/storytold/craft-libs?rev=8fa4db64a9bb943520259ea95331a303ba788f21#8fa4db64)
+   Compiling gridcraft-core v0.20.0 (https://github.com/storytold/gridcraft?rev=0f2589bfef85b5a6abb4feef6ec3ce2831215e40#0f2589bf)
+   Compiling vietcell-core v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-local-time-now-today\crates\core)
+   Compiling craft-pdf v0.1.0 (https://github.com/storytold/craft-libs?rev=8fa4db64a9bb943520259ea95331a303ba788f21#8fa4db64)
+   Compiling ratex-font v0.1.14
+   Compiling ratex-lexer v0.1.14
+   Compiling craft-drawingml v0.1.0 (https://github.com/storytold/craft-libs?rev=8fa4db64a9bb943520259ea95331a303ba788f21#8fa4db64)
+   Compiling gridcraft-formula v0.20.0 (https://github.com/storytold/gridcraft?rev=0f2589bfef85b5a6abb4feef6ec3ce2831215e40#0f2589bf)
+   Compiling gridcraft-numfmt v0.20.0 (https://github.com/storytold/gridcraft?rev=0f2589bfef85b5a6abb4feef6ec3ce2831215e40#0f2589bf)
+   Compiling gridcraft-functions v0.20.0 (https://github.com/storytold/gridcraft?rev=0f2589bfef85b5a6abb4feef6ec3ce2831215e40#0f2589bf)
+   Compiling ratex-parser v0.1.14
+   Compiling vietcell-model v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-local-time-now-today\crates\model)
+   Compiling vietcell-functions v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-local-time-now-today\crates\functions)
+   Compiling craft-zip v0.1.0 (https://github.com/storytold/craft-libs?rev=8fa4db64a9bb943520259ea95331a303ba788f21#8fa4db64)
+   Compiling rust_xlsxwriter v0.105.0
+   Compiling calamine v0.40.0
+   Compiling craft-opc v0.1.0 (https://github.com/storytold/craft-libs?rev=8fa4db64a9bb943520259ea95331a303ba788f21#8fa4db64)
+   Compiling craft-odf v0.1.0 (https://github.com/storytold/craft-libs?rev=8fa4db64a9bb943520259ea95331a303ba788f21#8fa4db64)
+   Compiling craft-ods v0.1.0 (https://github.com/storytold/craft-libs?rev=8fa4db64a9bb943520259ea95331a303ba788f21#8fa4db64)
+   Compiling ratex-layout v0.1.14
+   Compiling gridcraft-math v0.20.0 (https://github.com/storytold/gridcraft?rev=0f2589bfef85b5a6abb4feef6ec3ce2831215e40#0f2589bf)
+   Compiling gridcraft-model v0.20.0 (https://github.com/storytold/gridcraft?rev=0f2589bfef85b5a6abb4feef6ec3ce2831215e40#0f2589bf)
+   Compiling craft-xlsx v0.1.0 (https://github.com/storytold/craft-libs?rev=8fa4db64a9bb943520259ea95331a303ba788f21#8fa4db64)
+   Compiling harfrust v0.12.0
+   Compiling skrifa v0.44.0
+   Compiling vietcell-io v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-local-time-now-today\crates\io)
+   Compiling gridcraft-calc v0.20.0 (https://github.com/storytold/gridcraft?rev=0f2589bfef85b5a6abb4feef6ec3ce2831215e40#0f2589bf)
+   Compiling vietcell-pdf v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-local-time-now-today\crates\pdf)
+   Compiling vietcell-engine v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-local-time-now-today\crates\engine)
+    Finished `test` profile [optimized + debuginfo] target(s) in 3m 10s
+     Running tests\local_time_now_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-a\debug\build\vietcell-engine/6abe7b8b373d9098\out\local_time_now_scenarios-6abe7b8b373d9098.exe)
+
+running 2 tests
+test now_and_today_return_the_local_date_and_time_not_utc ... ok
+test every_now_cell_in_one_recalculation_shows_the_same_instant ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+

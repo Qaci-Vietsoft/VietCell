@@ -1,0 +1,67 @@
+# Trích log: cb.sh (CB_DIR=wt-impl) test -p vietcell-engine --no-fail-fast --test describe_overwrite_scenarios --test whatif_solver_scenarios --test flash_fill_t2c_scenarios
+   Compiling vietcell-i18n v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-describe-refuses-overwrite\crates\i18n)
+   Compiling vietcell-core v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-describe-refuses-overwrite\crates\core)
+   Compiling vietcell-numfmt v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-describe-refuses-overwrite\crates\numfmt)
+   Compiling vietcell-pdf v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-describe-refuses-overwrite\crates\pdf)
+   Compiling vietcell-model v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-describe-refuses-overwrite\crates\model)
+   Compiling vietcell-io v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-describe-refuses-overwrite\crates\io)
+   Compiling vietcell-functions v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-describe-refuses-overwrite\crates\functions)
+   Compiling vietcell-engine v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-describe-refuses-overwrite\crates\engine)
+     Running tests\describe_overwrite_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-impl\debug\build\vietcell-engine/56452a9c69795204\out\describe_overwrite_scenarios-56452a9c69795204.exe)
+test control_describe_ignores_data_outside_result_block ... ok
+test control_describe_retry_at_empty_destination_after_refusal ... ok
+test proposal_describe_treats_formatting_only_cells_as_empty ... ok
+test proposal_describe_refusal_uses_destination_has_data_message ... ok
+test scenario_describe_reports_the_range_it_wrote ... ok
+test proposal_describe_refuses_overlap_with_empty_input_cells ... ok
+test proposal_describe_refuses_destination_holding_formula ... ok
+test scenario_describe_writes_to_empty_destination_as_one_undo_step ... ok
+test scenario_describe_refuses_destination_holding_text ... ok
+test scenario_describe_refuses_destination_covering_input ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests\flash_fill_t2c_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-impl\debug\build\vietcell-engine/376122b50bf7d9b3\out\flash_fill_t2c_scenarios-376122b50bf7d9b3.exe)
+test scenario_fixed_width_split_on_vietnamese_text ... ok
+test scenario_column_stats_on_a_blank_range_reports_zero_not_an_error ... ok
+test scenario_keep_as_text ... ok
+test scenario_flash_fill_case_transform_keeps_diacritics ... ok
+test scenario_split_full_name_by_comma ... ok
+test scenario_flash_fill_extract_given_name ... ok
+test scenario_numbers_detected_under_vi_vn ... ok
+test scenario_column_stats_reports_counts_and_numeric_aggregates ... ok
+test scenario_quoted_delimiter_is_kept ... ok
+test scenario_edit_flash_fill_alias_registered ... ok
+test scenario_invalid_break_positions ... ok
+test scenario_flash_fill_no_examples ... ok
+test scenario_flash_fill_inconsistent_examples_refuse_to_fill ... ok
+test scenario_destination_overwrite_is_rejected ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests\whatif_solver_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-impl\debug\build\vietcell-engine/097643e9e4a7c8ac\out\whatif_solver_scenarios-097643e9e4a7c8ac.exe)
+test scenario_analysis_describe_single_value_handles_sample_deviation ... ok
+test scenario_analysis_describe_numeric_column_and_undo ... ok
+test scenario_analysis_describe_without_numbers_is_rejected ... ok
+test scenario_apply_missing_scenario_is_rejected ... ok
+test scenario_goal_seek_non_formula_target_is_rejected ... ok
+test scenario_consolidate_no_sources_is_rejected ... ok
+test scenario_goal_seek_converges_and_undoes ... ok
+test scenario_solver_infeasible_constraints_restores_inputs ... ok
+test scenario_save_apply_and_delete_scenario ... ok
+test scenario_linked_consolidation_updates_with_source ... ok
+test scenario_data_table_exceeding_limit_is_rejected ... ok
+test scenario_goal_seek_unreachable_target_restores_input ... ok
+test scenario_duplicate_scenario_name_is_rejected ... ok
+test scenario_create_valid_table_relationship_and_undo ... ok
+test scenario_solver_time_limit_reached_restores_inputs ... ok
+test scenario_solver_feasible_linear_problem ... ok
+test scenario_relationship_duplicate_key_on_one_side_is_rejected ... ok
+test scenario_data_table_one_variable ... ok
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+# Trích log: cb.sh (CB_DIR=wt-impl) build -p vietcell-cli
+   Compiling vietcell-core v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-describe-refuses-overwrite\crates\core)
+   Compiling vietcell-pdf v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-describe-refuses-overwrite\crates\pdf)
+   Compiling vietcell-io v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-describe-refuses-overwrite\crates\io)
+   Compiling vietcell-model v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-describe-refuses-overwrite\crates\model)
+   Compiling vietcell-functions v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-describe-refuses-overwrite\crates\functions)
+   Compiling vietcell-engine v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-describe-refuses-overwrite\crates\engine)
+   Compiling vietcell-cli v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-describe-refuses-overwrite\apps\vietcell-cli)
+    Finished `dev` profile [optimized + debuginfo] target(s) in 1m 51s

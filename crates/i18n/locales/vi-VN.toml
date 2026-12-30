@@ -870,6 +870,8 @@
 "Unknown border preset: {preset}" = "Mẫu đường viền không hợp lệ: {preset}"
 "Unknown border style: {style}" = "Kiểu nét đường viền không hợp lệ: {style}"
 "Destination range already contains data." = "Vùng đích đã có dữ liệu."
+"Destination range {range} already contains data." = "Vùng đích đã có dữ liệu. Vùng kết quả: {range}"
+"Descriptive statistics written to {range}" = "Đã ghi thống kê mô tả vào {range}"
 "Break positions must be strictly increasing." = "Vị trí cắt phải tăng dần."
 "No consistent pattern found to fill." = "Không tìm thấy mẫu nhất quán để điền."
 "Enter at least one example." = "Cần nhập ít nhất một ví dụ."

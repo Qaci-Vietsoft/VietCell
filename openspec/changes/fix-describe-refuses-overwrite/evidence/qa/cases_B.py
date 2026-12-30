@@ -1,0 +1,36 @@
+def s(c, t): return f'cell.set cell={c} text="{t}"'
+D3 = [s("A1","5"), s("A2","7"), s("A3","9")]
+D8 = [s(f"A{i}", str(v)) for i, v in zip(range(1, 9), [5, 7, 9, 11, 13, 15, 17, 19])]
+EXP = ['file.exportCsv path=out.csv']
+CASES = [
+ ("B01_repro_R08_text_C2", D3 + [s("C2","Quan trọng"), 'analysis.describe range=A1:A3 destination=C1'] + EXP),
+ ("B02_dest_A3_covers_input", D8 + ['analysis.describe range=A1:A8 destination=A3'] + EXP),
+ ("B03_empty_dest", D3 + ['analysis.describe range=A1:A3 destination=C1'] + EXP),
+ ("B04_formula_in_block", D3 + [s("D5","=1+1"), 'analysis.describe range=A1:A3 destination=C1'] + EXP),
+ ("B05_formula_empty_text_value", D3 + [s("D5",'=T(1)'), 'analysis.describe range=A1:A3 destination=C1'] + EXP),
+ ("B06_formatting_only", D3 + ['selection.set cell=C1 range=C1:E20', 'home.bold', 'home.fillColor colour=#FFFF00', 'analysis.describe range=A1:A3 destination=C1'] + EXP),
+ ("B07_overlap_empty_input_cells", D3 + ['analysis.describe range=A1:A8 destination=A5'] + EXP),
+ ("B08_dest_equals_input_start", D3 + ['analysis.describe range=A1:A3 destination=A1'] + EXP),
+ ("B09_dest_right_of_input_col_B", D3 + ['analysis.describe range=A1:A3 destination=B1'] + EXP),
+ ("B10_edge_last_column", D3 + ['analysis.describe range=A1:A3 destination=XFD1'] + EXP),
+ ("B11_edge_rows_overflow", D3 + ['analysis.describe range=A1:A3 destination=C1048575']),
+ ("B12a_edge_rows_exact_fit_occupied", D3 + [s("D1048576","x"), 'analysis.describe range=A1:A3 destination=C1048571']),
+ ("B12b_edge_cols_exact_fit_occupied", D3 + [s("XFD6","x"), 'analysis.describe range=A1:A3 destination=XFC1']),
+ ("B12c_edge_corner_exact_fit_empty", D3 + ['analysis.describe range=A1:A3 destination=XFC1048571']),
+ ("B12d_edge_cols_exact_fit_empty", D3 + ['analysis.describe range=A1:A3 destination=XFC1', 'selection.set cell=XFC1 range=XFC1:XFD6', 'edit.copy']),
+ ("B13_labels_on_empty", [s("A1","Doanh thu"), s("A2","5"), s("A3","7"), s("A4","9"), 'analysis.describe range=A1:A4 destination=C1 labels=true'] + EXP),
+ ("B14_labels_off_text_header", [s("A1","Doanh thu"), s("A2","5"), s("A3","7"), s("A4","9"), 'analysis.describe range=A1:A4 destination=C1 labels=false'] + EXP),
+ ("B15_multi_col_empty", [s("A1","5"), s("A2","7"), s("A3","9"), s("B1","1"), s("B2","2"), s("B3","3"), 'analysis.describe range=A1:B3 destination=D1'] + EXP),
+ ("B16_multi_col_labels_empty", [s("A1","X"), s("B1","Y"), s("A2","5"), s("A3","7"), s("B2","1"), s("B3","2"), 'analysis.describe range=A1:B3 destination=D1 labels=true'] + EXP),
+ ("B17_undo", D3 + ['analysis.describe range=A1:A3 destination=C1', 'history.undo'] + EXP),
+ ("B18_undo_redo", D3 + ['analysis.describe range=A1:A3 destination=C1', 'history.undo', 'history.redo'] + EXP),
+ ("B19_default_destination", D3 + ['analysis.describe range=A1:A3'] + EXP),
+ ("B20_default_destination_occupied_C1", D3 + [s("C1","giữ"), s("B1","giữ B"), 'analysis.describe range=A1:A3'] + EXP),
+ ("B21_whole_column", D3 + ['analysis.describe range=A:A destination=C1'] + EXP),
+ ("B23_text_just_outside_block", D3 + [s("E1","ngoài phải"), s("C7","ngoài dưới"), 'analysis.describe range=A1:A3 destination=C1'] + EXP),
+ ("B24_multi_col_second_block_occupied", [s("A1","5"), s("A2","7"), s("A3","9"), s("B1","1"), s("B2","2"), s("B3","3"), s("G6","x"), 'analysis.describe range=A1:B3 destination=D1'] + EXP),
+ ("B25_labels_header_cell_occupied", [s("A1","Doanh thu"), s("A2","5"), s("A3","7"), s("A4","9"), s("D1","x"), 'analysis.describe range=A1:A4 destination=C1 labels=true'] + EXP),
+ ("B26_space_only_text", D3 + [s("C3"," "), 'analysis.describe range=A1:A3 destination=C1'] + EXP),
+ ("B27_occupied_elsewhere_write_at_empty_F1", D3 + [s("C2","Quan trọng"), 'analysis.describe range=A1:A3 destination=F1'] + EXP),
+ ("B22_other_sheet_dest", D3 + ['sheet.add name=S2', 'sheet.activate sheet="Trang 1"', 'analysis.describe range=A1:A3 destination=S2!C1', 'sheet.activate sheet=S2'] + EXP),
+]

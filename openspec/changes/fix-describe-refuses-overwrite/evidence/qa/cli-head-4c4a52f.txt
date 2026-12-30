@@ -1,0 +1,195 @@
+### B01_repro_R08_text_C2  rc=1
+  > analysis.describe range=A1:A3 destination=C1
+    failed success=False | Không thực hiện được: Vùng đích đã có dữ liệu. Vùng kết quả: C1:D6 | W=['Đã dùng mặc định: labels = false']
+### B02_dest_A3_covers_input  rc=1
+  > analysis.describe range=A1:A8 destination=A3
+    failed success=False | Không thực hiện được: Vùng đích đã có dữ liệu. Vùng kết quả: A3:B8 | W=['Đã dùng mặc định: labels = false']
+### B03_empty_dest  rc=0
+  > analysis.describe range=A1:A3 destination=C1
+    done-with-text success=True | Đã ghi thống kê mô tả vào C1:D6 | W=['Đã dùng mặc định: labels = false']
+  [out.csv]
+    5 |  | Cột 1 | 
+    7 |  | Số lượng | 3
+    9 |  | Trung bình | 7
+     |  | Độ lệch chuẩn mẫu | 2
+     |  | Nhỏ nhất | 5
+     |  | Lớn nhất | 9
+### B04_formula_in_block  rc=1
+  > analysis.describe range=A1:A3 destination=C1
+    failed success=False | Không thực hiện được: Vùng đích đã có dữ liệu. Vùng kết quả: C1:D6 | W=['Đã dùng mặc định: labels = false']
+### B05_formula_empty_text_value  rc=1
+  > analysis.describe range=A1:A3 destination=C1
+    failed success=False | Không thực hiện được: Vùng đích đã có dữ liệu. Vùng kết quả: C1:D6 | W=['Đã dùng mặc định: labels = false']
+### B06_formatting_only  rc=0
+  > home.fillColor colour=#FFFF00
+    done success=True | Đã hoàn tất
+  > analysis.describe range=A1:A3 destination=C1
+    done-with-text success=True | Đã ghi thống kê mô tả vào C1:D6 | W=['Đã dùng mặc định: labels = false']
+  [out.csv]
+    5 |  | Cột 1 |  | 
+    7 |  | Số lượng | 3 | 
+    9 |  | Trung bình | 7 | 
+     |  | Độ lệch chuẩn mẫu | 2 | 
+     |  | Nhỏ nhất | 5 | 
+     |  | Lớn nhất | 9 | 
+     |  |  |  | 
+     |  |  |  | 
+     |  |  |  | 
+     |  |  |  | 
+     |  |  |  | 
+     |  |  |  | 
+     |  |  |  | 
+     |  |  |  | 
+     |  |  |  | 
+     |  |  |  | 
+     |  |  |  | 
+     |  |  |  | 
+     |  |  |  | 
+     |  |  |  | 
+### B07_overlap_empty_input_cells  rc=1
+  > analysis.describe range=A1:A8 destination=A5
+    failed success=False | Không thực hiện được: Vùng đích đã có dữ liệu. Vùng kết quả: A5:B10 | W=['Đã dùng mặc định: labels = false']
+### B08_dest_equals_input_start  rc=1
+  > analysis.describe range=A1:A3 destination=A1
+    failed success=False | Không thực hiện được: Vùng đích đã có dữ liệu. Vùng kết quả: A1:B6 | W=['Đã dùng mặc định: labels = false']
+### B09_dest_right_of_input_col_B  rc=0
+  > analysis.describe range=A1:A3 destination=B1
+    done-with-text success=True | Đã ghi thống kê mô tả vào B1:C6 | W=['Đã dùng mặc định: labels = false']
+  [out.csv]
+    5 | Cột 1 | 
+    7 | Số lượng | 3
+    9 | Trung bình | 7
+     | Độ lệch chuẩn mẫu | 2
+     | Nhỏ nhất | 5
+     | Lớn nhất | 9
+### B10_edge_last_column  rc=1
+  > analysis.describe range=A1:A3 destination=XFD1
+    failed success=False | Không thực hiện được: Kết quả thống kê mô tả vượt quá giới hạn trang tính | W=['Đã dùng mặc định: labels = false']
+### B11_edge_rows_overflow  rc=1
+  > analysis.describe range=A1:A3 destination=C1048575
+    failed success=False | Không thực hiện được: Kết quả thống kê mô tả vượt quá giới hạn trang tính | W=['Đã dùng mặc định: labels = false']
+### B12a_edge_rows_exact_fit_occupied  rc=1
+  > analysis.describe range=A1:A3 destination=C1048571
+    failed success=False | Không thực hiện được: Vùng đích đã có dữ liệu. Vùng kết quả: C1048571:D1048576 | W=['Đã dùng mặc định: labels = false']
+### B12b_edge_cols_exact_fit_occupied  rc=1
+  > analysis.describe range=A1:A3 destination=XFC1
+    failed success=False | Không thực hiện được: Vùng đích đã có dữ liệu. Vùng kết quả: XFC1:XFD6 | W=['Đã dùng mặc định: labels = false']
+### B12c_edge_corner_exact_fit_empty  rc=0
+  > analysis.describe range=A1:A3 destination=XFC1048571
+    done-with-text success=True | Đã ghi thống kê mô tả vào XFC1048571:XFD1048576 | W=['Đã dùng mặc định: labels = false']
+### B12d_edge_cols_exact_fit_empty  rc=0
+  > analysis.describe range=A1:A3 destination=XFC1
+    done-with-text success=True | Đã ghi thống kê mô tả vào XFC1:XFD6 | W=['Đã dùng mặc định: labels = false']
+  > edit.copy
+    done success=True | Đã hoàn tất
+### B13_labels_on_empty  rc=0
+  > analysis.describe range=A1:A4 destination=C1 labels=true
+    done-with-text success=True | Đã ghi thống kê mô tả vào C1:D6
+  [out.csv]
+    Doanh thu |  | Doanh thu | 
+    5 |  | Số lượng | 3
+    7 |  | Trung bình | 7
+    9 |  | Độ lệch chuẩn mẫu | 2
+     |  | Nhỏ nhất | 5
+     |  | Lớn nhất | 9
+### B14_labels_off_text_header  rc=0
+  > analysis.describe range=A1:A4 destination=C1 labels=false
+    done-with-text success=True | Đã ghi thống kê mô tả vào C1:D6
+  [out.csv]
+    Doanh thu |  | Cột 1 | 
+    5 |  | Số lượng | 3
+    7 |  | Trung bình | 7
+    9 |  | Độ lệch chuẩn mẫu | 2
+     |  | Nhỏ nhất | 5
+     |  | Lớn nhất | 9
+### B15_multi_col_empty  rc=0
+  > analysis.describe range=A1:B3 destination=D1
+    done-with-text success=True | Đã ghi thống kê mô tả vào D1:G6 | W=['Đã dùng mặc định: labels = false']
+  [out.csv]
+    5 | 1 |  | Cột 1 |  | Cột 2 | 
+    7 | 2 |  | Số lượng | 3 | Số lượng | 3
+    9 | 3 |  | Trung bình | 7 | Trung bình | 2
+     |  |  | Độ lệch chuẩn mẫu | 2 | Độ lệch chuẩn mẫu | 1
+     |  |  | Nhỏ nhất | 5 | Nhỏ nhất | 1
+     |  |  | Lớn nhất | 9 | Lớn nhất | 3
+### B16_multi_col_labels_empty  rc=0
+  > analysis.describe range=A1:B3 destination=D1 labels=true
+    done-with-text success=True | Đã ghi thống kê mô tả vào D1:G6
+  [out.csv]
+    X | Y |  | X |  | Y | 
+    5 | 1 |  | Số lượng | 2 | Số lượng | 2
+    7 | 2 |  | Trung bình | 6 | Trung bình | 1,5
+     |  |  | Độ lệch chuẩn mẫu | 1,4142135623731 | Độ lệch chuẩn mẫu | 0,707106781186548
+     |  |  | Nhỏ nhất | 5 | Nhỏ nhất | 1
+     |  |  | Lớn nhất | 7 | Lớn nhất | 2
+### B17_undo  rc=0
+  > analysis.describe range=A1:A3 destination=C1
+    done-with-text success=True | Đã ghi thống kê mô tả vào C1:D6 | W=['Đã dùng mặc định: labels = false']
+  > history.undo
+    done success=True | Đã hoàn tất
+  [out.csv]
+    5
+    7
+    9
+### B18_undo_redo  rc=0
+  > analysis.describe range=A1:A3 destination=C1
+    done-with-text success=True | Đã ghi thống kê mô tả vào C1:D6 | W=['Đã dùng mặc định: labels = false']
+  > history.undo
+    done success=True | Đã hoàn tất
+  > history.redo
+    done success=True | Đã hoàn tất
+  [out.csv]
+    5 |  | Cột 1 | 
+    7 |  | Số lượng | 3
+    9 |  | Trung bình | 7
+     |  | Độ lệch chuẩn mẫu | 2
+     |  | Nhỏ nhất | 5
+     |  | Lớn nhất | 9
+### B19_default_destination  rc=0
+  > analysis.describe range=A1:A3
+    done-with-text success=True | Đã ghi thống kê mô tả vào C1:D6 | W=['Đã dùng mặc định: destination = A1', 'Đã dùng mặc định: labels = false']
+  [out.csv]
+    5 |  | Cột 1 | 
+    7 |  | Số lượng | 3
+    9 |  | Trung bình | 7
+     |  | Độ lệch chuẩn mẫu | 2
+     |  | Nhỏ nhất | 5
+     |  | Lớn nhất | 9
+### B20_default_destination_occupied_C1  rc=1
+  > analysis.describe range=A1:A3
+    failed success=False | Không thực hiện được: Vùng đích đã có dữ liệu. Vùng kết quả: C1:D6 | W=['Đã dùng mặc định: destination = A1', 'Đã dùng mặc định: labels = false']
+### B21_whole_column  rc=1
+  > analysis.describe range=A:A destination=C1
+    failed success=False | Không thực hiện được: Vùng đầu vào vượt quá giới hạn 1000000 ô | W=['Đã dùng mặc định: labels = false']
+### B23_text_just_outside_block  rc=0
+  > analysis.describe range=A1:A3 destination=C1
+    done-with-text success=True | Đã ghi thống kê mô tả vào C1:D6 | W=['Đã dùng mặc định: labels = false']
+  [out.csv]
+    5 |  | Cột 1 |  | ngoài phải
+    7 |  | Số lượng | 3 | 
+    9 |  | Trung bình | 7 | 
+     |  | Độ lệch chuẩn mẫu | 2 | 
+     |  | Nhỏ nhất | 5 | 
+     |  | Lớn nhất | 9 | 
+     |  | ngoài dưới |  | 
+### B24_multi_col_second_block_occupied  rc=1
+  > analysis.describe range=A1:B3 destination=D1
+    failed success=False | Không thực hiện được: Vùng đích đã có dữ liệu. Vùng kết quả: D1:G6 | W=['Đã dùng mặc định: labels = false']
+### B25_labels_header_cell_occupied  rc=1
+  > analysis.describe range=A1:A4 destination=C1 labels=true
+    failed success=False | Không thực hiện được: Vùng đích đã có dữ liệu. Vùng kết quả: C1:D6
+### B26_space_only_text  rc=1
+  > analysis.describe range=A1:A3 destination=C1
+    failed success=False | Không thực hiện được: Vùng đích đã có dữ liệu. Vùng kết quả: C1:D6 | W=['Đã dùng mặc định: labels = false']
+### B27_occupied_elsewhere_write_at_empty_F1  rc=0
+  > analysis.describe range=A1:A3 destination=F1
+    done-with-text success=True | Đã ghi thống kê mô tả vào F1:G6 | W=['Đã dùng mặc định: labels = false']
+  [out.csv]
+    5 |  |  |  |  | Cột 1 | 
+    7 |  | Quan trọng |  |  | Số lượng | 3
+    9 |  |  |  |  | Trung bình | 7
+     |  |  |  |  | Độ lệch chuẩn mẫu | 2
+     |  |  |  |  | Nhỏ nhất | 5
+     |  |  |  |  | Lớn nhất | 9
+### B22_other_sheet_dest  rc=2
+  STDERR destination cần địa chỉ ô: `!` cannot appear at position 2 of an address

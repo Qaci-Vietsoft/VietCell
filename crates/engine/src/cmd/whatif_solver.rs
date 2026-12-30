@@ -2895,6 +2895,34 @@ fn analysis_describe(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         }
     }
 
+    // The result block is refused rather than written over the input or existing content.
+    let (Ok(out_first), Ok(out_last)) = (
+        CellAddr::new(dest.row(), dest.column()),
+        CellAddr::new(dest.row() + 5, needed_cols as u32),
+    ) else {
+        return Outcome::failed(t!("Descriptive statistics output exceeds worksheet bounds"));
+    };
+    let out = vietcell_core::addr::RangeAddr::new(out_first, out_last);
+    let overlaps_input = out.left_column() <= range.right_column()
+        && range.left_column() <= out.right_column()
+        && out.top_row() <= range.bottom_row()
+        && range.top_row() <= out.bottom_row();
+    let occupied = (out.top_row()..=out.bottom_row()).any(|row| {
+        (out.left_column()..=out.right_column()).any(|col| {
+            CellAddr::new(row, col).is_ok_and(|a| {
+                let cell = sheet.cells.get(a);
+                !matches!(cell.cached_value(), Value::Blank)
+                    || matches!(cell.content, CellContent::Formula { .. })
+            })
+        })
+    });
+    if overlaps_input || occupied {
+        return Outcome::failed_with(
+            t!("Destination range {range} already contains data."),
+            [("range", out.to_a1())],
+        );
+    }
+
     let (book_mut, _, sheet_id) = match active_book_mut(w) {
         Ok(v) => v,
         Err(o) => return o,
@@ -2907,7 +2935,11 @@ fn analysis_describe(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
             return o;
         }
     }
-    Outcome::Done
+    Outcome::DoneWithContext {
+        message: t!("Descriptive statistics written to {range}"),
+        arguments: vec![("range", out.to_a1())],
+        warnings: Vec::new(),
+    }
 }
 
 // ---------------------------------------------------------------- consolidate

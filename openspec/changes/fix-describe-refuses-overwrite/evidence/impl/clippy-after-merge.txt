@@ -1,0 +1,2 @@
+    Checking vietcell-engine v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-describe-refuses-overwrite\crates\engine)
+    Finished `dev` profile [optimized + debuginfo] target(s) in 14.86s

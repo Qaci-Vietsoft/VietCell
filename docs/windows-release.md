@@ -20,5 +20,8 @@ cung cấp giao diện dòng lệnh; `demo-formulas.vcs` là kịch bản đã c
 
 ```powershell
 cargo build --locked --release -p vietcell -p vietcell-cli
-powershell -NoProfile -File tools/package-windows-preview.ps1 -BuildProfile release -Version v0.1.0-rc.1
+powershell -NoProfile -File tools/package-release.ps1 -BuildProfile release -Version v0.1.0-rc.1
 ```
+
+Script tạo `vietcell-0.1.0-rc.1-windows-x64.zip` và từ chối đóng gói release khi working tree
+chưa sạch.

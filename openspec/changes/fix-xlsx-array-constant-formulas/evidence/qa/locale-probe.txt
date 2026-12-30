@@ -1,0 +1,8 @@
+=== locale B (01d0ea01d27d)
+CSV after reopen:
+"3";"1,2"
+
+=== locale main (a64eec001674)
+CSV after reopen:
+"3";"1,2"
+

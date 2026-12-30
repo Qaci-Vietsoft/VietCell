@@ -1,0 +1,134 @@
+
+### X1 cut on a sheet that is deleted before paste
+> cell.set cell=A1 text="5"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> sheet.add name=S2
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A1 text="7"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A1 range=A1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> sheet.activate sheet="Trang 1"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> sheet.delete sheet=S2
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=E5 range=E5
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.paste
+  < {"status": "failed", "text": "Không thực hiện được: Không còn các ô đã cắt; hãy cắt lại", "success": false, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A3/x1.xlsx
+[NOTE] X1 delete-sheet then paste -- {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []} | {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []} | {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []} | {"status": "failed", "text": "Không thực hiện được: Không còn các ô đã cắt; hãy cắt lại", "success": false, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng m
+[NOTE] snapshot missing (script stopped earlier) -- C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A3/x1.xlsx
+[NOTE] X1 state -- sheets=None A1='<missing>' E5='<missing>'
+
+### X2 cut then insert a row above the source, then paste
+> cell.set cell=A1 text="5"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=C1 text="=A1*10"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A1 range=A1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> row.insert at=1
+  < {"status": "done-with-text", "text": "Đã chèn 1 hàng", "success": true, "warnings": ["Đã dùng mặc định: count = 1"]}
+> selection.set cell=E5 range=E5
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.paste
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A3/x2.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+[NOTE] X2 results -- {"status": "done-with-text", "text": "Đã chèn 1 hàng", "success": true, "warnings": ["Đã dùng mặc định: count = 1"]} | {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []} | {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]} | {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = fal
+[PASS] X2 no data loss after structural edit between cut and paste (5 exists somewhere, C formula consistent) -- A1=None A2=5 E5=None E6=None C2='=A2*10'=50
+
+### X3 diagonal overlap A1:B2 -> B2
+> cell.set cell=A1 text="1"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=B1 text="2"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A2 text="3"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=B2 text="4"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=D1 text="=SUM(A1:B2)"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=D2 text="=B2"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A1 range=A1:B2
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=B2 range=B2
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.paste
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A3/x3.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+[PASS] X3 B2:C3 = 1,2/3,4 and A1,B1,A2 empty, D1=SUM(B2:C3)=10, D2 -> C3 -- [1, 2, 3, 4] A1=None B1=None A2=None D1==SUM(B2:C3)=10 D2==C3
+
+### X4 save between cut and paste
+> cell.set cell=A1 text="5"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=C1 text="=A1*10"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A1 range=A1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A3/x4a.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+> selection.set cell=E5 range=E5
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.paste
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A3/x4b.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+[PASS] X4 saved file between cut and paste keeps source -- A1=5 C1=50
+[NOTE] X4 paste after save -- A1=None E5=5 C1='=E5*10'
+
+### X5 merged block moves
+> cell.set cell=A1 text="5"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A1 range=A1:B1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> home.mergeCells
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A1 range=A1:B1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=D5 range=D5
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.paste
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A3/x5.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+> history.undo
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A3/x5u.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+[FAIL] X5 merge moves to D5:E5 and A1:B1 unmerged; undo restores -- after=['A1:B1'] D5=5 undo=['A1:B1']
+
+### X6 cut whole column A (with 3 values) -> C
+> cell.set cell=A1 text="1"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A1000 text="2"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A1048576 text="3"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=B1 text="=SUM(A:A)"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A1 range=A:A
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "failed", "text": "Không thực hiện được: Hãy chọn tối đa 100000 ô cho thao tác này", "success": false, "warnings": []}
+> selection.set cell=C1 range=C:C
+> edit.paste
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A3/x6.xlsx
+[NOTE] snapshot missing (script stopped earlier) -- C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A3/x6.xlsx
+[NOTE] X6 timing and results -- 0.1s {"status": "failed", "text": "Không thực hiện được: Hãy chọn tối đa 100000 ô cho thao tác này", "success": false, "warnings": []}
+[FAIL] X6 whole column moves and SUM(A:A)->SUM(C:C) -- C1='<missing>' C1000='<missing>' A1='<missing>' B1='<missing>'='<missing>'
+
+TOTAL PASS=3 FAIL=2 NOTE=7

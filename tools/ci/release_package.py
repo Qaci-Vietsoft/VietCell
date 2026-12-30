@@ -1,4 +1,4 @@
-"""Verify the portable Windows release, then produce/check its external manifest."""
+"""Verify the portable release archives, then produce/check their external manifest."""
 import argparse
 import hashlib
 import io
@@ -6,7 +6,7 @@ import json
 from pathlib import Path, PurePosixPath
 import zipfile
 
-from release_policy import names
+from release_policy import PLATFORMS, archive_name, manifest_name
 
 
 def digest(path):
@@ -14,15 +14,21 @@ def digest(path):
         return hashlib.file_digest(source, "sha256").hexdigest()
 
 
-def verify(directory, tag, revision, ci_run_id):
-    archive_name, checksum_name, _ = names(tag)
-    archive = directory / archive_name
-    checksum = (directory / checksum_name).read_text(encoding="utf-8-sig").strip()
+def binary_names(platform):
+    suffix = ".exe" if platform.startswith("windows-") else ""
+    return {"vietcell" + suffix, "vietcell-cli" + suffix}
+
+
+def verify_platform(directory, tag, revision, platform):
+    """Check one platform's archive against its checksum, source, profile, demo and notices."""
+    name = archive_name(tag, platform)
+    archive = directory / name
+    checksum = (directory / (name + ".sha256")).read_text(encoding="utf-8-sig").strip()
     archive_hash = digest(archive)
-    if checksum != f"{archive_hash}  {archive_name}":
-        raise ValueError("Release ZIP checksum or filename does not match.")
+    if checksum != f"{archive_hash}  {name}":
+        raise ValueError("Release ZIP checksum or filename does not match: " + name)
     if not 0 < archive.stat().st_size <= 256 * 1024**2:
-        raise ValueError("Unexpected release archive size.")
+        raise ValueError("Unexpected release archive size: " + name)
     with zipfile.ZipFile(archive) as package:
         entries = package.infolist()
         if (len(entries) > 1000 or len({entry.filename for entry in entries}) != len(entries)
@@ -35,19 +41,24 @@ def verify(directory, tag, revision, ci_run_id):
                     or ((entry.external_attr >> 16) & 0o170000) == 0o120000):
                 raise ValueError("Unsafe archive member.")
         if package.testzip() is not None:
-            raise ValueError("Release ZIP is corrupt.")
+            raise ValueError("Release ZIP is corrupt: " + name)
         info = json.loads(package.read("VietCell/BUILD-INFO.json"))
         if (info.get("commit") != revision or info.get("version") != tag
-                or info.get("channel") != "windows-release" or info.get("build_profile") != "release"
+                or info.get("channel") != "release" or info.get("platform") != platform
+                or info.get("build_profile") != "release"
                 or info.get("dirty_worktree") is not False or info.get("mvp_complete") is not False
                 or info.get("demo_cli_scenario_passed") is not True):
-            raise ValueError("Release BUILD-INFO does not match the verified source/profile/demo.")
+            raise ValueError("Release BUILD-INFO does not match the verified source/profile/platform/demo.")
         binaries = info.get("binaries", {})
-        if set(binaries) != {"vietcell.exe", "vietcell-cli.exe"}:
-            raise ValueError("Both Windows binaries are required.")
-        for name, expected in binaries.items():
-            if hashlib.sha256(package.read("VietCell/" + name)).hexdigest() != expected:
-                raise ValueError("Binary checksum mismatch: " + name)
+        if set(binaries) != binary_names(platform):
+            raise ValueError("Both desktop and CLI binaries are required for " + platform)
+        for binary, expected in binaries.items():
+            member = "VietCell/" + binary
+            if hashlib.sha256(package.read(member)).hexdigest() != expected:
+                raise ValueError("Binary checksum mismatch: " + binary)
+            # A Unix binary without its executable bit cannot be started after extraction.
+            if not platform.startswith("windows-") and not (package.getinfo(member).external_attr >> 16) & 0o111:
+                raise ValueError("Binary is not executable in the archive: " + binary)
         for required in ("ATTRIBUTION.md", "Cargo.lock", "licences.toml", "README.md",
                          "demo-progress.md", "third_party/be-vietnam-pro/OFL.txt"):
             if not package.read("VietCell/" + required):
@@ -55,10 +66,15 @@ def verify(directory, tag, revision, ci_run_id):
         with zipfile.ZipFile(io.BytesIO(package.read("VietCell/Demo.xlsx"))) as workbook:
             workbook.getinfo("[Content_Types].xml")
             workbook.getinfo("xl/workbook.xml")
-    return {"schema_version": 1, "tag": tag, "source_revision": revision,
-            "ci_run_id": int(ci_run_id), "platform": "windows-x64", "build_profile": "release",
-            "archive": archive_name, "archive_sha256": archive_hash,
-            "archive_bytes": archive.stat().st_size, "binaries": binaries,
+    return {"platform": platform, "archive": name, "archive_sha256": archive_hash,
+            "archive_bytes": archive.stat().st_size, "binaries": binaries}
+
+
+def verify(directory, tag, revision, ci_run_id):
+    """Every default platform must verify before a manifest exists for the release."""
+    packages = [verify_platform(directory, tag, revision, platform) for platform in PLATFORMS]
+    return {"schema_version": 2, "tag": tag, "version": tag[1:], "source_revision": revision,
+            "ci_run_id": int(ci_run_id), "build_profile": "release", "packages": packages,
             "demo_cli_scenario_passed": True, "mvp_complete": False}
 
 
@@ -68,9 +84,14 @@ def main():
     parser.add_argument("--tag", required=True)
     parser.add_argument("--revision", required=True)
     parser.add_argument("--ci-run-id", type=int)
+    parser.add_argument("--platform", choices=PLATFORMS,
+                        help="verify only this platform's archive, without writing a manifest")
     parser.add_argument("--check-manifest", action="store_true")
     args = parser.parse_args()
-    path = args.directory / names(args.tag)[2]
+    if args.platform:
+        print(json.dumps(verify_platform(args.directory, args.tag, args.revision, args.platform), indent=2))
+        return
+    path = args.directory / manifest_name(args.tag)
     if args.check_manifest:
         expected = json.loads(path.read_text(encoding="utf-8"))
         manifest = verify(args.directory, args.tag, args.revision, expected["ci_run_id"])

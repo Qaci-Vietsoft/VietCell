@@ -98,11 +98,16 @@ fn reaches_data_advanced_filter() {
 fn reaches_data_filter_by() {
     let mut h = harness();
     type_and_commit(&mut h, "X");
+    // Filter from the data itself: committing moved the active cell below it.
+    click_cell(&mut h, "A1");
     open_data_tab(&mut h);
     click(&mut h, "Filter by");
     let field = "Cột cần lọc (chỉ số từ 0 hoặc chữ cái cột)".to_owned();
+    // The column starts filled with the active cell's; replace it rather than append.
     h.get_by_role_and_label(egui::Role::TextInput, &field)
         .click();
+    h.run();
+    h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
     h.run();
     h.get_by_role_and_label(egui::Role::TextInput, &field)
         .type_text("A");

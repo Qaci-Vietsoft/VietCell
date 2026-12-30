@@ -21,10 +21,30 @@ def version(tag):
     return ".".join(match.group(1, 2, 3)), bool(match[4])
 
 
-def names(tag):
+APP_ID = "vietcell"
+# Every versioned release carries one archive per default platform (DevOps naming contract).
+PLATFORMS = ("windows-x64", "macos-arm64", "linux-x64")
+
+
+def archive_name(tag, platform):
     version(tag)
-    archive = f"VietCell-{tag}-Windows-x64.zip"
-    return archive, archive + ".sha256", f"VietCell-{tag}-manifest.json"
+    if platform not in PLATFORMS:
+        raise ValueError("Unsupported release platform: " + platform)
+    return f"{APP_ID}-{tag[1:]}-{platform}.zip"
+
+
+def manifest_name(tag):
+    version(tag)
+    return f"{APP_ID}-{tag[1:]}-manifest.json"
+
+
+def names(tag):
+    """Every asset a complete release must carry: each archive, its checksum, then the manifest."""
+    assets = []
+    for platform in PLATFORMS:
+        archive = archive_name(tag, platform)
+        assets += [archive, archive + ".sha256"]
+    return assets + [manifest_name(tag)]
 
 
 def marker(revision):

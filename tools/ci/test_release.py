@@ -9,8 +9,9 @@ import tempfile
 import unittest
 import zipfile
 
-from release_package import verify
-from release_policy import marker, names, published, resolve, reusable_package, version
+from release_package import verify, verify_platform
+from release_policy import (PLATFORMS, archive_name, manifest_name, marker, names, published,
+                            resolve, reusable_package, version)
 from publish_release import deliver, expected_assets
 
 REPO = "Qaci-Vietsoft/VietCell"
@@ -59,6 +60,18 @@ class Evidence:
 
 
 class ReleaseEvidence(unittest.TestCase):
+    def test_asset_names_follow_the_devops_contract(self):
+        self.assertEqual(names("v1.2.0"), [
+            "vietcell-1.2.0-windows-x64.zip", "vietcell-1.2.0-windows-x64.zip.sha256",
+            "vietcell-1.2.0-macos-arm64.zip", "vietcell-1.2.0-macos-arm64.zip.sha256",
+            "vietcell-1.2.0-linux-x64.zip", "vietcell-1.2.0-linux-x64.zip.sha256",
+            "vietcell-1.2.0-manifest.json"])
+        self.assertEqual(archive_name(TAG, "windows-x64"), "vietcell-0.1.0-rc.1-windows-x64.zip")
+        with self.assertRaises(ValueError):
+            archive_name("v1.2.0", "windows-arm64")
+        with self.assertRaises(ValueError):
+            names("1.2.0")
+
     def test_stable_and_prerelease_tags(self):
         self.assertEqual(version("v0.1.0"), ("0.1.0", False))
         self.assertEqual(version(TAG), ("0.1.0", True))
@@ -159,10 +172,19 @@ class ReleaseEvidence(unittest.TestCase):
             obj[field] = original
 
 
-def fixture(directory, change=None, corrupt_checksum=False, unsafe=False):
-    binaries = {"vietcell.exe": b"desktop fixture", "vietcell-cli.exe": b"cli fixture"}
-    info = {"commit": SHA, "version": TAG, "channel": "windows-release", "build_profile": "release",
-            "dirty_worktree": False, "mvp_complete": False, "demo_cli_scenario_passed": True,
+def fixture(directory, change=None, corrupt_checksum=False, unsafe=False, executable=True, skip=()):
+    for platform in PLATFORMS:
+        if platform not in skip:
+            package_fixture(directory, platform, change, corrupt_checksum, unsafe, executable)
+
+
+def package_fixture(directory, platform, change, corrupt_checksum, unsafe, executable):
+    suffix = ".exe" if platform.startswith("windows-") else ""
+    binaries = {"vietcell" + suffix: b"desktop fixture " + platform.encode(),
+                "vietcell-cli" + suffix: b"cli fixture " + platform.encode()}
+    info = {"commit": SHA, "version": TAG, "channel": "release", "platform": platform,
+            "build_profile": "release", "dirty_worktree": False, "mvp_complete": False,
+            "demo_cli_scenario_passed": True,
             "binaries": {name: hashlib.sha256(data).hexdigest() for name, data in binaries.items()}}
     if change:
         change(info)
@@ -170,11 +192,13 @@ def fixture(directory, change=None, corrupt_checksum=False, unsafe=False):
     with zipfile.ZipFile(workbook, "w") as package:
         package.writestr("[Content_Types].xml", "<Types/>")
         package.writestr("xl/workbook.xml", "<workbook/>")
-    archive, checksum, _ = names(TAG)
+    archive = archive_name(TAG, platform)
     path = directory / archive
     with zipfile.ZipFile(path, "w") as package:
         for name, data in binaries.items():
-            package.writestr("VietCell/" + name, data)
+            entry = zipfile.ZipInfo("VietCell/" + name)
+            entry.external_attr = (0o100755 if executable else 0o100644) << 16
+            package.writestr(entry, data)
         package.writestr("VietCell/BUILD-INFO.json", json.dumps(info))
         package.writestr("VietCell/Demo.xlsx", workbook.getvalue())
         for name in ("ATTRIBUTION.md", "Cargo.lock", "licences.toml", "README.md", "demo-progress.md", "third_party/be-vietnam-pro/OFL.txt"):
@@ -182,7 +206,7 @@ def fixture(directory, change=None, corrupt_checksum=False, unsafe=False):
         if unsafe:
             package.writestr("VietCell/../../outside", "unsafe fixture")
     digest = "0" * 64 if corrupt_checksum else hashlib.sha256(path.read_bytes()).hexdigest()
-    (directory / checksum).write_text(f"{digest}  {archive}\n", encoding="utf-8")
+    (directory / (archive + ".sha256")).write_text(f"{digest}  {archive}\n", encoding="utf-8")
 
 
 class ReleaseArtifact(unittest.TestCase):
@@ -194,6 +218,33 @@ class ReleaseArtifact(unittest.TestCase):
             self.assertEqual(manifest["source_revision"], SHA)
             self.assertEqual(manifest["ci_run_id"], 7)
             self.assertFalse(manifest["mvp_complete"])
+            self.assertEqual([package["archive"] for package in manifest["packages"]],
+                             [archive_name(TAG, platform) for platform in PLATFORMS])
+            self.assertEqual(set(manifest["packages"][2]["binaries"]), {"vietcell", "vietcell-cli"})
+
+    def test_every_default_platform_is_required(self):
+        for platform in PLATFORMS:
+            with tempfile.TemporaryDirectory() as root:
+                directory = Path(root)
+                fixture(directory, skip=(platform,))
+                with self.subTest(platform=platform), self.assertRaises(FileNotFoundError):
+                    verify(directory, TAG, SHA, 7)
+
+    def test_unix_binaries_must_stay_executable(self):
+        with tempfile.TemporaryDirectory() as root:
+            directory = Path(root)
+            fixture(directory, executable=False)
+            verify_platform(directory, TAG, SHA, "windows-x64")
+            for platform in ("macos-arm64", "linux-x64"):
+                with self.subTest(platform=platform), self.assertRaises(ValueError):
+                    verify_platform(directory, TAG, SHA, platform)
+
+    def test_archive_must_declare_its_own_platform(self):
+        with tempfile.TemporaryDirectory() as root:
+            directory = Path(root)
+            fixture(directory, lambda info: info.update({"platform": "windows-x64"}))
+            with self.assertRaises(ValueError):
+                verify_platform(directory, TAG, SHA, "linux-x64")
 
     def test_checksum_tampering_and_archive_traversal_are_rejected(self):
         for kwargs in ({"corrupt_checksum": True}, {"unsafe": True}):
@@ -205,7 +256,8 @@ class ReleaseArtifact(unittest.TestCase):
 
     def test_source_version_profile_dirty_worktree_and_demo_evidence_are_required(self):
         for field, value in (("commit", "b" * 40), ("version", "v9.0.0"), ("build_profile", "dev"),
-                             ("dirty_worktree", True), ("demo_cli_scenario_passed", False), ("mvp_complete", True)):
+                             ("dirty_worktree", True), ("demo_cli_scenario_passed", False), ("mvp_complete", True),
+                             ("channel", "windows-release")):
             with tempfile.TemporaryDirectory() as root:
                 directory = Path(root)
                 fixture(directory, lambda info: info.update({field: value}))
@@ -234,7 +286,7 @@ class ReleaseServer:
             return copy.deepcopy(self.release)
         if method == "PATCH":
             self.mutations.append("PATCH")
-            if len(self.release["assets"]) != 3:
+            if len(self.release["assets"]) != len(names(TAG)):
                 raise AssertionError("Publishing before every asset is uploaded")
             self.release.update(data)
             return copy.deepcopy(self.release)
@@ -262,7 +314,7 @@ class ReleaseDelivery(unittest.TestCase):
         self.directory = Path(self.temp.name)
         fixture(self.directory)
         manifest = verify(self.directory, TAG, SHA, 7)
-        (self.directory / names(TAG)[2]).write_text(json.dumps(manifest), encoding="utf-8")
+        (self.directory / manifest_name(TAG)).write_text(json.dumps(manifest), encoding="utf-8")
         self.server = ReleaseServer(self.directory)
 
     def deliver(self, dry_run=False, upload=None):
@@ -277,7 +329,7 @@ class ReleaseDelivery(unittest.TestCase):
 
     def test_release_publishes_only_after_all_assets_and_repeat_is_read_only(self):
         self.assertFalse(self.deliver()["already_published"])
-        self.assertEqual(self.server.mutations, ["POST", "upload", "upload", "upload", "PATCH"])
+        self.assertEqual(self.server.mutations, ["POST", *["upload"] * len(names(TAG)), "PATCH"])
         self.assertTrue(self.server.release["prerelease"])
         self.assertEqual(self.server.release["make_latest"], "false")
         self.server.mutations.clear()
@@ -294,7 +346,7 @@ class ReleaseDelivery(unittest.TestCase):
         self.assertEqual(len(self.server.release["assets"]), 1)
         self.deliver()
         self.assertEqual(self.server.mutations.count("POST"), 1)
-        self.assertEqual(self.server.mutations.count("upload"), 3)
+        self.assertEqual(self.server.mutations.count("upload"), len(names(TAG)))
         self.assertFalse(self.server.release["draft"])
 
     def test_conflicting_asset_or_moving_tag_never_publishes(self):

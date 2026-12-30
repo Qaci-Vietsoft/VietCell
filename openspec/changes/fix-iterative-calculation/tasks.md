@@ -8,7 +8,7 @@
 ## 2. Cài đặt
 
 - [ ] 2.1 Thêm thiết lập tính lặp vào `Workbook`; `recalculate` truyền thiết lập cho `gridcraft-calc`.
-- [ ] 2.2 `formulas.calculationOptions` đọc/ghi thiết lập trên sổ, từ chối giá trị sai; bỏ
+- [ ] 2.2 `formulas.calculationOptions` đọc/ghi thiết lập trên sổ, chỉ đổi tham số được nêu, từ chối giá trị sai; bỏ
       `CalcOptions` thread-local.
 - [ ] 2.3 Lưu và đọc `calcPr iterate`, `iterateCount`, `iterateDelta` trong XLSX; thêm trường vào
       `FileWorkbook` và bản tự lưu.

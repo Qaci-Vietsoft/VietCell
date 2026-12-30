@@ -54,3 +54,10 @@ dùng đúng thiết lập này. Thiết lập SHALL được lưu vào XLSX, đ
   `iterative=maybe` chạy
 - **THEN** lệnh thất bại và nêu tham số sai; thiết lập tính lặp của sổ không đổi; lệnh không báo
   "Bật"
+
+#### Scenario: Gọi lệnh không tham số chỉ báo thiết lập, không đổi gì
+
+- **WHEN** sổ đang tính thủ công và bật tính lặp với tối đa 50 lần, sai số 0.01, rồi
+  `formulas.calculationOptions` chạy không kèm tham số nào
+- **THEN** kết quả báo chế độ thủ công, tính lặp bật, tối đa 50 lần, sai số 0.01; thiết lập của sổ không
+  đổi và lịch sử hoàn tác không thêm bước nào

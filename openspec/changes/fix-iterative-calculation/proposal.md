@@ -45,6 +45,9 @@ App: VietCell. Mã lỗi: RT-CALC-09. PIC: HuyNV99. Nhánh: `fix-iterative-calcu
   lại các thuộc tính này.
 - `formulas.calculationOptions` từ chối giá trị sai (`maxIterations` ngoài 1–32767, `maxChange` ≤ 0,
   `iterative` không phải true/false) thay vì bỏ qua rồi vẫn báo thiết lập.
+- `formulas.calculationOptions` chỉ đổi những tham số được nêu. Gọi không tham số chỉ báo thiết lập
+  hiện tại. Hiện nay giá trị mặc định khai báo (100, 0.001, `automatic`) ghi đè thiết lập cũ, kể cả
+  đưa sổ đang tính thủ công về tự động.
 - Sửa `docs/formulas.md` (bỏ "iterative calculation settings … not integrated").
 
 Không **BREAKING**: sổ mới và tệp không có `iterate` vẫn tắt tính lặp như hiện nay.
@@ -57,8 +60,6 @@ Ngoài phạm vi:
   riêng.
 - `maxChange=0,001` (dấu phẩy thập phân vi-VN) bị CLI từ chối. Đây là lỗi đọc số chung của CLI (ghi
   chú C-08).
-- Lệnh `calculationOptions` gọi không có `mode` thì đặt lại chế độ tự động. Hành vi hiện có, không đổi
-  ở đây.
 - Tính lặp trong ODS và XLS.
 
 ## Agent đã chọn, PIC cần xác nhận
@@ -70,6 +71,8 @@ Ngoài phạm vi:
   Excel chỉ tính lại vòng khi nó bị đánh dấu cần tính. Change này chấp nhận khác biệt đó.
 - Số lần và sai số vẫn được giữ khi tắt tính lặp. XLSX chỉ ghi `iterate*` khi bật.
 - Giá trị thiết lập sai làm lệnh thất bại, không ghi gì.
+- `mode` cũng chỉ đổi khi được nêu. Đây là đổi hành vi: kịch bản gọi `calculationOptions iterative=true`
+  trên sổ thủ công không còn chuyển sổ về tự động.
 
 ## Capabilities
 

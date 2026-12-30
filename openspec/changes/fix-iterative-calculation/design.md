@@ -18,6 +18,12 @@
 ## Lệnh
 
 - `calculation_options` đọc và ghi `book.iteration`. Bỏ `CalcOptions` khỏi `DocAuditingState`.
+- `ValidatedParams` điền giá trị mặc định khai báo (`maxIterations=100`, `maxChange=0.001`,
+  `mode=automatic`) khi người gọi không nêu tham số. Vì vậy chỉ đổi `iterative`, `maxIterations`,
+  `maxChange` và `mode` khi tham số thật sự được nêu, tức là không có trong `p.defaults()`, như
+  `collab_extra.rs::supplied`. Gọi lệnh không tham số chỉ đọc lại thiết lập, không đổi gì.
+- Lệnh đã khai `Undo::Undoable`. Đổi thiết lập làm `Workbook` khác nên tạo một bước hoàn tác. Gọi
+  không tham số không đổi sổ nên không tạo bước nào.
 - Đọc tham số: `iterative` được cung cấp mà không phải true/false/1/0/yes/no/on/off thì thất bại.
   `maxIterations` được cung cấp mà ngoài 1–32767 hoặc không nguyên thì thất bại. `maxChange` được
   cung cấp mà không hữu hạn hoặc ≤ 0 thì thất bại. Thất bại xảy ra trước khi đổi gì, và

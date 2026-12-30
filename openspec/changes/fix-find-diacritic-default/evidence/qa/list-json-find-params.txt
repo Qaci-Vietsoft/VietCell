@@ -1,0 +1,21 @@
+edit.find {"id": "edit.find", "label": "Tìm tiếp", "undoable": false}
+    {"name": "query", "kind": "text", "required": true}
+    {"name": "ignoreAccents", "kind": "logical", "required": false}
+edit.findAll {"id": "edit.findAll", "label": "Tìm tất cả", "undoable": false}
+    {"name": "query", "kind": "text", "required": true}
+    {"name": "range", "kind": "text", "required": false}
+    {"name": "ignoreAccents", "kind": "logical", "required": false}
+    {"name": "searchFormulas", "kind": "logical", "required": false}
+edit.replace {"id": "edit.replace", "label": "Thay thế", "undoable": true}
+    {"name": "query", "kind": "text", "required": true}
+    {"name": "replacement", "kind": "text", "required": true}
+    {"name": "range", "kind": "text", "required": false}
+    {"name": "ignoreAccents", "kind": "logical", "required": false}
+file.save {"id": "file.save", "label": "Lưu sổ tính", "undoable": false}
+    {"name": "path", "kind": "text", "required": false}
+    {"name": "allowCaseOverwrite", "kind": "logical", "required": false}
+    {"name": "allowConversion", "kind": "logical", "required": false}
+file.saveAs {"id": "file.saveAs", "label": "Lưu sổ tính thành", "undoable": false}
+    {"name": "path", "kind": "text", "required": true}
+    {"name": "allowCaseOverwrite", "kind": "logical", "required": false}
+    {"name": "allowConversion", "kind": "logical", "required": false}

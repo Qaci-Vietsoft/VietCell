@@ -1,0 +1,88 @@
+import json,sys
+base=['cell.set cell=A1 text="1"','cell.set cell=A2 text="2"','cell.set cell=A3 text="3"','cell.set cell=B1 text="10"','cell.set cell=B2 text="20"','cell.set cell=B3 text="30"']
+V=[]
+def c(i,t,e=None,setup=None,loc="vi-VN",es=None):
+    d={"id":i,"typed":t,"locale":loc,"setup":base+(setup or [])}
+    if e is not None: d["expect"]=e
+    if es is not None: d["expect_shown"]=es
+    V.append(d)
+# spec-stated shapes
+c("v01_cols_1x3",r'=COLUMNS({1\2\3})',"3",es=r'=COLUMNS({1\2\3})')
+c("v02_rows_3x1",'=ROWS({1;2;3})',"3",es='=ROWS({1;2;3})')
+c("v03_sum_2x2",r'=SUM({1\2;3\4})',"10",es=r'=SUM({1\2;3\4})')
+c("v04_index_3x3",r'=INDEX({1\2\3;4\5\6;7\8\9};3;2)',"8")
+c("v05_spill_1x3",r'={1\2\3}',"1")
+c("v06_spill_3x1",'={1;2;3}',"1")
+c("v07_spill_2x2",r'={1\2;3\4}',"1")
+c("v08_rows_of_1x3",r'=ROWS({1\2\3})',"1")
+c("v09_cols_of_3x1",'=COLUMNS({1;2;3})',"1")
+c("v10_index_2x2_r2c1",r'=INDEX({1\2;3\4};2;1)',"3")
+c("v11_neg_dec",r'=SUM({1,5\-2,5;3\-4})',"-2")
+c("v12_dec_args",r'=ROUND(SUM({1,25\2,25});1)+0,5',"4")
+c("v13_exp",r'=SUM({1E3\2,5E-1})',"1000,25")
+c("v14_bool",r'=INDEX({TRUE\FALSE;FALSE\TRUE};2;1)',"FALSE")
+c("v15_err",r'=ISNA(INDEX({1\#N/A};1;2))',"TRUE")
+c("v16_text_seps_counta",r'=COUNTA({"a;b"\"c,d"\"x\y"})',"3")
+c("v17_text_seps_idx2",r'=INDEX({"a;b"\"c,d"\"x\y"};1;2)',"c,d")
+c("v18_text_seps_idx3",r'=INDEX({"a;b"\"c,d"\"x\y"};1;3)',r"x\y")
+c("v19_text_seps_idx1",r'=INDEX({"a;b"\"c,d"\"x\y"};1;1)',"a;b")
+c("v20_text_braces_in_array",r'=INDEX({"{"\"}"\"{1,2;3}"};1;3)',"{1,2;3}")
+c("v21_string_braces_outside",'=LEN("{1,2}")&"x"',"5x")
+c("v22_if_braces",'=IF(A1>0;"}";"{")',"}")
+c("v23_string_seps",r'="a;b,c\d"',r"a;b,c\d")
+c("v24_concat_braces",'=CONCAT("{";"1,2";"}")',"{1,2}")
+c("v25_quote_escape",'=LEN("a""{;}""b")',"7")
+c("v26_string_then_array",r'=LEN("}")+SUM({1\2;3\4})',"11")
+c("v27_textjoin_semicolon",r'=TEXTJOIN(";";TRUE;{"a"\"b"})',"a;b")
+c("v28_textjoin_backslash",r'=TEXTJOIN("\";TRUE;{"a";"b"})',r"a\b")
+c("v29_textjoin_comma",'=TEXTJOIN(",";TRUE;{"a";"b"})',"a,b")
+c("v30_sumproduct",r'=SUMPRODUCT({1\2\3};{4\5\6})',"32")
+c("v31_mmult",r'=MMULT({1\2;3\4};{5;6})',"17")
+c("v32_vlookup",r'=VLOOKUP(2;{1\"a";2\"b"};2;FALSE)',"b")
+c("v33_match",r'=MATCH("c";{"a"\"b"\"c"};0)',"3")
+c("v34_countif",r'=COUNTIF({1\2\3\4};">2")',"2")
+c("v35_broadcast",r'={1\2\3}*{4;5}',"4")
+c("v36_let",r'=LET(x;{1\2\3};SUM(x)+COLUMNS(x))',"9")
+c("v37_if_arrays",r'=IF(TRUE;{1\2};{3\4})',"1")
+c("v38_nested_func_args",r'=SUM(INDEX({1\2;3\4};2;0);MAX({5;6});A1:A2)',"16")
+c("v39_stdev_dot",r'=STDEV.S({1\2\3})',"1")
+c("v40_empty_string",r'=COUNTA({""\"a"})',"2")
+c("v41_long_row",'=COLUMNS({'+'\\'.join(str(i) for i in range(1,21))+'})',"20")
+c("v42_long_col",'=ROWS({'+';'.join(str(i) for i in range(1,21))+'})',"20")
+c("v43_substitute",r'=SUBSTITUTE("a\b";"\";"{;}")',"a{;}b")
+c("v44_union_ref",'=SUM((A1:A2;B1:B2))',"33")
+c("v45_intersect",'=SUM(A1:B2 A2:B3)',"22")
+c("v46_no_array_regress",'=SUM(A1:A3;1,5)',"7,5")
+c("v47_cmp_text_brace",'=A1&"{"&A2&"}"',"1{2}")
+c("v48_xlookup_arrays",r'=XLOOKUP(3;{1\2\3};{"x"\"y"\"z"})',"z")
+c("v49_sort_array",r'=INDEX(SORT({3;1;2});1)',"1")
+c("v50_lambda_array",r'=LAMBDA(v;SUM(v))({1\2;3\4})',"10")
+# sheet names with special characters
+sh=['sheet.add name="Q;1,{x}"','sheet.activate sheet="Trang 1"']
+c("v51_sheetname_special",r"=SUM('Q;1,{x}'!A1:A2)+SUM({1\2})","3",setup=sh+[])
+sh2=['sheet.add name="Bảng {a;b}"','sheet.activate sheet="Trang 1"']
+c("v52_sheetname_braces_backslash",r"=COUNTA('Bảng {a;b}'!A1:A2;{1\2;3\4})","4",setup=sh2)
+# defined name containing an array
+c("v53_name_array",'=COLUMNS(Arr)+ROWS(Arr)',"5",setup=[r'formula.defineName name=Arr definition="={1\2\3;4\5\6}"'])
+# structured refs
+tb=['cell.set cell=D1 text="Giá"','cell.set cell=E1 text="SL"','cell.set cell=D2 text="5"','cell.set cell=E2 text="2"','cell.set cell=D3 text="7"','cell.set cell=E3 text="3"','insert.table range=D1:E3 header=true name=BangGia']
+c("v54_structref_col",'=SUM(BangGia[Giá])',"12",setup=tb)
+c("v55_structref_headers_semicolon",'=COUNTA(BangGia[[#Headers];[Giá]])',"1",setup=tb)
+c("v56_structref_headers_comma",'=COUNTA(BangGia[[#Headers],[Giá]])',"1",setup=tb)
+c("v57_structref_range_semicolon",'=SUM(BangGia[[Giá]:[SL]])+SUM({1\\2})',"20",setup=tb)
+c("v58_structref_with_array",r'=SUMPRODUCT(BangGia[Giá];{1;2})',"19",setup=tb)
+# en-US
+e=[]
+def en(i,t,ex=None,setup=None,es=None): c(i,t,ex,setup,loc="en-US",es=es)
+en("e01_cols",'=COLUMNS({1,2,3})',"3",es='=COLUMNS({1,2,3})')
+en("e02_rows",'=ROWS({1;2;3})',"3",es='=ROWS({1;2;3})')
+en("e03_sum2x2",'=SUM({1,2;3,4})',"10",es='=SUM({1,2;3,4})')
+en("e04_index3x3",'=INDEX({1,2,3;4,5,6;7,8,9},3,2)',"8")
+en("e05_dec_neg",'=SUM({1.5,-2.5;3,-4})',"-2")
+en("e06_text_seps",'=INDEX({"a;b","c,d","x\\y"},1,2)',"c,d")
+en("e07_string_seps",'="a;b,c\\d"',"a;b,c\\d")
+en("e08_textjoin_bs",'=TEXTJOIN("\\",TRUE,{"a";"b"})',"a\\b")
+en("e09_sheet_special","=SUM('Q;1,{x}'!A1:A2)+SUM({1,2})","3",setup=sh)
+en("e10_structref",'=COUNTA(BangGia[[#Headers],[Giá]])+SUM({1,2})',"4",setup=tb)
+json.dump(V,open(sys.argv[1],"w",encoding="utf-8"),ensure_ascii=False,indent=1)
+print(len(V))

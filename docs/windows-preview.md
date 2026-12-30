@@ -23,6 +23,6 @@ CI tạo ZIP Windows sau khi các bước kiểm tra trên Windows đạt yêu c
 Artifacts của run tương ứng. Các bản preview được phát hành còn có link tải trong GitHub Releases.
 
 Để đóng gói từ source trên Windows, chạy `cargo build --locked -p vietcell -p vietcell-cli`,
-sau đó `powershell -File tools/package-windows-preview.ps1`. Script tạo workbook mẫu qua
+sau đó `powershell -File tools/package-release.ps1`. Script tạo workbook mẫu qua
 CLI thật và từ chối gói gắn commit khi working tree chưa sạch. `-AllowDirty` chỉ dùng cho
 gói kiểm tra local và đánh dấu rõ `worktree` trong tên file cùng manifest.

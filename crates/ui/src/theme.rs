@@ -35,6 +35,35 @@ pub const CHIP_ORANGE: Color32 = Color32::from_rgb(255, 247, 237);
 pub const CHIP_TEAL: Color32 = Color32::from_rgb(240, 253, 250);
 /// A drawn shape's fill: `APP_TINT` at low opacity, so cells under the shape stay readable.
 pub const SHAPE_FILL: Color32 = Color32::from_rgba_unmultiplied_const(8, 119, 77, 36);
+/// Icon-set traffic lights for conditional formatting: good, middling and poor.
+pub const ICON_SET_GOOD: Color32 = Color32::from_rgb(0x63, 0xBE, 0x7B);
+pub const ICON_SET_MIDDLE: Color32 = Color32::from_rgb(0xFF, 0xC0, 0x00);
+pub const ICON_SET_POOR: Color32 = Color32::from_rgb(0xF8, 0x69, 0x6B);
+/// Page-break preview outlines and formula-auditing arrows.
+pub const PAGE_BREAK: Color32 = Color32::from_rgb(0x1F, 0x4E, 0xD8);
+/// The faint "Trang n" watermark drawn over each page in page-break preview.
+pub const PAGE_WATERMARK: Color32 = Color32::from_rgba_unmultiplied_const(0x80, 0x80, 0x80, 70);
+/// Dashed automatic page breaks in normal view.
+pub const PAGE_BREAK_AUTO: Color32 = Color32::from_rgb(0x60, 0x60, 0x60);
+/// The light fill behind a "connected" success chip.
+pub const SUCCESS_BACKGROUND: Color32 = Color32::from_rgb(236, 253, 243);
+/// The assistant icon's gradient stops: indigo, violet, pink and the glow around them.
+pub const ASSIST_INDIGO: Color32 = Color32::from_rgb(79, 70, 229);
+pub const ASSIST_VIOLET: Color32 = Color32::from_rgb(147, 51, 234);
+pub const ASSIST_PINK: Color32 = Color32::from_rgb(219, 39, 119);
+pub const ASSIST_GLOW: Color32 = Color32::from_rgb(196, 181, 253);
+
+/// A colour that comes from the document (a cell fill, a colour-scale stop), not from the
+/// interface's palette. Document colours are data, so they are built here rather than spelled
+/// as literals elsewhere.
+pub fn document_rgb(r: u8, g: u8, b: u8) -> Color32 {
+    Color32::from_rgb(r, g, b)
+}
+
+/// The straight-alpha form of [`document_rgb`].
+pub fn document_rgba(r: u8, g: u8, b: u8, a: u8) -> Color32 {
+    Color32::from_rgba_unmultiplied(r, g, b, a)
+}
 /// A colour the user picked -- a fill, a font colour, a swatch they chose. Data, not a design
 /// colour, so it is never relied on for the interface's own text contrast.
 pub fn user_colour(r: u8, g: u8, b: u8) -> Color32 {
@@ -104,13 +133,14 @@ pub const FOREGROUNDS: [(&str, Color32); 7] = [
 
 /// Text on a filled surface, checked pair by pair: these are not legible on the light grounds
 /// above, and are never drawn there.
-pub const ON_FILLED: [(&str, Color32, Color32); 2] = [
-    ("ON_TINT on APP_TINT", ON_TINT, APP_TINT),
-    ("ON_TINT on PRIMARY", ON_TINT, PRIMARY),
+/// Each pair is named by its two tokens: the foreground, then the surface it is drawn on.
+pub const ON_FILLED: [((&str, &str), Color32, Color32); 2] = [
+    (("ON_TINT", "APP_TINT"), ON_TINT, APP_TINT),
+    (("ON_TINT", "PRIMARY"), ON_TINT, PRIMARY),
 ];
 
 /// Every colour a foreground is drawn on.
-pub const BACKGROUNDS: [(&str, Color32); 11] = [
+pub const BACKGROUNDS: [(&str, Color32); 12] = [
     ("BACKGROUND", BACKGROUND),
     ("CARD", CARD),
     ("MUTED", MUTED),
@@ -122,6 +152,7 @@ pub const BACKGROUNDS: [(&str, Color32); 11] = [
     ("CHIP_GREEN", CHIP_GREEN),
     ("CHIP_ORANGE", CHIP_ORANGE),
     ("CHIP_TEAL", CHIP_TEAL),
+    ("SUCCESS_BACKGROUND", SUCCESS_BACKGROUND),
 ];
 
 /// Relative luminance, as WCAG 2.1 defines it.
@@ -156,7 +187,7 @@ mod tests {
     /// Colour constants that are neither a foreground nor a background, with the reason. A
     /// constant absent from here and from the two lists fails
     /// `every_colour_token_is_covered_by_a_contrast_check`.
-    const NOT_A_TEXT_PAIR: [&str; 6] = [
+    const NOT_A_TEXT_PAIR: [&str; 16] = [
         // A 1px divider between blocks, not an input boundary and never a glyph. The shared
         // design system records it at 1.32:1 against the card and says so; relying on it for a
         // control boundary is what the note there warns against.
@@ -168,13 +199,30 @@ mod tests {
         "CHART_TEAL",
         "CHART_VIOLET",
         "SHAPE_FILL",
+        // Conditional-format icons and page-break lines: marks on the sheet, never text.
+        "ICON_SET_GOOD",
+        "ICON_SET_MIDDLE",
+        "ICON_SET_POOR",
+        "PAGE_BREAK",
+        "PAGE_BREAK_AUTO",
+        // The page-break preview's "Trang n" watermark is deliberately faint decoration, as in
+        // Excel; the page outlines carry the information.
+        "PAGE_WATERMARK",
+        // The assistant icon's gradient and glow: a picture, never text.
+        "ASSIST_INDIGO",
+        "ASSIST_VIOLET",
+        "ASSIST_PINK",
+        "ASSIST_GLOW",
     ];
 
     #[test]
     fn text_on_a_filled_surface_is_legible() {
-        for (name, fg, bg) in ON_FILLED {
+        for ((text, surface), fg, bg) in ON_FILLED {
             let ratio = contrast(fg, bg);
-            assert!(ratio >= 4.5, "{name} is {ratio:.2}:1, below 4.5:1");
+            assert!(
+                ratio >= 4.5,
+                "{text} on {surface} is {ratio:.2}:1, below 4.5:1"
+            );
         }
     }
 
@@ -267,9 +315,7 @@ mod tests {
                 !FOREGROUNDS.iter().any(|(listed, _)| listed == *name)
                     && !BACKGROUNDS.iter().any(|(listed, _)| listed == *name)
                     && !NOT_A_TEXT_PAIR.contains(name)
-                    && !ON_FILLED
-                        .iter()
-                        .any(|(pair, _, _)| pair.starts_with(&format!("{name} ")))
+                    && !ON_FILLED.iter().any(|((text, _), _, _)| text == *name)
             })
             .collect();
         assert!(

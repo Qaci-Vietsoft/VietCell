@@ -1,0 +1,12 @@
+# first attempt 2026-12-29 ~07:05 (failed at compile: disk full, environment; not a product failure)
+rustc-LLVM ERROR: IO failure on output stream: no space on device
+error: could not compile `vietcell-engine` (lib)
+error: could not compile `serde_json` (build script) due to 1 previous error
+rustc-LLVM ERROR: IO failure on output stream: no space on device
+error: could not compile `chrono` (lib)
+rustc-LLVM ERROR: IO failure on output stream: no space on device
+error: could not compile `craft-xls` (lib)
+error: failed to write to `C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-core/b5e346c3948916c0\out\rmetaGDUwvV\full.rmeta`: There is not enough space on the disk. (os error
+error: could not compile `vietcell-core` (lib) due to 1 previous error
+error: failed to write to `C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\craft-drawingml/b1283a996e93a0a8\out\rmetatW9V4v\full.rmeta`: There is not enough space on the disk. (os err
+error: could not compile `craft-drawingml` (lib) due to 1 previous error

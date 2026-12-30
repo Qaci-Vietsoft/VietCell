@@ -200,3 +200,16 @@ pub fn value_at(shell: &Shell, address: &str) -> Value {
     };
     book.sheets()[0].cells.get(cell).cached_value().clone()
 }
+
+/// Opens a ribbon drop-down by its accessible name and picks one of its entries, as a person
+/// does with the Excel-style ribbon, where many commands sit behind a menu button.
+pub fn choose(harness: &mut Harness<'static, Shell>, menu: &str, item: &str) {
+    use egui_kittest::kittest::Queryable;
+    // A narrow window scrolls the ribbon's groups sideways, so bring the button into view first.
+    harness.get_by_label(menu).scroll_to_me();
+    harness.run();
+    harness.get_by_label(menu).click();
+    harness.run();
+    harness.get_by_label(item).click();
+    harness.run();
+}

@@ -945,7 +945,7 @@ pub fn draw(
                                     action = Some(Action::RunSimple("edit.cut"));
                                     ui.close();
                                 }
-                                if ui.button("Sao chép").clicked() {
+                                if ui.button(t!(cat, "Copy")).clicked() {
                                     action = Some(Action::RunSimple("edit.copy"));
                                     ui.close();
                                 }
@@ -958,24 +958,24 @@ pub fn draw(
                                     ui.close();
                                 }
                                 ui.separator();
-                                if ui.button("Xoá nội dung").clicked() {
+                                if ui.button(t!(cat, "Delete contents")).clicked() {
                                     action = Some(Action::RunSimple("home.clear"));
                                     ui.close();
                                 }
                                 ui.separator();
-                                if ui.button("Chèn hàng").clicked() {
+                                if ui.button(t!(cat, "Insert rows")).clicked() {
                                     action = Some(Action::InsertRowAt(row));
                                     ui.close();
                                 }
-                                if ui.button("Xoá hàng").clicked() {
+                                if ui.button(t!(cat, "Delete rows")).clicked() {
                                     action = Some(Action::DeleteRowAt(row));
                                     ui.close();
                                 }
-                                if ui.button("Chèn cột").clicked() {
+                                if ui.button(t!(cat, "Insert columns")).clicked() {
                                     action = Some(Action::InsertColumnAt(col));
                                     ui.close();
                                 }
-                                if ui.button("Xoá cột").clicked() {
+                                if ui.button(t!(cat, "Delete columns")).clicked() {
                                     action = Some(Action::DeleteColumnAt(col));
                                     ui.close();
                                 }
@@ -1238,7 +1238,7 @@ pub fn draw(
                     egui::Popup::menu(&filter_resp)
                         .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
                         .show(|ui| {
-                            if ui.button("Sắp xếp A -> Z").clicked() {
+                            if ui.button(t!(cat, "Sort A -> Z")).clicked() {
                                 action = Some(Action::SortColumn {
                                     range: block_range,
                                     column: col,
@@ -1246,7 +1246,7 @@ pub fn draw(
                                 });
                                 ui.close();
                             }
-                            if ui.button("Sắp xếp Z -> A").clicked() {
+                            if ui.button(t!(cat, "Sort Z -> A")).clicked() {
                                 action = Some(Action::SortColumn {
                                     range: block_range,
                                     column: col,
@@ -1255,7 +1255,7 @@ pub fn draw(
                                 ui.close();
                             }
                             ui.separator();
-                            if ui.button("Xoá bộ lọc cột này").clicked() {
+                            if ui.button(t!(cat, "Clear this column's filter")).clicked() {
                                 action = Some(Action::ClearColumnFilter(col));
                                 ui.close();
                             }
@@ -1338,7 +1338,10 @@ pub fn draw(
 
                             let total_entries = distinct.len() + usize::from(has_blank);
                             let mut all_checked = checked.len() >= total_entries;
-                            if ui.checkbox(&mut all_checked, "(Chọn tất cả)").changed() {
+                            if ui
+                                .checkbox(&mut all_checked, t!(cat, "(Select all)"))
+                                .changed()
+                            {
                                 checked.clear();
                                 if all_checked {
                                     checked.extend(distinct.iter().cloned());
@@ -1506,7 +1509,7 @@ pub fn draw(
                         action = Some(Action::SelectColumn(col));
                     }
                     egui::Popup::context_menu(&header_resp).show(|ui| {
-                        header_menu(ui, &mut action, false, col);
+                        header_menu(ui, cat, &mut action, false, col);
                     });
                 }
                 // Frozen rows keep their numbers in place; scrolled ones pass under them.
@@ -1587,7 +1590,7 @@ pub fn draw(
                         action = Some(Action::SelectRow(row));
                     }
                     egui::Popup::context_menu(&header_resp).show(|ui| {
-                        header_menu(ui, &mut action, true, row);
+                        header_menu(ui, cat, &mut action, true, row);
                     });
                 }
                 let col_strip_left = left + header_w;
@@ -1894,12 +1897,13 @@ pub fn draw(
                 }
             }
             draw_sparklines(ui, &view, &cell_rect, clip, zoom);
-            if let Some(chart_action) = draw_charts(ui, &view, &cell_rect, clip, zoom) {
+            if let Some(chart_action) = draw_charts(ui, cat, &view, &cell_rect, clip, zoom) {
                 action = Some(chart_action);
             }
             draw_trace_arrows(ui, &view, &cell_rect, clip, zoom);
-            draw_page_breaks(ui, &view, &cell_rect, clip, zoom);
-            if let Some(object_action) = draw_visual_objects(ui, &view, &cell_rect, clip, zoom) {
+            draw_page_breaks(ui, cat, &view, &cell_rect, clip, zoom);
+            if let Some(object_action) = draw_visual_objects(ui, cat, &view, &cell_rect, clip, zoom)
+            {
                 action = Some(object_action);
             }
             if reveal {
@@ -2141,7 +2145,7 @@ fn draw_visual_rules(
                                 } else {
                                     0.0
                                 };
-                                fill = egui::Color32::from_rgb(
+                                fill = crate::theme::document_rgb(
                                     (f32::from(ca.r())
                                         + (f32::from(cb.r()) - f32::from(ca.r())) * t)
                                         as u8,
@@ -2216,11 +2220,11 @@ fn draw_visual_rules(
                 };
                 let good = level as f32 / (count - 1).max(1) as f32;
                 let tint = if good >= 0.66 {
-                    egui::Color32::from_rgb(0x63, 0xBE, 0x7B)
+                    crate::theme::ICON_SET_GOOD
                 } else if good >= 0.33 {
-                    egui::Color32::from_rgb(0xFF, 0xC0, 0x00)
+                    crate::theme::ICON_SET_MIDDLE
                 } else {
-                    egui::Color32::from_rgb(0xF8, 0x69, 0x6B)
+                    crate::theme::ICON_SET_POOR
                 };
                 let size = (rect.height() * 0.55).min(14.0);
                 let centre = pos2(rect.left() + 3.0 + size / 2.0, rect.center().y);
@@ -2412,7 +2416,13 @@ fn draw_error_whisker(
 }
 
 /// The menu a right-click on a row number (`rows`) or column letter opens, as in Excel.
-fn header_menu(ui: &mut egui::Ui, action: &mut Option<Action>, rows: bool, index: u32) {
+fn header_menu(
+    ui: &mut egui::Ui,
+    cat: &Catalogue,
+    action: &mut Option<Action>,
+    rows: bool,
+    index: u32,
+) {
     let mut pick = |ui: &mut egui::Ui, label: &str, chosen: Action| {
         if ui.button(label).clicked() {
             *action = Some(chosen);
@@ -2420,27 +2430,39 @@ fn header_menu(ui: &mut egui::Ui, action: &mut Option<Action>, rows: bool, index
         }
     };
     pick(ui, "Cắt", Action::RunSimple("edit.cut"));
-    pick(ui, "Sao chép", Action::RunSimple("edit.copy"));
+    pick(ui, t!(cat, "Copy"), Action::RunSimple("edit.copy"));
     pick(ui, "Dán", Action::RunSimple("edit.paste"));
     ui.separator();
     if rows {
-        pick(ui, "Chèn hàng", Action::InsertRowAt(index));
-        pick(ui, "Xoá hàng", Action::DeleteRowAt(index));
+        pick(ui, t!(cat, "Insert rows"), Action::InsertRowAt(index));
+        pick(ui, t!(cat, "Delete rows"), Action::DeleteRowAt(index));
     } else {
-        pick(ui, "Chèn cột", Action::InsertColumnAt(index));
-        pick(ui, "Xoá cột", Action::DeleteColumnAt(index));
+        pick(ui, t!(cat, "Insert columns"), Action::InsertColumnAt(index));
+        pick(ui, t!(cat, "Delete columns"), Action::DeleteColumnAt(index));
     }
-    pick(ui, "Xoá nội dung", Action::RunSimple("home.clear"));
+    pick(
+        ui,
+        t!(cat, "Delete contents"),
+        Action::RunSimple("home.clear"),
+    );
     ui.separator();
     if rows {
-        pick(ui, "Chiều cao hàng...", Action::RunSimple("row.format"));
+        pick(
+            ui,
+            t!(cat, "Row height..."),
+            Action::RunSimple("row.format"),
+        );
     } else {
-        pick(ui, "Độ rộng cột...", Action::RunSimple("column.format"));
+        pick(
+            ui,
+            t!(cat, "Column width..."),
+            Action::RunSimple("column.format"),
+        );
     }
     pick(ui, "Ẩn", Action::SetVisibility { rows, hidden: true });
     pick(
         ui,
-        "Bỏ ẩn",
+        t!(cat, "Unhide"),
         Action::SetVisibility {
             rows,
             hidden: false,
@@ -2452,6 +2474,7 @@ fn header_menu(ui: &mut egui::Ui, action: &mut Option<Action>, rows: bool, index
 /// shows it; Page Layout: the page edges as dashed lines.
 fn draw_page_breaks(
     ui: &egui::Ui,
+    cat: &Catalogue,
     view: &View<'_>,
     cell_rect: &dyn Fn(u32, u32) -> Rect,
     clip: Rect,
@@ -2461,7 +2484,7 @@ fn draw_page_breaks(
         return;
     }
     let painter = ui.painter().with_clip_rect(clip);
-    let blue = egui::Color32::from_rgb(0x1F, 0x4E, 0xD8);
+    let blue = crate::theme::PAGE_BREAK;
     for (range, number) in &view.pages {
         let page = cell_rect(range.top_row(), range.left_column())
             .union(cell_rect(range.bottom_row(), range.right_column()));
@@ -2474,12 +2497,12 @@ fn draw_page_breaks(
             painter.text(
                 page.center(),
                 Align2::CENTER_CENTER,
-                format!("Trang {number}"),
+                t!(cat, "Page {number}", number = number).text,
                 FontId::proportional(size),
-                egui::Color32::from_rgba_unmultiplied(0x80, 0x80, 0x80, 70),
+                crate::theme::PAGE_WATERMARK,
             );
         } else {
-            let stroke = Stroke::new(1.0, egui::Color32::from_rgb(0x60, 0x60, 0x60));
+            let stroke = Stroke::new(1.0, crate::theme::PAGE_BREAK_AUTO);
             for (a, b) in [
                 (page.right_top(), page.right_bottom()),
                 (page.left_bottom(), page.right_bottom()),
@@ -2538,7 +2561,7 @@ fn draw_trace_arrows(
     zoom: f32,
 ) {
     let painter = ui.painter().with_clip_rect(clip);
-    let blue = egui::Color32::from_rgb(0x1F, 0x4E, 0xD8);
+    let blue = crate::theme::PAGE_BREAK;
     let stroke = Stroke::new(1.5 * zoom.max(0.75), blue);
     for (from, to) in &view.arrows {
         let source = cell_rect(from.top_row(), from.left_column())
@@ -2574,6 +2597,7 @@ fn draw_trace_arrows(
 
 fn draw_charts(
     ui: &egui::Ui,
+    cat: &Catalogue,
     view: &View<'_>,
     cell_rect: &dyn Fn(u32, u32) -> Rect,
     clip: Rect,
@@ -2689,16 +2713,16 @@ fn draw_charts(
         }
         egui::Popup::context_menu(&response).show(|ui| {
             for (label, kind) in [
-                ("Biểu đồ cột", "column"),
-                ("Biểu đồ thanh", "bar"),
-                ("Biểu đồ đường", "line"),
-                ("Biểu đồ vùng", "area"),
-                ("Biểu đồ tròn", "pie"),
-                ("Biểu đồ vành khuyên", "doughnut"),
-                ("Biểu đồ radar", "radar"),
-                ("Biểu đồ thác nước", "waterfall"),
+                (t!("Column chart"), "column"),
+                (t!("Bar chart"), "bar"),
+                (t!("Line chart"), "line"),
+                (t!("Area chart"), "area"),
+                (t!("Pie chart"), "pie"),
+                (t!("Doughnut chart"), "doughnut"),
+                (t!("Radar chart"), "radar"),
+                (t!("Waterfall chart"), "waterfall"),
             ] {
-                if ui.button(label).clicked() {
+                if ui.button(cat.translate(label)).clicked() {
                     action = Some(Action::ChartType {
                         id: chart.id.clone(),
                         kind,
@@ -2707,7 +2731,7 @@ fn draw_charts(
                 }
             }
             ui.separator();
-            if ui.button("Xoá biểu đồ").clicked() {
+            if ui.button(t!(cat, "Delete chart")).clicked() {
                 action = Some(Action::DeleteChart(chart.id.clone()));
                 ui.close();
             }
@@ -2741,7 +2765,7 @@ fn draw_charts(
             }
         }
         let title = if chart.title.is_empty() {
-            "Biểu đồ"
+            t!(cat, "Chart")
         } else {
             chart.title.as_str()
         };
@@ -3349,6 +3373,7 @@ pub fn clear_selected_object(ctx: &egui::Context) {
 /// A smart chip is as wide as its label, like a chip in a document.
 fn object_rect(
     ui: &egui::Ui,
+    cat: &Catalogue,
     obj: &vietcell_engine::cmd::visual_objects::VisualObject,
     cell_rect: &dyn Fn(u32, u32) -> Rect,
     zoom: f32,
@@ -3356,7 +3381,7 @@ fn object_rect(
     let anchor = obj.anchor.parse::<CellAddr>().ok()?;
     let cell = cell_rect(anchor.row(), anchor.column());
     if obj.kind == "smartChip" {
-        let label = chip_label(obj);
+        let label = chip_label(cat, obj);
         let galley = ui.painter().layout_no_wrap(
             label.to_owned(),
             FontId::proportional((12.0 * zoom).clamp(9.0, 18.0)),
@@ -3374,20 +3399,28 @@ fn object_rect(
     Some(Rect::from_min_size(cell.min, vec2(w, h)))
 }
 
-fn chip_label(obj: &vietcell_engine::cmd::visual_objects::VisualObject) -> &str {
+fn chip_label<'a>(
+    cat: &'a Catalogue,
+    obj: &'a vietcell_engine::cmd::visual_objects::VisualObject,
+) -> &'a str {
     if obj.text.trim().is_empty() {
-        match obj.subtype.as_str() {
-            "person" => "Người",
-            "file" => "Tệp",
-            "date" => "Ngày",
-            "place" => "Địa điểm",
-            "stock" => "Cổ phiếu",
-            "currency" => "Tiền tệ",
-            other => other,
-        }
+        chip_kind_key(&obj.subtype).map_or(obj.subtype.as_str(), |key| cat.translate(key))
     } else {
         obj.text.as_str()
     }
+}
+
+/// The name of a smart chip kind, as a catalogue key, or `None` for a kind not listed.
+pub(crate) fn chip_kind_key(kind: &str) -> Option<&'static str> {
+    Some(match kind {
+        "person" => t!("Person"),
+        "file" => t!("File"),
+        "date" => t!("Date"),
+        "place" => t!("Place"),
+        "stock" => t!("Stock"),
+        "currency" => t!("Currency"),
+        _ => return None,
+    })
 }
 
 /// The cell whose top-left corner is nearest above-left of `point`, walking from `start`.
@@ -3415,6 +3448,7 @@ fn cell_at(cell_rect: &dyn Fn(u32, u32) -> Rect, start: CellAddr, point: egui::P
 /// `object.delete`, so it is undoable like any other edit.
 fn draw_visual_objects(
     ui: &egui::Ui,
+    cat: &Catalogue,
     view: &View<'_>,
     cell_rect: &dyn Fn(u32, u32) -> Rect,
     clip: Rect,
@@ -3426,7 +3460,7 @@ fn draw_visual_objects(
     let placed: Vec<_> = view
         .objects
         .iter()
-        .filter_map(|obj| object_rect(ui, obj, cell_rect, zoom).map(|rect| (obj, rect)))
+        .filter_map(|obj| object_rect(ui, cat, obj, cell_rect, zoom).map(|rect| (obj, rect)))
         .collect();
     // A press anywhere else on the grid drops the selection (handles stick out a little).
     if ui.input(|i| i.pointer.primary_pressed())
@@ -3466,10 +3500,25 @@ fn draw_visual_objects(
             .flatten();
         let hover = match obj.kind.as_str() {
             "smartChip" => match &chip_target {
-                Some(_) => format!("{}: {} (bấm để mở {})", chip_kind_name(&obj.subtype), chip_label(obj), obj.extra),
-                None => format!("{}: {}", chip_kind_name(&obj.subtype), chip_label(obj)),
+                Some(_) => t!(
+                    cat,
+                    "{kind}: {label} (click to open {target})",
+                    kind = chip_kind_name(cat, &obj.subtype),
+                    label = chip_label(cat, obj),
+                    target = &obj.extra,
+                )
+                .text,
+                None => format!(
+                    "{}: {}",
+                    chip_kind_name(cat, &obj.subtype),
+                    chip_label(cat, obj)
+                ),
             },
-            _ => "Kéo để di chuyển; chọn rồi kéo ô vuông ở góc để đổi kích thước; chuột phải để sửa hoặc xoá".to_owned(),
+            _ => t!(
+                cat,
+                "Drag to move; select, then drag the corner square to resize; right-click to edit or delete"
+            )
+            .to_owned(),
         };
         let body = body.on_hover_text(hover);
         // A plain click on a chip that points somewhere opens it, like a link.
@@ -3572,19 +3621,20 @@ fn draw_visual_objects(
             }
         }
         egui::Popup::context_menu(&body).show(|ui| {
-            if !matches!(obj.kind.as_str(), "image" | "icon") && ui.button("Sửa chữ…").clicked()
+            if !matches!(obj.kind.as_str(), "image" | "icon")
+                && ui.button(t!(cat, "Edit text…")).clicked()
             {
                 action = Some(Action::EditObjectText(obj.id.clone()));
                 ui.close();
             }
             if obj.kind == "smartChip"
                 && let Some(url) = &chip_target
-                && ui.button("Mở liên kết").clicked()
+                && ui.button(t!(cat, "Open link")).clicked()
             {
                 ui.ctx().open_url(egui::OpenUrl::new_tab(url));
                 ui.close();
             }
-            if obj.kind != "smartChip" && ui.button("Kích thước ban đầu").clicked() {
+            if obj.kind != "smartChip" && ui.button(t!(cat, "Original size")).clicked() {
                 let (width, height) = default_object_size(obj);
                 action = Some(Action::ResizeObject {
                     id: obj.id.clone(),
@@ -3595,13 +3645,13 @@ fn draw_visual_objects(
                 ui.close();
             }
             ui.separator();
-            if ui.button("Xoá đối tượng  (Delete)").clicked() {
+            if ui.button(t!(cat, "Delete object  (Delete)")).clicked() {
                 action = Some(Action::DeleteObject(obj.id.clone()));
                 ui.close();
             }
         });
         let moving = shown != rect;
-        paint_object(ui, &painter, obj, shown, zoom);
+        paint_object(ui, cat, &painter, obj, shown, zoom);
         if moving {
             // The original position stays faint while moving, so the move reads as one.
             painter.rect_stroke(
@@ -3686,16 +3736,8 @@ fn default_object_size(obj: &vietcell_engine::cmd::visual_objects::VisualObject)
     }
 }
 
-fn chip_kind_name(kind: &str) -> &'static str {
-    match kind {
-        "person" => "Người",
-        "file" => "Tệp",
-        "date" => "Ngày",
-        "place" => "Địa điểm",
-        "stock" => "Cổ phiếu",
-        "currency" => "Tiền tệ",
-        _ => "Chip",
-    }
+fn chip_kind_name<'a>(cat: &'a Catalogue, kind: &str) -> &'a str {
+    chip_kind_key(kind).map_or("Chip", |key| cat.translate(key))
 }
 
 /// Where clicking a chip goes: a web address as is, an e-mail address as `mailto:`, a place
@@ -3727,6 +3769,7 @@ fn chip_link(kind: &str, target: &str) -> Option<String> {
 /// Paint one drawing object into `rect`.
 fn paint_object(
     ui: &egui::Ui,
+    cat: &Catalogue,
     painter: &egui::Painter,
     obj: &vietcell_engine::cmd::visual_objects::VisualObject,
     rect: Rect,
@@ -3742,7 +3785,7 @@ fn paint_object(
                 StrokeKind::Inside,
             );
             let label = if obj.text.is_empty() {
-                "Hộp văn bản"
+                t!(cat, "Text box")
             } else {
                 obj.text.as_str()
             };
@@ -3799,7 +3842,7 @@ fn paint_object(
             painter.text(
                 pos2(rect.left() + 22.0 * zoom, rect.center().y),
                 Align2::LEFT_CENTER,
-                chip_label(obj),
+                chip_label(cat, obj),
                 FontId::proportional((12.0 * zoom).clamp(9.0, 18.0)),
                 fg,
             );
@@ -3807,7 +3850,10 @@ fn paint_object(
         "icon" => {
             let icon = crate::gridcraft::icons::LIBRARY
                 .iter()
-                .find(|(name, _)| name.eq_ignore_ascii_case(&obj.subtype))
+                .find(|(name, _)| {
+                    name.eq_ignore_ascii_case(&obj.subtype)
+                        || cat.translate(name).eq_ignore_ascii_case(&obj.subtype)
+                })
                 .map_or(crate::gridcraft::icons::Icon::Theme, |(_, ic)| *ic);
             crate::gridcraft::icons::paint(painter, rect.shrink(4.0 * zoom), icon, theme::APP_TINT);
         }
@@ -4009,7 +4055,7 @@ fn paint_chip_glyph(painter: &egui::Painter, rect: Rect, kind: &str, colour: egu
                 Stroke::NONE,
             ));
             painter.circle_filled(head, s * 0.3, colour);
-            painter.circle_filled(head, s * 0.11, egui::Color32::WHITE);
+            painter.circle_filled(head, s * 0.11, crate::theme::ON_TINT);
         }
         "file" => crate::gridcraft::icons::paint(
             painter,

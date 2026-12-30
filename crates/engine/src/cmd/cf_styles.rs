@@ -790,7 +790,7 @@ fn parse_bound_token(token: &str) -> Result<(Bound, Option<Color>), Outcome> {
     }
     let Some((kind_part, val_part)) = body.split_once(':') else {
         return Err(Outcome::failed_with(
-            t!("Unknown color scale stop \"{stop}\"."),
+            t!(r#"Unknown color scale stop "{stop}"."#),
             [("stop", trimmed.to_owned())],
         ));
     };
@@ -804,7 +804,7 @@ fn parse_bound_token(token: &str) -> Result<(Bound, Option<Color>), Outcome> {
                 .filter(|v| v.is_finite())
                 .ok_or_else(|| {
                     Outcome::failed_with(
-                        t!("Color scale stop \"{stop}\" must have a valid number."),
+                        t!(r#"Color scale stop "{stop}" must have a valid number."#),
                         [("stop", trimmed.to_owned())],
                     )
                 })?;
@@ -817,7 +817,7 @@ fn parse_bound_token(token: &str) -> Result<(Bound, Option<Color>), Outcome> {
                 .filter(|v| v.is_finite())
                 .ok_or_else(|| {
                     Outcome::failed_with(
-                        t!("Color scale stop \"{stop}\" must have a valid number."),
+                        t!(r#"Color scale stop "{stop}" must have a valid number."#),
                         [("stop", trimmed.to_owned())],
                     )
                 })?;
@@ -830,7 +830,7 @@ fn parse_bound_token(token: &str) -> Result<(Bound, Option<Color>), Outcome> {
                 .filter(|v| v.is_finite())
                 .ok_or_else(|| {
                     Outcome::failed_with(
-                        t!("Color scale stop \"{stop}\" must have a valid number."),
+                        t!(r#"Color scale stop "{stop}" must have a valid number."#),
                         [("stop", trimmed.to_owned())],
                     )
                 })?;
@@ -841,7 +841,7 @@ fn parse_bound_token(token: &str) -> Result<(Bound, Option<Color>), Outcome> {
             Ok((Bound::Formula(expr), color))
         }
         _ => Err(Outcome::failed_with(
-            t!("Unknown color scale stop \"{stop}\"."),
+            t!(r#"Unknown color scale stop "{stop}"."#),
             [("stop", trimmed.to_owned())],
         )),
     }
@@ -955,7 +955,7 @@ fn build_effect(
                 "none" | "false" => Underline::None,
                 _ => {
                     return Err(Outcome::failed_with(
-                        t!("Unknown underline style \"{style}\"."),
+                        t!(r#"Unknown underline style "{style}"."#),
                         [("style", trimmed.to_owned())],
                     ));
                 }
@@ -1001,14 +1001,14 @@ fn build_rule_kind(p: &ValidatedParams, kind_str: &str) -> Result<RuleKind, Outc
                 };
                 parse_compare_operator(op_name).ok_or_else(|| {
                     Outcome::failed_with(
-                        t!("Unknown conditional formatting operator \"{operator}\"."),
+                        t!(r#"Unknown conditional formatting operator "{operator}"."#),
                         [("operator", op_name.to_owned())],
                     )
                 })?
             } else {
                 parse_compare_operator(kind_str).ok_or_else(|| {
                     Outcome::failed_with(
-                        t!("Unknown conditional formatting operator \"{operator}\"."),
+                        t!(r#"Unknown conditional formatting operator "{operator}"."#),
                         [("operator", kind_str.to_owned())],
                     )
                 })?
@@ -1052,7 +1052,7 @@ fn build_rule_kind(p: &ValidatedParams, kind_str: &str) -> Result<RuleKind, Outc
             let raw = first_non_empty(p, &["period", "value"]);
             let period = parse_period(&raw).ok_or_else(|| {
                 Outcome::failed_with(
-                    t!("Unknown conditional formatting date period \"{period}\"."),
+                    t!(r#"Unknown conditional formatting date period "{period}"."#),
                     [("period", raw)],
                 )
             })?;
@@ -1131,7 +1131,7 @@ fn build_rule_kind(p: &ValidatedParams, kind_str: &str) -> Result<RuleKind, Outc
             }))
         }
         other => Err(Outcome::failed_with(
-            t!("Unknown conditional formatting rule kind \"{kind}\"."),
+            t!(r#"Unknown conditional formatting rule kind "{kind}"."#),
             [("kind", other.to_owned())],
         )),
     }
@@ -1354,7 +1354,7 @@ fn manage_rules(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         }
         other => {
             return Outcome::failed_with(
-                t!("Unknown rule management action \"{action}\"."),
+                t!(r#"Unknown rule management action "{action}"."#),
                 [("action", other.to_owned())],
             );
         }
@@ -1462,7 +1462,10 @@ fn cell_style(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         .cloned()
         .or_else(|| builtin_cell_style(&name, &book.theme));
     let Some(template) = template else {
-        return Outcome::failed_with(t!("Cell style \"{name}\" was not found."), [("name", name)]);
+        return Outcome::failed_with(
+            t!(r#"Cell style "{name}" was not found."#),
+            [("name", name)],
+        );
     };
 
     let only_fmt = matches!(
@@ -1597,7 +1600,7 @@ fn format_as_table(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let style_name = text_arg(p, "style").trim().to_owned();
     if style_name.is_empty() || !is_known_table_style(&style_name) {
         return Outcome::failed_with(
-            t!("Unknown table style \"{style}\"."),
+            t!(r#"Unknown table style "{style}"."#),
             [("style", style_name)],
         );
     }

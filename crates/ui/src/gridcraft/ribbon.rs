@@ -910,7 +910,10 @@ fn draw_insert_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                 })
                 .inner;
             egui::Popup::menu(&pt_resp).show(|ui| {
-                if ui.button("Tạo nhanh từ vùng chọn").clicked() {
+                if ui
+                    .button(cat.translate(t!("Quick create from the selection")))
+                    .clicked()
+                {
                     if let Some(doc) = ctx.session.active_document()
                         && let Some(area) = doc.selection().areas.first()
                         && let Some(book) = doc
@@ -955,7 +958,10 @@ fn draw_insert_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                     }
                     ui.close();
                 }
-                if ui.button("Tuỳ chỉnh...").clicked() {
+                if ui
+                    .button(cat.translate(t!("Customize options...")))
+                    .clicked()
+                {
                     *ctx.action = Some(Action::Configure("pivot.create"));
                     ui.close();
                 }
@@ -966,8 +972,10 @@ fn draw_insert_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                     widgets::big_button(
                         ui,
                         Icon::PivotTable,
-                        cat.translate(t!("Recommended\nPivotTables")),
-                        cat.translate(t!("Recommended\nPivotTables")),
+                        cat.translate(t!("Recommended
+PivotTables")),
+                        cat.translate(t!("Recommended
+PivotTables")),
                         false,
                     )
                 })
@@ -1097,11 +1105,13 @@ fn draw_insert_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                                 *ic,
                                 Tokens::get(ui.ctx()).text,
                             );
-                            if resp.on_hover_text(*name).clicked() {
+                            if resp.on_hover_text(cat.translate(name)).clicked() {
                                 *ctx.action = Some(Action::RunWith(
                                     "object.insertIcon",
-                                    ParamValues::new()
-                                        .with("name", ParamValue::Text((*name).to_owned())),
+                                    ParamValues::new().with(
+                                        "name",
+                                        ParamValue::Text(cat.translate(name).to_owned()),
+                                    ),
                                 ));
                                 ui.close();
                             }
@@ -1128,14 +1138,14 @@ fn draw_insert_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                     // Each kind opens the chip dialog (no label yet), starting from the
                     // active cell's text, instead of inserting a fixed sample.
                     for (label, kind) in [
-                        ("Người…", "person"),
-                        ("Tệp…", "file"),
-                        ("Ngày…", "date"),
-                        ("Địa điểm…", "place"),
-                        ("Cổ phiếu…", "stock"),
-                        ("Tiền tệ…", "currency"),
+                        (t!("Person…"), "person"),
+                        (t!("File…"), "file"),
+                        (t!("Date…"), "date"),
+                        (t!("Place…"), "place"),
+                        (t!("Stock…"), "stock"),
+                        (t!("Currency…"), "currency"),
                     ] {
-                        if ui.button(label).clicked() {
+                        if ui.button(cat.translate(label)).clicked() {
                             *ctx.action = Some(Action::RunWith(
                                 "object.insertSmartChip",
                                 ParamValues::new().with("kind", ParamValue::Text(kind.to_owned())),
@@ -1144,7 +1154,10 @@ fn draw_insert_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                         }
                     }
                     ui.separator();
-                    if ui.button("Tuỳ chỉnh...").clicked() {
+                    if ui
+                        .button(cat.translate(t!("Customize options...")))
+                        .clicked()
+                    {
                         *ctx.action = Some(Action::Configure("object.insertSmartChip"));
                         ui.close();
                     }
@@ -1202,17 +1215,17 @@ fn draw_insert_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                         (
                             Icon::ChartBar,
                             t!("Column"),
-                            &[("Clustered Column", "column"), ("Bar", "bar")][..],
+                            &[(t!("Clustered Column"), "column"), (t!("Bar"), "bar")][..],
                         ),
                         (
                             Icon::ChartLine,
                             t!("Line"),
-                            &[("Line", "line"), ("Area", "area")][..],
+                            &[(t!("Line"), "line"), (t!("Area"), "area")][..],
                         ),
                         (
                             Icon::ChartPie,
                             t!("Pie"),
-                            &[("Pie", "pie"), ("Doughnut", "doughnut")][..],
+                            &[(t!("Pie"), "pie"), (t!("Doughnut"), "doughnut")][..],
                         ),
                     ] {
                         let resp = ui
@@ -1222,7 +1235,7 @@ fn draw_insert_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                             .inner;
                         egui::Popup::menu(&resp).show(|ui| {
                             for (sub_label, chart_type) in subtypes {
-                                if ui.button(*sub_label).clicked() {
+                                if ui.button(cat.translate(sub_label)).clicked() {
                                     if let Some(range) = active_selection_range(ctx.session) {
                                         *ctx.action = Some(Action::RunWith(
                                             "chart.insert",
@@ -1282,11 +1295,11 @@ fn draw_insert_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                         .inner;
                     egui::Popup::menu(&sp_resp).show(|ui| {
                         for (label, kind) in [
-                            ("Đường (Line)", "line"),
-                            ("Cột (Column)", "column"),
-                            ("Thắng/Thua (Win/Loss)", "winloss"),
+                            (t!("Line sparkline"), "line"),
+                            (t!("Column sparkline"), "column"),
+                            (t!("Win/Loss sparkline"), "winloss"),
                         ] {
-                            if ui.button(label).clicked() {
+                            if ui.button(cat.translate(label)).clicked() {
                                 *ctx.action = Some(Action::Configure("sparkline.insert"));
                                 if let Some(doc) = ctx.session.active_document()
                                     && let Some(area) = doc.selection().areas.first()
@@ -1313,7 +1326,10 @@ fn draw_insert_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                             }
                         }
                         ui.separator();
-                        if ui.button("Tuỳ chỉnh...").clicked() {
+                        if ui
+                            .button(cat.translate(t!("Customize options...")))
+                            .clicked()
+                        {
                             *ctx.action = Some(Action::Configure("sparkline.insert"));
                             ui.close();
                         }
@@ -1372,23 +1388,29 @@ fn draw_insert_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                 .inner;
             egui::Popup::menu(&val_resp).show(|ui| {
                 for (label, list) in [
-                    ("Có, Không", "Có, Không"),
-                    ("Đạt, Không đạt", "Đạt, Không đạt"),
-                    ("Tốt, Khá, Trung bình, Yếu", "Tốt, Khá, Trung bình, Yếu"),
-                    ("Ưu tiên: Cao, Trung bình, Thấp", "Cao, Trung bình, Thấp"),
+                    (t!("Yes, No"), t!("Yes, No")),
+                    (t!("Pass, Fail"), t!("Pass, Fail")),
+                    (
+                        t!("Good, Fair, Average, Poor"),
+                        t!("Good, Fair, Average, Poor"),
+                    ),
+                    (t!("Priority: High, Medium, Low"), t!("High, Medium, Low")),
                 ] {
-                    if ui.button(label).clicked() {
+                    if ui.button(cat.translate(label)).clicked() {
                         *ctx.action = Some(Action::RunWith(
                             "data.validation",
                             ParamValues::new()
                                 .with("kind", ParamValue::Choice("list".to_owned()))
-                                .with("items", ParamValue::Text(list.to_owned())),
+                                .with("items", ParamValue::Text(cat.translate(list).to_owned())),
                         ));
                         ui.close();
                     }
                 }
                 ui.separator();
-                if ui.button("Tuỳ chỉnh...").clicked() {
+                if ui
+                    .button(cat.translate(t!("Customize options...")))
+                    .clicked()
+                {
                     *ctx.action = Some(Action::Configure("data.validation"));
                     ui.close();
                 }
@@ -1414,19 +1436,23 @@ fn draw_insert_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                     .inner;
                 egui::Popup::menu(&tb_resp).show(|ui| {
                     for (label, text) in [
-                        ("Hộp văn bản chuẩn", "Hộp văn bản"),
-                        ("Ghi chú nổi bật", "Lưu ý quan trọng"),
+                        (t!("Standard text box"), t!("Text box")),
+                        (t!("Callout note"), t!("Important note")),
                     ] {
-                        if ui.button(label).clicked() {
+                        if ui.button(cat.translate(label)).clicked() {
                             *ctx.action = Some(Action::RunWith(
                                 "object.insertTextBox",
-                                ParamValues::new().with("text", ParamValue::Text(text.to_owned())),
+                                ParamValues::new()
+                                    .with("text", ParamValue::Text(cat.translate(text).to_owned())),
                             ));
                             ui.close();
                         }
                     }
                     ui.separator();
-                    if ui.button("Tuỳ chỉnh...").clicked() {
+                    if ui
+                        .button(cat.translate(t!("Customize options...")))
+                        .clicked()
+                    {
                         *ctx.action = Some(Action::Configure("object.insertTextBox"));
                         ui.close();
                     }
@@ -1446,22 +1472,25 @@ fn draw_insert_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                     .inner;
                 egui::Popup::menu(&wa_resp).show(|ui| {
                     for (label, style) in [
-                        ("VietCell (Xanh đậm)", "ocean"),
-                        ("Báo cáo 2026", "emerald"),
-                        ("Tổng kết", "gold"),
+                        (t!("VietCell (Dark blue)"), "ocean"),
+                        (t!("Report 2026"), "emerald"),
+                        (t!("Summary"), "gold"),
                     ] {
-                        if ui.button(label).clicked() {
+                        if ui.button(cat.translate(label)).clicked() {
                             *ctx.action = Some(Action::RunWith(
                                 "object.insertWordArt",
                                 ParamValues::new()
-                                    .with("text", ParamValue::Text(label.to_owned()))
+                                    .with("text", ParamValue::Text(cat.translate(label).to_owned()))
                                     .with("style", ParamValue::Text(style.to_owned())),
                             ));
                             ui.close();
                         }
                     }
                     ui.separator();
-                    if ui.button("Tuỳ chỉnh...").clicked() {
+                    if ui
+                        .button(cat.translate(t!("Customize options...")))
+                        .clicked()
+                    {
                         *ctx.action = Some(Action::Configure("object.insertWordArt"));
                         ui.close();
                     }
@@ -1482,22 +1511,39 @@ fn draw_insert_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                     .inner;
                 egui::Popup::menu(&hf_resp).show(|ui| {
                     for (label, header, footer) in [
-                        ("Số trang (Trang / Tổng)", "", "Trang &[Trang] / &[Tổng]"),
-                        ("Ngày hiện tại + Tên trang", "&[Tên trang]", "&[Ngày]"),
-                        ("Tên tệp + Đường dẫn", "&[Tên tệp]", "&[Đường dẫn]"),
+                        (
+                            t!("Page number (Page / Total)"),
+                            "",
+                            t!("Page &[Page] / &[Pages]"),
+                        ),
+                        (
+                            t!("Current date + Sheet name"),
+                            t!("&[Sheet]"),
+                            t!("&[Date]"),
+                        ),
+                        (t!("File name + Path"), t!("&[File]"), t!("&[Path]")),
                     ] {
-                        if ui.button(label).clicked() {
+                        if ui.button(cat.translate(label)).clicked() {
                             *ctx.action = Some(Action::RunWith(
                                 "page.setHeaderFooter",
                                 ParamValues::new()
-                                    .with("headerCenter", ParamValue::Text(header.to_owned()))
-                                    .with("footerCenter", ParamValue::Text(footer.to_owned())),
+                                    .with(
+                                        "headerCenter",
+                                        ParamValue::Text(cat.translate(header).to_owned()),
+                                    )
+                                    .with(
+                                        "footerCenter",
+                                        ParamValue::Text(cat.translate(footer).to_owned()),
+                                    ),
                             ));
                             ui.close();
                         }
                     }
                     ui.separator();
-                    if ui.button("Tuỳ chỉnh...").clicked() {
+                    if ui
+                        .button(cat.translate(t!("Customize options...")))
+                        .clicked()
+                    {
                         *ctx.action = Some(Action::Configure("page.setHeaderFooter"));
                         ui.close();
                     }
@@ -1531,7 +1577,10 @@ fn draw_insert_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                         }
                     }
                     ui.separator();
-                    if ui.button("Tuỳ chỉnh...").clicked() {
+                    if ui
+                        .button(cat.translate(t!("Customize options...")))
+                        .clicked()
+                    {
                         *ctx.action = Some(Action::Configure("insert.equation"));
                         ui.close();
                     }
@@ -1569,6 +1618,22 @@ fn draw_insert_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
             );
         });
         ui.vertical(|ui| {
+            draw_cmd_small(
+                ui,
+                &mut ctx,
+                "insert.removeHyperlink",
+                Icon::Link,
+                t!("Remove link"),
+                false,
+            );
+            draw_cmd_small(
+                ui,
+                &mut ctx,
+                "insert.removeNote",
+                Icon::Note,
+                t!("Remove note"),
+                false,
+            );
             let sym_enabled = is_enabled(ctx.session, "insert.symbol");
             let sym_resp = ui
                 .add_enabled_ui(sym_enabled, |ui| {
@@ -1768,14 +1833,17 @@ fn draw_page_layout_tab(
                 ));
             }
             egui::Popup::menu(&pa_resp).show(|ui| {
-                if ui.button("Đặt vùng in (theo vùng chọn)").clicked() {
+                if ui
+                    .button(cat.translate(t!("Set print area (from the selection)")))
+                    .clicked()
+                {
                     *ctx.action = Some(Action::RunWith(
                         "page.printArea",
                         ParamValues::new().with("mode", ParamValue::Choice("selection".to_owned())),
                     ));
                     ui.close();
                 }
-                if ui.button("Xoá vùng in").clicked() {
+                if ui.button(cat.translate(t!("Clear print area"))).clicked() {
                     *ctx.action = Some(Action::RunWith(
                         "page.printArea",
                         ParamValues::new().with("mode", ParamValue::Choice("clear".to_owned())),
@@ -1946,20 +2014,21 @@ fn draw_formulas_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &m
                     widgets::big_button(
                         ui,
                         Icon::FnBook(icons::FnGlyph::Star),
-                        "Hàm\nViệt Nam",
-                        "Hàm Việt Nam",
+                        cat.translate(t!("Vietnam
+functions")),
+                        cat.translate(t!("Vietnam functions")),
                         true,
                     )
                 })
                 .inner;
             egui::Popup::menu(&vn_resp).show(|ui| {
                 for (label, func) in [
-                    ("DOCSO - Đọc số thành chữ", "docso"),
-                    ("BODAU - Bỏ dấu tiếng Việt", "bodau"),
-                    ("TACHTEN - Tách tên", "tachten"),
-                    ("THUETNCN - Thuế TNCN", "thuetncn"),
+                    (t!("DOCSO - Spell out a number in words"), "docso"),
+                    (t!("BODAU - Remove Vietnamese tone marks"), "bodau"),
+                    (t!("TACHTEN - Split a full name"), "tachten"),
+                    (t!("THUETNCN - Personal income tax"), "thuetncn"),
                 ] {
-                    if ui.button(label).clicked() {
+                    if ui.button(cat.translate(label)).clicked() {
                         *ctx.action = Some(Action::RunWith(
                             "formulas.vnFunction",
                             ParamValues::new()
@@ -2123,12 +2192,12 @@ fn draw_formulas_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &m
                 .inner;
             egui::Popup::menu(&ww_resp).show(|ui| {
                 for (label, act_name) in [
-                    ("Thêm ô đang chọn vào Watch", "add"),
-                    ("Xem danh sách Watch", "list"),
-                    ("Xoá ô khỏi Watch", "remove"),
-                    ("Xoá tất cả Watch", "clear"),
+                    (t!("Add the selected cell to the Watch"), "add"),
+                    (t!("Show the Watch list"), "list"),
+                    (t!("Remove the cell from the Watch"), "remove"),
+                    (t!("Clear the Watch"), "clear"),
                 ] {
-                    if ui.button(label).clicked() {
+                    if ui.button(cat.translate(label)).clicked() {
                         *ctx.action = Some(Action::RunWith(
                             "formulas.watchWindow",
                             ParamValues::new()
@@ -2180,6 +2249,26 @@ fn draw_formulas_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &m
                 t!("Calculate Sheet"),
                 false,
             );
+            // Whole-workbook recalculation and the calculation-mode dialog, as Excel's
+            // Calculate Now beside Calculate Sheet.
+            ui.vertical(|ui| {
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "formula.recalculate",
+                    Icon::Calc,
+                    t!("Recalculate workbook"),
+                    false,
+                );
+                draw_cmd_small(
+                    ui,
+                    &mut ctx,
+                    "formula.calculationMode",
+                    Icon::Calc,
+                    t!("Calculation mode"),
+                    false,
+                );
+            });
         });
     });
 }
@@ -2215,7 +2304,7 @@ fn draw_data_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                 })
                 .inner;
             egui::Popup::menu(&sort_resp).show(|ui| {
-                if ui.button("Sắp xếp A -> Z").clicked() {
+                if ui.button(cat.translate(t!("Sort A -> Z"))).clicked() {
                     // Excel's quick sort: the whole data region around the active cell
                     // moves together and its header row stays in place.
                     *ctx.action = Some(Action::RunWith(
@@ -2234,7 +2323,7 @@ fn draw_data_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                     ));
                     ui.close();
                 }
-                if ui.button("Sắp xếp Z -> A").clicked() {
+                if ui.button(cat.translate(t!("Sort Z -> A"))).clicked() {
                     // Excel's quick sort: the whole data region around the active cell
                     // moves together and its header row stays in place.
                     *ctx.action = Some(Action::RunWith(
@@ -2254,7 +2343,10 @@ fn draw_data_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                     ui.close();
                 }
                 ui.separator();
-                if ui.button("Tuỳ chỉnh...").clicked() {
+                if ui
+                    .button(cat.translate(t!("Customize options...")))
+                    .clicked()
+                {
                     *ctx.action = Some(Action::Configure("data.sort"));
                     ui.close();
                 }
@@ -2317,11 +2409,11 @@ fn draw_data_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                 .inner;
             egui::Popup::menu(&fv_resp).show(|ui| {
                 for (label, act) in [
-                    ("Danh sách", "list"),
-                    ("Lưu chế độ lọc", "save"),
-                    ("Thoát chế độ lọc", "exit"),
+                    (t!("List"), "list"),
+                    (t!("Save filter view"), "save"),
+                    (t!("Exit filter view"), "exit"),
                 ] {
-                    if ui.button(label).clicked() {
+                    if ui.button(cat.translate(label)).clicked() {
                         *ctx.action = Some(Action::RunWith(
                             "data.filterView",
                             ParamValues::new().with("action", ParamValue::Choice(act.to_owned())),
@@ -2506,13 +2598,13 @@ fn draw_data_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                 .inner;
             egui::Popup::menu(&sub_resp).show(|ui| {
                 for (label, func) in [
-                    ("Tổng (SUM)", "sum"),
-                    ("Đếm (COUNT)", "count"),
-                    ("Trung bình (AVERAGE)", "average"),
-                    ("Lớn nhất (MAX)", "max"),
-                    ("Nhỏ nhất (MIN)", "min"),
+                    (t!("Sum (SUM)"), "sum"),
+                    (t!("Count (COUNT)"), "count"),
+                    (t!("Average (AVERAGE)"), "average"),
+                    (t!("Largest (MAX)"), "max"),
+                    (t!("Smallest (MIN)"), "min"),
                 ] {
-                    if ui.button(label).clicked() {
+                    if ui.button(cat.translate(label)).clicked() {
                         *ctx.action = Some(Action::RunWith(
                             "data.subtotal",
                             ParamValues::new()
@@ -2522,7 +2614,10 @@ fn draw_data_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                     }
                 }
                 ui.separator();
-                if ui.button("Tuỳ chỉnh...").clicked() {
+                if ui
+                    .button(cat.translate(t!("Customize options...")))
+                    .clicked()
+                {
                     *ctx.action = Some(Action::Configure("data.subtotal"));
                     ui.close();
                 }
@@ -2557,7 +2652,10 @@ fn draw_data_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                 .inner;
             egui::Popup::menu(&lvl_resp).show(|ui| {
                 for level in 1..=4 {
-                    if ui.button(format!("Cấp {level}")).clicked() {
+                    if ui
+                        .button(t!(cat, "Level {level}", level = level).text)
+                        .clicked()
+                    {
                         *ctx.action = Some(Action::RunWith(
                             "data.showLevels",
                             ParamValues::new()
@@ -2655,9 +2753,11 @@ fn draw_review_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
             })
             .inner;
         egui::Popup::menu(&tr_resp).show(|ui| {
-            for (label, from, to) in [("Việt -> Anh", "vi", "en"), ("Anh -> Việt", "en", "vi")]
-            {
-                if ui.button(label).clicked() {
+            for (label, from, to) in [
+                (t!("Vietnamese -> English"), "vi", "en"),
+                (t!("English -> Vietnamese"), "en", "vi"),
+            ] {
+                if ui.button(cat.translate(label)).clicked() {
                     let mut values = ParamValues::new()
                         .with("from", ParamValue::Text(from.to_owned()))
                         .with("to", ParamValue::Text(to.to_owned()));
@@ -2669,7 +2769,10 @@ fn draw_review_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                 }
             }
             ui.separator();
-            if ui.button("Tuỳ chỉnh...").clicked() {
+            if ui
+                .button(cat.translate(t!("Customize options...")))
+                .clicked()
+            {
                 *ctx.action = Some(Action::Configure("review.translate"));
                 ui.close();
             }
@@ -2888,7 +2991,10 @@ fn draw_view_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                     }
                 }
                 ui.separator();
-                if ui.button("Tuỳ chỉnh...").clicked() {
+                if ui
+                    .button(cat.translate(t!("Customize options...")))
+                    .clicked()
+                {
                     *ctx.action = Some(Action::Configure("view.zoom"));
                     ui.close();
                 }
@@ -2950,11 +3056,11 @@ fn draw_view_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                     .inner;
                 egui::Popup::menu(&sv_resp).show(|ui| {
                     for (label, mode) in [
-                        ("Bình thường", "normal"),
-                        ("Bố cục trang", "pageLayout"),
-                        ("Xem trước ngắt trang", "pageBreakPreview"),
+                        (t!("Normal"), "normal"),
+                        (t!("Page layout"), "pageLayout"),
+                        (t!("Page Break Preview"), "pageBreakPreview"),
                     ] {
-                        if ui.button(label).clicked() {
+                        if ui.button(cat.translate(label)).clicked() {
                             *ctx.action = Some(Action::RunWith(
                                 "view.sheetView",
                                 ParamValues::new()
@@ -2977,7 +3083,7 @@ fn draw_view_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                     })
                     .inner;
                 egui::Popup::menu(&cv_resp).show(|ui| {
-                    if ui.button("Danh sách").clicked() {
+                    if ui.button(cat.translate(t!("List"))).clicked() {
                         *ctx.action = Some(Action::RunWith(
                             "view.customViews",
                             ParamValues::new()
@@ -2985,7 +3091,10 @@ fn draw_view_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                         ));
                         ui.close();
                     }
-                    if ui.button("Tuỳ chỉnh...").clicked() {
+                    if ui
+                        .button(cat.translate(t!("Customize options...")))
+                        .clicked()
+                    {
                         *ctx.action = Some(Action::Configure("view.customViews"));
                         ui.close();
                     }
@@ -3024,7 +3133,9 @@ fn draw_view_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                 })
                 .inner;
             egui::Popup::menu(&tc_resp).show(|ui| {
-                if let Some(picked) = widgets::color_palette(ui, "Không màu") {
+                if let Some(picked) =
+                    widgets::color_palette(ui, cat, cat.translate(t!("No colour")))
+                {
                     let hex = picked
                         .map(|[r, g, b]| format!("#{r:02X}{g:02X}{b:02X}"))
                         .unwrap_or_default();
@@ -3158,13 +3269,13 @@ fn draw_table_design_tab(
             .inner;
         egui::Popup::menu(&style_resp).show(|ui| {
             for (label, style) in [
-                ("Xanh dương (Medium 2)", "TableStyleMedium2"),
-                ("Xanh lá (Medium 7)", "TableStyleMedium7"),
-                ("Cam (Medium 3)", "TableStyleMedium3"),
-                ("Xám (Medium 1)", "TableStyleMedium1"),
-                ("Nhạt (Light 1)", "TableStyleLight1"),
+                (t!("Blue (Medium 2)"), "TableStyleMedium2"),
+                (t!("Green (Medium 7)"), "TableStyleMedium7"),
+                (t!("Orange (Medium 3)"), "TableStyleMedium3"),
+                (t!("Grey (Medium 1)"), "TableStyleMedium1"),
+                (t!("Light (Light 1)"), "TableStyleLight1"),
             ] {
-                if ui.button(label).clicked() {
+                if ui.button(cat.translate(label)).clicked() {
                     *ctx.action = Some(Action::RunWith(
                         "table.style",
                         ParamValues::new().with("style", ParamValue::Text(style.to_owned())),
@@ -3188,7 +3299,10 @@ fn draw_table_design_tab(
             })
             .inner;
         egui::Popup::menu(&fn_resp).show(|ui| {
-            if ui.button("Tuỳ chỉnh...").clicked() {
+            if ui
+                .button(cat.translate(t!("Customize options...")))
+                .clicked()
+            {
                 *ctx.action = Some(Action::Configure("table.totalFunction"));
                 ui.close();
             }
@@ -3245,13 +3359,15 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
             ui.vertical(|ui| {
                 ui.horizontal(|ui| {
                     for (id, icon, label) in [
-                        ("home.alignTop", Icon::AlignTop, "Căn trên"),
-                        ("home.alignMiddle", Icon::AlignMiddle, "Căn giữa dọc"),
-                        ("home.alignBottom", Icon::AlignBottom, "Căn dưới"),
+                        ("home.alignTop", Icon::AlignTop, t!("Top align")),
+                        ("home.alignMiddle", Icon::AlignMiddle, t!("Middle align")),
+                        ("home.alignBottom", Icon::AlignBottom, t!("Bottom align")),
                     ] {
                         let en = is_enabled(ctx.session, id);
                         if ui
-                            .add_enabled_ui(en, |ui| widgets::icon_button(ui, icon, label, false))
+                            .add_enabled_ui(en, |ui| {
+                                widgets::icon_button(ui, icon, cat.translate(label), false)
+                            })
                             .inner
                             .clicked()
                         {
@@ -3292,6 +3408,7 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                     .add_enabled_ui(merge_enabled, |ui| {
                         widgets::split_button(
                             ui,
+                            cat,
                             Icon::Merge,
                             None,
                             cat.translate(t!("Merge cells")),
@@ -3303,12 +3420,12 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                 }
                 egui::Popup::menu(&m_arrow).show(|ui| {
                     for (label, id) in [
-                        ("Gộp & căn giữa", "home.mergeCenter"),
-                        ("Gộp theo hàng", "home.mergeAcross"),
-                        ("Gộp ô", "home.mergeCells"),
-                        ("Bỏ gộp ô", "home.unmergeCells"),
+                        (t!("Merge & centre"), "home.mergeCenter"),
+                        (t!("Merge across"), "home.mergeAcross"),
+                        (t!("Merge cells"), "home.mergeCells"),
+                        (t!("Unmerge cells"), "home.unmergeCells"),
                     ] {
-                        if ui.button(label).clicked() {
+                        if ui.button(cat.translate(label)).clicked() {
                             *ctx.action = Some(Action::Run(id));
                             ui.close();
                         }
@@ -3317,19 +3434,25 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                 let or_enabled = is_enabled(ctx.session, "home.orientation");
                 let or_resp = ui
                     .add_enabled_ui(or_enabled, |ui| {
-                        widgets::small_button(ui, Icon::Orientation, "Xoay chữ", "Xoay chữ", true)
+                        widgets::small_button(
+                            ui,
+                            Icon::Orientation,
+                            cat.translate(t!("Text orientation")),
+                            cat.translate(t!("Text orientation")),
+                            true,
+                        )
                     })
                     .inner;
                 egui::Popup::menu(&or_resp).show(|ui| {
                     for (label, angle) in [
-                        ("Ngang (0°)", "0"),
-                        ("Nghiêng lên (45°)", "45"),
-                        ("Nghiêng xuống (-45°)", "-45"),
-                        ("Dọc lên (90°)", "90"),
-                        ("Dọc xuống (-90°)", "-90"),
-                        ("Chữ xếp dọc", "vertical"),
+                        (t!("Horizontal (0°)"), "0"),
+                        (t!("Angle up (45°)"), "45"),
+                        (t!("Angle down (-45°)"), "-45"),
+                        (t!("Rotate up (90°)"), "90"),
+                        (t!("Rotate down (-90°)"), "-90"),
+                        (t!("Vertical text"), "vertical"),
                     ] {
-                        if ui.button(label).clicked() {
+                        if ui.button(cat.translate(label)).clicked() {
                             *ctx.action = Some(Action::RunWith(
                                 "home.orientation",
                                 ParamValues::new()
@@ -3350,7 +3473,7 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                 .add_enabled_ui(nf_enabled, |ui| {
                     widgets::combo_button(
                         ui,
-                        "Định dạng số",
+                        cat.translate(t!("Number format")),
                         112.0,
                         cat.translate(t!("Custom format")),
                     )
@@ -3358,15 +3481,15 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                 .inner;
             egui::Popup::menu(&nf_resp).show(|ui| {
                 for (label, code) in [
-                    ("Chung (General)", "General"),
-                    ("Số (#,##0.00)", "#,##0.00"),
-                    ("Tiền tệ VNĐ (#,##0 ₫)", "#,##0 \"₫\""),
-                    ("Phần trăm (0.00%)", "0.00%"),
-                    ("Ngày (dd/mm/yyyy)", "dd/mm/yyyy"),
-                    ("Giờ (hh:mm)", "hh:mm"),
-                    ("Văn bản (@)", "@"),
+                    (t!("General (General)"), "General"),
+                    (t!("Number (#,##0.00)"), "#,##0.00"),
+                    (t!("VND currency (#,##0 ₫)"), "#,##0 \"₫\""),
+                    (t!("Percentage (0.00%)"), "0.00%"),
+                    (t!("Date (dd/mm/yyyy)"), "dd/mm/yyyy"),
+                    (t!("Time (hh:mm)"), "hh:mm"),
+                    (t!("Text (@)"), "@"),
                 ] {
-                    if ui.button(label).clicked() {
+                    if ui.button(cat.translate(label)).clicked() {
                         *ctx.action = Some(Action::RunWith(
                             "home.numberFormat",
                             ParamValues::new().with("code", ParamValue::Text(code.to_owned())),
@@ -3375,7 +3498,10 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                     }
                 }
                 ui.separator();
-                if ui.button("Tuỳ chỉnh...").clicked() {
+                if ui
+                    .button(cat.translate(t!("Customize options...")))
+                    .clicked()
+                {
                     *ctx.action = Some(Action::Configure("home.numberFormat"));
                     ui.close();
                 }
@@ -3420,7 +3546,10 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                     })
                     .inner;
                 egui::Popup::menu(&cf_resp).show(|ui| {
-                    if ui.button("Thanh dữ liệu (Data Bar)").clicked() {
+                    if ui
+                        .button(cat.translate(t!("Data bar (Data Bar)")))
+                        .clicked()
+                    {
                         *ctx.action = Some(Action::RunWith(
                             "home.conditionalFormat",
                             ParamValues::new()
@@ -3429,7 +3558,10 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                         ));
                         ui.close();
                     }
-                    if ui.button("Thang màu (Color Scale)").clicked() {
+                    if ui
+                        .button(cat.translate(t!("Color scale (Color Scale)")))
+                        .clicked()
+                    {
                         *ctx.action = Some(Action::RunWith(
                             "home.conditionalFormat",
                             ParamValues::new()
@@ -3445,15 +3577,15 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                     // selection with its standard light red / green fills.
                     ui.separator();
                     for (label, kind, fill, font) in [
-                        ("Trên trung bình", "aboveAverage", "#C6EFCE", "#006100"),
-                        ("Dưới trung bình", "belowAverage", "#FFC7CE", "#9C0006"),
-                        ("10 giá trị lớn nhất", "top", "#C6EFCE", "#006100"),
-                        ("10 giá trị nhỏ nhất", "bottom", "#FFC7CE", "#9C0006"),
-                        ("Giá trị trùng lặp", "duplicate", "#FFC7CE", "#9C0006"),
-                        ("Giá trị duy nhất", "unique", "#FFEB9C", "#9C5700"),
-                        ("Ô trống", "blanks", "#FFEB9C", "#9C5700"),
+                        (t!("Above average"), "aboveAverage", "#C6EFCE", "#006100"),
+                        (t!("Below average"), "belowAverage", "#FFC7CE", "#9C0006"),
+                        (t!("Top 10 values"), "top", "#C6EFCE", "#006100"),
+                        (t!("Bottom 10 values"), "bottom", "#FFC7CE", "#9C0006"),
+                        (t!("Duplicate values"), "duplicate", "#FFC7CE", "#9C0006"),
+                        (t!("Unique values"), "unique", "#FFEB9C", "#9C5700"),
+                        (t!("Blank cells"), "blanks", "#FFEB9C", "#9C5700"),
                     ] {
-                        if ui.button(label).clicked() {
+                        if ui.button(cat.translate(label)).clicked() {
                             *ctx.action = Some(Action::RunWith(
                                 "home.conditionalFormat",
                                 ParamValues::new()
@@ -3465,7 +3597,10 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                         }
                     }
                     ui.separator();
-                    if ui.button("Xoá quy tắc vùng chọn").clicked() {
+                    if ui
+                        .button(cat.translate(t!("Clear rules from the selection")))
+                        .clicked()
+                    {
                         *ctx.action = Some(Action::RunWith(
                             "home.clearRules",
                             ParamValues::new()
@@ -3478,7 +3613,7 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                         ui.close();
                     }
                     ui.separator();
-                    if ui.button("Quy tắc tuỳ chỉnh...").clicked() {
+                    if ui.button(cat.translate(t!("Custom rule..."))).clicked() {
                         *ctx.action = Some(Action::Configure("home.conditionalFormat"));
                         ui.close();
                     }
@@ -3498,13 +3633,13 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                     .inner;
                 egui::Popup::menu(&ft_resp).show(|ui| {
                     for (label, style) in [
-                        ("Xanh dương (Medium 2)", "TableStyleMedium2"),
-                        ("Xanh lá (Medium 7)", "TableStyleMedium7"),
-                        ("Cam (Medium 3)", "TableStyleMedium3"),
-                        ("Xám (Medium 1)", "TableStyleMedium1"),
-                        ("Nhạt (Light 1)", "TableStyleLight1"),
+                        (t!("Blue (Medium 2)"), "TableStyleMedium2"),
+                        (t!("Green (Medium 7)"), "TableStyleMedium7"),
+                        (t!("Orange (Medium 3)"), "TableStyleMedium3"),
+                        (t!("Grey (Medium 1)"), "TableStyleMedium1"),
+                        (t!("Light (Light 1)"), "TableStyleLight1"),
                     ] {
-                        if ui.button(label).clicked() {
+                        if ui.button(cat.translate(label)).clicked() {
                             *ctx.action = Some(Action::RunWith(
                                 "home.formatAsTable",
                                 ParamValues::new()
@@ -3523,14 +3658,14 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                     .inner;
                 egui::Popup::menu(&cs_resp).show(|ui| {
                     for (label, name) in [
-                        ("Bình thường (Normal)", "Normal"),
-                        ("Tốt (Good)", "Good"),
-                        ("Cảnh báo (Neutral)", "Neutral"),
-                        ("Lỗi (Bad)", "Bad"),
-                        ("Tiêu đề 1 (Heading 1)", "Heading 1"),
-                        ("Tổng (Total)", "Total"),
+                        (t!("Normal style (Normal)"), "Normal"),
+                        (t!("Good style (Good)"), "Good"),
+                        (t!("Neutral style (Neutral)"), "Neutral"),
+                        (t!("Bad style (Bad)"), "Bad"),
+                        (t!("Heading 1 style (Heading 1)"), "Heading 1"),
+                        (t!("Total style (Total)"), "Total"),
                     ] {
-                        if ui.button(label).clicked() {
+                        if ui.button(cat.translate(label)).clicked() {
                             *ctx.action = Some(Action::RunWith(
                                 "home.cellStyle",
                                 ParamValues::new().with("name", ParamValue::Text(name.to_owned())),
@@ -3586,15 +3721,20 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
 
     draw_group(ui, t!("Cells"), false, cat, |ui| {
         ui.vertical(|ui| {
-            let ins_resp =
-                widgets::small_button(ui, Icon::Insert, "Chèn", "Chèn hàng/cột/trang", true);
+            let ins_resp = widgets::small_button(
+                ui,
+                Icon::Insert,
+                "Chèn",
+                cat.translate(t!("Insert rows, columns or sheets")),
+                true,
+            );
             egui::Popup::menu(&ins_resp).show(|ui| {
                 for (label, id) in [
-                    ("Chèn hàng", "row.insert"),
-                    ("Chèn cột", "column.insert"),
-                    ("Thêm trang tính", "sheet.add"),
+                    (t!("Insert rows"), "row.insert"),
+                    (t!("Insert columns"), "column.insert"),
+                    (t!("Insert sheet"), "sheet.add"),
                 ] {
-                    if ui.button(label).clicked() {
+                    if ui.button(cat.translate(label)).clicked() {
                         *ctx.action = Some(match (id, active_row_and_column(ctx.session)) {
                             ("row.insert", Some((row, _))) => Action::RunWith(
                                 id,
@@ -3610,15 +3750,20 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                     }
                 }
             });
-            let del_resp =
-                widgets::small_button(ui, Icon::Delete, "Xoá", "Xoá hàng/cột/trang", true);
+            let del_resp = widgets::small_button(
+                ui,
+                Icon::Delete,
+                "Xoá",
+                cat.translate(t!("Delete rows, columns or sheets")),
+                true,
+            );
             egui::Popup::menu(&del_resp).show(|ui| {
                 for (label, id) in [
-                    ("Xoá hàng", "row.delete"),
-                    ("Xoá cột", "column.delete"),
-                    ("Xoá trang tính", "sheet.delete"),
+                    (t!("Delete rows"), "row.delete"),
+                    (t!("Delete columns"), "column.delete"),
+                    (t!("Delete sheet"), "sheet.delete"),
                 ] {
-                    if ui.button(label).clicked() {
+                    if ui.button(cat.translate(label)).clicked() {
                         *ctx.action = Some(match (id, active_row_and_column(ctx.session)) {
                             ("row.delete", Some((row, _))) => Action::RunWith(
                                 id,
@@ -3634,16 +3779,21 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                     }
                 }
             });
-            let fmt_resp =
-                widgets::small_button(ui, Icon::Format, "Định dạng", "Định dạng ô/trang", true);
+            let fmt_resp = widgets::small_button(
+                ui,
+                Icon::Format,
+                cat.translate(t!("Format")),
+                cat.translate(t!("Format cells or sheets")),
+                true,
+            );
             egui::Popup::menu(&fmt_resp).show(|ui| {
                 for (label, id) in [
-                    ("Độ rộng cột...", "column.format"),
-                    ("Chiều cao hàng...", "row.format"),
-                    ("Đổi tên trang tính...", "sheet.rename"),
-                    ("Nhân bản trang tính", "sheet.copy"),
+                    (t!("Column width..."), "column.format"),
+                    (t!("Row height..."), "row.format"),
+                    (t!("Rename sheet..."), "sheet.rename"),
+                    (t!("Duplicate this sheet"), "sheet.copy"),
                 ] {
-                    if ui.button(label).clicked() {
+                    if ui.button(cat.translate(label)).clicked() {
                         *ctx.action = Some(trigger_command(ctx.session, id));
                         ui.close();
                     }
@@ -3685,15 +3835,20 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                 false,
             );
             ui.vertical(|ui| {
-                let fill_resp =
-                    widgets::small_button(ui, Icon::FillDown, "Điền", "Điền dữ liệu", true);
+                let fill_resp = widgets::small_button(
+                    ui,
+                    Icon::FillDown,
+                    "Điền",
+                    cat.translate(t!("Fill data")),
+                    true,
+                );
                 egui::Popup::menu(&fill_resp).show(|ui| {
                     for (label, id) in [
-                        ("Điền xuống (Ctrl+D)", "home.fillDown"),
-                        ("Điền sang phải (Ctrl+R)", "home.fillRight"),
-                        ("Điền chuỗi...", "edit.fill"),
+                        (t!("Fill down (Ctrl+D)"), "home.fillDown"),
+                        (t!("Fill right (Ctrl+R)"), "home.fillRight"),
+                        (t!("Fill series..."), "edit.fill"),
                     ] {
-                        if ui.button(label).clicked() {
+                        if ui.button(cat.translate(label)).clicked() {
                             *ctx.action = Some(trigger_command(ctx.session, id));
                             ui.close();
                         }
@@ -3708,10 +3863,10 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                 );
                 egui::Popup::menu(&clr_resp).show(|ui| {
                     for (label, id) in [
-                        ("Xoá tất cả", "home.clear"),
-                        ("Xoá định dạng", "home.clearFormat"),
+                        (t!("Clear all"), "home.clear"),
+                        (t!("Clear formats"), "home.clearFormat"),
                     ] {
-                        if ui.button(label).clicked() {
+                        if ui.button(cat.translate(label)).clicked() {
                             *ctx.action = Some(Action::Run(id));
                             ui.close();
                         }
@@ -3726,11 +3881,11 @@ fn draw_home_tab(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut O
                 );
                 egui::Popup::menu(&find_resp).show(|ui| {
                     for (label, id) in [
-                        ("Tìm kiếm...", "edit.find"),
-                        ("Tìm tất cả...", "edit.findAll"),
-                        ("Thay thế...", "edit.replace"),
+                        (t!("Find text..."), "edit.find"),
+                        (t!("Find all..."), "edit.findAll"),
+                        (t!("Replace text..."), "edit.replace"),
                     ] {
-                        if ui.button(label).clicked() {
+                        if ui.button(cat.translate(label)).clicked() {
                             *ctx.action = Some(Action::Configure(id));
                             ui.close();
                         }
@@ -3794,7 +3949,7 @@ fn draw_font_group(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                 .get(sheet.cells.get(d.selection().active_cell).style),
         )
     });
-    let font_name = style.map_or("Be Vietnam Pro", |s| s.font.name.as_str());
+    let font_name = style.map_or(vietcell_core::DEFAULT_FONT, |s| s.font.name.as_str());
     let font_size = style.map_or_else(|| "11".to_owned(), |s| s.font.size.to_string());
 
     ui.vertical(|ui| {
@@ -3808,17 +3963,21 @@ fn draw_font_group(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                 })
                 .inner;
             egui::Popup::menu(&name_resp).show(|ui| {
+                // A family name is stored in the file as it is; only the menu entry is looked up.
                 for name in [
-                    "Be Vietnam Pro",
+                    vietcell_core::DEFAULT_FONT,
                     "Arial",
                     "Calibri",
-                    "Times New Roman",
+                    t!("Times New Roman"),
                     "Tahoma",
                     "Verdana",
                     "Consolas",
-                    "Courier New",
+                    t!("Courier New"),
                 ] {
-                    if ui.selectable_label(font_name == name, name).clicked() {
+                    if ui
+                        .selectable_label(font_name == name, cat.translate(name))
+                        .clicked()
+                    {
                         *action = Some(Action::RunWith(
                             "home.fontName",
                             ParamValues::new().with("font", ParamValue::Text(name.to_owned())),
@@ -3848,12 +4007,22 @@ fn draw_font_group(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
             });
 
             for (id, icon, label) in [
-                ("home.increaseFontSize", Icon::Plus, "Tăng cỡ chữ"),
-                ("home.decreaseFontSize", Icon::Minus, "Giảm cỡ chữ"),
+                (
+                    "home.increaseFontSize",
+                    Icon::Plus,
+                    t!("Increase font size"),
+                ),
+                (
+                    "home.decreaseFontSize",
+                    Icon::Minus,
+                    t!("Decrease font size"),
+                ),
             ] {
                 let en = is_enabled(session, id);
                 if ui
-                    .add_enabled_ui(en, |ui| widgets::icon_button(ui, icon, label, false))
+                    .add_enabled_ui(en, |ui| {
+                        widgets::icon_button(ui, icon, cat.translate(label), false)
+                    })
                     .inner
                     .clicked()
                 {
@@ -3887,7 +4056,7 @@ fn draw_font_group(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                 (
                     "home.strikethrough",
                     Icon::Strike,
-                    "Gạch ngang",
+                    t!("Strikethrough"),
                     style.is_some_and(|s| s.font.strike),
                 ),
             ] {
@@ -3918,7 +4087,13 @@ fn draw_font_group(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
             let border_enabled = is_enabled(session, "home.borders");
             let (border_main, border_arrow) = ui
                 .add_enabled_ui(border_enabled, |ui| {
-                    widgets::split_button(ui, Icon::Borders, None, cat.translate(t!("Borders")))
+                    widgets::split_button(
+                        ui,
+                        cat,
+                        Icon::Borders,
+                        None,
+                        cat.translate(t!("Borders")),
+                    )
                 })
                 .inner;
             if border_main {
@@ -3961,6 +4136,7 @@ fn draw_font_group(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                 .add_enabled_ui(fill_enabled, |ui| {
                     widgets::split_button(
                         ui,
+                        cat,
                         Icon::Fill,
                         Some(crate::theme::user_colour(fr, fg, fb)),
                         cat.translate(t!("Fill colour")),
@@ -3977,7 +4153,8 @@ fn draw_font_group(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                 ));
             }
             egui::Popup::menu(&fill_arrow).show(|ui| {
-                if let Some(picked) = widgets::color_palette(ui, cat.translate(t!("No fill"))) {
+                if let Some(picked) = widgets::color_palette(ui, cat, cat.translate(t!("No fill")))
+                {
                     let hex = match picked {
                         Some(rgb @ [r, g, b]) => {
                             ui.ctx().data_mut(|d| d.insert_temp(fill_id, rgb));
@@ -4005,6 +4182,7 @@ fn draw_font_group(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                 .add_enabled_ui(font_color_enabled, |ui| {
                     widgets::split_button(
                         ui,
+                        cat,
                         Icon::FontColor,
                         Some(crate::theme::user_colour(cr, cg, cb)),
                         cat.translate(t!("Font colour")),
@@ -4021,7 +4199,9 @@ fn draw_font_group(ui: &mut Ui, session: &Session, cat: &Catalogue, action: &mut
                 ));
             }
             egui::Popup::menu(&fc_arrow).show(|ui| {
-                if let Some(picked) = widgets::color_palette(ui, cat.translate(t!("Automatic"))) {
+                if let Some(picked) =
+                    widgets::color_palette(ui, cat, cat.translate(t!("Automatic")))
+                {
                     let hex = match picked {
                         Some(rgb @ [r, g, b]) => {
                             ui.ctx().data_mut(|d| d.insert_temp(font_color_id, rgb));

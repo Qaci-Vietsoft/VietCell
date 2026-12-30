@@ -102,13 +102,27 @@ pub fn display_formula(source: &str, vietnamese: bool) -> String {
     };
     let mut out = String::from("=");
     let mut end = 0;
+    // Inside an array constant the interchange comma separates columns and the semicolon rows;
+    // vi-VN entry reads `\\` as the column separator and `;` as the row separator, so the
+    // display must use those for the text to type back with the same meaning.
+    let mut array_depth = 0usize;
     for token in tokens {
         out.push_str(source.get(end..token.start).unwrap_or_default());
         let text = source.get(token.start..token.end).unwrap_or_default();
         use gridcraft_formula::lexer::Tok;
         match token.tok {
             Tok::Number(_) => out.push_str(&text.replace('.', ",")),
+            Tok::LBrace => {
+                array_depth += 1;
+                out.push_str(text);
+            }
+            Tok::RBrace => {
+                array_depth = array_depth.saturating_sub(1);
+                out.push_str(text);
+            }
+            Tok::Comma if array_depth > 0 => out.push('\\'),
             Tok::Comma => out.push(';'),
+            Tok::Semicolon if array_depth > 0 => out.push(';'),
             Tok::Semicolon => out.push('\\'),
             _ => out.push_str(text),
         }

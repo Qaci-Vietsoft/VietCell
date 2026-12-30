@@ -25,7 +25,7 @@ fn actual_cli_drives_the_same_search_replace_fill_sort_and_deduplication_command
         .stderr(Stdio::piped())
         .spawn()
         .unwrap();
-    let script = "cell.set cell=A1 text=\"Hà Nội\"\ncell.set cell=A2 text=\"HA NOI\"\nedit.findAll query=\"ha noi\"\nedit.replace query=\"ha noi\" replacement=HN\nedit.findAll query=HN\nhistory.undo\nedit.findAll query=\"ha noi\"\ncell.set cell=C1 text=2\ncell.set cell=C2 text=4\nedit.fill range=C1:C5 direction=down\nedit.findAll query=10 range=C5\ncell.set cell=D1 text=z\ncell.set cell=E1 text=1\ncell.set cell=D2 text=a\ncell.set cell=E2 text=2\ndata.sort range=D1:E2 keys=D:asc\nedit.findAll query=a range=D1\ncell.set cell=G1 text=hoa\ncell.set cell=G2 text=HOA\ncell.set cell=G3 text=\"hoà\"\ndata.removeDuplicates range=G1:G3\nedit.findAll query=\"hoà\" range=G2 ignoreAccents=false\n";
+    let script = "cell.set cell=A1 text=\"Hà Nội\"\ncell.set cell=A2 text=\"HA NOI\"\nedit.findAll query=\"ha noi\" ignoreAccents=true\nedit.replace query=\"ha noi\" replacement=HN ignoreAccents=true\nedit.findAll query=HN\nhistory.undo\nedit.findAll query=\"ha noi\" ignoreAccents=true\ncell.set cell=C1 text=2\ncell.set cell=C2 text=4\nedit.fill range=C1:C5 direction=down\nedit.findAll query=10 range=C5\ncell.set cell=D1 text=z\ncell.set cell=E1 text=1\ncell.set cell=D2 text=a\ncell.set cell=E2 text=2\ndata.sort range=D1:E2 keys=D:asc\nedit.findAll query=a range=D1\ncell.set cell=G1 text=hoa\ncell.set cell=G2 text=HOA\ncell.set cell=G3 text=\"hoà\"\ndata.removeDuplicates range=G1:G3\nedit.findAll query=\"hoà\" range=G2 ignoreAccents=false\n";
     child
         .stdin
         .take()
@@ -46,6 +46,8 @@ fn actual_cli_drives_the_same_search_replace_fill_sort_and_deduplication_command
         .collect::<Result<_, _>>()
         .unwrap();
     assert!(outcomes.iter().all(|r| r["success"] == true));
+    // Find and replace match accents exactly unless asked not to (RT-EDIT-04), so the
+    // accent-insensitive steps above say so explicitly.
     let found: Vec<_> = outcomes
         .iter()
         .zip(script.lines())

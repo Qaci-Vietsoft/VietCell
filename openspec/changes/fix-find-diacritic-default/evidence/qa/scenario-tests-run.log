@@ -1,0 +1,17 @@
+    Finished `test` profile [optimized + debuginfo] target(s) in 3m 20s
+     Running tests\find_diacritic_default_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-clippy\debug\build\vietcell-engine/d271425e39f667ce\out\find_diacritic_default_scenarios-d271425e39f667ce.exe)
+
+running 9 tests
+test find_all_call_omitting_the_option_matches_as_if_it_were_off ... ok
+test find_all_with_the_default_setting_does_not_match_the_diacritic_words ... ok
+test find_with_the_default_setting_only_lands_on_the_undiacritic_word ... ok
+test opting_in_finds_the_word_with_and_without_diacritics ... ok
+test opting_in_replace_changes_every_spelling_and_undoes_in_one_step ... ok
+test replace_call_omitting_the_option_matches_as_if_it_were_off ... ok
+test replace_with_the_default_setting_changes_only_the_exact_word ... ok
+test find_call_omitting_the_option_matches_as_if_it_were_off ... ok
+test lookups_stay_diacritic_sensitive_after_an_opt_in_find ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+scen rc=0

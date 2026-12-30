@@ -1,0 +1,776 @@
+
+### CTRL control workbook
+> cell.set cell=E5 text="5"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=E5 range=E5
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> insert.note text=GhiChu
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: author = ", "Đã dùng mặc định: width = ", "Đã dùng mặc định: height = ", "Đã dùng mặc định: columnOffset = ", "Đã dùng mặc định: rowOffset = ", "Đã dùng mặc định: visible = false"]}
+> insert.hyperlink url=https://vietcell.example label=5
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> review.newComment cell=E6 text=BinhLuan
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: author = ", "Đã dùng mặc định: sheet = "]}
+> cell.set cell=E6 text="6"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> formula.defineName name=Gia definition==$E$5
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: scope = ", "Đã dùng mặc định: replace = false"]}
+> cell.set cell=C1 text="=E5*10"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/ctrl.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+[NOTE] CTRL sheet names -- ['Trang 1']
+[PASS] CTRL note round-trips -- 'GhiChu'
+[PASS] CTRL hyperlink round-trips -- 'https://vietcell.example'
+[PASS] CTRL threaded comment saved -- {'Trang 1': ['E6']}
+[PASS] CTRL defined name round-trips -- {'Gia': '$E$5', '_vc_threads': '[{"cell":"E6","entries":[{"author":"Người dùng","resolved":false,"text":"BinhLuan","time":"2026-12-28T23:45:08"}],"sheet":"Trang 1"}]'}
+[PASS] CTRL cached value C1 -- 50
+
+### D1 delta scenario 1
+> cell.set cell=A1 text="5"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A1 range=A1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> insert.note text=GhiChu
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: author = ", "Đã dùng mặc định: width = ", "Đã dùng mặc định: height = ", "Đã dùng mặc định: columnOffset = ", "Đã dùng mặc định: rowOffset = ", "Đã dùng mặc định: visible = false"]}
+> cell.set cell=C1 text="=A1*10"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A1 range=A1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/d1-cut.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+> file.exportCsv path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/d1-cut.csv
+  < {"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 1", "Không mang theo ghi chú: Trang 1: 1", "Đã dùng mặc định: encoding = utf8", "Đã dùng mặc định: delimiter = locale", "Đã dùng mặc định: bom = false"]}
+> selection.set cell=E5 range=E5
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.paste
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/d1-paste.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+> file.exportCsv path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/d1-paste.csv
+  < {"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 1", "Không mang theo ghi chú: Trang 1: 1", "Đã dùng mặc định: encoding = utf8", "Đã dùng mặc định: delimiter = locale", "Đã dùng mặc định: bom = false"]}
+> history.undo
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/d1-undo.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+> history.redo
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/d1-redo.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+[PASS] D1 edit.cut success -- {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+[PASS] D1 after cut: A1 still 5 -- 5
+[PASS] D1 after cut: C1 still =A1*10 showing 50 -- =A1*10 50
+[PASS] D1 after cut: note still on A1
+[PASS] D1 after cut CSV: A1=5 C1=50 -- [['5', '', '50']]
+[PASS] D1 edit.paste success -- {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+[PASS] D1 after paste: E5 = 5 -- 5
+[PASS] D1 after paste: E5 has note -- 'GhiChu'
+[PASS] D1 after paste: A1 empty, no note -- None None
+[PASS] D1 after paste: C1 = E5*10 showing 50 -- =E5*10 50
+[PASS] D1 after paste CSV: C1=50, E5=5 -- [['', '', '50', '', ''], ['', '', '', '', ''], ['', '', '', '', ''], ['', '', '', '', ''], ['', '', '', '', '5']]
+[PASS] D1 undo success -- {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+[PASS] D1 one undo restores A1=5, note, C1 =A1*10, E5 empty -- A1=5 n='GhiChu' C1==A1*10 50 E5=None nE5=None
+[PASS] D1 redo re-applies the move in one step -- E5=5 A1=None C1==E5*10
+
+### D2 delta scenario 2
+> cell.set cell=A1 text="2"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A2 text="=A1*3"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=D1 text="=A2+1"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> sheet.add name=Dich
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> sheet.activate sheet="Trang 1"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A1 range=A1:A2
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> sheet.activate sheet=Dich
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=B1 range=B1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.paste
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/d2-paste.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+> history.undo
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/d2-undo.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+[PASS] D2 cut formula cell allowed -- {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+[PASS] D2 paste on other sheet success -- {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+[PASS] D2 Dich!B1 = 2 -- 2
+[PASS] D2 Dich!B2 refers to its B1 and shows 6 -- =B1*3 6
+[PASS] D2 source A1:A2 empty -- None None
+[PASS] D2 D1 now refers to Dich!B2 (=7) -- =Dich!B2+1 7
+[PASS] D2 one undo restores source and D1 -- A1=2 A2==A1*3 D1==A2+1 DichB1=None
+
+### E1 outside refs not shifted
+> cell.set cell=B10 text="7"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A2 text="=B10*2"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A2 range=A2
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=D2 range=D2
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.paste
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/e1a.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+> sheet.add name=Khac
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> sheet.activate sheet="Trang 1"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=D2 range=D2
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> sheet.activate sheet=Khac
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=C3 range=C3
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.paste
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/e1b.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+[PASS] E1 moved formula keeps =B10*2 (not shifted like a copy) -- =B10*2 14
+[PASS] E1 moved to other sheet points at source sheet's B10 -- ='Trang 1'!B10*2 14
+
+### E2 annotations and names follow the move
+> cell.set cell=A1 text="1"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A2 text="2"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A3 text="3"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=C1 text="=SUM(A1:A2)"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=C2 text="=SUM(A1:A3)"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=C3 text="=$A$1+A2"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> formula.defineName name=Khoi definition==$A$1:$A$2
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: scope = ", "Đã dùng mặc định: replace = false"]}
+> cell.set cell=C4 text="=SUM(Khoi)"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A1 range=A1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> insert.hyperlink url=https://vietcell.example
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: label = "]}
+> review.newComment cell=A2 text=BinhLuan
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: author = ", "Đã dùng mặc định: sheet = "]}
+> selection.set cell=A1 range=A1:A2
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> home.bold
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A1 range=A1:A2
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=F5 range=F5
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.paste
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/e2.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+> history.undo
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/e2-undo.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+[PASS] E2 values moved F5:F6, A1:A2 empty -- 1 2 None None
+[PASS] E2 SUM(A1:A2) -> SUM(F5:F6) -- =SUM(F5:F6) 3
+[NOTE] E2 partial range SUM(A1:A3) after moving A1:A2 -- =SUM(A1:A3) = 3
+[PASS] E2 $A$1+A2 -> F5+F6 (absolute ref to moved cell also moves) -- =$F$5+F6 3
+[FAIL] E2 defined name Khoi -> F5:F6 -- {'Khoi': '$A$1:$A$2', '_vc_threads': '[{"cell":"F6","entries":[{"author":"Người dùng","resolved":false,"text":"BinhLuan","time":"2026-12-28T23:45:17"}],"sheet":"Trang 1"}]'} C4=0
+[PASS] E2 hyperlink moved to F5 -- F5='https://vietcell.example' A1=None
+[PASS] E2 comment thread moved to F6 -- {'Trang 1': ['F6']}
+[PASS] E2 bold moved to F5, cleared at A1 -- F5=True A1=False
+[PASS] E2 undo restores names, link, thread, bold -- {'Khoi': '$A$1:$A$2', '_vc_threads': '[{"cell":"A2","entries":[{"author":"Người dùng","resolved":false,"text":"BinhLuan","time":"2026-12-28T23:45:17"}],"sheet":"Trang 1"}]'} link='https://vietcell.example' th={'Trang 1': ['A2']} bold=True
+
+### E3 overlap
+> cell.set cell=A1 text="1"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A2 text="2"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A3 text="3"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=C1 text="=SUM(A1:A3)"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=C2 text="=A1"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A4 text="=A3*10"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A1 range=A1:A4
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A2 range=A2
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.paste
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/e3.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+> history.undo
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/e3-undo.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+[PASS] E3 paste overlapping success -- {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+[PASS] E3 A1 empty, A2:A4 = 1,2,3, A5 = A4*10 -- None [1, 2, 3, 30] A5==A4*10
+[PASS] E3 SUM(A1:A3) -> SUM(A2:A4) = 6; =A1 -> =A2 -- =SUM(A2:A4) 6 =A2
+[PASS] E3 undo restores -- [1, 2, 3, 30, None] =SUM(A1:A3)
+
+### E4 paste twice
+> cell.set cell=A1 text="5"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=C1 text="=A1*10"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A1 range=A1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=E5 range=E5
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.paste
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+> selection.set cell=G1 range=G1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.paste
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/e4.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+> history.undo
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/e4-undo.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+[NOTE] E4 second paste result -- {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+[PASS] E4 second paste is a copy: E5 still 5, G1 = 5, C1 still E5*10 -- E5=5 G1=5 C1==E5*10 A1=None
+[PASS] E4 undo of second paste keeps the move -- E5=5 G1=None C1==E5*10
+
+### E5 edit source between cut and paste
+> cell.set cell=A1 text="5"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=C1 text="=A1*10"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A1 range=A1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A1 text="9"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=E5 range=E5
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.paste
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/e5.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+[NOTE] E5 behaviour (PIC pending: proposal says paste moves CURRENT source content) -- paste={"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]} A1=None E5=9 C1==E5*10 90
+[PASS] E5 matches proposal choice (E5=9, A1 empty, C1=E5*10) -- E5=9 A1=None C1==E5*10
+
+### E6 paste special after cut
+> cell.set cell=A1 text="5"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=C1 text="=A1*10"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A1 range=A1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/e6a.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+> selection.set cell=E5 range=E5
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.pasteSpecial what=values
+  < {"status": "failed", "text": "Không thực hiện được: Ô đã cắt chỉ dán được bằng lệnh Dán; hãy dùng Sao chép nếu muốn Dán đặc biệt", "success": false, "warnings": ["Đã dùng mặc định: operation = none", "Đã dùng mặc định: transpose = false", "Đã dùng mặc định: skipBlanks = false", "Đã dùng mặc định: text = "]}
+> selection.set cell=E5 range=E5
+> edit.paste
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/e6b.xlsx
+[NOTE] snapshot missing (script stopped earlier) -- C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/e6b.xlsx
+[PASS] E6 pasteSpecial with cut block refused with message -- {"status": "failed", "text": "Không thực hiện được: Ô đã cắt chỉ dán được bằng lệnh Dán; hãy dùng Sao chép nếu muốn Dán đặc biệt", "success": false, "warnings": ["Đã dùng mặc định: operation = none", "Đã dùng mặc định: transpose = false", "Đã dùng mặc định: skipBlanks = false", "Đã dùng mặc định: text = "]}
+[PASS] E6 state before pasteSpecial intact (cut changed nothing) -- A1=5 E5=None
+[NOTE] E6 ordinary paste after refused pasteSpecial: not reachable, script stops at the refusal -- {} A1='<missing>' E5=<missing> C1=<missing>
+
+### E7a protected source+dest (whole sheet locked)
+> cell.set cell=A1 text="5"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=C1 text="=A1*10"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> review.protectSheet sheet="Trang 1"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: password = ", "Đã dùng mặc định: selectLockedCells = true", "Đã dùng mặc định: selectUnlockedCells = true", "Đã dùng mặc định: formatCells = false", "Đã dùng mặc định: formatColumns = false", "Đã dùng mặc định: formatRows = false", "Đã dùng mặc định: insertColumns = false", "Đã dùng mặc định: insertRows = false", "Đã dùng mặc định: deleteColumns = false", "Đã dùng mặc định: deleteRows = false", "Đã dùng mặc định: sort = false", "Đã dùng mặc định: autofilter = false"]}
+> selection.set cell=A1 range=A1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "failed", "text": "Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.", "success": false, "warnings": []}
+> selection.set cell=E5 range=E5
+> edit.paste
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/e7a.xlsx
+[NOTE] snapshot missing (script stopped earlier) -- C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/e7a.xlsx
+[NOTE] E7a cut on protected sheet -- {"status": "failed", "text": "Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.", "success": false, "warnings": []}
+[PASS] E7a paste refused on protected sheet -- {}
+[FAIL] E7a nothing changed (A1=5, E5 empty, C1=A1*10) -- A1=<missing> E5='<missing>' C1=<missing>
+
+### E7b source sheet protected, destination sheet free
+> cell.set cell=A1 text="5"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> sheet.add name=Tu
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> sheet.activate sheet="Trang 1"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> review.protectSheet sheet="Trang 1"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: password = ", "Đã dùng mặc định: selectLockedCells = true", "Đã dùng mặc định: selectUnlockedCells = true", "Đã dùng mặc định: formatCells = false", "Đã dùng mặc định: formatColumns = false", "Đã dùng mặc định: formatRows = false", "Đã dùng mặc định: insertColumns = false", "Đã dùng mặc định: insertRows = false", "Đã dùng mặc định: deleteColumns = false", "Đã dùng mặc định: deleteRows = false", "Đã dùng mặc định: sort = false", "Đã dùng mặc định: autofilter = false"]}
+> selection.set cell=A1 range=A1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "failed", "text": "Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.", "success": false, "warnings": []}
+> sheet.activate sheet=Tu
+> selection.set cell=B2 range=B2
+> edit.paste
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/e7b.xlsx
+> history.undo
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/e7b-undo.xlsx
+[NOTE] snapshot missing (script stopped earlier) -- C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/e7b.xlsx
+[NOTE] E7b results -- cut={"status": "failed", "text": "Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.", "success": false, "warnings": []} paste={}
+[PASS] E7b source locked cell not cleared without a non-plain-success report -- A1=<missing> TuB2=<missing>
+[FAIL] E7b no data loss: value exists somewhere (A1 or Tu!B2) -- A1=<missing> TuB2=<missing>
+[NOTE] E7b final state -- A1=<missing> Tu!B2=<missing>
+
+### E7c destination sheet protected, source free
+> cell.set cell=A1 text="5"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> sheet.add name=Tu
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> review.protectSheet sheet=Tu
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: password = ", "Đã dùng mặc định: selectLockedCells = true", "Đã dùng mặc định: selectUnlockedCells = true", "Đã dùng mặc định: formatCells = false", "Đã dùng mặc định: formatColumns = false", "Đã dùng mặc định: formatRows = false", "Đã dùng mặc định: insertColumns = false", "Đã dùng mặc định: insertRows = false", "Đã dùng mặc định: deleteColumns = false", "Đã dùng mặc định: deleteRows = false", "Đã dùng mặc định: sort = false", "Đã dùng mặc định: autofilter = false"]}
+> sheet.activate sheet="Trang 1"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A1 range=A1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> sheet.activate sheet=Tu
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=B2 range=B2
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.paste
+  < {"status": "failed", "text": "Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.", "success": false, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/e7c.xlsx
+[NOTE] snapshot missing (script stopped earlier) -- C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/e7c.xlsx
+[PASS] E7c paste onto protected destination refused (not plain success) -- {"status": "failed", "text": "Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.", "success": false, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+[FAIL] E7c source kept, destination unchanged -- A1=<missing> TuB2='<missing>'
+
+### E7d protected sheet: A1 locked=false, E5 locked=true
+> cell.set cell=A1 text="5"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=C1 text="=A1*10"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> review.lockCell range=A1 locked=false
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: sheet = "]}
+> review.lockCell range=E5 locked=true
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: sheet = "]}
+> review.protectSheet sheet="Trang 1"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: password = ", "Đã dùng mặc định: selectLockedCells = true", "Đã dùng mặc định: selectUnlockedCells = true", "Đã dùng mặc định: formatCells = false", "Đã dùng mặc định: formatColumns = false", "Đã dùng mặc định: formatRows = false", "Đã dùng mặc định: insertColumns = false", "Đã dùng mặc định: insertRows = false", "Đã dùng mặc định: deleteColumns = false", "Đã dùng mặc định: deleteRows = false", "Đã dùng mặc định: sort = false", "Đã dùng mặc định: autofilter = false"]}
+> selection.set cell=A1 range=A1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=E5 range=E5
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.paste
+  < {"status": "failed", "text": "Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.", "success": false, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/E7d.xlsx
+> history.undo
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/E7d-undo.xlsx
+[NOTE] snapshot missing (script stopped earlier) -- C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/E7d.xlsx
+[NOTE] snapshot missing (script stopped earlier) -- C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/E7d-undo.xlsx
+[NOTE] E7d cut / paste results -- cut={"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []} paste={"status": "failed", "text": "Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.", "success": false, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]} A1='<missing>' E5='<missing>' C1=<missing>
+[PASS] E7d locked source or destination: paste not reported as plain success -- {"status": "failed", "text": "Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.", "success": false, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+[FAIL] E7d no data loss and no half move (either untouched or fully moved) -- A1='<missing>'/'<missing>' E5='<missing>' C1=<missing>
+[FAIL] E7d locked cell content not changed -- A1='<missing>' E5='<missing>'
+
+### E7e protected sheet: A1 locked=true, E5 locked=false
+> cell.set cell=A1 text="5"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=C1 text="=A1*10"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> review.lockCell range=A1 locked=true
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: sheet = "]}
+> review.lockCell range=E5 locked=false
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: sheet = "]}
+> review.protectSheet sheet="Trang 1"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: password = ", "Đã dùng mặc định: selectLockedCells = true", "Đã dùng mặc định: selectUnlockedCells = true", "Đã dùng mặc định: formatCells = false", "Đã dùng mặc định: formatColumns = false", "Đã dùng mặc định: formatRows = false", "Đã dùng mặc định: insertColumns = false", "Đã dùng mặc định: insertRows = false", "Đã dùng mặc định: deleteColumns = false", "Đã dùng mặc định: deleteRows = false", "Đã dùng mặc định: sort = false", "Đã dùng mặc định: autofilter = false"]}
+> selection.set cell=A1 range=A1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "failed", "text": "Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.", "success": false, "warnings": []}
+> selection.set cell=E5 range=E5
+> edit.paste
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/E7e.xlsx
+> history.undo
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/E7e-undo.xlsx
+[NOTE] snapshot missing (script stopped earlier) -- C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/E7e.xlsx
+[NOTE] snapshot missing (script stopped earlier) -- C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/E7e-undo.xlsx
+[NOTE] E7e cut / paste results -- cut={"status": "failed", "text": "Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.", "success": false, "warnings": []} paste={} A1='<missing>' E5='<missing>' C1=<missing>
+[PASS] E7e locked source or destination: paste not reported as plain success -- {}
+[FAIL] E7e no data loss and no half move (either untouched or fully moved) -- A1='<missing>'/'<missing>' E5='<missing>' C1=<missing>
+[FAIL] E7e locked cell content not changed -- A1='<missing>' E5='<missing>'
+
+### E7f protected sheet: A1 locked=false, E5 locked=false
+> cell.set cell=A1 text="5"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=C1 text="=A1*10"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> review.lockCell range=A1 locked=false
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: sheet = "]}
+> review.lockCell range=E5 locked=false
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: sheet = "]}
+> review.protectSheet sheet="Trang 1"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: password = ", "Đã dùng mặc định: selectLockedCells = true", "Đã dùng mặc định: selectUnlockedCells = true", "Đã dùng mặc định: formatCells = false", "Đã dùng mặc định: formatColumns = false", "Đã dùng mặc định: formatRows = false", "Đã dùng mặc định: insertColumns = false", "Đã dùng mặc định: insertRows = false", "Đã dùng mặc định: deleteColumns = false", "Đã dùng mặc định: deleteRows = false", "Đã dùng mặc định: sort = false", "Đã dùng mặc định: autofilter = false"]}
+> selection.set cell=A1 range=A1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=E5 range=E5
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.paste
+  < {"status": "failed", "text": "Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.", "success": false, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/E7f.xlsx
+> history.undo
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/E7f-undo.xlsx
+[NOTE] snapshot missing (script stopped earlier) -- C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/E7f.xlsx
+[NOTE] snapshot missing (script stopped earlier) -- C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/E7f-undo.xlsx
+[NOTE] E7f cut / paste results -- cut={"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []} paste={"status": "failed", "text": "Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.", "success": false, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]} A1='<missing>' E5='<missing>' C1=<missing>
+[FAIL] E7f both cells unlocked: move succeeds -- A1='<missing>' E5=<missing> C1=<missing>
+
+### E8 spill anchor moved
+> cell.set cell=A1 text="=SEQUENCE(3)"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=D1 text="=SUM(A1#)"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=D2 text="=A2"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A1 range=A1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=C5 range=C5
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.paste
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/e8.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+> file.exportCsv path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/e8.csv
+  < {"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 3", "Không mang theo quan hệ mảng; đã ghi giá trị hiển thị: Trang 1", "Đã dùng mặc định: encoding = utf8", "Đã dùng mặc định: delimiter = locale", "Đã dùng mặc định: bom = false"]}
+[PASS] E8 spill anchor paste success -- {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+[PASS] E8 C5 holds SEQUENCE(3), spills to C5:C7, A1 empty -- C5==_xlfn.SEQUENCE(3) vals=[1, 2, 3] A1=None
+[PASS] E8 D1 SUM(A1#) -> SUM(C5#) = 6 -- =SUM(_xlfn.ANCHORARRAY(C5)) 6
+[NOTE] E8 =A2 (pointed into the old spill) after move -- =A2 = 0
+
+### E8b cut a spill child cell
+> cell.set cell=A1 text="=SEQUENCE(3)"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A2 range=A2
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=C5 range=C5
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.paste
+  < {"status": "failed", "text": "Không thực hiện được: Hãy sửa ô gốc của công thức mảng để thay đổi vùng kết quả", "success": false, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/e8b.xlsx
+[NOTE] snapshot missing (script stopped earlier) -- C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/e8b.xlsx
+[NOTE] E8b cut spill child result -- cut={"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []} paste={"status": "failed", "text": "Không thực hiện được: Hãy sửa ô gốc của công thức mảng để thay đổi vùng kết quả", "success": false, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]} A1=<missing> C5='<missing>'/<missing> A2=<missing>
+
+### E9 refs to overwritten destination
+> cell.set cell=A1 text="5"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=E5 text="100"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=H1 text="=E5"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A1 range=A1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=E5 range=E5
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.paste
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/e9.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+[NOTE] E9 formula that pointed at the overwritten destination -- H1==E5 = 5 (Excel: #REF!)
+
+### E10 undo after cut undoes the previous edit
+> cell.set cell=A1 text="5"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=C1 text="=A1*10"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A1 range=A1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> history.undo
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/e10.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+[PASS] E10 cut creates no undo step (undo clears C1, A1 stays 5) -- C1=None A1=5
+
+### E10b copy cancels cut
+> cell.set cell=A1 text="5"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=B3 text="8"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A1 range=A1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=B3 range=B3
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.copy
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=E5 range=E5
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.paste
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/e10b.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+[PASS] E10b after copying another block, paste copies B3 and A1 untouched -- A1=5 E5=8 B3=8
+
+### E10c references from another sheet follow
+> cell.set cell=A1 text="5"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> sheet.add name=Bao
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A1 text="='Trang 1'!A1*2"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> sheet.activate sheet="Trang 1"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A1 range=A1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=E5 range=E5
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.paste
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/e10c.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+[PASS] E10c Bao!A1 ref -> source sheet E5 -- ='Trang 1'!E5*2 10
+
+### E10d escape/cancel command (if any)
+> cell.set cell=A1 text="5"
+> selection.set cell=A1 range=A1
+> edit.cut
+> edit.cancelCut
+> selection.set cell=E5 range=E5
+> edit.paste
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/e10d.xlsx
+  stderr: Không có lệnh edit.cancelCut
+
+[NOTE] E10d cancel command probe -- null
+
+### N1 name =$A$1 then cut A1 -> E5
+> cell.set cell=A1 text="1"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A2 text="2"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> formula.defineName name=Ten definition="=$A$1"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: scope = ", "Đã dùng mặc định: replace = false"]}
+> cell.set cell=C1 text="=SUM(Ten)"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A1 range=A1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=E5 range=E5
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.paste
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/N1.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+> history.undo
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/N1-undo.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+[FAIL] N1 defined name follows the move to E5 -- Ten='$A$1' C1==SUM(Ten) = 0; after undo Ten='$A$1'
+
+### N2 name =$A$1:$A$2 then cut A1:A2 -> E5
+> cell.set cell=A1 text="1"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A2 text="2"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> formula.defineName name=Ten definition="=$A$1:$A$2"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: scope = ", "Đã dùng mặc định: replace = false"]}
+> cell.set cell=C1 text="=SUM(Ten)"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A1 range=A1:A2
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=E5 range=E5
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.paste
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/N2.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+> history.undo
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/N2-undo.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+[FAIL] N2 defined name follows the move to E5:E6 -- Ten='$A$1:$A$2' C1==SUM(Ten) = 0; after undo Ten='$A$1:$A$2'
+
+### N3 name from selection A1:A2 then cut A1:A2 -> E5
+> cell.set cell=A1 text="1"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A2 text="2"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A1 range=A1:A2
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> formula.defineName name=Ten definition=""
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: scope = ", "Đã dùng mặc định: replace = false"]}
+> cell.set cell=C1 text="=SUM(Ten)"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A1 range=A1:A2
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=E5 range=E5
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.paste
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/N3.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+> history.undo
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/N3-undo.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+[PASS] N3 defined name follows the move to E5:E6 -- Ten="'Trang 1'!$E$5:$E$6" C1==SUM(Ten) = 3; after undo Ten="'Trang 1'!$A$1:$A$2"
+
+### N4 name from selection A1 then cut A1 -> E5
+> cell.set cell=A1 text="1"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A2 text="2"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A1 range=A1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> formula.defineName name=Ten definition=""
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: scope = ", "Đã dùng mặc định: replace = false"]}
+> cell.set cell=C1 text="=SUM(Ten)"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A1 range=A1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=E5 range=E5
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.paste
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/N4.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+> history.undo
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/N4-undo.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+[PASS] N4 defined name follows the move to E5 -- Ten="'Trang 1'!$E$5:$E$5" C1==SUM(Ten) = 1; after undo Ten="'Trang 1'!$A$1:$A$1"
+
+### N5 name =$A$1 then cut A1:A2 -> E5
+> cell.set cell=A1 text="1"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=A2 text="2"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> formula.defineName name=Ten definition="=$A$1"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: scope = ", "Đã dùng mặc định: replace = false"]}
+> cell.set cell=C1 text="=SUM(Ten)"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=A1 range=A1:A2
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=E5 range=E5
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.paste
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/N5.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+> history.undo
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/N5-undo.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+[FAIL] N5 defined name follows the move to E5 -- Ten='$A$1' C1==SUM(Ten) = 0; after undo Ten='$A$1'
+
+### E7g protected sheet, unlocked A1 and E5, dependant=False locked=None
+> cell.set cell=A1 text="5"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> review.lockCell range=A1 locked=false
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: sheet = "]}
+> review.lockCell range=E5 locked=false
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: sheet = "]}
+> review.protectSheet sheet="Trang 1"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: password = ", "Đã dùng mặc định: selectLockedCells = true", "Đã dùng mặc định: selectUnlockedCells = true", "Đã dùng mặc định: formatCells = false", "Đã dùng mặc định: formatColumns = false", "Đã dùng mặc định: formatRows = false", "Đã dùng mặc định: insertColumns = false", "Đã dùng mặc định: insertRows = false", "Đã dùng mặc định: deleteColumns = false", "Đã dùng mặc định: deleteRows = false", "Đã dùng mặc định: sort = false", "Đã dùng mặc định: autofilter = false"]}
+> selection.set cell=A1 range=A1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=E5 range=E5
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.paste
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/E7g.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+[PASS] E7g unlocked-to-unlocked move on protected sheet (dependant=False, locked=None) succeeds -- last={"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]} A1=None E5=5 C1=None
+
+### E7h protected sheet, unlocked A1 and E5, dependant=True locked=false
+> cell.set cell=A1 text="5"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=C1 text="=A1*10"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> review.lockCell range=C1 locked=false
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: sheet = "]}
+> review.lockCell range=A1 locked=false
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: sheet = "]}
+> review.lockCell range=E5 locked=false
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: sheet = "]}
+> review.protectSheet sheet="Trang 1"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: password = ", "Đã dùng mặc định: selectLockedCells = true", "Đã dùng mặc định: selectUnlockedCells = true", "Đã dùng mặc định: formatCells = false", "Đã dùng mặc định: formatColumns = false", "Đã dùng mặc định: formatRows = false", "Đã dùng mặc định: insertColumns = false", "Đã dùng mặc định: insertRows = false", "Đã dùng mặc định: deleteColumns = false", "Đã dùng mặc định: deleteRows = false", "Đã dùng mặc định: sort = false", "Đã dùng mặc định: autofilter = false"]}
+> selection.set cell=A1 range=A1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=E5 range=E5
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.paste
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/E7h.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+[PASS] E7h unlocked-to-unlocked move on protected sheet (dependant=True, locked=false) succeeds -- last={"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]} A1=None E5=5 C1='=E5*10'
+
+### E7i protected sheet, unlocked A1 and E5, dependant=True locked=true
+> cell.set cell=A1 text="5"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> cell.set cell=C1 text="=A1*10"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> review.lockCell range=C1 locked=true
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: sheet = "]}
+> review.lockCell range=A1 locked=false
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: sheet = "]}
+> review.lockCell range=E5 locked=false
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: sheet = "]}
+> review.protectSheet sheet="Trang 1"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: password = ", "Đã dùng mặc định: selectLockedCells = true", "Đã dùng mặc định: selectUnlockedCells = true", "Đã dùng mặc định: formatCells = false", "Đã dùng mặc định: formatColumns = false", "Đã dùng mặc định: formatRows = false", "Đã dùng mặc định: insertColumns = false", "Đã dùng mặc định: insertRows = false", "Đã dùng mặc định: deleteColumns = false", "Đã dùng mặc định: deleteRows = false", "Đã dùng mặc định: sort = false", "Đã dùng mặc định: autofilter = false"]}
+> selection.set cell=A1 range=A1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=E5 range=E5
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.paste
+  < {"status": "failed", "text": "Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.", "success": false, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/E7i.xlsx
+[NOTE] snapshot missing (script stopped earlier) -- C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A/E7i.xlsx
+[FAIL] E7i unlocked-to-unlocked move on protected sheet (dependant=True, locked=true) succeeds -- last={"status": "failed", "text": "Không thực hiện được: Ô đang được bảo vệ, không thể chỉnh sửa.", "success": false, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]} A1='<missing>' E5='<missing>' C1='<missing>'
+
+TOTAL PASS=59 FAIL=13 NOTE=27

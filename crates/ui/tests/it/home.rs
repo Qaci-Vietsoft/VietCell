@@ -90,29 +90,27 @@ fn reaches_home_wrap_text() {
 #[test]
 fn reaches_home_fill_color() {
     let mut h = harness();
+    // The split button's main part applies the last fill, light yellow until one is chosen.
     click(&mut h, "Fill colour");
-    field(&mut h, "Colour in hexadecimal", "FFDD55");
-    assert_eq!(style(&h).fill.fg, Color::Rgb(0xffdd55));
+    assert_eq!(style(&h).fill.fg, Color::Rgb(0xfff2cc));
 }
 #[test]
 fn reaches_home_font_color() {
     let mut h = harness();
+    // The split button's main part applies the last font colour, dark red until one is chosen.
     click(&mut h, "Font colour");
-    field(&mut h, "Colour in hexadecimal", "08774D");
-    assert_eq!(style(&h).font.color, Color::Rgb(0x08774d));
+    assert_eq!(style(&h).font.color, Color::Rgb(0xc00000));
 }
 #[test]
 fn reaches_home_font_name() {
     let mut h = harness();
-    click(&mut h, "Font name");
-    field(&mut h, "Font name", "Arial");
+    crate::support::choose(&mut h, &label("Font name"), "Arial");
     assert_eq!(style(&h).font.name, "Arial");
 }
 #[test]
 fn reaches_home_font_size() {
     let mut h = harness();
-    click(&mut h, "Font size");
-    field(&mut h, "Font size in points", "18");
+    crate::support::choose(&mut h, &label("Font size"), "18");
     assert_eq!(style(&h).font.size, 18.0);
 }
 #[test]
@@ -136,7 +134,7 @@ fn reaches_home_percent() {
 #[test]
 fn reaches_home_number_format() {
     let mut h = harness();
-    click(&mut h, "Custom format");
+    crate::support::choose(&mut h, &label("Custom format"), "Tuỳ chỉnh...");
     field(&mut h, "Number format code", "0.000");
     assert_eq!(style(&h).num_fmt.as_str(), "0.000");
     assert_eq!(value_at(h.state(), "A1"), Value::Number(8.75));
@@ -165,7 +163,7 @@ fn reaches_edit_format_painter() {
 fn reaches_home_clear_format() {
     let mut h = harness();
     click(&mut h, "Bold");
-    click(&mut h, "Clear formatting");
+    crate::support::choose(&mut h, &label("Clear contents"), "Xoá định dạng");
     assert_eq!(style(&h), Style::default());
     assert_eq!(value_at(h.state(), "A1"), Value::Number(8.75));
     click(&mut h, "Undo");
@@ -176,7 +174,7 @@ fn reaches_home_fill_right() {
     let mut h = harness();
     h.key_press_modifiers(egui::Modifiers::SHIFT, egui::Key::ArrowRight);
     h.run();
-    click(&mut h, "Fill right");
+    crate::support::choose(&mut h, "Điền", "Điền sang phải (Ctrl+R)");
     assert_eq!(value_at(h.state(), "B1"), Value::Number(8.75));
     click(&mut h, "Undo");
     assert_eq!(value_at(h.state(), "B1"), Value::Blank);
@@ -190,7 +188,7 @@ fn reaches_edit_find() {
     h.run();
     h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::F);
     h.run();
-    field(&mut h, "Search text", "nguyen");
+    field(&mut h, "Search text", "nguyễn");
     assert_eq!(
         h.state()
             .session()
@@ -341,7 +339,7 @@ fn reaches_home_decimal_decrease() {
 #[test]
 fn reaches_home_clear() {
     let mut h = harness();
-    click(&mut h, "Clear");
+    crate::support::choose(&mut h, &label("Clear contents"), "Xoá tất cả");
     assert_eq!(value_at(h.state(), "A1"), Value::Blank);
 }
 #[test]
@@ -351,7 +349,7 @@ fn reaches_home_fill_down() {
     h.run();
     h.key_press_modifiers(egui::Modifiers::SHIFT, egui::Key::ArrowDown);
     h.run();
-    click(&mut h, "Fill down");
+    crate::support::choose(&mut h, "Điền", "Điền xuống (Ctrl+D)");
     assert_eq!(value_at(h.state(), "A3"), Value::Number(8.75));
 }
 fn merged(h: &Harness<'static, Shell>, addr: &str) -> bool {
@@ -590,9 +588,16 @@ fn reaches_home_shrink_to_fit() {
 #[test]
 fn reaches_home_manage_rules() {
     let mut h = harness();
-    h.get_by_label(&label("Conditional formatting")).click();
-    h.run();
-    h.get_by_label(&label("Manage rules")).click();
+    // The rules window acts on a rule, so there has to be one to manage first.
+    crate::support::choose(&mut h, &label("Conditional formatting"), "Trên trung bình");
+    crate::support::choose(
+        &mut h,
+        &label("Conditional formatting"),
+        &label("Manage rules"),
+    );
+    h.get_by_label("Quản lý quy tắc định dạng có điều kiện")
+        .get_by_role_and_label(egui::Role::Button, "Xoá")
+        .click();
     h.run();
     ok(&h);
 }

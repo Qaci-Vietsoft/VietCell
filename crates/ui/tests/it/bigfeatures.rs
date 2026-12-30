@@ -115,7 +115,9 @@ fn reaches_pivot_recommend() {
     h.key_press_modifiers(egui::Modifiers::SHIFT, egui::Key::ArrowDown);
     h.run();
     open_insert_tab(&mut h);
-    h.get_by_label("Recommended PivotTables").click();
+    // The big button's caption is set on two lines; its accessible name reads as one.
+    h.get_by_label(&label("Recommended\nPivotTables").replace('\n', " "))
+        .click();
     h.run();
     ok(&h);
 }
@@ -381,9 +383,12 @@ fn reaches_solver_run() {
     open_data_tab(&mut h);
     h.get_by_label(&label("Solver")).click();
     h.run();
+    // The objective starts as the active cell; focus it directly and replace it.
     let obj_field = label("Objective cell");
     h.get_by_role_and_label(egui::Role::TextInput, &obj_field)
-        .click();
+        .focus();
+    h.run();
+    h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
     h.run();
     h.get_by_role_and_label(egui::Role::TextInput, &obj_field)
         .type_text("A1");
@@ -391,6 +396,8 @@ fn reaches_solver_run() {
     let var_field = label("Decision variable cells");
     h.get_by_role_and_label(egui::Role::TextInput, &var_field)
         .click();
+    h.run();
+    h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
     h.run();
     h.get_by_role_and_label(egui::Role::TextInput, &var_field)
         .type_text("A2");

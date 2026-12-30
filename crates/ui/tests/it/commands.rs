@@ -7,7 +7,10 @@
 use std::{collections::BTreeSet, path::Path};
 
 /// Session methods the interface is allowed to call, and why each is harmless.
-const ALLOWED: [&str; 9] = [
+const ALLOWED: [&str; 10] = [
+    // Read-only: the active document's identifier (a `Copy` value), used to key per-document
+    // view state and recovery; it cannot reach the document mutably.
+    "active_id",
     // Read-only snapshot of copied cells, for the host clipboard text.
     "clipboard",
     // The one path that changes a document. Everything a control does arrives here.

@@ -18,10 +18,10 @@ flowchart LR
   Merge --> Main[CI on main]
   Main --> Preview[Separate Windows preview, CLI demo and checksums]
   Main --> Rehearse[Optional versioned release rehearsal]
-  Rehearse --> Artifact[Verified optimized Windows artifact]
+  Rehearse --> Artifact[Verified optimized Windows, macOS and Linux artifact]
   Tag[Version tag on a verified main commit] --> Release[Release resolver]
   Artifact --> Release
-  Release --> Draft[Complete draft with ZIP, checksum and manifest]
+  Release --> Draft[Complete draft with three ZIPs, checksums and manifest]
   Draft --> Publish[GitHub Release or pre-release]
 ```
 
@@ -67,7 +67,12 @@ for seven days. This is preview distribution; `BUILD-INFO.json` keeps `mvp_compl
 
 ## Versioned CD
 
-`Release` publishes portable Windows x64 packages when a SemVer tag is pushed. Examples:
+`Release` publishes portable packages for the three default platforms when a SemVer tag is
+pushed. Asset names follow the DevOps contract `<app-id>-<version>-<platform>.zip`, lowercase,
+with the tag's leading `v` removed: tag `v1.2.0` publishes `vietcell-1.2.0-windows-x64.zip`,
+`vietcell-1.2.0-macos-arm64.zip` and `vietcell-1.2.0-linux-x64.zip`, each with a `.sha256`, plus
+`vietcell-1.2.0-manifest.json`. `tools/ci/release_policy.py::names()` is the single source of
+these names. Other assets, such as a user guide PDF, may be attached by hand. Examples:
 `v0.1.0-rc.1` creates a GitHub pre-release; `v0.1.0` creates a regular release. Both desktop and
 CLI package versions must match the tag's base version (or its exact prerelease version).
 Tags with leading-zero numeric identifiers or build metadata are rejected.
@@ -90,11 +95,18 @@ git push upstream refs/tags/v0.1.0-rc.1
 ```
 
 A successful rehearsal builds only the desktop and CLI with `cargo build --locked --release
--p vietcell -p vietcell-cli`, runs the actual CLI demo, checks notices and all binary/ZIP hashes,
-and uploads a versioned artifact and source/CI manifest for 30 days. The tag workflow selects an
+-p vietcell -p vietcell-cli` on `windows-2025`, `macos-15` (arm64) and `ubuntu-24.04`, packages
+each with `tools/package-release.ps1` (which refuses a dirty tree for the release profile), runs
+the actual CLI demo, and checks notices, binary/ZIP hashes and Unix executable bits. The
+`assemble` job reverifies all three archives, writes the manifest and uploads one versioned
+artifact for 30 days; a missing or failed platform stops the release. The per-platform steps
+live in `.github/actions/package-release`, which `Package smoke` also runs on pull requests that
+touch packaging: it builds, packages and verifies all three platforms (including macOS arm64,
+which `ci-gate` does not build) and keeps the ZIPs as 7-day run artifacts. It publishes nothing
+and is not part of `ci-gate`; still rehearse `Release` before tagging. The tag workflow selects an
 unexpired successful same-repository main rehearsal for that exact tag and SHA, downloads it by
 artifact ID, verifies its digest and rechecks its contents and original CI run. Promotion skips
-the Windows build. If no suitable artifact remains, the workflow builds and verifies it once.
+all platform builds. If no suitable artifact remains, the workflow builds and verifies it once.
 The fast development preview remains separate and is never promoted as an optimized release.
 
 Only the delivery job has `contents: write`; source checkouts do not persist credentials. Files

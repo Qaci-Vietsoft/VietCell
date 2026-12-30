@@ -174,3 +174,58 @@ Các đường dẫn trong script trỏ tới thư mục nháp của phiên (`C:
 1. Sửa đường dẫn trong script.
 2. Đặt `VIETCELL_RECOVERY_DIR` tới một thư mục tạm.
 3. Chạy `vietcell-cli.exe script --json < script.txt`.
+
+## 9. Kiểm tra lại sau bản sửa QA-B-01 (2026-12-29)
+
+- Người thực hiện: **agent kiểm thử độc lập (agent QA)**, phiên mới, không phải agent cài đặt.
+- Trạng thái: **bằng chứng QA tạm thời của agent, người chưa xem lại.** Mục này không ghi phê duyệt G1, chữ ký, phê duyệt PR hay kết quả G2/G3/G4 nào.
+- Đầu vào đã đọc: `proposal.md`, delta `specs/calc/evaluation/spec.md`, các mục 1–8 của báo cáo này và `evidence/qa/`. Không đọc `design.md`, `tasks.md`, mã nguồn sản phẩm, diff hay lịch sử git của mã sản phẩm. Chỉ biết commit mới qua dòng tiêu đề HEAD.
+- Revision kiểm thử: `409e228424873984e302d89317c9f58dd491b0ef` ("Tính trang dùng giờ địa phương cho NOW/TODAY (QA-B-01)"), worktree `plan/wt-fix-local-time-now-today`. `git status --short` trống lúc bắt đầu build (07:49) và sau khi chạy xong các thăm dò (07:56). HEAD không đổi trong suốt quá trình.
+- Bản build: `cargo build -p vietcell-cli` chạy qua script build dùng chung có khoá, `CARGO_TARGET_DIR=target/wt-impl`, bản debug. Build xong lúc 07:55:54 giờ máy, `rc=0`. Log có `Compiling` từ đường dẫn của worktree này cho `vietcell-engine`, `vietcell-cli` và các crate phụ thuộc trong workspace. Exe được script build tự chép sang thư mục nháp trước khi nhả khoá. SHA-256 `9b65122908a54cd78b1d5c62e98fa22b347cf05288a2ec185cff6aa21070bbe5`.
+- Đối chứng: chạy cùng bộ script trên **bản build của lần QA trước** (revision `5caddeb`, SHA-256 `d3e1e1e3…2d57`, đúng exe của lượt sạch ở mục 2). Bản này đã có bản sửa chính của change nhưng chưa có bản sửa QA-B-01. Chạy lúc 07:53:59 đến 07:54:41 giờ máy.
+- Máy: Windows 11, múi giờ `SE Asia Standard Time` (UTC+7). Bản mới chạy từ 07:56:03 đến 07:56:29 giờ máy, tức 00:56 UTC. Giờ máy và giờ UTC được ghi trước và sau từng script trong `runall.log`.
+
+### 9.1 Giới hạn của lần kiểm tra lại
+
+- **Lần này ngày địa phương trùng ngày UTC.** Lúc kiểm, giờ máy là 07:56 còn UTC là 00:56, cùng ngày 29/12. Vì vậy `TODAY()` = 46385 đúng cho cả giờ địa phương lẫn UTC. Giá trị này **không** dùng để phân biệt. Chỉ `HOUR(NOW())` (7 nếu theo giờ máy, 0 nếu theo UTC) và `TEXT(NOW();…)` phân biệt được.
+- Vế "TODAY() trả ngày địa phương khi ngày địa phương đã sang hôm sau so với UTC" **chưa quan sát lại** cho đường "Tính trang" ở chế độ thủ công. Kết luận cho vế này được suy ra từ hai điểm. Thứ nhất, `NOW()` của đường này đã lệch +7 giờ, theo giờ máy. Thứ hai, ô `=INT(NOW())=TODAY()` cho `TRUE` trong cùng lần tính, nên TODAY lấy từ cùng đồng hồ địa phương với NOW. Không đổi múi giờ hệ điều hành để thử, vì máy dùng chung với phiên khác.
+- Không chạy lại `cargo test`. Lần này chỉ build CLI theo yêu cầu, nên hai test scenario và bộ test engine đầy đủ chưa được chạy lại trên `409e228`. Kết quả ở mục 2 là của `5caddeb`.
+- Không kiểm được vế fallback UTC, định dạng có điều kiện và ràng buộc dữ liệu dựa trên TODAY. Lý do giống mục 7.
+
+### 9.2 Kết quả từng mục kiểm lại
+
+| # | Mục | Script | Bản mới `409e228` | Đối chứng `5caddeb` | Kết luận |
+|---|---|---|---|---|---|
+| 1 | **QA-B-01: "Tính trang" (`formulas.calculateSheet`) ở chế độ thủ công** | r02 | Ba lần Tính trang liên tiếp, xen F9, đều cho `NOW()` = `46385,33065…`, `TEXT` = `2026-12-29 07:56:09`, `HOUR` = `7`, `INT(NOW())=TODAY()` = `TRUE`. F9 ở giữa cho cùng giờ | Tính trang: `46385,03754…`, `00:54:04`, `HOUR` = `0`. F9: `HOUR` = `7` | **ĐẠT**: đã sửa |
+| 2 | Tính trang thủ công, rồi lưu XLSX, rồi mở lại | r03, r04 | Sau Tính trang: `HOUR` = 7, `07:56:13`. Mở lại, chưa thao tác gì: giá trị đã lưu là `46385,3307064963`, `HOUR` = 7, tức giờ máy. Tính trang sau khi mở: `HOUR` = 7. F9: `HOUR` = 7 | Giá trị đã lưu là `46385,0376…`, `HOUR` = 0 (UTC). Tính trang sau khi mở: `HOUR` = 0 | **ĐẠT**. Hệ quả O-5 không còn: tệp không còn lưu giá trị UTC |
+| 3 | Tính trang thủ công khi bật tính lặp | r05 | `HOUR` = 7 | `HOUR` = 0 | **ĐẠT** |
+| 4 | Tính trang thủ công ở trang thứ hai, có tham chiếu chéo trang | r05 | T2: `HOUR` = 7, `='Trang 1'!A1+0` = 7. Quay lại Trang 1 rồi Tính trang: 7 | Đều là 0 | **ĐẠT** |
+| 5 | Tính trang thủ công trên sổ tính có Bộ giải và Bảng dữ liệu | r08 | Sau Tính trang: `C2 = C1+HOUR(NOW())*100` = 10 (C1 = −690), ô công thức của bảng dữ liệu F1 = 8 | C2 = −690, F1 = 1 (UTC) | **ĐẠT** |
+| 6 | Tính trang thủ công ở hệ ngày 1904 | r09 | `NOW()` = `44923,33088…`, `TEXT` = `2026-12-29 07:56` | `44923,03796…`, `00:54` | **ĐẠT** |
+| 7 | Nhập công thức (tự động tính lại) | r01 | `HOUR` = 7, `07:56`, `TODAY` = 46385, `DAY` = 29, `2026-12-29 07:56:05` khớp đồng hồ máy (07:56:03–07:56:06), `INT(NOW())=TODAY()` = TRUE. Hai ô `=NOW()` bằng nhau (`A6=B1` = TRUE) | Như bản mới | **ĐẠT**: không hồi quy |
+| 8 | F9 (`formula.recalculate`) ở chế độ thủ công và tự động | r02, r03, r04 | `HOUR` = 7 ở mọi lần | Như bản mới | **ĐẠT**: không hồi quy |
+| 9 | Mở tệp rồi tính lại, cả F9 lẫn Tính trang ở chế độ tự động | r04 | `HOUR` = 7, `TODAY` = 46385 | Như bản mới | **ĐẠT** |
+| 10 | Một thời điểm cho mỗi lần tính lại | r01, r02 | `A6=B1` = TRUE. Trong một lần tính, `NOW()` và `TEXT(NOW())` khớp nhau | — | **ĐẠT** |
+| 11 | Goal Seek, Scenario, Solver, chèn hàng, hoàn tác/làm lại, Cửa sổ theo dõi | r06, r07, r08 | Goal Seek: C1 = 3 (= 10 − 7). Scenario: C2 = 12. Solver: C1 = −690. Chèn hàng, hoàn tác, làm lại: `HOUR` = 7. Cửa sổ theo dõi: `'Trang 1'!A3: 7` | Như bản mới | **ĐẠT**: không hồi quy |
+| 12 | QA-B-02: `formulas.evalLet` | r06 | `=LET(x;HOUR(NOW());x)` → `0`, tức UTC | `0` | **Không đổi**. Vẫn mở, mức Thấp, chờ PIC phân loại |
+| 13 | O-1: Evaluate Formula (`formulas.evaluateFormula`) | r06 | `=NOW()` → `46385,0391…`, `=HOUR(NOW())` → `0`, tức UTC | Như bản mới | **Không đổi**. Hạn chế đã khai báo trong proposal |
+
+### 9.3 Lỗi mới
+
+Không phát hiện lỗi mới ở mức Chặn, Cao, Trung bình hay Thấp trong phạm vi đã kiểm lại.
+
+### 9.4 Kết luận của lần kiểm tra lại
+
+- **QA-B-01: đã sửa (ĐẠT).** "Tính trang" ở chế độ thủ công giờ dùng giờ máy, trên mọi biến thể đã thử, và tệp lưu sau đó mang giờ máy. Đối chứng trên bản build `5caddeb` cùng lúc vẫn tái hiện lỗi, nên probe vẫn bắt được lỗi.
+- Các scenario chính của delta vẫn đạt trên `409e228`, qua CLI: "NOW and TODAY use local time" và "One instant per recalculation". Đã thử đường nhập công thức, F9, Tính trang ở cả hai chế độ và mở tệp. Lưu ý giới hạn ở 9.1: vế "ngày địa phương đi trước ngày UTC" chỉ được suy ra cho đường Tính trang thủ công, không quan sát trực tiếp.
+- QA-B-02 (Thấp) không đổi. Vẫn mở, chờ PIC phân loại.
+- **Kết luận chung của agent: RT-CALC-07 ĐẠT ở mức hộp đen CLI**, kèm các giới hạn ở 9.1. Muốn có bằng chứng đầy đủ thì nên chạy lại hai test scenario và bộ test engine trên `409e228`. Nên kiểm thêm "Tính trang" ở chế độ thủ công trong khoảng 00:00–07:00 giờ máy.
+- Đây là bằng chứng tạm thời của agent. Người cần xem lại trước khi dùng cho cổng nghiệm thu.
+
+### 9.5 Bằng chứng (`evidence/qa/recheck/`)
+
+- `build.log`, `build-start.txt`: log build có `Compiling` từ worktree này, `rc=0`, giờ build, SHA-256 của exe, HEAD và `git status` lúc bắt đầu.
+- `r01_entry.txt` … `r09_1904.txt`: các script. Đầu ra JSON nằm trong `*_out.json`, các CSV đã xuất nằm trong `*.csv`. Kèm `r03.xlsx` (tệp lưu sau Tính trang thủ công) và `r09_1904.xlsx` (bản sao `probes/b16_1904.xlsx`).
+- `runall.log`: kết quả từng script, kèm giờ máy và giờ UTC trước và sau mỗi script. `run.sh`, `runall.sh`: cách chạy.
+- `baseline-qa-truoc-5caddeb/`: cùng bộ script chạy trên bản build của lần QA trước, kèm `baseline-exe.txt` ghi SHA-256.
+- Các đường dẫn trong script trỏ tới thư mục nháp của phiên (`…\scratchpad\qa-calc\R` và `…\R0`). Muốn chạy lại thì sửa đường dẫn như hướng dẫn ở mục 8.

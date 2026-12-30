@@ -1,0 +1,16 @@
+cell.set cell=A1 text="=NOW()"
+cell.set cell=A2 text="=TODAY()"
+cell.set cell=A3 text="=HOUR(NOW())"
+formulas.evaluateFormula cell=A1
+formulas.evaluateFormula cell=A3
+formulas.evalLet formula="=LET(x;HOUR(NOW());x)"
+formulas.evalLet formula="=TODAY()"
+formulas.watchWindow action=add cell=A3
+formulas.watchWindow
+cell.set cell=C1 text="1"
+cell.set cell=C2 text="=C1+HOUR(NOW())"
+whatif.goalSeek targetCell=C2 targetValue=10 changingCell=C1
+file.exportCsv path="C:\Users\VUHUY\AppData\Local\Temp\claude\s\079701148534\scratchpad\qa-calc\R\r06_goalseek.csv"
+whatif.scenarioSave name=S1 cells=C1 values=5
+whatif.scenarioApply name=S1
+file.exportCsv path="C:\Users\VUHUY\AppData\Local\Temp\claude\s\079701148534\scratchpad\qa-calc\R\r06_scenario.csv"

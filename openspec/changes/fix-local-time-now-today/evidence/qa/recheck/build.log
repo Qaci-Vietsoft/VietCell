@@ -1,0 +1,26 @@
+    Blocking waiting for file lock on package cache
+   Compiling gridcraft-core v0.20.0 (https://github.com/storytold/gridcraft?rev=0f2589bfef85b5a6abb4feef6ec3ce2831215e40#0f2589bf)
+   Compiling vietcell-i18n v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-local-time-now-today\crates\i18n)
+   Compiling vietcell-core v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-local-time-now-today\crates\core)
+   Compiling craft-drawingml v0.1.0 (https://github.com/storytold/craft-libs?rev=8fa4db64a9bb943520259ea95331a303ba788f21#8fa4db64)
+   Compiling craft-i18n v0.1.0 (https://github.com/storytold/craft-libs?rev=8fa4db64a9bb943520259ea95331a303ba788f21#8fa4db64)
+   Compiling vietcell-numfmt v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-local-time-now-today\crates\numfmt)
+   Compiling vietcell-pdf v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-local-time-now-today\crates\pdf)
+   Compiling gridcraft-formula v0.20.0 (https://github.com/storytold/gridcraft?rev=0f2589bfef85b5a6abb4feef6ec3ce2831215e40#0f2589bf)
+   Compiling gridcraft-functions v0.20.0 (https://github.com/storytold/gridcraft?rev=0f2589bfef85b5a6abb4feef6ec3ce2831215e40#0f2589bf)
+   Compiling gridcraft-numfmt v0.20.0 (https://github.com/storytold/gridcraft?rev=0f2589bfef85b5a6abb4feef6ec3ce2831215e40#0f2589bf)
+   Compiling vietcell-functions v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-local-time-now-today\crates\functions)
+   Compiling vietcell-model v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-local-time-now-today\crates\model)
+   Compiling craft-host v0.1.0 (https://github.com/storytold/craft-libs?rev=8fa4db64a9bb943520259ea95331a303ba788f21#8fa4db64)
+   Compiling gridcraft-model v0.20.0 (https://github.com/storytold/gridcraft?rev=0f2589bfef85b5a6abb4feef6ec3ce2831215e40#0f2589bf)
+   Compiling craft-print v0.1.0 (https://github.com/storytold/craft-libs?rev=8fa4db64a9bb943520259ea95331a303ba788f21#8fa4db64)
+   Compiling craft-xlsx v0.1.0 (https://github.com/storytold/craft-libs?rev=8fa4db64a9bb943520259ea95331a303ba788f21#8fa4db64)
+   Compiling gridcraft-calc v0.20.0 (https://github.com/storytold/gridcraft?rev=0f2589bfef85b5a6abb4feef6ec3ce2831215e40#0f2589bf)
+   Compiling vietcell-io v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-local-time-now-today\crates\io)
+   Compiling vietcell-engine v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-local-time-now-today\crates\engine)
+   Compiling vietcell-cli v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-local-time-now-today\apps\vietcell-cli)
+    Finished `dev` profile [optimized + debuginfo] target(s) in 3m 02s
+rc=0
+Tue Dec 29 07:55:54 SEAST 2026
+Tue Dec 29 00:55:54 UTC 2026
+9b65122908a54cd78b1d5c62e98fa22b347cf05288a2ec185cff6aa21070bbe5 *C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-calc/R/vietcell-cli.exe

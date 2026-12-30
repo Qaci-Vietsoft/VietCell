@@ -1,0 +1,13 @@
+cell.set cell=C1 text="1"
+cell.set cell=C2 text="=C1+HOUR(NOW())*100"
+solver.run objective=C2 goal=value value=10 variables=C1 nonNegative=false
+file.exportCsv path="C:\Users\VUHUY\AppData\Local\Temp\claude\s\079701148534\scratchpad\qa-calc\R\r08_solver.csv"
+cell.set cell=G1 text="1"
+cell.set cell=F1 text="=G1+HOUR(NOW())"
+cell.set cell=E2 text="0"
+cell.set cell=E3 text="100"
+whatif.dataTable range=E1:F3 columnInput=G1
+file.exportCsv path="C:\Users\VUHUY\AppData\Local\Temp\claude\s\079701148534\scratchpad\qa-calc\R\r08_datatable_auto.csv"
+formula.calculationMode mode=manual
+formulas.calculateSheet
+file.exportCsv path="C:\Users\VUHUY\AppData\Local\Temp\claude\s\079701148534\scratchpad\qa-calc\R\r08_datatable_manual_calcsheet.csv"

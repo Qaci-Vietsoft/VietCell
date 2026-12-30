@@ -47,12 +47,22 @@ Chi phí O(số ô có định dạng) cho mỗi lần định nghĩa lại; ch�
   khác.
 - `import_book`: `decode` khôi phục `cell_styles`; với mỗi vùng trong `uses`, đặt `named` cho kiểu
   của các ô trong vùng (intern lại). Tên kiểu không còn trong `styles` hoặc vùng sai thì bỏ qua.
-- Giới hạn: tên ẩn tuân theo giới hạn độ dài công thức tên (8192 ký tự) như các kho khác; nếu vượt
-  thì kho tách nhiều phần theo cách `table_store`/`cf_store` đang làm (kiểm khi cài đặt), không âm
-  thầm cắt.
+- Giới hạn: bộ ghi XLSX (`crates/io/src/spreadsheet.rs::write_names`) trả lỗi
+  `Limit("8192 characters in an XLSX name formula")` khi công thức của một tên dài quá 8192 ký tự,
+  làm **hỏng cả lần lưu**. Các kho hiện có (`cf_store`, `table_store`, `thread_store`,
+  `charts::store_json_name`) **không** chia phần. Vì `uses` lớn dần theo số ô dùng kiểu, kho này phải
+  chia JSON thành nhiều tên ẩn (`_vc_cellstyles`, `_vc_cellstyles_2`, …), mỗi phần dưới giới hạn sau
+  khi mã hoá công thức (`xlsx_formula::text_to_file`), và ghép lại khi mở. Không âm thầm cắt.
 
 ## Kiểm thử
 
 - Scenario test bằng lệnh theo delta: áp kiểu cho vùng 50 ô, định nghĩa lại, kiểm định dạng từng ô;
   ô sửa riêng; ô không áp kiểu; hoàn tác; lưu XLSX, mở lại, áp kiểu và định nghĩa lại.
-- Test đơn vị cho mã hoá/giải mã `style_store`.
+- Test đơn vị cho mã hoá/giải mã `style_store`, gồm trường hợp nhiều phần (vài nghìn vùng rời nhau).
+- Lưu sổ có vài nghìn ô dùng kiểu ở các vị trí rời nhau thành `.xlsx` thành công và mở lại đúng.
+
+## Rủi ro
+
+- Lưu thất bại với nhiều ô dùng kiểu nếu kho không chia phần đúng (giới hạn 8192 ký tự mỗi tên); test
+  nhiều phần ở trên kiểm điều này.
+- Sổ rất lớn có thể sinh nhiều tên ẩn; chấp nhận được vì tên ẩn không hiện cho người dùng.

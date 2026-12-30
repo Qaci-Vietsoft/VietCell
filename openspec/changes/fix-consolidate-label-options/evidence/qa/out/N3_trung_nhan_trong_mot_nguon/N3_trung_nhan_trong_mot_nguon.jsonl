@@ -1,0 +1,10 @@
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done-with-text","text":"Đã hợp nhất; có nhãn chỉ có ở một số vùng nguồn: Hà Nội","success":true,"warnings":["Nhãn này chỉ có ở một số vùng nguồn: Hà Nội","Đã dùng mặc định: createLinks = false"]}
+{"status":"done-with-text","text":"Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.","success":true,"warnings":["Đã dùng mặc định: encoding = utf8","Đã dùng mặc định: delimiter = locale","Đã dùng mặc định: bom = false"]}

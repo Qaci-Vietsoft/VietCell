@@ -1,0 +1,22 @@
+cell.set cell=A1 text="Hà Nội"
+cell.set cell=B1 text="'7"
+cell.set cell=A2 text="Huế"
+cell.set cell=B2 text="5"
+cell.set cell=D1 text="Hà Nội"
+cell.set cell=E1 text="20"
+cell.set cell=D2 text="Huế"
+cell.set cell=E2 text="4"
+data.consolidate sources="A1:B2;D1:E2" destination=G1 function=sum byLabels=true topRow=false leftColumn=true
+formula.recalculate
+cell.set cell=A40 text="'H1"
+cell.set cell=B40 text="=ISNUMBER(H1)"
+cell.set cell=C40 text="=ISTEXT(H1)"
+cell.set cell=D40 text="=ISFORMULA(H1)"
+cell.set cell=E40 text="=IFERROR(FORMULATEXT(H1);0)"
+cell.set cell=A41 text="'H2"
+cell.set cell=B41 text="=ISNUMBER(H2)"
+cell.set cell=C41 text="=ISTEXT(H2)"
+cell.set cell=D41 text="=ISFORMULA(H2)"
+cell.set cell=E41 text="=IFERROR(FORMULATEXT(H2);0)"
+formula.recalculate
+file.exportCsv path=V3.csv

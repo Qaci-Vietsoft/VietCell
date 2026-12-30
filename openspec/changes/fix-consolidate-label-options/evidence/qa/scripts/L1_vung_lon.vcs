@@ -1,0 +1,5 @@
+file.open path=big.csv delimiter=semicolon
+data.consolidate sources="A1:B10000;C1:D10000" destination=F1 function=sum byLabels=true topRow=false leftColumn=true
+file.exportCsv path=L1.csv
+history.undo
+file.exportCsv path=L1_hoantac.csv

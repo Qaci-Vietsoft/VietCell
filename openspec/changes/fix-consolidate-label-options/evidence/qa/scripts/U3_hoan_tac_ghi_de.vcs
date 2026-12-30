@@ -1,0 +1,19 @@
+cell.set cell=A1 text="Hà Nội"
+cell.set cell=B1 text="100"
+cell.set cell=A2 text="Huế"
+cell.set cell=B2 text="50"
+cell.set cell=D1 text="Cần Thơ"
+cell.set cell=E1 text="9"
+cell.set cell=D2 text="Huế"
+cell.set cell=E2 text="1"
+cell.set cell=G1 text="cũ1"
+cell.set cell=H1 text="cũ2"
+cell.set cell=G2 text="cũ3"
+cell.set cell=H2 text="cũ4"
+cell.set cell=G3 text="cũ5"
+cell.set cell=H3 text="cũ6"
+file.exportCsv path=U3_0_truoc.csv
+data.consolidate sources="A1:B2;D1:E2" destination=G1 function=sum byLabels=true leftColumn=true topRow=false
+file.exportCsv path=U3_1_sau.csv
+history.undo
+file.exportCsv path=U3_2_hoantac.csv

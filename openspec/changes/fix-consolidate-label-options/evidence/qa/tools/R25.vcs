@@ -1,0 +1,9 @@
+cell.set cell=A1 text="Hà Nội"
+cell.set cell=B1 text=100
+cell.set cell=A2 text="Huế"
+cell.set cell=B2 text="abc"
+cell.set cell=D1 text="Cần Thơ"
+cell.set cell=E1 text=9
+data.consolidate sources="A1:B2;D1:E1" destination=G1 function=sum byLabels=true leftColumn=true
+data.consolidate sources="A1:B2;D1:E2" destination=G10 function=sum
+file.exportCsv path=R25.csv

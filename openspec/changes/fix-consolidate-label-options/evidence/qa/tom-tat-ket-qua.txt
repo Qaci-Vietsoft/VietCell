@@ -1,0 +1,417 @@
+##### F1_bylabels_mot_minh (30 lệnh, 30 kết quả)
+  [17] data.consolidate sources="A1:C3;E1:G3" destination=I1 function=sum byLabels=true
+      -> {"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: topRow = false","Đã dùng mặc định: leftColumn = false","Đã dùng mặc định: createLinks = false"]}
+  -- F1.csv
+     "";"Q1";"Q2";"";"";"Q2";"Q1";"";"";"Q1";"Q2"
+     "Hà Nội";"1";"2";"";"Huế";"40";"30";"";"Hà Nội";"11";"22"
+     "Huế";"3";"4";"";"Hà Nội";"20";"10";"";"Huế";"33";"44"
+     "J2";"TRUE";"FALSE";"FALSE";"0";"";"";"";"";"";""
+     "K2";"TRUE";"FALSE";"FALSE";"0";"";"";"";"";"";""
+##### F2_chi_hang_dau (31 lệnh, 31 kết quả)
+  [13] data.consolidate sources="A1:B3;D1:E3" destination=G1 function=sum byLabels=true topRow=true leftColumn=false
+      -> {"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: createLinks = false"]}
+  -- F2.csv
+     "Q1";"Q2";"";"Q2";"Q1";"";"Q1";"Q2"
+     "1";"2";"";"20";"10";"";"11";"22"
+     "3";"4";"";"40";"30";"";"33";"44"
+     "G1";"FALSE";"TRUE";"FALSE";"0";"";"";""
+     "G2";"TRUE";"FALSE";"FALSE";"0";"";"";""
+     "H2";"TRUE";"FALSE";"FALSE";"0";"";"";""
+##### F3_bylabels_ca_hai_false (27 lệnh, 27 kết quả)
+  [9] data.consolidate sources="A1:B2;D1:E2" destination=G1 function=sum byLabels=true topRow=false leftColumn=false
+      -> {"status":"done-with-text","text":"Đã hợp nhất; có nhãn chỉ có ở một số vùng nguồn: 100, 9","success":true,"warnings":["Nhãn này chỉ có ở một số vùng nguồn: 100","Nhãn này chỉ có ở một số vùng nguồn: 9","Đã dùng mặc định: createLinks = false"]}
+  -- F3.csv
+     "Hà Nội";"100";"";"Cần Thơ";"9";"";"";"100";"9"
+     "Huế";"50";"";"Huế";"1";"";"Huế";"50";"1"
+     "G1";"FALSE";"FALSE";"FALSE";"0";"";"";"";""
+     "H1";"FALSE";"TRUE";"FALSE";"0";"";"";"";""
+     "G2";"FALSE";"TRUE";"FALSE";"0";"";"";"";""
+##### F4_khong_bylabels_cot_trai (22 lệnh, 22 kết quả)
+  [9] data.consolidate sources="A1:B2;D1:E2" destination=G1 function=sum leftColumn=true
+      -> {"status":"done-with-text","text":"Đã hợp nhất; có nhãn chỉ có ở một số vùng nguồn: Cần Thơ, Hà Nội","success":true,"warnings":["Nhãn này chỉ có ở một số vùng nguồn: Cần Thơ","Nhãn này chỉ có ở một số vùng nguồn: Hà Nội","Đã dùng mặc định: byLabels = false","Đã dùng mặc định: topRow = false","Đã dùng mặc định: createLinks = false"]}
+  -- F4.csv
+     "Hà Nội";"100";"";"Cần Thơ";"9";"";"Hà Nội";"100"
+     "Huế";"50";"";"Huế";"1";"";"Huế";"51"
+     "";"";"";"";"";"";"Cần Thơ";"9"
+     "G1";"FALSE";"TRUE";"FALSE";"0";"";"";""
+     "H1";"TRUE";"FALSE";"FALSE";"0";"";"";""
+##### F5_cot_trai_khong_neu_toprow (32 lệnh, 32 kết quả)
+  [9] data.consolidate sources="A1:B2;D1:E2" destination=G1 function=sum byLabels=true leftColumn=true
+      -> {"status":"done-with-text","text":"Đã hợp nhất; có nhãn chỉ có ở một số vùng nguồn: 100, 9","success":true,"warnings":["Nhãn này chỉ có ở một số vùng nguồn: 100","Nhãn này chỉ có ở một số vùng nguồn: 9","Đã dùng mặc định: topRow = false","Đã dùng mặc định: createLinks = false"]}
+  -- F5.csv
+     "Hà Nội";"100";"";"Cần Thơ";"9";"";"";"100";"9"
+     "Huế";"50";"";"Huế";"1";"";"Huế";"50";"1"
+     "G1";"FALSE";"FALSE";"FALSE";"0";"";"";"";""
+     "H1";"FALSE";"TRUE";"FALSE";"0";"";"";"";""
+     "H2";"TRUE";"FALSE";"FALSE";"0";"";"";"";""
+     "H3";"FALSE";"FALSE";"FALSE";"0";"";"";"";""
+##### F5b_lan2_cot_trai_khong_neu_toprow (32 lệnh, 32 kết quả)
+  [9] data.consolidate sources="A1:B2;D1:E2" destination=G1 function=sum byLabels=true leftColumn=true
+      -> {"status":"done-with-text","text":"Đã hợp nhất; có nhãn chỉ có ở một số vùng nguồn: 100, 9","success":true,"warnings":["Nhãn này chỉ có ở một số vùng nguồn: 100","Nhãn này chỉ có ở một số vùng nguồn: 9","Đã dùng mặc định: topRow = false","Đã dùng mặc định: createLinks = false"]}
+  -- F5.csv
+     "Hà Nội";"100";"";"Cần Thơ";"9";"";"";"100";"9"
+     "Huế";"50";"";"Huế";"1";"";"Huế";"50";"1"
+     "G1";"FALSE";"FALSE";"FALSE";"0";"";"";"";""
+     "H1";"FALSE";"TRUE";"FALSE";"0";"";"";"";""
+     "H2";"TRUE";"FALSE";"FALSE";"0";"";"";"";""
+     "H3";"FALSE";"FALSE";"FALSE";"0";"";"";"";""
+##### F6_hang_dau_khong_neu_leftcol (31 lệnh, 31 kết quả)
+  [13] data.consolidate sources="A1:B3;D1:E3" destination=G1 function=sum byLabels=true topRow=true
+      -> {"status":"done-with-text","text":"Đã hợp nhất; có nhãn chỉ có ở một số vùng nguồn: 1, 20, 3, 40, Q1, Q2","success":true,"warnings":["Nhãn này chỉ có ở một số vùng nguồn: 1","Nhãn này chỉ có ở một số vùng nguồn: 20","Nhãn này chỉ có ở một số vùng nguồn: 3","Nhãn này chỉ có ở một số vùng nguồn: 40","Nhãn này chỉ có ở một số vùng nguồn: Q1","Nhãn này chỉ có ở một số vùng nguồn: Q2","Đã dùng mặc định: leftColumn = false","Đã dùng mặc định: createLinks = false"]}
+  -- F6.csv
+     "Q1";"Q2";"";"Q2";"Q1";"";"";"Q2";"Q1"
+     "1";"2";"";"20";"10";"";"1";"2";""
+     "3";"4";"";"40";"30";"";"3";"4";""
+     "";"";"";"";"";"";"20";"";"10"
+     "";"";"";"";"";"";"40";"";"30"
+     "G1";"FALSE";"FALSE";"FALSE";"0";"";"";"";""
+     "G2";"FALSE";"TRUE";"FALSE";"0";"";"";"";""
+     "H2";"TRUE";"FALSE";"FALSE";"0";"";"";"";""
+##### F7_khong_bylabels_toprow_true (31 lệnh, 31 kết quả)
+  [13] data.consolidate sources="A1:B3;D1:E3" destination=G1 function=sum byLabels=false topRow=true
+      -> {"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: leftColumn = false","Đã dùng mặc định: createLinks = false"]}
+  -- F7.csv
+     "Q1";"Q2";"";"Q2";"Q1";"";"Q1";"Q2"
+     "1";"2";"";"20";"10";"";"11";"22"
+     "3";"4";"";"40";"30";"";"33";"44"
+     "G1";"FALSE";"TRUE";"FALSE";"0";"";"";""
+     "G2";"TRUE";"FALSE";"FALSE";"0";"";"";""
+     "H2";"TRUE";"FALSE";"FALSE";"0";"";"";""
+##### K1_lien_ket_o_chu_trang_khac (21 lệnh, 21 kết quả)
+  [1] sheet.add name="Dữ liệu 2"
+      -> {"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+  [2] sheet.activate sheet="Dữ liệu 2"
+      -> {"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+  [7] sheet.activate sheet="Trang 1"
+      -> {"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+  [12] data.consolidate sources="'Dữ liệu 2'!A1:B2;D1:E2" destination=G1 function=average byLabels=true topRow=false leftColumn=true createLinks=true
+      -> {"status":"done-with-text","text":"Đã hợp nhất; các ô không phải số không được tính: 'Dữ liệu 2'!B2","success":true,"warnings":["Ô không phải số, không đưa vào kết quả hợp nhất: 'Dữ liệu 2'!B2"]}
+  [17] sheet.activate sheet="Dữ liệu 2"
+      -> {"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+  [19] sheet.activate sheet="Trang 1"
+      -> {"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+  -- K1_sau.csv
+     "";"";"";"Huế";"2";"";"Hà Nội";"3,5"
+     "";"";"";"Hà Nội";"4";"";"Huế";"6"
+     "=AVERAGE('Dữ liệu 2'!B1,E2)";"";"";"";"";"";"";""
+     "=AVERAGE('Dữ liệu 2'!B2,E1)";"";"";"";"";"";"";""
+  -- K1_truoc.csv
+     "";"";"";"Huế";"2";"";"Hà Nội";"3,5"
+     "";"";"";"Hà Nội";"4";"";"Huế";"2"
+     "=AVERAGE('Dữ liệu 2'!B1,E2)";"";"";"";"";"";"";""
+     "=AVERAGE('Dữ liệu 2'!B2,E1)";"";"";"";"";"";"";""
+##### N1_nfc_nfd (32 lệnh, 32 kết quả)
+  [9] data.consolidate sources="A1:B2;D1:E2" destination=G1 function=sum byLabels=true topRow=false leftColumn=true
+      -> {"status":"done-with-text","text":"Đã hợp nhất; có nhãn chỉ có ở một số vùng nguồn: Hà Nội, Huế, Huế, Hà Nội","success":true,"warnings":["Nhãn này chỉ có ở một số vùng nguồn: Hà Nội","Nhãn này chỉ có ở một số vùng nguồn: Huế","Nhãn này chỉ có ở một số vùng nguồn: Huế","Nhãn này chỉ có ở một số vùng nguồn: Hà Nội","Đã dùng mặc định: createLinks = false"]}
+  -- N1.csv
+     "Hà Nội";"100";"";"Hà Nội";"9";"";"Hà Nội";"100"
+     "Huế";"50";"";"Huế";"1";"";"Huế";"50"
+     "";"";"";"";"";"";"Hà Nội";"9"
+     "";"";"";"";"";"";"Huế";"1"
+     "H1";"TRUE";"FALSE";"FALSE";"0";"";"";""
+     "H2";"TRUE";"FALSE";"FALSE";"0";"";"";""
+     "H3";"TRUE";"FALSE";"FALSE";"0";"";"";""
+     "H4";"TRUE";"FALSE";"FALSE";"0";"";"";""
+##### N2_hoa_thuong_khoang_trang (12 lệnh, 12 kết quả)
+  [11] data.consolidate sources="A1:B2;D1:E3" destination=G1 function=sum byLabels=true topRow=false leftColumn=true
+      -> {"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: createLinks = false"]}
+  -- N2.csv
+     "Hà Nội";"100";"";"HÀ NỘI";"9";"";"Hà Nội";"109"
+     "Huế";"50";"";"huế";"1";"";"Huế";"53"
+     "";"";"";"Huế ";"2";"";"";""
+##### N3_trung_nhan_trong_mot_nguon (10 lệnh, 10 kết quả)
+  [9] data.consolidate sources="A1:B3;D1:E1" destination=G1 function=sum byLabels=true topRow=false leftColumn=true
+      -> {"status":"done-with-text","text":"Đã hợp nhất; có nhãn chỉ có ở một số vùng nguồn: Hà Nội","success":true,"warnings":["Nhãn này chỉ có ở một số vùng nguồn: Hà Nội","Đã dùng mặc định: createLinks = false"]}
+  -- N3.csv
+     "Huế";"1";"";"Huế";"3";"";"Huế";"6"
+     "Huế";"2";"";"";"";"";"Hà Nội";"5"
+     "Hà Nội";"5";"";"";"";"";"";""
+##### R25_goc (9 lệnh, 9 kết quả)
+  [7] data.consolidate sources="A1:B2;D1:E1" destination=G1 function=sum byLabels=true leftColumn=true
+      -> {"status":"done-with-text","text":"Đã hợp nhất; các ô không phải số không được tính: B2","success":true,"warnings":["Ô không phải số, không đưa vào kết quả hợp nhất: B2","Đã dùng mặc định: topRow = false","Đã dùng mặc định: createLinks = false"]}
+  [8] data.consolidate sources="A1:B2;D1:E2" destination=G10 function=sum
+      -> {"status":"done-with-text","text":"Đã hợp nhất; các ô không phải số không được tính: A1, A2, B2, D1","success":true,"warnings":["Ô không phải số, không đưa vào kết quả hợp nhất: A1","Ô không phải số, không đưa vào kết quả hợp nhất: A2","Ô không phải số, không đưa vào kết quả hợp nhất: B2","Ô không phải số, không đưa vào kết quả hợp nhất: D1","Đã dùng mặc định: byLabels = false","Đã dùng mặc định: topRow = false","Đã dùng mặc định: leftColumn = false","Đã dùng mặc định: createLinks = false"]}
+  -- R25.csv
+     "Hà Nội";"100";"";"Cần Thơ";"9";"";"";"100"
+     "Huế";"abc";"";"";"";"";"Huế";""
+     "";"";"";"";"";"";"";"109"
+##### S1a_khac_thu_tu_ca_hai_canh (56 lệnh, 56 kết quả)
+  [23] data.consolidate sources="A1:C4;E1:G4" destination=I1 function=sum byLabels=true topRow=true leftColumn=true
+      -> {"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: createLinks = false"]}
+  -- S1a.csv
+     "";"Doanh thu";"Chi phí";"";"";"Chi phí";"Doanh thu";"";"";"Doanh thu";"Chi phí"
+     "Hà Nội";"10";"1";"";"Cần Thơ";"4";"300";"";"Hà Nội";"110";"6"
+     "Đà Nẵng";"20";"2";"";"Hà Nội";"5";"100";"";"Đà Nẵng";"220";"8"
+     "Cần Thơ";"30";"3";"";"Đà Nẵng";"6";"200";"";"Cần Thơ";"330";"7"
+     "J2";"TRUE";"FALSE";"FALSE";"0";"";"";"";"";"";""
+     "K2";"TRUE";"FALSE";"FALSE";"0";"";"";"";"";"";""
+     "J3";"TRUE";"FALSE";"FALSE";"0";"";"";"";"";"";""
+     "K3";"TRUE";"FALSE";"FALSE";"0";"";"";"";"";"";""
+     "J4";"TRUE";"FALSE";"FALSE";"0";"";"";"";"";"";""
+     "K4";"TRUE";"FALSE";"FALSE";"0";"";"";"";"";"";""
+##### S1b_khac_thu_tu_cot_trai (31 lệnh, 31 kết quả)
+  [13] data.consolidate sources="A1:B3;D1:E3" destination=G1 function=sum byLabels=true topRow=false leftColumn=true
+      -> {"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: createLinks = false"]}
+  -- S1b.csv
+     "Hà Nội";"1";"";"Cần Thơ";"30";"";"Hà Nội";"11"
+     "Huế";"2";"";"Hà Nội";"10";"";"Huế";"22"
+     "Cần Thơ";"3";"";"Huế";"20";"";"Cần Thơ";"33"
+     "H1";"TRUE";"FALSE";"FALSE";"0";"";"";""
+     "H2";"TRUE";"FALSE";"FALSE";"0";"";"";""
+     "H3";"TRUE";"FALSE";"FALSE";"0";"";"";""
+##### S2_nhan_thieu_ba_nguon (33 lệnh, 33 kết quả)
+  [15] data.consolidate sources="A1:B2;D1:E3;G1:H2" destination=J1 function=sum byLabels=true topRow=false leftColumn=true
+      -> {"status":"done-with-text","text":"Đã hợp nhất; có nhãn chỉ có ở một số vùng nguồn: Cần Thơ","success":true,"warnings":["Nhãn này chỉ có ở một số vùng nguồn: Cần Thơ","Đã dùng mặc định: createLinks = false"]}
+  -- S2.csv
+     "Hà Nội";"1";"";"Hà Nội";"3";"";"Huế";"1";"";"Hà Nội";"9"
+     "Huế";"2";"";"Cần Thơ";"9";"";"Hà Nội";"5";"";"Huế";"7"
+     "";"";"";"Huế";"4";"";"";"";"";"Cần Thơ";"9"
+     "K1";"TRUE";"FALSE";"FALSE";"0";"";"";"";"";"";""
+     "K2";"TRUE";"FALSE";"FALSE";"0";"";"";"";"";"";""
+     "K3";"TRUE";"FALSE";"FALSE";"0";"";"";"";"";"";""
+##### S3_lien_ket_cap_nhat (38 lệnh, 38 kết quả)
+  [9] data.consolidate sources="A1:B2;D1:E2" destination=G1 function=sum byLabels=true topRow=false leftColumn=true createLinks=true
+      -> {"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+  -- S3_sau.csv
+     "Hà Nội";"15";"";"Huế";"7";"";"Hà Nội";"35"
+     "Huế";"20";"";"Hà Nội";"20";"";"Huế";"27"
+     "H1";"TRUE";"FALSE";"TRUE";"=SUM(B1,E2)";"";"";""
+     "H2";"TRUE";"FALSE";"TRUE";"=SUM(B2,E1)";"";"";""
+  -- S3_truoc.csv
+     "Hà Nội";"10";"";"Huế";"5";"";"Hà Nội";"30"
+     "Huế";"20";"";"Hà Nội";"20";"";"Huế";"25"
+     "H1";"TRUE";"FALSE";"TRUE";"=SUM(B1,E2)";"";"";""
+     "H2";"TRUE";"FALSE";"TRUE";"=SUM(B2,E1)";"";"";""
+##### S4a_o_chu_average (22 lệnh, 22 kết quả)
+  [9] data.consolidate sources="A1:B2;D1:E2" destination=G1 function=average byLabels=true topRow=false leftColumn=true
+      -> {"status":"done-with-text","text":"Đã hợp nhất; các ô không phải số không được tính: B2","success":true,"warnings":["Ô không phải số, không đưa vào kết quả hợp nhất: B2","Đã dùng mặc định: createLinks = false"]}
+  -- S4a.csv
+     "Hà Nội";"3";"";"Hà Nội";"4";"";"Hà Nội";"3,5"
+     "Huế";"abc";"";"Huế";"2";"";"Huế";"2"
+     "H1";"TRUE";"FALSE";"FALSE";"0";"";"";""
+     "H2";"TRUE";"FALSE";"FALSE";"0";"";"";""
+##### S4b_o_chu_theo_vi_tri (32 lệnh, 32 kết quả)
+  [9] data.consolidate sources="A1:B2;D1:E2" destination=G1 function=sum
+      -> {"status":"done-with-text","text":"Đã hợp nhất; các ô không phải số không được tính: A2, E1","success":true,"warnings":["Ô không phải số, không đưa vào kết quả hợp nhất: A2","Ô không phải số, không đưa vào kết quả hợp nhất: E1","Đã dùng mặc định: byLabels = false","Đã dùng mặc định: topRow = false","Đã dùng mặc định: leftColumn = false","Đã dùng mặc định: createLinks = false"]}
+  -- S4b.csv
+     "5";"6";"";"1";"y";"";"6";"6"
+     "x";"8";"";"3";"4";"";"3";"12"
+     "G1";"TRUE";"FALSE";"FALSE";"0";"";"";""
+     "H1";"TRUE";"FALSE";"FALSE";"0";"";"";""
+     "G2";"TRUE";"FALSE";"FALSE";"0";"";"";""
+     "H2";"TRUE";"FALSE";"FALSE";"0";"";"";""
+##### S4c_o_chu_trang_khac (25 lệnh, 25 kết quả)
+  [1] sheet.add name="Dữ liệu 2"
+      -> {"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+  [2] sheet.activate sheet="Dữ liệu 2"
+      -> {"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+  [7] sheet.activate sheet="Trang 1"
+      -> {"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+  [12] data.consolidate sources="'Dữ liệu 2'!A1:B2;D1:E2" destination=G1 function=sum byLabels=true topRow=false leftColumn=true
+      -> {"status":"done-with-text","text":"Đã hợp nhất; các ô không phải số không được tính: 'Dữ liệu 2'!B2","success":true,"warnings":["Ô không phải số, không đưa vào kết quả hợp nhất: 'Dữ liệu 2'!B2","Đã dùng mặc định: createLinks = false"]}
+  -- S4c.csv
+     "";"";"";"Hà Nội";"4";"";"Hà Nội";"7"
+     "";"";"";"Huế";"2";"";"Huế";"2"
+     "H1";"TRUE";"FALSE";"FALSE";"0";"";"";""
+     "H2";"TRUE";"FALSE";"FALSE";"0";"";"";""
+##### S5_cot_trai_R26_tham_do (37 lệnh, 37 kết quả)
+  [9] data.consolidate sources="A1:B2;D1:E2" destination=G1 function=sum byLabels=true leftColumn=true topRow=false
+      -> {"status":"done-with-text","text":"Đã hợp nhất; có nhãn chỉ có ở một số vùng nguồn: Cần Thơ, Hà Nội","success":true,"warnings":["Nhãn này chỉ có ở một số vùng nguồn: Cần Thơ","Nhãn này chỉ có ở một số vùng nguồn: Hà Nội","Đã dùng mặc định: createLinks = false"]}
+  -- S5.csv
+     "Hà Nội";"100";"";"Cần Thơ";"9";"";"Hà Nội";"100"
+     "Huế";"50";"";"Huế";"1";"";"Huế";"51"
+     "";"";"";"";"";"";"Cần Thơ";"9"
+     "G1";"FALSE";"TRUE";"FALSE";"0";"";"";""
+     "H1";"TRUE";"FALSE";"FALSE";"0";"";"";""
+     "H2";"TRUE";"FALSE";"FALSE";"0";"";"";""
+     "H3";"TRUE";"FALSE";"FALSE";"0";"";"";""
+     "I1";"FALSE";"FALSE";"FALSE";"0";"";"";""
+##### T1_25_o_chu (102 lệnh, 102 kết quả)
+  [101] data.consolidate sources="A1:B25;D1:E25" destination=G1 function=sum byLabels=true topRow=false leftColumn=true
+      -> {"status":"done-with-text","text":"Đã hợp nhất; các ô không phải số không được tính: B1, B2, B3, B4, B5, B6, B7, B8, B9, B10, B11, B12, B13, B14, B15, B16, B17, B18, B19, B20, … (+5)","success":true,"warnings":["Ô không phải số, không đưa vào kết quả hợp nhất: B1","Ô không phải số, không đưa vào kết quả hợp nhất: B2","Ô không phải số, không đưa vào kết quả hợp nhất: B3","Ô không phải số, không đưa vào kết quả hợp nhất: B4","Ô không phải số, không đưa vào kết quả hợp nhất: B5","Ô không phải số, không đưa vào kết quả hợp nhất: B6","Ô không phải số, không đưa vào kết quả hợp nhất: B7","Ô không phải số, không đưa vào kết quả hợp nhất: B8","Ô không phải số, không đưa vào kết quả hợp nhất: B9","Ô không phải số, không đưa vào kết quả hợp nhất: B10","Ô không phải số, không đưa vào kết quả hợp nhất: B11","Ô không phải số, không đưa vào kết quả hợp nhất: B12","Ô không phải số, không đưa vào kết quả hợp nhất: B13","Ô không phải số, không đưa vào kết quả hợp nhất: B14","Ô không phải số, không đưa vào kết quả hợp nhất: B15","Ô không phải số, không đưa vào kết quả hợp nhất: B16","Ô không phải số, không đưa vào kết quả hợp nhất: B17","Ô không phải số, không đưa vào kết quả hợp nhất: B18","Ô không phải số, không đưa vào kết quả hợp nhất: B19","Ô không phải số, không đưa vào kết quả hợp nhất: B20","Đã dùng mặc định: createLinks = false"]}
+  -- T1.csv
+     "Tỉnh 01";"chữ1";"";"Tỉnh 01";"1";"";"Tỉnh 01";"1"
+     "Tỉnh 02";"chữ2";"";"Tỉnh 02";"2";"";"Tỉnh 02";"2"
+     "Tỉnh 03";"chữ3";"";"Tỉnh 03";"3";"";"Tỉnh 03";"3"
+     "Tỉnh 04";"chữ4";"";"Tỉnh 04";"4";"";"Tỉnh 04";"4"
+     "Tỉnh 05";"chữ5";"";"Tỉnh 05";"5";"";"Tỉnh 05";"5"
+     "Tỉnh 06";"chữ6";"";"Tỉnh 06";"6";"";"Tỉnh 06";"6"
+     "Tỉnh 07";"chữ7";"";"Tỉnh 07";"7";"";"Tỉnh 07";"7"
+     "Tỉnh 08";"chữ8";"";"Tỉnh 08";"8";"";"Tỉnh 08";"8"
+     "Tỉnh 09";"chữ9";"";"Tỉnh 09";"9";"";"Tỉnh 09";"9"
+     "Tỉnh 10";"chữ10";"";"Tỉnh 10";"10";"";"Tỉnh 10";"10"
+     "Tỉnh 11";"chữ11";"";"Tỉnh 11";"11";"";"Tỉnh 11";"11"
+     "Tỉnh 12";"chữ12";"";"Tỉnh 12";"12";"";"Tỉnh 12";"12"
+     "Tỉnh 13";"chữ13";"";"Tỉnh 13";"13";"";"Tỉnh 13";"13"
+     "Tỉnh 14";"chữ14";"";"Tỉnh 14";"14";"";"Tỉnh 14";"14"
+     "Tỉnh 15";"chữ15";"";"Tỉnh 15";"15";"";"Tỉnh 15";"15"
+     "Tỉnh 16";"chữ16";"";"Tỉnh 16";"16";"";"Tỉnh 16";"16"
+     "Tỉnh 17";"chữ17";"";"Tỉnh 17";"17";"";"Tỉnh 17";"17"
+     "Tỉnh 18";"chữ18";"";"Tỉnh 18";"18";"";"Tỉnh 18";"18"
+     "Tỉnh 19";"chữ19";"";"Tỉnh 19";"19";"";"Tỉnh 19";"19"
+     "Tỉnh 20";"chữ20";"";"Tỉnh 20";"20";"";"Tỉnh 20";"20"
+     "Tỉnh 21";"chữ21";"";"Tỉnh 21";"21";"";"Tỉnh 21";"21"
+     "Tỉnh 22";"chữ22";"";"Tỉnh 22";"22";"";"Tỉnh 22";"22"
+     "Tỉnh 23";"chữ23";"";"Tỉnh 23";"23";"";"Tỉnh 23";"23"
+     "Tỉnh 24";"chữ24";"";"Tỉnh 24";"24";"";"Tỉnh 24";"24"
+     "Tỉnh 25";"chữ25";"";"Tỉnh 25";"25";"";"Tỉnh 25";"25"
+##### T2_25_nhan_thieu (102 lệnh, 102 kết quả)
+  [101] data.consolidate sources="A1:B25;D1:E25" destination=G1 function=sum byLabels=true topRow=false leftColumn=true
+      -> {"status":"done-with-text","text":"Đã hợp nhất; có nhãn chỉ có ở một số vùng nguồn: Xã A01, Xã A02, Xã A03, Xã A04, Xã A05, Xã A06, Xã A07, Xã A08, Xã A09, Xã A10, Xã A11, Xã A12, Xã A13, Xã A14, Xã A15, Xã A16, Xã A17, Xã A18, Xã A19, Xã A20, … (+30)","success":true,"warnings":["Nhãn này chỉ có ở một số vùng nguồn: Xã A01","Nhãn này chỉ có ở một số vùng nguồn: Xã A02","Nhãn này chỉ có ở một số vùng nguồn: Xã A03","Nhãn này chỉ có ở một số vùng nguồn: Xã A04","Nhãn này chỉ có ở một số vùng nguồn: Xã A05","Nhãn này chỉ có ở một số vùng nguồn: Xã A06","Nhãn này chỉ có ở một số vùng nguồn: Xã A07","Nhãn này chỉ có ở một số vùng nguồn: Xã A08","Nhãn này chỉ có ở một số vùng nguồn: Xã A09","Nhãn này chỉ có ở một số vùng nguồn: Xã A10","Nhãn này chỉ có ở một số vùng nguồn: Xã A11","Nhãn này chỉ có ở một số vùng nguồn: Xã A12","Nhãn này chỉ có ở một số vùng nguồn: Xã A13","Nhãn này chỉ có ở một số vùng nguồn: Xã A14","Nhãn này chỉ có ở một số vùng nguồn: Xã A15","Nhãn này chỉ có ở một số vùng nguồn: Xã A16","Nhãn này chỉ có ở một số vùng nguồn: Xã A17","Nhãn này chỉ có ở một số vùng nguồn: Xã A18","Nhãn này chỉ có ở một số vùng nguồn: Xã A19","Nhãn này chỉ có ở một số vùng nguồn: Xã A20","Đã dùng mặc định: createLinks = false"]}
+  -- T2.csv
+     "Xã A01";"1";"";"Xã B01";"1";"";"Xã A01";"1"
+     "Xã A02";"2";"";"Xã B02";"2";"";"Xã A02";"2"
+     "Xã A03";"3";"";"Xã B03";"3";"";"Xã A03";"3"
+     "Xã A04";"4";"";"Xã B04";"4";"";"Xã A04";"4"
+     "Xã A05";"5";"";"Xã B05";"5";"";"Xã A05";"5"
+     "Xã A06";"6";"";"Xã B06";"6";"";"Xã A06";"6"
+     "Xã A07";"7";"";"Xã B07";"7";"";"Xã A07";"7"
+     "Xã A08";"8";"";"Xã B08";"8";"";"Xã A08";"8"
+     "Xã A09";"9";"";"Xã B09";"9";"";"Xã A09";"9"
+     "Xã A10";"10";"";"Xã B10";"10";"";"Xã A10";"10"
+     "Xã A11";"11";"";"Xã B11";"11";"";"Xã A11";"11"
+     "Xã A12";"12";"";"Xã B12";"12";"";"Xã A12";"12"
+     "Xã A13";"13";"";"Xã B13";"13";"";"Xã A13";"13"
+     "Xã A14";"14";"";"Xã B14";"14";"";"Xã A14";"14"
+     "Xã A15";"15";"";"Xã B15";"15";"";"Xã A15";"15"
+     "Xã A16";"16";"";"Xã B16";"16";"";"Xã A16";"16"
+     "Xã A17";"17";"";"Xã B17";"17";"";"Xã A17";"17"
+     "Xã A18";"18";"";"Xã B18";"18";"";"Xã A18";"18"
+     "Xã A19";"19";"";"Xã B19";"19";"";"Xã A19";"19"
+     "Xã A20";"20";"";"Xã B20";"20";"";"Xã A20";"20"
+     "Xã A21";"21";"";"Xã B21";"21";"";"Xã A21";"21"
+     "Xã A22";"22";"";"Xã B22";"22";"";"Xã A22";"22"
+     "Xã A23";"23";"";"Xã B23";"23";"";"Xã A23";"23"
+     "Xã A24";"24";"";"Xã B24";"24";"";"Xã A24";"24"
+     "Xã A25";"25";"";"Xã B25";"25";"";"Xã A25";"25"
+     "";"";"";"";"";"";"Xã B01";"1"
+     "";"";"";"";"";"";"Xã B02";"2"
+     "";"";"";"";"";"";"Xã B03";"3"
+     "";"";"";"";"";"";"Xã B04";"4"
+     "";"";"";"";"";"";"Xã B05";"5"
+     "";"";"";"";"";"";"Xã B06";"6"
+     "";"";"";"";"";"";"Xã B07";"7"
+     "";"";"";"";"";"";"Xã B08";"8"
+     "";"";"";"";"";"";"Xã B09";"9"
+     "";"";"";"";"";"";"Xã B10";"10"
+     "";"";"";"";"";"";"Xã B11";"11"
+     "";"";"";"";"";"";"Xã B12";"12"
+     "";"";"";"";"";"";"Xã B13";"13"
+     "";"";"";"";"";"";"Xã B14";"14"
+     "";"";"";"";"";"";"Xã B15";"15"
+     "";"";"";"";"";"";"Xã B16";"16"
+     "";"";"";"";"";"";"Xã B17";"17"
+     "";"";"";"";"";"";"Xã B18";"18"
+     "";"";"";"";"";"";"Xã B19";"19"
+     "";"";"";"";"";"";"Xã B20";"20"
+     "";"";"";"";"";"";"Xã B21";"21"
+     "";"";"";"";"";"";"Xã B22";"22"
+     "";"";"";"";"";"";"Xã B23";"23"
+     "";"";"";"";"";"";"Xã B24";"24"
+     "";"";"";"";"";"";"Xã B25";"25"
+##### U1_hoan_tac_lam_lai (15 lệnh, 15 kết quả)
+  [10] data.consolidate sources="A1:B2;D1:E2" destination=G1 function=sum byLabels=true leftColumn=true topRow=false
+      -> {"status":"done-with-text","text":"Đã hợp nhất; có nhãn chỉ có ở một số vùng nguồn: Cần Thơ, Hà Nội","success":true,"warnings":["Nhãn này chỉ có ở một số vùng nguồn: Cần Thơ","Nhãn này chỉ có ở một số vùng nguồn: Hà Nội","Đã dùng mặc định: createLinks = false"]}
+  [12] history.undo
+      -> {"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+  [14] history.redo
+      -> {"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+  -- U1_0_truoc.csv
+     "Hà Nội";"100";"";"Cần Thơ";"9"
+     "Huế";"50";"";"Huế";"1"
+  -- U1_1_sau.csv
+     "Hà Nội";"100";"";"Cần Thơ";"9";"";"Hà Nội";"100"
+     "Huế";"50";"";"Huế";"1";"";"Huế";"51"
+     "";"";"";"";"";"";"Cần Thơ";"9"
+  -- U1_2_hoantac.csv
+     "Hà Nội";"100";"";"Cần Thơ";"9"
+     "Huế";"50";"";"Huế";"1"
+  -- U1_3_lamlai.csv
+     "Hà Nội";"100";"";"Cần Thơ";"9";"";"Hà Nội";"100"
+     "Huế";"50";"";"Huế";"1";"";"Huế";"51"
+     "";"";"";"";"";"";"Cần Thơ";"9"
+##### U2_hoan_tac_lien_ket (18 lệnh, 18 kết quả)
+  [11] data.consolidate sources="A1:B2;D1:E2" destination=G1 function=sum byLabels=true leftColumn=true topRow=false createLinks=true
+      -> {"status":"done-with-text","text":"Đã hợp nhất; có nhãn chỉ có ở một số vùng nguồn: Cần Thơ, Hà Nội","success":true,"warnings":["Nhãn này chỉ có ở một số vùng nguồn: Cần Thơ","Nhãn này chỉ có ở một số vùng nguồn: Hà Nội"]}
+  [13] history.undo
+      -> {"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+  [15] history.redo
+      -> {"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+  -- U2_0_truoc.csv
+     "Hà Nội";"100";"";"Cần Thơ";"9";"";""
+     "Huế";"50";"";"Huế";"1";"";""
+     "";"";"";"";"";"";"giữ"
+  -- U2_1_sau.csv
+     "Hà Nội";"100";"";"Cần Thơ";"9";"";"Hà Nội";"100"
+     "Huế";"50";"";"Huế";"1";"";"Huế";"51"
+     "";"";"";"";"";"";"Cần Thơ";"9"
+     "";"";"";"";"";"";"giữ";""
+  -- U2_2_hoantac.csv
+     "Hà Nội";"100";"";"Cần Thơ";"9";"";""
+     "Huế";"50";"";"Huế";"1";"";""
+     "";"";"";"";"";"";"giữ"
+  -- U2_3_lamlai_doi_B2.csv
+     "Hà Nội";"100";"";"Cần Thơ";"9";"";"Hà Nội";"100"
+     "Huế";"60";"";"Huế";"1";"";"Huế";"61"
+     "";"";"";"";"";"";"Cần Thơ";"9"
+     "";"";"";"";"";"";"giữ";""
+##### U3_hoan_tac_ghi_de (19 lệnh, 19 kết quả)
+  [16] data.consolidate sources="A1:B2;D1:E2" destination=G1 function=sum byLabels=true leftColumn=true topRow=false
+      -> {"status":"done-with-text","text":"Đã hợp nhất; có nhãn chỉ có ở một số vùng nguồn: Cần Thơ, Hà Nội","success":true,"warnings":["Nhãn này chỉ có ở một số vùng nguồn: Cần Thơ","Nhãn này chỉ có ở một số vùng nguồn: Hà Nội","Đã dùng mặc định: createLinks = false"]}
+  [18] history.undo
+      -> {"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+  -- U3_0_truoc.csv
+     "Hà Nội";"100";"";"Cần Thơ";"9";"";"cũ1";"cũ2"
+     "Huế";"50";"";"Huế";"1";"";"cũ3";"cũ4"
+     "";"";"";"";"";"";"cũ5";"cũ6"
+  -- U3_1_sau.csv
+     "Hà Nội";"100";"";"Cần Thơ";"9";"";"Hà Nội";"100"
+     "Huế";"50";"";"Huế";"1";"";"Huế";"51"
+     "";"";"";"";"";"";"Cần Thơ";"9"
+  -- U3_2_hoantac.csv
+     "Hà Nội";"100";"";"Cần Thơ";"9";"";"cũ1";"cũ2"
+     "Huế";"50";"";"Huế";"1";"";"cũ3";"cũ4"
+     "";"";"";"";"";"";"cũ5";"cũ6"
+##### V1_o_trong_average (21 lệnh, 21 kết quả)
+  [8] data.consolidate sources="A1:B2;D1:E2" destination=G1 function=average byLabels=true topRow=false leftColumn=true
+      -> {"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: createLinks = false"]}
+  -- V1.csv
+     "Hà Nội";"10";"";"Hà Nội";"20";"";"Hà Nội";"15"
+     "Huế";"";"";"Huế";"4";"";"Huế";"4"
+     "H1";"TRUE";"FALSE";"FALSE";"0";"";"";""
+     "H2";"TRUE";"FALSE";"FALSE";"0";"";"";""
+##### V2_o_loi (22 lệnh, 22 kết quả)
+  [9] data.consolidate sources="A1:B2;D1:E2" destination=G1 function=sum byLabels=true topRow=false leftColumn=true
+      -> {"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: createLinks = false"]}
+  -- V2.csv
+     "Hà Nội";"#DIV/0!";"";"Hà Nội";"20";"";"Hà Nội";"#DIV/0!"
+     "Huế";"5";"";"Huế";"4";"";"Huế";"9"
+     "H1";"FALSE";"FALSE";"FALSE";"0";"";"";""
+     "H2";"TRUE";"FALSE";"FALSE";"0";"";"";""
+##### V3_chu_dang_so (22 lệnh, 22 kết quả)
+  [9] data.consolidate sources="A1:B2;D1:E2" destination=G1 function=sum byLabels=true topRow=false leftColumn=true
+      -> {"status":"done-with-text","text":"Đã hợp nhất; các ô không phải số không được tính: B1","success":true,"warnings":["Ô không phải số, không đưa vào kết quả hợp nhất: B1","Đã dùng mặc định: createLinks = false"]}
+  -- V3.csv
+     "Hà Nội";"7";"";"Hà Nội";"20";"";"Hà Nội";"20"
+     "Huế";"5";"";"Huế";"4";"";"Huế";"9"
+     "H1";"TRUE";"FALSE";"FALSE";"0";"";"";""
+     "H2";"TRUE";"FALSE";"FALSE";"0";"";"";""
+##### V4_nhan_trong_co_gia_tri (9 lệnh, 9 kết quả)
+  [8] data.consolidate sources="A1:B2;D1:E2" destination=G1 function=sum byLabels=true topRow=false leftColumn=true
+      -> {"status":"done-with-text","text":"Đã hợp nhất; có nhãn chỉ có ở một số vùng nguồn: Huế","success":true,"warnings":["Nhãn này chỉ có ở một số vùng nguồn: Huế","Đã dùng mặc định: createLinks = false"]}
+  -- V4.csv
+     "Hà Nội";"10";"";"Hà Nội";"20";"";"Hà Nội";"30"
+     "";"7";"";"Huế";"4";"";"Huế";"4"
+##### V5_count_co_chu (10 lệnh, 10 kết quả)
+  [9] data.consolidate sources="A1:B2;D1:E2" destination=G1 function=count byLabels=true topRow=false leftColumn=true
+      -> {"status":"done","text":"Đã hoàn tất","success":true,"warnings":["Đã dùng mặc định: createLinks = false"]}
+  -- V5.csv
+     "Hà Nội";"3";"";"Hà Nội";"4";"";"Hà Nội";"2"
+     "Huế";"abc";"";"Huế";"2";"";"Huế";"2"
+##### R26_goc (10 lệnh, 10 kết quả)
+  [9] data.consolidate sources="A1:B2;D1:E2" destination=G1 function=sum byLabels=true leftColumn=true topRow=false
+      -> {"status":"done-with-text","text":"Đã hợp nhất; có nhãn chỉ có ở một số vùng nguồn: Cần Thơ, Hà Nội","success":true,"warnings":["Nhãn này chỉ có ở một số vùng nguồn: Cần Thơ","Nhãn này chỉ có ở một số vùng nguồn: Hà Nội","Đã dùng mặc định: createLinks = false"]}
+  -- R26.csv
+     "Hà Nội";"100";"";"Cần Thơ";"9";"";"Hà Nội";"100"
+     "Huế";"50";"";"Huế";"1";"";"Huế";"51"
+     "";"";"";"";"";"";"Cần Thơ";"9"

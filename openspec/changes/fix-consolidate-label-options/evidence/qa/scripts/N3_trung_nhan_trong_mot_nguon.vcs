@@ -1,0 +1,10 @@
+cell.set cell=A1 text="Huế"
+cell.set cell=B1 text="1"
+cell.set cell=A2 text="Huế"
+cell.set cell=B2 text="2"
+cell.set cell=A3 text="Hà Nội"
+cell.set cell=B3 text="5"
+cell.set cell=D1 text="Huế"
+cell.set cell=E1 text="3"
+data.consolidate sources="A1:B3;D1:E1" destination=G1 function=sum byLabels=true topRow=false leftColumn=true
+file.exportCsv path=N3.csv

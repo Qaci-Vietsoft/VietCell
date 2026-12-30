@@ -1,0 +1,17 @@
+   Compiling vietcell-engine v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-consolidate-label-options\crates\engine)
+    Finished `test` profile [optimized + debuginfo] target(s) in 1m 00s
+     Running tests\consolidate_label_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-c\debug\build\vietcell-engine/296bdebe1371578d\out\consolidate_label_scenarios-296bdebe1371578d.exe)
+
+running 8 tests
+test proposal_one_undo_restores_left_column_consolidation ... ok
+test scenario_consolidation_by_label_aligns_different_orders ... ok
+test proposal_by_labels_alone_uses_top_row_and_left_column ... ok
+test scenario_label_missing_from_one_source_is_reported ... ok
+test scenario_non_numeric_cells_are_reported_not_coerced ... ok
+test proposal_top_row_only_ignores_left_column ... ok
+test scenario_consolidation_by_left_column_labels_only ... ok
+test scenario_linked_consolidation_updates ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+EXIT=0

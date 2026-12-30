@@ -1,0 +1,4 @@
+số nhãn kết quả 15000 mong đợi 15000 nhãn lặp 0
+số nhãn sai giá trị 0 []
+sau hoàn tác: số cột lớn nhất 4 ; hàng có dữ liệu ở F:G 0
+sau hoàn tác: A:D trùng nguồn True

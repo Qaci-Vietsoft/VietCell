@@ -1,0 +1,24 @@
+# Thông tin bản build kiểm thử (agent QA độc lập)
+thoi_diem_ghi: 2026-12-30T11:45:32+07:00
+worktree: plan/wt-fix-consolidate-label-options
+nhanh: fix-consolidate-label-options
+HEAD: 5b3cb1c1f497dc75f3552f674ac21fac3771f233
+os: Microsoft Windows [Version 10.0.26300.10251]
+rustc: rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo: cargo 1.100.1 (3acc79c0c 2026-11-05)
+lenh_build: CARGO_TARGET_DIR=C:/Users/VUHUY/Desktop/vietcell-app/target/wt-c cargo build -p vietcell-cli  (exit 0, 'Finished dev profile [optimized + debuginfo] in 1m 45s')
+exe: target/wt-c/debug/vietcell-cli.exe
+exe_sha256: 9bb6896731cdac4bcd42180dfa88cd82871e8288e5346fb3e7c74cf5a35e428f
+VIETCELL_RECOVERY_DIR: thư mục tạm trong scratchpad của phiên QA
+
+# sha256 đầu vào
+f55f14fee234a019b754d99e7b369578ca4b85b1f76b746dc5b92a8621ac36ce *openspec/changes/fix-consolidate-label-options/proposal.md
+58efb699234cd130caa0413cf630c5cb39b3741c2e84f79025d557ba48521ed5 *openspec/changes/fix-consolidate-label-options/specs/analysis/data-tools/spec.md
+37e87bd3b6b01e411d3bea853d1204864ab08bcdbb5b45a36ab85df465104f82 *crates/engine/tests/consolidate_label_scenarios.rs
+b40df6a470ff3e9fcae851137f415fc4b457d81d543be2d7457e4e33d0ead2e6 *qa/retest-2026-12-21/repro/phan-tich/R26.vcs
+d0c9c42a48ea84e684d4c75bc70ab8b7be098a1fc65c0f8b4cf2cb85e610beac *qa/retest-2026-12-21/repro/phan-tich/R25.vcs
+
+# Lệnh test đã chạy
+cargo test -p vietcell-engine --test consolidate_label_scenarios -> exit 0, 8 passed (cargo-test-consolidate.txt)
+cargo test -p vietcell-engine --test whatif_solver_scenarios -> exit 0, 18 passed (cargo-test-whatif.txt)
+Không chạy toàn bộ cargo test -p vietcell-engine (68 tệp test; ổ C còn ~15 GB).

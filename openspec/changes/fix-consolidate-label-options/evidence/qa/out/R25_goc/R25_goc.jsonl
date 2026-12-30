@@ -1,0 +1,9 @@
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done-with-text","text":"Đã hợp nhất; các ô không phải số không được tính: B2","success":true,"warnings":["Ô không phải số, không đưa vào kết quả hợp nhất: B2","Đã dùng mặc định: topRow = false","Đã dùng mặc định: createLinks = false"]}
+{"status":"done-with-text","text":"Đã hợp nhất; các ô không phải số không được tính: A1, A2, B2, D1","success":true,"warnings":["Ô không phải số, không đưa vào kết quả hợp nhất: A1","Ô không phải số, không đưa vào kết quả hợp nhất: A2","Ô không phải số, không đưa vào kết quả hợp nhất: B2","Ô không phải số, không đưa vào kết quả hợp nhất: D1","Đã dùng mặc định: byLabels = false","Đã dùng mặc định: topRow = false","Đã dùng mặc định: leftColumn = false","Đã dùng mặc định: createLinks = false"]}
+{"status":"done-with-text","text":"Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.","success":true,"warnings":["Đã dùng mặc định: encoding = utf8","Đã dùng mặc định: delimiter = locale","Đã dùng mặc định: bom = false"]}

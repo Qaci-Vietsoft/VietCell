@@ -1,0 +1,27 @@
+   Compiling vietcell-engine v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-consolidate-label-options\crates\engine)
+    Finished `test` profile [optimized + debuginfo] target(s) in 10.09s
+     Running tests\whatif_solver_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-c\debug\build\vietcell-engine/464110156748db7e\out\whatif_solver_scenarios-464110156748db7e.exe)
+
+running 18 tests
+test scenario_analysis_describe_single_value_handles_sample_deviation ... ok
+test scenario_analysis_describe_without_numbers_is_rejected ... ok
+test scenario_analysis_describe_numeric_column_and_undo ... ok
+test scenario_goal_seek_non_formula_target_is_rejected ... ok
+test scenario_consolidate_no_sources_is_rejected ... ok
+test scenario_apply_missing_scenario_is_rejected ... ok
+test scenario_data_table_exceeding_limit_is_rejected ... ok
+test scenario_duplicate_scenario_name_is_rejected ... ok
+test scenario_goal_seek_unreachable_target_restores_input ... ok
+test scenario_solver_infeasible_constraints_restores_inputs ... ok
+test scenario_save_apply_and_delete_scenario ... ok
+test scenario_solver_time_limit_reached_restores_inputs ... ok
+test scenario_linked_consolidation_updates_with_source ... ok
+test scenario_goal_seek_converges_and_undoes ... ok
+test scenario_create_valid_table_relationship_and_undo ... ok
+test scenario_data_table_one_variable ... ok
+test scenario_solver_feasible_linear_problem ... ok
+test scenario_relationship_duplicate_key_on_one_side_is_rejected ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+EXIT=0

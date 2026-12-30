@@ -59,5 +59,8 @@ Thread-local thay cho biến toàn cục vì nhiều sổ có thể tính cùng 
 
 - Ở vi-VN, công thức đang dựa vào `"8.5"` hay ngày `m/d/yyyy` dạng văn bản sẽ đổi kết quả. Ghi vào
   ghi chú phát hành.
+- Hiện nay `=(""&1,5)+0` ra 1,5 vì `&` in `1.5` và phép cộng đọc kiểu Mỹ. Change này làm phép cộng
+  đọc kiểu Việt nên kết quả thành `#VALUE!` cho đến khi `fix-number-to-text-locale` (RT-CALC-12) làm
+  `&` in `1,5`. Hai change nên vào cùng một bản phát hành.
 - Bản vá phải theo khi nâng bản ghim GridCraft. Giữ phần vá nhỏ, có test riêng trong bản vá.
 - `cargo xtask assets`/`layers`/`reachability` có thể cần khai đường dẫn mới; build wasm phải đạt.

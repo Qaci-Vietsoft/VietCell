@@ -1,0 +1,10 @@
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done-with-text","text":"Trạng thái bộ giải: tối ưu (Simplex LP, 3 lần tính)","success":true,"warnings":["Đã dùng mặc định: constraints = ","Đã dùng mặc định: method = auto","Đã dùng mặc định: maxIterations = 20000","Đã dùng mặc định: timeLimitMs = 30000"]}
+{"status":"done-with-text","text":"Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.","success":true,"warnings":["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 1","Đã dùng mặc định: encoding = utf8","Đã dùng mặc định: delimiter = locale","Đã dùng mặc định: bom = false"]}
+{"status":"done-with-text","text":"Vùng: vi-VN. Múi giờ: America/New_York. Tính lại: auto.","success":true,"warnings":["Đã dùng mặc định: locale = ","Đã dùng mặc định: recalculation = "]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done-with-text","text":"Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.","success":true,"warnings":["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 3","Không mang theo tên đã định nghĩa: _vc_settings","Đã dùng mặc định: encoding = utf8","Đã dùng mặc định: delimiter = locale","Đã dùng mặc định: bom = false"]}
+{"status":"done-with-text","text":"Vùng: vi-VN. Múi giờ: America/New_York. Tính lại: auto.","success":true,"warnings":["Đã dùng mặc định: locale = ","Đã dùng mặc định: timezone = ","Đã dùng mặc định: recalculation = "]}

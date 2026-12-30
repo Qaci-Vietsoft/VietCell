@@ -1,0 +1,15 @@
+formula.calculationMode mode=manual
+cell.set cell=A1 text="=NOW()"
+cell.set cell=A2 text="=TODAY()"
+cell.set cell=A3 text="=HOUR(NOW())"
+cell.set cell=A4 text="=TEXT(NOW();\"yyyy-mm-dd hh:mm:ss\")"
+cell.set cell=A5 text="=INT(NOW())=TODAY()"
+file.exportCsv path="C:\Users\VUHUY\AppData\Local\Temp\claude\s\079701148534\scratchpad\qa-calc\R\r02_before.csv"
+formulas.calculateSheet
+file.exportCsv path="C:\Users\VUHUY\AppData\Local\Temp\claude\s\079701148534\scratchpad\qa-calc\R\r02_calcsheet1.csv"
+formula.recalculate
+file.exportCsv path="C:\Users\VUHUY\AppData\Local\Temp\claude\s\079701148534\scratchpad\qa-calc\R\r02_f9.csv"
+formulas.calculateSheet
+file.exportCsv path="C:\Users\VUHUY\AppData\Local\Temp\claude\s\079701148534\scratchpad\qa-calc\R\r02_calcsheet2.csv"
+formulas.calculateSheet
+file.exportCsv path="C:\Users\VUHUY\AppData\Local\Temp\claude\s\079701148534\scratchpad\qa-calc\R\r02_calcsheet3.csv"

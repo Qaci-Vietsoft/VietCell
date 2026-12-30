@@ -1,0 +1,140 @@
+## r01_entry.txt truoc: 2026-12-29 07:53:59 SEAST / 2026-12-29 00:53:59 UTC
+rc=0 r01_entry.txt
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 11"]}
+## r01_entry.txt sau:   2026-12-29 07:54:01 SEAST / 2026-12-29 00:54:01 UTC
+## r02_manual_calcsheet.txt truoc: 2026-12-29 07:54:02 SEAST / 2026-12-29 00:54:02 UTC
+rc=0 r02_manual_calcsheet.txt
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Đang tính thủ công. Nhấn F9 để cập nhật kết quả"]}
+{"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Đang tính thủ công. Nhấn F9 để cập nhật kết quả"]}
+{"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Đang tính thủ công. Nhấn F9 để cập nhật kết quả"]}
+{"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Đang tính thủ công. Nhấn F9 để cập nhật kết quả"]}
+{"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Đang tính thủ công. Nhấn F9 để cập nhật kết quả"]}
+{"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 5"]}
+{"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Đang tính thủ công. Nhấn F9 để cập nhật kết quả"]}
+{"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 5"]}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 5"]}
+{"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Đang tính thủ công. Nhấn F9 để cập nhật kết quả"]}
+{"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 5"]}
+{"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Đang tính thủ công. Nhấn F9 để cập nhật kết quả"]}
+{"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 5"]}
+## r02_manual_calcsheet.txt sau:   2026-12-29 07:54:08 SEAST / 2026-12-29 00:54:09 UTC
+## r03_manual_save.txt truoc: 2026-12-29 07:54:09 SEAST / 2026-12-29 00:54:10 UTC
+rc=0 r03_manual_save.txt
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Đang tính thủ công. Nhấn F9 để cập nhật kết quả"]}
+{"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Đang tính thủ công. Nhấn F9 để cập nhật kết quả"]}
+{"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Đang tính thủ công. Nhấn F9 để cập nhật kết quả"]}
+{"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Đang tính thủ công. Nhấn F9 để cập nhật kết quả"]}
+{"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Đang tính thủ công. Nhấn F9 để cập nhật kết quả"]}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 5"]}
+{"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Đang tính thủ công. Nhấn F9 để cập nhật kết quả"]}
+{"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 5"]}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+## r03_manual_save.txt sau:   2026-12-29 07:54:20 SEAST / 2026-12-29 00:54:20 UTC
+## r04_reopen.txt truoc: 2026-12-29 07:54:21 SEAST / 2026-12-29 00:54:21 UTC
+rc=0 r04_reopen.txt
+{"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Chỉ nhập giá trị ô và định dạng cơ bản. Hãy giữ tệp gốc để bảo toàn toàn bộ nội dung.", "Kiểu sổ XLSX: Transitional", "Công thức nhập từ tệp ban đầu hiển thị kết quả đã lưu. Chọn Tính lại để cập nhật."]}
+{"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 5", "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 5"]}
+{"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Đang tính thủ công. Nhấn F9 để cập nhật kết quả"]}
+{"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 5", "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 5"]}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 5", "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 5"]}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 7", "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 5"]}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 7", "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 5"]}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 7", "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 5"]}
+## r04_reopen.txt sau:   2026-12-29 07:54:29 SEAST / 2026-12-29 00:54:29 UTC
+## r05_manual_variants.txt truoc: 2026-12-29 07:54:29 SEAST / 2026-12-29 00:54:30 UTC
+rc=0 r05_manual_variants.txt
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done-with-text", "text": "Chế độ tính: Thủ công, Tính lặp: Bật (tối đa 10 lần, sai số 0.001)", "success": true}
+{"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Đang tính thủ công. Nhấn F9 để cập nhật kết quả"]}
+{"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Đang tính thủ công. Nhấn F9 để cập nhật kết quả"]}
+{"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Đang tính thủ công. Nhấn F9 để cập nhật kết quả"]}
+{"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 2"]}
+{"status": "done-with-text", "text": "Chế độ tính: Thủ công, Tính lặp: Tắt (tối đa 100 lần, sai số 0.001)", "success": true}
+{"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Đang tính thủ công. Nhấn F9 để cập nhật kết quả"]}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Đang tính thủ công. Nhấn F9 để cập nhật kết quả"]}
+{"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Đang tính thủ công. Nhấn F9 để cập nhật kết quả"]}
+{"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Đang tính thủ công. Nhấn F9 để cập nhật kết quả"]}
+{"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Đang tính thủ công. Nhấn F9 để cập nhật kết quả"]}
+{"status": "done-with-text", "text": "Đã xuất trang T2; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: T2: 3", "Trang tính không được xuất: Trang 1"]}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 2", "Trang tính không được xuất: T2"]}
+{"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Đang tính thủ công. Nhấn F9 để cập nhật kết quả"]}
+{"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 2", "Trang tính không được xuất: T2"]}
+## r05_manual_variants.txt sau:   2026-12-29 07:54:32 SEAST / 2026-12-29 00:54:32 UTC
+## r06_eval_whatif.txt truoc: 2026-12-29 07:54:33 SEAST / 2026-12-29 00:54:33 UTC
+rc=0 r06_eval_whatif.txt
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done-with-text", "text": "=NOW()\n46385,0378885069", "success": true}
+{"status": "done-with-text", "text": "=HOUR(NOW())\n=HOUR(46385,0378885185)\n0", "success": true}
+{"status": "done-with-text", "text": "0", "success": true}
+{"status": "done-with-text", "text": "46385", "success": true}
+{"status": "done-with-text", "text": "Đã thêm theo dõi: 'Trang 1'!A3", "success": true}
+{"status": "done-with-text", "text": "'Trang 1'!A3: 7 (=HOUR(NOW()))", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done-with-text", "text": "Dò tìm mục tiêu đã hội tụ về 3.0000000000000444 sau 2 lần lặp", "success": true}
+{"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 4"]}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 4", "Không mang theo tên đã định nghĩa: _sc_scenarios"]}
+## r06_eval_whatif.txt sau:   2026-12-29 07:54:34 SEAST / 2026-12-29 00:54:34 UTC
+## r07_edit_paths.txt truoc: 2026-12-29 07:54:34 SEAST / 2026-12-29 00:54:34 UTC
+rc=0 r07_edit_paths.txt
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done-with-text", "text": "Đã chèn 1 hàng", "success": true}
+{"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 2"]}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 2"]}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 2"]}
+## r07_edit_paths.txt sau:   2026-12-29 07:54:36 SEAST / 2026-12-29 00:54:36 UTC
+## r08_solver_datatable.txt truoc: 2026-12-29 07:54:36 SEAST / 2026-12-29 00:54:36 UTC
+rc=0 r08_solver_datatable.txt
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done-with-text", "text": "Trạng thái bộ giải: tối ưu (Simplex LP, 3 lần tính)", "success": true}
+{"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 1"]}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 2"]}
+{"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Đang tính thủ công. Nhấn F9 để cập nhật kết quả"]}
+{"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Đang tính thủ công. Nhấn F9 để cập nhật kết quả"]}
+{"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 2"]}
+## r08_solver_datatable.txt sau:   2026-12-29 07:54:38 SEAST / 2026-12-29 00:54:39 UTC
+## r09_1904.txt truoc: 2026-12-29 07:54:39 SEAST / 2026-12-29 00:54:39 UTC
+rc=0 r09_1904.txt
+{"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Chỉ nhập giá trị ô và định dạng cơ bản. Hãy giữ tệp gốc để bảo toàn toàn bộ nội dung.", "Kiểu sổ XLSX: Transitional", "Công thức nhập từ tệp ban đầu hiển thị kết quả đã lưu. Chọn Tính lại để cập nhật."]}
+{"status": "done", "text": "Đã hoàn tất", "success": true}
+{"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 4", "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 4"]}
+{"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Đang tính thủ công. Nhấn F9 để cập nhật kết quả"]}
+{"status": "done-with-warnings", "text": "Đã hoàn tất, có cảnh báo", "success": true, "warnings": ["Đang tính thủ công. Nhấn F9 để cập nhật kết quả"]}
+{"status": "done-with-text", "text": "Đã xuất trang Trang 1; bảng mã utf8; dấu phân cột ;; BOM 0. Sổ tính chưa được lưu.", "success": true, "warnings": ["Không mang theo công thức; đã ghi kết quả hiển thị hiện có, không tính lại: Trang 1: 4", "Không mang theo định dạng ô; định dạng số đã được áp dụng vào văn bản xuất: Trang 1: 4"]}
+## r09_1904.txt sau:   2026-12-29 07:54:40 SEAST / 2026-12-29 00:54:41 UTC

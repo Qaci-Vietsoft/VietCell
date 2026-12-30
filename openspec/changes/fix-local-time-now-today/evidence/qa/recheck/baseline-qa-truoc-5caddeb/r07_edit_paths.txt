@@ -1,0 +1,8 @@
+cell.set cell=A1 text="=HOUR(NOW())"
+cell.set cell=A2 text="=TODAY()"
+row.insert at=1
+file.exportCsv path="C:\Users\VUHUY\AppData\Local\Temp\claude\s\079701148534\scratchpad\qa-calc\R0\r07_rowinsert.csv"
+history.undo
+file.exportCsv path="C:\Users\VUHUY\AppData\Local\Temp\claude\s\079701148534\scratchpad\qa-calc\R0\r07_undo.csv"
+history.redo
+file.exportCsv path="C:\Users\VUHUY\AppData\Local\Temp\claude\s\079701148534\scratchpad\qa-calc\R0\r07_redo.csv"

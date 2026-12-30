@@ -1,0 +1,2 @@
+data.validation range=D1 kind=custom formula="=FALSE" mode=stop
+cell.set cell=D1 text="1"

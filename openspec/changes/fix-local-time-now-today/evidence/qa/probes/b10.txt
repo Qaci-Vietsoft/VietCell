@@ -1,0 +1,8 @@
+data.validation range=D1 kind=list items="a;b" mode=stop
+cell.set cell=D1 text="zzz"
+data.validation range=D1
+home.conditionalFormat kind=formula formula="=E1=TODAY()" range=E1:E2 fill=#FF0000
+cell.set cell=E1 text="46385"
+cell.set cell=E2 text="46384"
+home.manageRules
+home.manageRules action=list

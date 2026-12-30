@@ -1,0 +1,2 @@
+data.validation range=D1 kind=any min=1 max=5 formula="=D1<5" mode=stop
+cell.set cell=D1 text="10"

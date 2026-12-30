@@ -1202,6 +1202,8 @@ fn calculate_sheet(w: &mut dyn Workspace, _: &ValidatedParams) -> Outcome {
         .stack_size(32 * 1024 * 1024)
         .spawn(move || {
             let mut calc = gridcraft_calc::Calc::new();
+            // NOW() and TODAY() read the local clock, as a full recalculation does.
+            calc.fixed_now = Some(crate::calculation::local_now_serial());
             calc.recalc_all(&mut shadow);
             shadow
         })

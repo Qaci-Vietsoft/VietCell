@@ -1,0 +1,12 @@
+### clean pass 2026-12-29 01:13:35 HEAD 5caddeb06c17a21489a03ddbf3dc52c562472f3e
+   Compiling vietcell-i18n v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-local-time-now-today\crates\i18n)
+   Compiling vietcell-core v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-local-time-now-today\crates\core)
+   Compiling vietcell-numfmt v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-local-time-now-today\crates\numfmt)
+   Compiling vietcell-pdf v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-local-time-now-today\crates\pdf)
+   Compiling vietcell-functions v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-local-time-now-today\crates\functions)
+   Compiling vietcell-io v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-local-time-now-today\crates\io)
+   Compiling vietcell-model v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-local-time-now-today\crates\model)
+   Compiling vietcell-engine v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-local-time-now-today\crates\engine)
+   Compiling vietcell-cli v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-local-time-now-today\apps\vietcell-cli)
+    Finished `dev` profile [optimized + debuginfo] target(s) in 12.98s
+d3e1e1e334069b1859d488cf0f4b8c7003d9a1784528eb091525cf92fa692d57 */c/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-calc/B/vietcell-cli-clean.exe

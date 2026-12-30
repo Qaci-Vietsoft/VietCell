@@ -25,7 +25,12 @@ vietcell-io = { path = "../io" }
 vietcell-numfmt = { path = "../numfmt" }
 vietcell-pdf = { path = "../pdf" }
 # Month and year steps in a date fill: calendar arithmetic belongs to chrono, not to a
-# hand-rolled table of month lengths.
-chrono = { version = "0.4.45", default-features = false }
+# hand-rolled table of month lengths. `clock` reads the local time NOW/TODAY return
+# (`wasmbind` gives the browser's clock on wasm, as in vietcell-ui).
+chrono = { version = "0.4.45", default-features = false, features = ["clock", "wasmbind"] }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
+
+[dev-dependencies]
+# Scenario tests for NOW()/TODAY() read the OS local clock to compute the expected value.
+chrono = { version = "0.4.45", default-features = false, features = ["clock"] }

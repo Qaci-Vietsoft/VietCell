@@ -24,14 +24,14 @@ trigger and an outcome.
 | Capability | Req | Scen | Introduced by |
 |---|---|---|---|
 | [`core/cell-addressing`](#corecell-addressing) | 7 | 17 | `foundation-core-and-command-model` |
-| [`core/value-model`](#corevalue-model) | 11 | 27 | `foundation-core-and-command-model` |
+| [`core/value-model`](#corevalue-model) | 11 | 27 | `fix-number-to-text-locale` |
 
 **`localization/`** — Translation system, locale data, number formats, collation
 
 | Capability | Req | Scen | Introduced by |
 |---|---|---|---|
 | [`localization/locale-data`](#localizationlocale-data) | 6 | 15 | `locale-and-number-formats` |
-| [`localization/number-format-codes`](#localizationnumber-format-codes) | 11 | 29 | `fix-time-only-value-display` |
+| [`localization/number-format-codes`](#localizationnumber-format-codes) | 11 | 29 | `fix-number-to-text-locale` |
 | [`localization/text-services`](#localizationtext-services) | 6 | 15 | `add-spelling-and-accessibility-checks` |
 | [`localization/translation-system`](#localizationtranslation-system) | 7 | 16 | `foundation-core-and-command-model` |
 
@@ -408,7 +408,7 @@ around an address, such as a dialog label or an error message, is translated.
 
 ## `core/value-model`
 
-*11 requirements · 27 scenarios · introduced by `foundation-core-and-command-model`*
+*11 requirements · 27 scenarios · introduced by `fix-number-to-text-locale`*
 
 > Defines what a cell can hold, how the kinds convert into one another, how errors travel through
 > a calculation, and how dates and times are stored as numbers, so every formula, file format and
@@ -766,7 +766,7 @@ used, rather than appearing to support it.
 
 ## `localization/number-format-codes`
 
-*11 requirements · 29 scenarios · introduced by `fix-time-only-value-display`*
+*11 requirements · 29 scenarios · introduced by `fix-number-to-text-locale`*
 
 > Turns a stored value and a format code into the text a user reads, so a number can show as a
 > Vietnamese đồng amount, a day-month-year date, a percentage or an elapsed duration without

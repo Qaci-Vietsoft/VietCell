@@ -24,7 +24,7 @@ trigger and an outcome.
 | Capability | Req | Scen | Introduced by |
 |---|---|---|---|
 | [`core/cell-addressing`](#corecell-addressing) | 7 | 17 | `foundation-core-and-command-model` |
-| [`core/value-model`](#corevalue-model) | 11 | 27 | `foundation-core-and-command-model` |
+| [`core/value-model`](#corevalue-model) | 11 | 27 | `fix-sort-function-vietnamese-order` |
 
 **`localization/`** — Translation system, locale data, number formats, collation
 
@@ -408,7 +408,7 @@ around an address, such as a dialog label or an error message, is translated.
 
 ## `core/value-model`
 
-*11 requirements · 27 scenarios · introduced by `foundation-core-and-command-model`*
+*11 requirements · 27 scenarios · introduced by `fix-sort-function-vietnamese-order`*
 
 > Defines what a cell can hold, how the kinds convert into one another, how errors travel through
 > a calculation, and how dates and times are stored as numbers, so every formula, file format and

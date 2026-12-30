@@ -131,3 +131,6 @@ mod prefill_selection_scenarios;
 
 #[cfg(test)]
 mod prefill_selection_qa;
+
+#[cfg(test)]
+mod fix_checkbox_on_number_cell_display_scenarios;

@@ -57,6 +57,19 @@ fn harness(cells: &[(&str, &str)]) -> Harness<'static, Shell> {
     h
 }
 fn open(h: &mut Harness<'static, Shell>, key: &str) {
+    // Several editing tools sit behind a menu button on the Excel-style ribbon.
+    match key {
+        "Find all" => return crate::support::choose(h, &label("Find"), "Tìm tất cả..."),
+        "Replace" => return crate::support::choose(h, &label("Find"), "Thay thế..."),
+        "Fill series" => return crate::support::choose(h, "Điền", "Điền chuỗi..."),
+        "Sort rows" => {
+            h.get_by_role_and_label(egui::Role::Tab, &label("Data"))
+                .click();
+            h.run();
+            return crate::support::choose(h, &label("Sort"), "Tuỳ chỉnh...");
+        }
+        _ => {}
+    }
     h.get_by_role_and_label(egui::Role::Button, &label(key))
         .scroll_to_me();
     h.run();
@@ -113,7 +126,7 @@ fn reaches_edit_find_all() {
     field(&mut h, "edit.findAll", "query", "ha noi");
     apply(&mut h);
     let result = &h.state().last_outcome().unwrap().outcome;
-    assert!(matches!(result, cmd::Outcome::DoneWithText { text, .. } if text == "2 A1 A2"));
+    assert!(matches!(result, cmd::Outcome::DoneWithText { text, .. } if text == "1 A2"));
     assert!(before.same_content(h.state().session().active_document().unwrap().content()));
 }
 
@@ -143,7 +156,8 @@ fn reaches_edit_replace() {
     field(&mut h, "edit.replace", "query", "ha noi");
     field(&mut h, "edit.replace", "replacement", "HN");
     apply(&mut h);
-    assert_eq!(value_at(h.state(), "A1"), Value::text("HN"));
+    // Accents count by default: only the unaccented cell is replaced.
+    assert_eq!(value_at(h.state(), "A1"), Value::text("Hà Nội"));
     assert_eq!(value_at(h.state(), "A2"), Value::text("HN"));
     assert_eq!(value_at(h.state(), "A3"), Value::text("Huế"));
     undo(&mut h);
@@ -174,7 +188,8 @@ fn replace_shortcut_can_remove_text_and_escape_cancels_without_changing_the_shee
 fn partial_replace_closes_after_a_real_edit_and_preserves_formula_cells_and_one_step_undo() {
     let mut h = harness(&[("A1", "Hà Nội"), ("B1", "=\"Hà Nội\"")]);
     open(&mut h, "Replace");
-    field(&mut h, "edit.replace", "query", "ha noi");
+    // Replace matches accents exactly by default (RT-EDIT-04).
+    field(&mut h, "edit.replace", "query", "Hà Nội");
     field(&mut h, "edit.replace", "replacement", "HN");
     apply(&mut h);
     assert_eq!(value_at(h.state(), "A1"), Value::text("HN"));
@@ -216,11 +231,10 @@ fn reaches_data_sort() {
         ("A4", "An"),
         ("B4", "4"),
     ]);
+    // Custom sort opens on the region around the active cell, keyed on its column, with the
+    // header row kept in place.
     open(&mut h, "Sort rows");
-    field(&mut h, "data.sort", "keys", "A:asc");
-    field(&mut h, "data.sort", "range", "A1:B4");
-    checkbox(&mut h, "data.sort", "headerRow");
-    apply(&mut h);
+    run_sort_window(&mut h);
     assert_eq!(value_at(h.state(), "A1"), Value::text("Tên"));
     assert_eq!(value_at(h.state(), "A2"), Value::text("An"));
     assert_eq!(value_at(h.state(), "B2"), Value::Number(4.0));
@@ -228,6 +242,15 @@ fn reaches_data_sort() {
     assert_eq!(value_at(h.state(), "A4"), Value::text("Đinh"));
     undo(&mut h);
     assert_eq!(value_at(h.state(), "A2"), Value::text("Đinh"));
+}
+
+/// Presses the sort window's own Sort button (the ribbon's Sort menu shares its name).
+fn run_sort_window(h: &mut Harness<'static, Shell>) {
+    h.query_all_by_role_and_label(egui::Role::Button, "Sắp xếp")
+        .last()
+        .unwrap()
+        .click();
+    h.run();
 }
 
 #[test]
@@ -269,21 +292,36 @@ fn sorting_a_narrow_column_waits_for_an_explicit_expansion_choice() {
         ("A2", "An"),
         ("B2", "row 2"),
     ]);
+    // Only A1:A2 selected while column B holds the rest of each row: sorting must not move the
+    // names away from their rows on its own.
+    h.key_press_modifiers(egui::Modifiers::SHIFT, egui::Key::ArrowDown);
+    h.run();
     open(&mut h, "Sort rows");
-    field(&mut h, "data.sort", "keys", "A:asc");
-    field(&mut h, "data.sort", "range", "A1:A2");
-    apply(&mut h);
+    h.get_by_label("Dữ liệu có hàng tiêu đề").click();
+    h.run();
+    run_sort_window(&mut h);
     assert_eq!(value_at(h.state(), "A1"), Value::text("Đinh"));
+    assert_eq!(value_at(h.state(), "B1"), Value::text("row 1"));
     assert!(
-        h.query_by_role_and_label(egui::Role::TextInput, &parameter("data.sort", "keys"))
-            .is_some()
+        matches!(&h.state().last_outcome().unwrap().outcome, cmd::Outcome::Failed { reason } if reason.contains("expand"))
     );
-    h.get_by_role_and_label(egui::Role::ComboBox, &parameter("data.sort", "expand"))
+    // Choosing the whole block explicitly sorts the rows together.
+    h.key_press_modifiers(egui::Modifiers::SHIFT, egui::Key::ArrowRight);
+    h.run();
+    open(&mut h, "Sort rows");
+    h.get_by_label("Dữ liệu có hàng tiêu đề").click();
+    h.run();
+    // The active cell moved to B2 while extending; sort on the names in column A.
+    // The row's first drop-down is the column; the second, sharing its caption, the order.
+    h.query_all_by_role_and_label(egui::Role::ComboBox, "Sắp xếp theo")
+        .next()
+        .unwrap()
         .click();
     h.run();
-    h.get_by_label(&label("Expand to adjacent columns")).click();
+    // The grid's column header shares the caption; the open list is drawn last.
+    h.query_all_by_label("Cột A").last().unwrap().click();
     h.run();
-    apply(&mut h);
+    run_sort_window(&mut h);
     assert_eq!(value_at(h.state(), "A1"), Value::text("An"));
     assert_eq!(value_at(h.state(), "B1"), Value::text("row 2"));
 }

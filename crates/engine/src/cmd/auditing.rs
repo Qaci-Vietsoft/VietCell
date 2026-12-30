@@ -1171,22 +1171,58 @@ fn calculate_sheet(w: &mut dyn Workspace, _: &ValidatedParams) -> Outcome {
     else {
         return Outcome::failed(t!("No worksheet is available"));
     };
-    let shadow = build_shadow_workbook(book, system);
+    let mut shadow = build_shadow_workbook(book, system);
     let Some(sheet_id) = book.sheets().get(sheet_idx).map(Sheet::id) else {
+        return Outcome::failed(t!("No worksheet is available"));
+    };
+    // Other sheets keep the values they have (as Excel's Shift+F9): their formulas become
+    // constants, so the evaluator recalculates only this sheet, in dependency order.
+    for (idx, target) in shadow.sheets.iter_mut().enumerate() {
+        if idx == sheet_idx {
+            continue;
+        }
+        let target = Arc::make_mut(target);
+        let formulas: Vec<CellRef> = target
+            .cells
+            .iter()
+            .filter(|(_, c)| c.formula.is_some())
+            .map(|(at, _)| at)
+            .collect();
+        for at in formulas {
+            if let Some(cell) = target.cell(at) {
+                let constant = GCell::value(cell.value.clone());
+                target.set_cell(at, constant);
+            }
+        }
+    }
+    // The evaluator bounds its own depth; a dedicated stack keeps a deep chain off the
+    // caller's stack, as the full recalculation does.
+    let shadow = match std::thread::Builder::new()
+        .name("vietcell-calculate-sheet".into())
+        .stack_size(32 * 1024 * 1024)
+        .spawn(move || {
+            let mut calc = gridcraft_calc::Calc::new();
+            calc.recalc_all(&mut shadow);
+            shadow
+        })
+        .map_err(|e| e.to_string())
+        .and_then(|h| {
+            h.join()
+                .map_err(|_| t!("Calculation could not finish").to_owned())
+        }) {
+        Ok(shadow) => shadow,
+        Err(e) => return Outcome::failed(e),
+    };
+    let Some(result) = shadow.sheets.get(sheet_idx) else {
         return Outcome::failed(t!("No worksheet is available"));
     };
     let mut updates = Vec::new();
     if let Some(sheet) = book.sheet(sheet_id) {
         for (at, cell) in sheet.cells.iter() {
-            if let CellContent::Formula { source, .. } = &cell.content
-                && let Ok(expr) = gridcraft_formula::parse(source)
-            {
-                let val = gridcraft_calc::evaluate_expr(
-                    &shadow,
-                    sheet_idx,
-                    CellRef::new(at.row() - 1, at.column() - 1),
-                    &expr,
-                );
+            if let CellContent::Formula { source, .. } = &cell.content {
+                let val = result
+                    .cell(CellRef::new(at.row() - 1, at.column() - 1))
+                    .map_or(GValue::Empty, |c| c.value.clone());
                 let mut updated = cell.clone();
                 updated.content = CellContent::Formula {
                     source: source.clone(),
@@ -1202,6 +1238,12 @@ fn calculate_sheet(w: &mut dyn Workspace, _: &ValidatedParams) -> Outcome {
     };
     if let Err(e) = sheet_mut.cells.write_batch(updates) {
         return Outcome::failed(e.to_string());
+    }
+    // Other sheets keep their old results, so the manual-mode notice still applies.
+    if book.manual_calculation {
+        return Outcome::done_with(vec![crate::cmd::outcome::Warning::plain(t!(
+            "Manual calculation: press F9 to refresh results"
+        ))]);
     }
     Outcome::Done
 }
@@ -1242,12 +1284,17 @@ fn define_lambda(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     if body_raw.is_empty() {
         return Outcome::failed(t!("Invalid formula at position"));
     }
-    let lambda_src = if params_raw.is_empty() {
-        format!("LAMBDA({body_raw})")
-    } else {
-        format!("LAMBDA({params_raw},{body_raw})")
-    };
     let vi = w.locale().is_none_or(|l| l.tag() == "vi-VN");
+    // The parameter list may be separated by the locale's list separator, by commas or by
+    // spaces; the pieces are joined with the separator the formula is parsed with, which under
+    // vi-VN is the semicolon (a comma there is the decimal mark).
+    let separator = if vi { ";" } else { "," };
+    let mut parts: Vec<&str> = params_raw
+        .split(|c: char| c == ';' || c == ',' || c.is_whitespace())
+        .filter(|p| !p.is_empty())
+        .collect();
+    parts.push(body_raw);
+    let lambda_src = format!("LAMBDA({})", parts.join(separator));
     let canonical = match crate::calculation::parse_entry(&lambda_src, vi) {
         Ok(c) => c,
         Err(e) => return Outcome::failed(e),

@@ -13,10 +13,24 @@ try {
         throw 'Release packaging requires a version tag such as v0.1.0 or v0.1.0-rc.1.'
     }
     if ($BuildProfile -eq 'dev' -and $Version) { throw 'Versioned releases require -BuildProfile release.' }
+    # The binaries in target/ are built for the host target, so it decides the platform name.
+    $hostTarget = (rustc -vV | Where-Object { $_ -like 'host: *' }) -replace '^host: ', ''
+    if ($LASTEXITCODE -ne 0 -or -not $hostTarget) { throw 'Cannot identify the Rust host target.' }
+    $platform = switch ($hostTarget.Trim()) {
+        'x86_64-pc-windows-msvc' { 'windows-x64' }
+        'aarch64-apple-darwin' { 'macos-arm64' }
+        'x86_64-unknown-linux-gnu' { 'linux-x64' }
+        default { throw "Unsupported packaging host target: $hostTarget" }
+    }
+    $onWindows = $platform.StartsWith('windows-')
+    $exe = if ($onWindows) { '.exe' } else { '' }
+    $binaries = @("vietcell$exe", "vietcell-cli$exe")
     $revision = (git rev-parse HEAD).Trim()
     if ($LASTEXITCODE -ne 0) { throw 'Cannot identify the source revision.' }
     $dirty = [bool](git status --porcelain)
     if ($LASTEXITCODE -ne 0) { throw 'Cannot check the working tree.' }
+    # Release archives are published under the fixed DevOps name, so they must match a commit.
+    if ($dirty -and $BuildProfile -eq 'release') { throw 'Release packages require a clean, committed working tree.' }
     if ($dirty -and -not $AllowDirty) { throw 'Commit source changes first, or use -AllowDirty for a local test package.' }
     $shortRevision = $revision.Substring(0, 7)
     $outputRoot = if ([System.IO.Path]::IsPathRooted($OutputDirectory)) {
@@ -26,10 +40,10 @@ try {
     $staging = Join-Path $outputRoot ('stage-' + [guid]::NewGuid().ToString('N'))
     $packageRoot = Join-Path $staging 'VietCell'
     [System.IO.Directory]::CreateDirectory($packageRoot) | Out-Null
-    foreach ($binary in @('vietcell.exe', 'vietcell-cli.exe')) {
+    foreach ($binary in $binaries) {
         $binaryProfile = if ($BuildProfile -eq 'release') { 'release' } else { 'debug' }
         $source = Join-Path $repoRoot ("target/$binaryProfile/" + $binary)
-        if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "Build the Windows binaries first: $binary is missing." }
+        if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "Build the binaries first: $binary is missing." }
         Copy-Item -LiteralPath $source -Destination (Join-Path $packageRoot $binary)
     }
     foreach ($file in @('ATTRIBUTION.md', 'Cargo.lock', 'licences.toml')) {
@@ -39,13 +53,13 @@ try {
     $fontNotices = Join-Path $packageRoot 'third_party/be-vietnam-pro'
     [System.IO.Directory]::CreateDirectory($fontNotices) | Out-Null
     Copy-Item -LiteralPath (Join-Path $repoRoot 'assets/fonts/OFL.txt') -Destination $fontNotices
-    $readme = if ($BuildProfile -eq 'release') { 'docs/windows-release.md' } else { 'docs/windows-preview.md' }
+    $readme = if (-not $onWindows) { 'docs/unix-release.md' } elseif ($BuildProfile -eq 'release') { 'docs/windows-release.md' } else { 'docs/windows-preview.md' }
     Copy-Item -LiteralPath (Join-Path $repoRoot $readme) -Destination (Join-Path $packageRoot 'README.md')
     Copy-Item -LiteralPath (Join-Path $repoRoot 'docs/demo-progress.md') -Destination $packageRoot
     Copy-Item -LiteralPath (Join-Path $repoRoot 'examples/demo-formulas.vcs') -Destination $packageRoot
 
     $start = New-Object System.Diagnostics.ProcessStartInfo
-    $start.FileName = Join-Path $packageRoot 'vietcell-cli.exe'
+    $start.FileName = Join-Path $packageRoot "vietcell-cli$exe"
     $start.Arguments = 'script --json'
     $start.WorkingDirectory = $packageRoot
     $start.UseShellExecute = $false
@@ -55,6 +69,9 @@ try {
     $start.RedirectStandardError = $true
     $start.StandardOutputEncoding = $utf8
     $start.StandardErrorEncoding = $utf8
+    # The scenario is written in vi-VN conventions (';' separators, '9,25'). The CLI follows
+    # LC_ALL/LANG, and macOS runners say en_US, so pin the demo's locale on every platform.
+    $start.EnvironmentVariables['LC_ALL'] = 'vi_VN.UTF-8'
     $demo = New-Object System.Diagnostics.Process
     $demo.StartInfo = $start
     try {
@@ -74,7 +91,8 @@ try {
     $sample = Join-Path $packageRoot 'Demo.xlsx'
     if (-not (Test-Path -LiteralPath $sample -PathType Leaf)) { throw 'The demo workbook was not created.' }
     $buildInfo = [ordered]@{
-        channel = $(if ($BuildProfile -eq 'release') { 'windows-release' } else { 'windows-preview' })
+        channel = $(if ($BuildProfile -eq 'release') { 'release' } else { 'preview' })
+        platform = $platform
         commit = $revision
         dirty_worktree = $dirty
         build_profile = $(if ($BuildProfile -eq 'release') { 'release' } else { 'dev (workspace opt-level 1; dependencies opt-level 2)' })
@@ -83,14 +101,25 @@ try {
         binaries = @{}
     }
     if ($BuildProfile -eq 'release') { $buildInfo.version = $Version }
-    foreach ($binary in @('vietcell.exe', 'vietcell-cli.exe')) {
+    foreach ($binary in $binaries) {
         $buildInfo.binaries[$binary] = (Get-FileHash -LiteralPath (Join-Path $packageRoot $binary) -Algorithm SHA256).Hash.ToLowerInvariant()
     }
     [System.IO.File]::WriteAllText((Join-Path $packageRoot 'BUILD-INFO.json'), ($buildInfo | ConvertTo-Json -Depth 4), $utf8)
     $suffix = if ($dirty) { '-worktree' } else { '' }
-    $zipName = if ($BuildProfile -eq 'release') { "VietCell-$Version-Windows-x64$suffix.zip" } else { "VietCell-Windows-Preview-$shortRevision$suffix.zip" }
+    # DevOps contract: <app-id>-<version>-<platform>.zip, lowercase, version without its leading v.
+    $zipName = if ($BuildProfile -eq 'release') { "vietcell-$($Version.Substring(1))-$platform.zip" } else { "vietcell-preview-$shortRevision-$platform$suffix.zip" }
     $zipPath = Join-Path $outputRoot $zipName
-    Compress-Archive -LiteralPath $packageRoot -DestinationPath $zipPath -Force
+    if (Test-Path -LiteralPath $zipPath) { Remove-Item -LiteralPath $zipPath -Force }
+    if ($onWindows) {
+        Compress-Archive -LiteralPath $packageRoot -DestinationPath $zipPath -Force
+    } else {
+        # Compress-Archive drops Unix modes; zip keeps the executable bit on both binaries.
+        Push-Location -LiteralPath $staging
+        try {
+            zip -qrX $zipPath 'VietCell'
+            if ($LASTEXITCODE -ne 0) { throw 'zip failed to create the archive.' }
+        } finally { Pop-Location }
+    }
     $checksum = (Get-FileHash -LiteralPath $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
     [System.IO.File]::WriteAllText(($zipPath + '.sha256'), ($checksum + '  ' + [System.IO.Path]::GetFileName($zipPath) + "`n"), $utf8)
     Write-Output $zipPath

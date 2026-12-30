@@ -6,45 +6,58 @@ use vietcell_engine::{
     cmd::{ParamKind, ParamValue, ParamValues},
     session::Session,
 };
+use vietcell_i18n::{Catalogue, t};
 
-/// What the window opens with: a short script a person can run as it is or edit.
-pub const EXAMPLE: &str = "# Ví dụ: ghi tiêu đề, số liệu và tính tổng\n\
-cell.set cell=A1 text=\"Doanh thu\"\n\
-cell.set cell=A2 text=120\n\
-cell.set cell=A3 text=80\n\
-cell.set cell=A4 text==SUM(A2:A3)\n";
+/// What the window opens with: a short script a person can run as it is or edit. A key, so
+/// the comment and the sample heading read in the interface language.
+pub const EXAMPLE: &str = t!(r#"# Example: write a heading, figures and a total
+cell.set cell=A1 text="Revenue"
+cell.set cell=A2 text=120
+cell.set cell=A3 text=80
+cell.set cell=A4 text==SUM(A2:A3)
+"#);
 
 /// One script line as a command and its parameters, or why it cannot be run.
-pub fn parse(session: &Session, line: &str) -> Result<(String, ParamValues), String> {
+pub fn parse(
+    session: &Session,
+    cat: &Catalogue,
+    line: &str,
+) -> Result<(String, ParamValues), String> {
     let mut words = words(line)
-        .ok_or_else(|| "thiếu dấu nháy đóng".to_owned())?
+        .ok_or_else(|| t!(cat, "missing closing quote").to_owned())?
         .into_iter();
-    let id = words.next().ok_or_else(|| "dòng trống".to_owned())?;
+    let id = words
+        .next()
+        .ok_or_else(|| t!(cat, "empty line").to_owned())?;
     let spec = session
         .registry()
         .find(&id)
-        .ok_or_else(|| format!("không có lệnh {id}"))?;
+        .ok_or_else(|| t!(cat, "no command {id}", id = &id).text)?;
     let mut params = ParamValues::new();
     for word in words {
         let (name, text) = word
             .split_once('=')
-            .ok_or_else(|| format!("{word} không có dạng tên=giá trị"))?;
-        let declared = spec
-            .params
-            .iter()
-            .find(|p| p.name == name)
-            .ok_or_else(|| format!("lệnh {id} không có tham số {name}"))?;
+            .ok_or_else(|| t!(cat, "{word} is not in the form name=value", word = &word).text)?;
+        let declared = spec.params.iter().find(|p| p.name == name).ok_or_else(|| {
+            t!(
+                cat,
+                "command {id} has no parameter {name}",
+                id = &id,
+                name = name
+            )
+            .text
+        })?;
         let value = match declared.kind {
             ParamKind::Number => ParamValue::Number(
                 text.replace(',', ".")
                     .parse()
-                    .map_err(|_| format!("{name} cần một số"))?,
+                    .map_err(|_| t!(cat, "{name} needs a number", name = name).text)?,
             ),
             ParamKind::Text => ParamValue::Text(text.to_owned()),
             ParamKind::Logical => match text.to_ascii_lowercase().as_str() {
                 "true" | "1" | "yes" => ParamValue::Logical(true),
                 "false" | "0" | "no" => ParamValue::Logical(false),
-                _ => return Err(format!("{name} cần true hoặc false")),
+                _ => return Err(t!(cat, "{name} needs true or false", name = name).text),
             },
             ParamKind::Cell => ParamValue::Cell(
                 text.parse::<CellAddr>()
@@ -148,7 +161,7 @@ pub fn moved(params: &ParamValues, rows: i64, columns: i64) -> ParamValues {
 }
 
 /// A conditional formatting rule in words, for the Manage Rules list: what it tests and where.
-pub fn rule_label(rule: &vietcell_model::cf::Rule) -> String {
+pub fn rule_label(cat: &Catalogue, rule: &vietcell_model::cf::Rule) -> String {
     use vietcell_model::cf::{
         RuleKind,
         kinds::{Compare, Kind},
@@ -157,49 +170,77 @@ pub fn rule_label(rule: &vietcell_model::cf::Rule) -> String {
     let what = match &rule.kind {
         RuleKind::Condition(kind) => match kind {
             Kind::Comparison { op, first, second } => {
-                let op_text = match op {
-                    Compare::Greater => "lớn hơn",
-                    Compare::GreaterOrEqual => "lớn hơn hoặc bằng",
-                    Compare::Less => "nhỏ hơn",
-                    Compare::LessOrEqual => "nhỏ hơn hoặc bằng",
-                    Compare::Equal => "bằng",
-                    Compare::NotEqual => "khác",
-                    Compare::Between => "trong khoảng",
-                    Compare::NotBetween => "ngoài khoảng",
-                };
+                let op_text = cat.translate(match op {
+                    Compare::Greater => t!("greater than"),
+                    Compare::GreaterOrEqual => t!("greater than or equal to"),
+                    Compare::Less => t!("less than"),
+                    Compare::LessOrEqual => t!("less than or equal to"),
+                    Compare::Equal => t!("equal to"),
+                    Compare::NotEqual => t!("not equal to"),
+                    Compare::Between => t!("between"),
+                    Compare::NotBetween => t!("not between"),
+                });
                 match second {
-                    Some(s) => format!("Giá trị {op_text} {} và {}", value(first), value(s)),
-                    None => format!("Giá trị {op_text} {}", value(first)),
+                    Some(s) => {
+                        t!(
+                            cat,
+                            "Value {op} {first} and {second}",
+                            op = op_text,
+                            first = value(first),
+                            second = value(s),
+                        )
+                        .text
+                    }
+                    None => {
+                        t!(
+                            cat,
+                            "Value {op} {first}",
+                            op = op_text,
+                            first = value(first)
+                        )
+                        .text
+                    }
                 }
             }
-            Kind::Text { needle, .. } => format!("Văn bản có “{needle}”"),
-            Kind::Blank { blank: true } => "Ô trống".to_owned(),
-            Kind::Blank { blank: false } => "Ô không trống".to_owned(),
-            Kind::Error { error: true } => "Ô lỗi".to_owned(),
-            Kind::Error { error: false } => "Ô không lỗi".to_owned(),
-            Kind::DatePeriod(_) => "Ngày trong khoảng thời gian".to_owned(),
+            Kind::Text { needle, .. } => t!(cat, "Text contains “{needle}”", needle = needle).text,
+            Kind::Blank { blank: true } => t!(cat, "Blank cells").to_owned(),
+            Kind::Blank { blank: false } => t!(cat, "Non-blank cells").to_owned(),
+            Kind::Error { error: true } => t!(cat, "Error cells").to_owned(),
+            Kind::Error { error: false } => t!(cat, "Cells without errors").to_owned(),
+            Kind::DatePeriod(_) => t!(cat, "Dates occurring in a period").to_owned(),
             Kind::Rank {
                 from_top,
                 count,
                 percent,
-            } => format!(
-                "{} {count}{}",
+            } => {
+                let percent = if *percent { "%" } else { "" };
                 if *from_top {
-                    "Lớn nhất"
+                    t!(
+                        cat,
+                        "Top {count}{percent}",
+                        count = count,
+                        percent = percent
+                    )
+                    .text
                 } else {
-                    "Nhỏ nhất"
-                },
-                if *percent { "%" } else { "" }
-            ),
-            Kind::Average { above: true, .. } => "Trên trung bình".to_owned(),
-            Kind::Average { above: false, .. } => "Dưới trung bình".to_owned(),
-            Kind::Duplicate { duplicate: true } => "Giá trị trùng lặp".to_owned(),
-            Kind::Duplicate { duplicate: false } => "Giá trị duy nhất".to_owned(),
-            Kind::Formula { source } => format!("Công thức: ={source}"),
+                    t!(
+                        cat,
+                        "Bottom {count}{percent}",
+                        count = count,
+                        percent = percent
+                    )
+                    .text
+                }
+            }
+            Kind::Average { above: true, .. } => t!(cat, "Above average").to_owned(),
+            Kind::Average { above: false, .. } => t!(cat, "Below average").to_owned(),
+            Kind::Duplicate { duplicate: true } => t!(cat, "Duplicate values").to_owned(),
+            Kind::Duplicate { duplicate: false } => t!(cat, "Unique values").to_owned(),
+            Kind::Formula { source } => t!(cat, "Formula: ={source}", source = source).text,
         },
-        RuleKind::DataBar(_) => "Thanh dữ liệu".to_owned(),
-        RuleKind::ColorScale(_) => "Thang màu".to_owned(),
-        RuleKind::IconSet(_) => "Bộ biểu tượng".to_owned(),
+        RuleKind::DataBar(_) => t!(cat, "Data bar").to_owned(),
+        RuleKind::ColorScale(_) => t!(cat, "Color scale").to_owned(),
+        RuleKind::IconSet(_) => t!(cat, "Icon set").to_owned(),
     };
     let ranges: Vec<String> = rule.ranges.iter().map(|r| r.to_a1()).collect();
     format!("{what} — {}", ranges.join(", "))

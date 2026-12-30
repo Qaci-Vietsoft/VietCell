@@ -152,9 +152,6 @@ fn reaches_view_sheet_view() {
 fn reaches_view_custom_views() {
     let mut h = harness();
     open_view_tab(&mut h);
-    h.get_by_label(&label("Custom Views")).click();
-    h.run();
-    h.get_by_label("Danh sách").click();
-    h.run();
+    crate::support::choose(&mut h, &label("Custom Views"), "Danh sách");
     ok(&h);
 }

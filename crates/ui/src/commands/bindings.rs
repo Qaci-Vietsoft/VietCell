@@ -1114,6 +1114,16 @@ pub const BINDINGS: &[Binding] = &[
         kind: PathKind::FileMenu,
     },
     Binding {
+        command: "history.versionRestore",
+        label: t!("Restore version"),
+        kind: PathKind::FileMenu,
+    },
+    Binding {
+        command: "automation.script",
+        label: t!("Command script"),
+        kind: PathKind::Ribbon,
+    },
+    Binding {
         command: "collab.share",
         label: t!("Share"),
         kind: PathKind::FileMenu,

@@ -200,8 +200,10 @@ fn apply_chart_id(h: &mut Harness<'static, Shell>, key: &str) {
     h.get_by_label(&label(key)).click();
     h.run();
     let id_field = label("Chart ID");
+    // Focus the field directly: the new chart floats over the sheet beside the dialog, so a
+    // pointer click at the field's position can land on the chart instead.
     h.get_by_role_and_label(egui::Role::TextInput, &id_field)
-        .click();
+        .focus();
     h.run();
     h.get_by_role_and_label(egui::Role::TextInput, &id_field)
         .type_text("chart1");

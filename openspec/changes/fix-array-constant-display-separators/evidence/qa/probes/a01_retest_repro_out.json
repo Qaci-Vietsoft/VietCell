@@ -1,0 +1,3 @@
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done","text":"Đã hoàn tất","success":true,"warnings":[]}
+{"status":"done-with-text","text":"Đã bật hiển thị công thức:\nA1: =COLUMNS({1\\2\\3})\nB1: =SUM({1\\2;3\\4})","success":true,"warnings":[]}

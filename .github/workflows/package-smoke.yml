@@ -1,0 +1,66 @@
+name: Package smoke
+
+# Release builds macOS and Linux only from main. This runs the same shared packaging action on
+# pull requests that touch packaging, so a platform break shows up before merge. It publishes
+# nothing; the archives are kept as short-lived run artifacts for manual trials.
+on:
+  pull_request:
+    paths:
+      - .github/actions/package-release/**
+      - .github/actions/rust-env/**
+      - .github/workflows/package-smoke.yml
+      - .github/workflows/release.yml
+      - tools/package-release.ps1
+      - tools/ci/release_package.py
+      - tools/ci/release_policy.py
+      - docs/unix-release.md
+      - docs/windows-release.md
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: package-smoke-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2025
+            platform: windows-x64
+          - os: macos-15
+            platform: macos-arm64
+          - os: ubuntu-24.04
+            platform: linux-x64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Resolve the checked-out commit
+        id: source
+        shell: bash
+        run: echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: ./.github/actions/package-release
+        with:
+          tag: v0.0.0-smoke.${{ github.run_number }}
+          revision: ${{ steps.source.outputs.revision }}
+          platform: ${{ matrix.platform }}
+          directory: ${{ runner.temp }}/vietcell-smoke
+      - name: Keep the smoke archive for manual trials
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vietcell-smoke-${{ matrix.platform }}-${{ github.run_number }}
+          path: |
+            ${{ runner.temp }}/vietcell-smoke/*.zip
+            ${{ runner.temp }}/vietcell-smoke/*.sha256
+          if-no-files-found: error
+          retention-days: 7

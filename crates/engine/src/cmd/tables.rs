@@ -326,7 +326,7 @@ fn insert_table(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     };
     if !super::cf_styles::is_known_table_style(&style_name) {
         return Outcome::failed_with(
-            t!("Unknown table style \"{style}\"."),
+            t!(r#"Unknown table style "{style}"."#),
             [("style", style_name)],
         );
     }
@@ -1031,7 +1031,7 @@ fn table_style(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         Err(e) => return Outcome::failed(e.to_string()),
     };
     if !super::cf_styles::is_known_table_style(&style) {
-        return Outcome::failed_with(t!("Unknown table style \"{style}\"."), [("style", style)]);
+        return Outcome::failed_with(t!(r#"Unknown table style "{style}"."#), [("style", style)]);
     }
     let selection = w.selection().cloned();
     let Some(book) = w

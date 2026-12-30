@@ -1,0 +1,3 @@
+cell.set cell=A1 text="=COLUMNS({1\2\3})"
+cell.set cell=B1 text="=SUM({1\2;3\4})"
+formulas.showFormulas enabled=true

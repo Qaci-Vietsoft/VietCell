@@ -6,7 +6,7 @@ import subprocess
 from urllib.parse import quote
 
 from release_package import digest, verify
-from release_policy import api, ci_evidence, marker, names, resolve, tag_revision
+from release_policy import api, ci_evidence, manifest_name, marker, names, resolve, tag_revision
 
 
 def command(arguments):
@@ -35,16 +35,19 @@ def deliver(repository, directory, tag, revision, dry_run, request=api, run_comm
     plan = resolve(repository, tag, dry_run, request, candidate_revision=revision if dry_run else None)
     if plan["revision"] != revision:
         raise ValueError("The resolved tag/current main changed after the build.")
-    manifest = json.loads((directory / names(tag)[2]).read_text(encoding="utf-8"))
+    manifest = json.loads((directory / manifest_name(tag)).read_text(encoding="utf-8"))
     if manifest != verify(directory, tag, revision, manifest["ci_run_id"]):
         raise ValueError("Manifest does not match the downloaded release package.")
     if not ci_evidence(repository, revision, manifest["ci_run_id"], request):
         raise ValueError("The artifact's recorded CI run does not validate its source commit.")
     expected = expected_assets(directory, tag)
-    body = (f"{marker(revision)}\n\nPortable Windows x64 build using Cargo `release` profile.\n\n"
+    checksums = "".join(f"- `{package['archive']}`: `{package['archive_sha256']}`\n"
+                        for package in manifest["packages"])
+    body = (f"{marker(revision)}\n\nPortable Windows x64, macOS arm64 and Linux x64 builds "
+            "using Cargo `release` profile.\n\n"
             f"Source: [`{revision}`](https://github.com/{repository}/commit/{revision})\n\n"
             f"Verified CI: https://github.com/{repository}/actions/runs/{manifest['ci_run_id']}\n\n"
-            f"ZIP SHA-256: `{manifest['archive_sha256']}`\n\n"
+            f"ZIP SHA-256:\n\n{checksums}\n"
             "MVP work is still in progress. See the included demo-progress.md for validated scope. "
             "This portable package does not include code signing, an installer or automatic updates.\n")
     (directory / "RELEASE-NOTES.md").write_text(body, encoding="utf-8")

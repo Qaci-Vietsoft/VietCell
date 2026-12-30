@@ -1,0 +1,3 @@
+0e5c117f3947a8122648c1978847cfa2fe7dd990f2e3113867bb6593ab26a09a *cli-A.exe
+a64eec001674ff9ed09959247c9b30967ed33de17ed647eed68078a8760146a1 *../qa-calc0305/cli-main.exe
+a7310ebaf89a00b6dd309c2f00fdfef3724e518c9784fcd0dd315f95fe9e4644 *crates/engine/tests/cut_paste_scenarios.rs

@@ -1,0 +1,66 @@
+name: Package release
+description: >-
+  Build the optimized desktop app and CLI for this runner, package them under the DevOps name
+  vietcell-<version>-<platform>.zip, run the CLI demo and verify the archive. Shared by Release
+  and Package smoke so a pull request exercises exactly what a release runs.
+inputs:
+  tag:
+    description: SemVer tag such as v0.1.0 or v0.1.0-rc.1
+    required: true
+  revision:
+    description: Exact source commit the archive must record
+    required: true
+  platform:
+    description: windows-x64, macos-arm64 or linux-x64; must match the runner
+    required: true
+  directory:
+    description: Output directory for the archive and checksum
+    required: true
+outputs:
+  cache-key:
+    description: Exact Rust cache key, for an optional successful-main cache save.
+    value: ${{ steps.rust.outputs.cache-key }}
+  cache-hit:
+    description: Whether the exact Rust cache key was restored.
+    value: ${{ steps.rust.outputs.cache-hit }}
+runs:
+  using: composite
+  steps:
+    - name: Provide python for composite steps on macOS
+      if: runner.os == 'macOS'
+      shell: bash
+      run: |
+        if ! command -v python >/dev/null; then
+          mkdir -p "$RUNNER_TEMP/python-shim"
+          ln -s "$(command -v python3)" "$RUNNER_TEMP/python-shim/python"
+          echo "$RUNNER_TEMP/python-shim" >> "$GITHUB_PATH"
+        fi
+        # rust-env needs tomllib and release_package.py needs hashlib.file_digest.
+        python3 -c 'import sys; print(sys.version); sys.exit(sys.version_info < (3, 11))'
+    - name: Install Linux windowing headers
+      if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y --no-install-recommends libwayland-dev libxkbcommon-dev pkg-config
+    - uses: ./.github/actions/rust-env
+      id: rust
+      with:
+        cache-profile: release
+    - name: Build optimized app and CLI once
+      shell: bash
+      run: cargo build --locked --release -p vietcell -p vietcell-cli
+    - name: Package notices, hashes and executable CLI demo
+      shell: pwsh
+      env:
+        PACKAGE_TAG: ${{ inputs.tag }}
+        PACKAGE_DIRECTORY: ${{ inputs.directory }}
+      run: ./tools/package-release.ps1 -BuildProfile release -Version $env:PACKAGE_TAG -OutputDirectory $env:PACKAGE_DIRECTORY
+    - name: Verify this platform's package
+      shell: bash
+      env:
+        PACKAGE_TAG: ${{ inputs.tag }}
+        PACKAGE_REVISION: ${{ inputs.revision }}
+        PACKAGE_PLATFORM: ${{ inputs.platform }}
+        PACKAGE_DIRECTORY: ${{ inputs.directory }}
+      run: python tools/ci/release_package.py --directory "$PACKAGE_DIRECTORY" --tag "$PACKAGE_TAG" --revision "$PACKAGE_REVISION" --platform "$PACKAGE_PLATFORM"

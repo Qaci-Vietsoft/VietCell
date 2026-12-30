@@ -1,0 +1,81 @@
+
+### N6 name definition ='Trang 1'!$A$1
+> cell.set cell=A1 text="1"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> formula.defineName name=Ten definition="='Trang 1'!$A$1"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: scope = ", "Đã dùng mặc định: replace = false"]}
+> cell.set cell=C1 text="=SUM(Ten)"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A2/N6-before.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+> selection.set cell=A1 range=A1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=E5 range=E5
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.paste
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A2/N6.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+[PASS] N6 name ='Trang 1'!$A$1 follows A1->E5 -- before Ten="'Trang 1'!$A$1" C1=1; after Ten="'Trang 1'!$E$5" C1=1
+
+### N7 name definition =$A$1
+> cell.set cell=A1 text="1"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> formula.defineName name=Ten definition="=$A$1"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: scope = ", "Đã dùng mặc định: replace = false"]}
+> cell.set cell=C1 text="=SUM(Ten)"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A2/N7-before.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+> selection.set cell=A1 range=A1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=E5 range=E5
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.paste
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A2/N7.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+[FAIL] N7 name =$A$1 follows A1->E5 -- before Ten='$A$1' C1=1; after Ten='$A$1' C1=0
+
+### N8 name definition =Trang1!$A$1
+> sheet.rename name=Trang1
+  < {"status": "failed", "text": "Tham số sheet: thiếu tham số bắt buộc", "success": false, "warnings": []}
+> cell.set cell=A1 text="1"
+> formula.defineName name=Ten definition="=Trang1!$A$1"
+> cell.set cell=C1 text="=SUM(Ten)"
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A2/N8-before.xlsx
+> selection.set cell=A1 range=A1
+> edit.cut
+> selection.set cell=E5 range=E5
+> edit.paste
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A2/N8.xlsx
+[NOTE] snapshot missing (script stopped earlier) -- C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A2/N8-before.xlsx
+[NOTE] snapshot missing (script stopped earlier) -- C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A2/N8.xlsx
+[FAIL] N8 name =Trang1!$A$1 follows A1->E5 -- before Ten=None C1='<missing>'; after Ten=None C1='<missing>'
+
+### N9 name definition =$A$1+0
+> cell.set cell=A1 text="1"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> formula.defineName name=Ten definition="=$A$1+0"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: scope = ", "Đã dùng mặc định: replace = false"]}
+> cell.set cell=C1 text="=SUM(Ten)"
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A2/N9-before.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+> selection.set cell=A1 range=A1
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.cut
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> selection.set cell=E5 range=E5
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": []}
+> edit.paste
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: text = ", "Đã dùng mặc định: useInternal = false"]}
+> file.saveAs path=C:/Users/VUHUY/AppData/Local/Temp/claude/s/079701148534/scratchpad/qa-cut-braces/out/A2/N9.xlsx
+  < {"status": "done", "text": "Đã hoàn tất", "success": true, "warnings": ["Đã dùng mặc định: allowCaseOverwrite = false", "Đã dùng mặc định: allowConversion = false"]}
+[FAIL] N9 name =$A$1+0 follows A1->E5 -- before Ten='$A$1+0' C1=1; after Ten='$A$1+0' C1=0
+
+TOTAL PASS=1 FAIL=3 NOTE=2

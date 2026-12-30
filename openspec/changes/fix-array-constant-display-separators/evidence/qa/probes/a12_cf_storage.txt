@@ -1,0 +1,3 @@
+home.conditionalFormat kind=formula formula='=ROUND(E1;1)>1,5' range=E1:E2 fill=#FF0000
+home.conditionalFormat kind=formula formula='=SUM({1\2;3\4})=10' range=E1:E2 fill=#00FF00
+file.saveAs path="C:\Users\VUHUY\AppData\Local\Temp\claude\s\079701148534\scratchpad\qa-calc\A\a12.xlsx"

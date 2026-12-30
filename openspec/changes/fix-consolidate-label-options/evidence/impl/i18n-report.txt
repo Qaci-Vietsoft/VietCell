@@ -1,0 +1,7 @@
+i18n: 1624 translatable string(s), 1 catalogue(s), 38 interface source file(s) checked
+  vi-VN    100%  0 missing
+
+vi-VN has 1 entr(ies) for strings the sources no longer declare:
+  - "cutting formula cells"
+i18n: OK
+exit=0

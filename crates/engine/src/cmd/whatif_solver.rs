@@ -3033,18 +3033,23 @@ fn data_consolidate(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     }
 
     let by_labels = p.logical("byLabels").is_ok_and(|v| v.value());
-    // Stated top-row/left-column options decide which labels are used; byLabels alone means both.
-    let stated = !has_default(p, "topRow") || !has_default(p, "leftColumn");
-    let top = if stated {
-        p.logical("topRow").is_ok_and(|v| v.value())
-    } else {
-        by_labels
+    // A stated topRow/leftColumn decides whether that edge holds labels, even with byLabels;
+    // an edge whose option is not stated follows byLabels.
+    let edge = |name: &str| {
+        if has_default(p, name) {
+            by_labels
+        } else {
+            p.logical(name).is_ok_and(|v| v.value())
+        }
     };
-    let left = if stated {
-        p.logical("leftColumn").is_ok_and(|v| v.value())
-    } else {
-        by_labels
+    // byLabels with no edge chosen still means both: the dialog always submits both edge boxes,
+    // so ticking only "Consolidate by labels" arrives as topRow=false leftColumn=false.
+    let (top, left) = match (edge("topRow"), edge("leftColumn")) {
+        (false, false) if by_labels => (true, true),
+        edges => edges,
     };
+    // COUNTA counts text; every other function expects numbers and leaves text out.
+    let counts_text = func_str == "count";
     let create_links = p.logical("createLinks").is_ok_and(|v| v.value());
 
     let (book, selection, dest_sheet_id) = match active_book(w) {
@@ -3076,8 +3081,10 @@ fn data_consolidate(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
     let mut aggs: HashMap<(usize, usize), Agg> = HashMap::new();
     let mut linked_refs: HashMap<(usize, usize), Vec<(usize, CellAddr)>> = HashMap::new();
     let mut total: u64 = 0;
-    // For each label, the sources it appears in, to report labels missing from some sources.
-    let mut label_sources: HashMap<ConsolidateKey, (String, HashSet<usize>)> = HashMap::new();
+    // For each label (column labels `true`, row labels `false`), the sources it appears in, to
+    // report labels missing from some sources.
+    let mut label_sources: HashMap<(bool, ConsolidateKey), (String, HashSet<usize>)> =
+        HashMap::new();
     let mut used_sources = 0usize;
     let mut skipped_text: Vec<String> = Vec::new();
 
@@ -3132,7 +3139,7 @@ fn data_consolidate(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
                 }
                 let k = ConsolidateKey::Label(l.to_lowercase());
                 label_sources
-                    .entry(k.clone())
+                    .entry((true, k.clone()))
                     .or_insert_with(|| (l.clone(), HashSet::new()))
                     .1
                     .insert(source_no);
@@ -3151,7 +3158,7 @@ fn data_consolidate(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
                 }
                 let k = ConsolidateKey::Label(l.to_lowercase());
                 label_sources
-                    .entry(k.clone())
+                    .entry((false, k.clone()))
                     .or_insert_with(|| (l.clone(), HashSet::new()))
                     .1
                     .insert(source_no);
@@ -3164,19 +3171,21 @@ fn data_consolidate(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
             for (col, ci) in &cols {
                 if let Ok(addr) = CellAddr::new(row, *col) {
                     let val = sh.cells.get(addr).cached_value();
-                    // Text in a value cell is left out of the result and reported, not coerced.
-                    if matches!(val, Value::Text(_)) {
+                    if create_links {
+                        linked_refs.entry((ri, *ci)).or_default().push((si, addr));
+                    }
+                    // Text in a value cell is left out of the result and reported, not coerced
+                    // to 0; a cell that only ever receives text stays empty.
+                    if !counts_text && matches!(val, Value::Text(_)) {
                         let at = addr.to_a1();
                         skipped_text.push(if si == dest_idx {
                             at
                         } else {
-                            format!("{}!{at}", sh.name())
+                            format!("{}!{at}", gridcraft_formula::quote_sheet(sh.name()))
                         });
+                        continue;
                     }
                     aggs.entry((ri, *ci)).or_default().add(val);
-                    if create_links {
-                        linked_refs.entry((ri, *ci)).or_default().push((si, addr));
-                    }
                 }
             }
         }
@@ -3284,29 +3293,56 @@ fn data_consolidate(w: &mut dyn Workspace, p: &ValidatedParams) -> Outcome {
         .map(|(label, _)| label)
         .collect();
     partial.sort();
+    partial.dedup();
     let mut warnings: Vec<outcome::Warning> = partial
         .iter()
+        .take(MAX_CONSOLIDATE_REPORTED)
         .map(|l| outcome::Warning::about(t!("This label appears in only some sources"), l.clone()))
         .collect();
-    warnings.extend(skipped_text.iter().map(|at| {
-        outcome::Warning::about(
-            t!("Non-numeric cell left out of the consolidation"),
-            at.clone(),
-        )
-    }));
+    warnings.extend(
+        skipped_text
+            .iter()
+            .take(MAX_CONSOLIDATE_REPORTED)
+            .map(|at| {
+                outcome::Warning::about(
+                    t!("Non-numeric cell left out of the consolidation"),
+                    at.clone(),
+                )
+            }),
+    );
     match (partial.is_empty(), skipped_text.is_empty()) {
         (true, true) => Outcome::Done,
         (false, _) => Outcome::DoneWithContext {
             message: t!("Consolidated; some labels appear in only some sources: {labels}"),
-            arguments: vec![("labels", partial.join(", "))],
+            arguments: vec![("labels", consolidate_report_list(&partial))],
             warnings,
         },
         (true, false) => Outcome::DoneWithContext {
             message: t!("Consolidated; non-numeric cells were left out: {cells}"),
-            arguments: vec![("cells", skipped_text.join(", "))],
+            arguments: vec![("cells", consolidate_report_list(&skipped_text))],
             warnings,
         },
     }
+}
+
+/// Most labels or cells a consolidation names individually in its report.
+const MAX_CONSOLIDATE_REPORTED: usize = 20;
+
+/// Joins the first [`MAX_CONSOLIDATE_REPORTED`] items and counts the rest as `… (+n)`.
+fn consolidate_report_list(items: &[String]) -> String {
+    let mut text = items
+        .iter()
+        .take(MAX_CONSOLIDATE_REPORTED)
+        .map(String::as_str)
+        .collect::<Vec<_>>()
+        .join(", ");
+    if items.len() > MAX_CONSOLIDATE_REPORTED {
+        text.push_str(&format!(
+            ", … (+{})",
+            items.len() - MAX_CONSOLIDATE_REPORTED
+        ));
+    }
+    text
 }
 
 // ---------------------------------------------------------------- relationships

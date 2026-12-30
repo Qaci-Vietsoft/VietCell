@@ -1,0 +1,29 @@
+HEAD b0e9ba1797b85e33d25a236213158c8a4a8a6544 + thay đổi chưa commit; 2026-12-30T11:04:19+07:00
+37e87bd3b6b01e411d3bea853d1204864ab08bcdbb5b45a36ab85df465104f82 *crates/engine/tests/consolidate_label_scenarios.rs
+    Finished `test` profile [optimized + debuginfo] target(s) in 43.53s
+     Running tests\consolidate_label_options_impl.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-c\debug\build\vietcell-engine/22626ffb95c0eb6e\out\consolidate_label_options_impl-22626ffb95c0eb6e.exe)
+
+running 5 tests
+test dialog_by_labels_with_both_edges_false_uses_both ... ok
+test unstated_edge_follows_by_labels ... ok
+test count_counts_text_without_reporting_it ... ok
+test long_report_is_capped ... ok
+test text_only_cells_stay_empty_by_position ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests\consolidate_label_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-c\debug\build\vietcell-engine/296bdebe1371578d\out\consolidate_label_scenarios-296bdebe1371578d.exe)
+
+running 8 tests
+test proposal_one_undo_restores_left_column_consolidation ... ok
+test proposal_top_row_only_ignores_left_column ... ok
+test proposal_by_labels_alone_uses_top_row_and_left_column ... ok
+test scenario_non_numeric_cells_are_reported_not_coerced ... ok
+test scenario_linked_consolidation_updates ... ok
+test scenario_consolidation_by_label_aligns_different_orders ... ok
+test scenario_label_missing_from_one_source_is_reported ... ok
+test scenario_consolidation_by_left_column_labels_only ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+exit=0

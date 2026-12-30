@@ -67,7 +67,7 @@ trigger and an outcome.
 | [`calc/formula-syntax`](#calcformula-syntax) | 8 | 28 | `fix-array-constant-display-separators` |
 | [`calc/function-coverage`](#calcfunction-coverage) | 8 | 19 | `function-library` |
 | [`calc/function-help-and-discovery`](#calcfunction-help-and-discovery) | 6 | 15 | `function-library` |
-| [`calc/function-registry`](#calcfunction-registry) | 9 | 29 | `function-library` |
+| [`calc/function-registry`](#calcfunction-registry) | 9 | 29 | `fix-vietnamese-function-names` |
 | [`calc/reference-adjustment`](#calcreference-adjustment) | 9 | 26 | `fix-defined-names-on-row-column-edit` |
 
 **`render/`** — Toolkit-free drawing: chart layout, sparklines, rasterization
@@ -4243,7 +4243,7 @@ the agent interface.
 
 ## `calc/function-registry`
 
-*9 requirements · 29 scenarios · introduced by `function-library`*
+*9 requirements · 29 scenarios · introduced by `fix-vietnamese-function-names`*
 
 > Declares every worksheet function in one enumerable registry with its arity, argument shapes and
 > volatility, and fixes the argument-handling rules all functions inherit, so hundreds of functions

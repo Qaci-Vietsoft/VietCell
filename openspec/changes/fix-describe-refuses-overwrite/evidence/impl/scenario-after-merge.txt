@@ -1,0 +1,32 @@
+   Compiling chrono v0.4.45
+   Compiling vietcell-i18n v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-describe-refuses-overwrite\crates\i18n)
+   Compiling gridcraft-core v0.20.0 (https://github.com/storytold/gridcraft?rev=0f2589bfef85b5a6abb4feef6ec3ce2831215e40#0f2589bf)
+   Compiling vietcell-core v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-describe-refuses-overwrite\crates\core)
+   Compiling craft-drawingml v0.1.0 (https://github.com/storytold/craft-libs?rev=8fa4db64a9bb943520259ea95331a303ba788f21#8fa4db64)
+   Compiling gridcraft-formula v0.20.0 (https://github.com/storytold/gridcraft?rev=0f2589bfef85b5a6abb4feef6ec3ce2831215e40#0f2589bf)
+   Compiling gridcraft-numfmt v0.20.0 (https://github.com/storytold/gridcraft?rev=0f2589bfef85b5a6abb4feef6ec3ce2831215e40#0f2589bf)
+   Compiling gridcraft-functions v0.20.0 (https://github.com/storytold/gridcraft?rev=0f2589bfef85b5a6abb4feef6ec3ce2831215e40#0f2589bf)
+   Compiling vietcell-model v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-describe-refuses-overwrite\crates\model)
+   Compiling vietcell-functions v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-describe-refuses-overwrite\crates\functions)
+   Compiling gridcraft-model v0.20.0 (https://github.com/storytold/gridcraft?rev=0f2589bfef85b5a6abb4feef6ec3ce2831215e40#0f2589bf)
+   Compiling craft-xlsx v0.1.0 (https://github.com/storytold/craft-libs?rev=8fa4db64a9bb943520259ea95331a303ba788f21#8fa4db64)
+   Compiling vietcell-io v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-describe-refuses-overwrite\crates\io)
+   Compiling gridcraft-calc v0.20.0 (https://github.com/storytold/gridcraft?rev=0f2589bfef85b5a6abb4feef6ec3ce2831215e40#0f2589bf)
+   Compiling vietcell-engine v0.1.0 (C:\Users\VUHUY\Desktop\vietcell-app\plan\wt-fix-describe-refuses-overwrite\crates\engine)
+    Finished `test` profile [optimized + debuginfo] target(s) in 8m 55s
+     Running tests\describe_overwrite_scenarios.rs (C:/Users/VUHUY/Desktop/vietcell-app/target/wt-a\debug\build\vietcell-engine/eb82e17aecc575bb\out\describe_overwrite_scenarios-eb82e17aecc575bb.exe)
+
+running 10 tests
+test proposal_describe_treats_formatting_only_cells_as_empty ... ok
+test scenario_describe_refuses_destination_covering_input ... ok
+test scenario_describe_writes_to_empty_destination_as_one_undo_step ... ok
+test scenario_describe_reports_the_range_it_wrote ... ok
+test scenario_describe_refuses_destination_holding_text ... ok
+test control_describe_ignores_data_outside_result_block ... ok
+test control_describe_retry_at_empty_destination_after_refusal ... ok
+test proposal_describe_refusal_uses_destination_has_data_message ... ok
+test proposal_describe_refuses_destination_holding_formula ... ok
+test proposal_describe_refuses_overlap_with_empty_input_cells ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+

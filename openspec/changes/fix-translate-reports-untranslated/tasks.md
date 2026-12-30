@@ -10,7 +10,8 @@
 - [ ] 2.1 Kiểm `from`/`to`; ngôn ngữ chưa hỗ trợ trả `unsupported`.
 - [ ] 2.2 Tra bảng thuật ngữ theo mục, báo mục nào chưa dịch được; quyết định `unsupported` /
       `partial` / `done-with-text` trước khi ghi ô đích.
-- [ ] 2.3 Chuỗi mới qua `t!` và có bản vi-VN; cập nhật hướng dẫn sử dụng nếu có nhắc tới lệnh Dịch.
+- [ ] 2.3 Chuỗi mới qua `t!` và có bản vi-VN; sửa dòng **Ngôn ngữ** trong `docs/huong-dan-su-dung/README.md`
+      ("lệnh trả lại nguyên văn") thành: chỉ dịch theo bảng thuật ngữ, ngoài bảng thì báo chưa dịch được.
 
 ## 3. Kiểm chứng
 

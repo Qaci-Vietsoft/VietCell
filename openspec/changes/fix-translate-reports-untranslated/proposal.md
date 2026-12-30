@@ -67,5 +67,5 @@ bảng thuật ngữ, và giao diện hộp thoại Dịch, ngoài việc hiện
 
 - `crates/engine/src/cmd/collab_extra.rs`: `translate_phrase`, `translate_cmd`, `TRANSLATE_PARAMS`.
 - `crates/i18n/locales/vi-VN.toml`: chuỗi mới qua `t!`.
-- `docs/huong-dan-su-dung/README.md`, `docs/feature-matrix.md`: ghi rõ Dịch chỉ dùng bảng thuật ngữ
-  cài sẵn, nếu hai tài liệu này có nhắc.
+- `docs/huong-dan-su-dung/README.md` (dòng **Ngôn ngữ**): ghi rõ Dịch chỉ dùng bảng thuật ngữ
+  cài sẵn.
